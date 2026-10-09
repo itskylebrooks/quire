@@ -169,13 +169,21 @@ export function PhotoComposer({
   const tool =
     'relative flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent';
   const altLabel = currentPhoto?.alt ? t('editAlt') : t('addAlt');
-  // A photo still uploading: blurred, under a clear spinning ring.
+  // A photo still uploading: blurred (on the photo itself), under a clear turning ring. Both are
+  // styled inline, with the ring's keyframes alongside, so they never wait on a stylesheet.
+  const blurred = { filter: 'blur(14px)', transform: 'scale(1.08)' } as const;
   const spinner = (size: number) => (
-    <span className="absolute inset-0 flex items-center justify-center bg-black/25 backdrop-blur-md">
+    <span className="absolute inset-0 flex items-center justify-center bg-black/20">
       <span
         aria-hidden
-        className="upload-spinner rounded-full border-white/35 border-t-white shadow-sm"
-        style={{ width: size, height: size, borderWidth: Math.max(2, Math.round(size / 12)) }}
+        className="block rounded-full"
+        style={{
+          width: size,
+          height: size,
+          border: `${Math.max(2, Math.round(size / 11))}px solid rgb(255 255 255 / 0.35)`,
+          borderTopColor: 'rgb(255 255 255)',
+          animation: 'quire-upload-spin 0.8s linear infinite',
+        }}
       />
     </span>
   );
@@ -196,16 +204,27 @@ export function PhotoComposer({
         void add([...event.dataTransfer.files]);
       }}
     >
+      {busy && (
+        // Turning under "reduce motion" too, only slower: it's what says the upload is going.
+        <style>{`@keyframes quire-upload-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){[style*="quire-upload-spin"]{animation-duration:2.4s!important}}`}</style>
+      )}
       {!current ? (
+        // Before any photos: the frame they'll fill, as wide as the column (photos can be dropped
+        // here too).
         <button
           type="button"
           onClick={pick}
           disabled={busy}
-          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-            fileOver ? 'border-accent bg-accent/5 text-accent' : 'border-line hover:border-ink/60'
+          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed transition-colors disabled:opacity-60 ${
+            fileOver
+              ? 'border-accent bg-accent/5 text-accent'
+              : 'border-line bg-line/20 text-muted hover:border-ink/40 hover:text-ink'
           }`}
+          style={frameStyle(4 / 3)}
         >
-          <ImagePlus size={16} aria-hidden /> {t('addPhotos')}
+          <ImagePlus size={32} strokeWidth={1.5} aria-hidden />
+          <span className="text-[15px] font-medium">{t('addPhotos')}</span>
+          <span className="text-sm text-muted">{t('dropHint')}</span>
         </button>
       ) : (
         <section aria-label={t('photos')} className="space-y-3">
@@ -218,6 +237,7 @@ export function PhotoComposer({
             <div
               key={current.key}
               className="motion-appear absolute inset-0 flex items-center justify-center"
+              style={current.pending ? blurred : undefined}
             >
               <PhotoSlide
                 photo={{
@@ -229,8 +249,8 @@ export function PhotoComposer({
                 }}
                 eager
               />
-              {current.pending && spinner(44)}
             </div>
+            {current.pending && spinner(44)}
             <span
               aria-hidden
               className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium tabular-nums text-white"
@@ -361,6 +381,7 @@ export function PhotoComposer({
                     alt=""
                     draggable={false}
                     className="h-full w-full object-cover"
+                    style={photo.pending ? blurred : undefined}
                   />
                   {photo.pending && spinner(24)}
                 </button>

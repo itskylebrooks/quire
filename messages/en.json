@@ -1006,6 +1006,7 @@
   },
   "PhotoPost": {
     "addPhotos": "Add photos",
+    "dropHint": "or drop them here",
     "addMore": "Add more photos",
     "tooMany": "A post holds up to {max} photos.",
     "photos": "Photos",

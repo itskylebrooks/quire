@@ -1006,6 +1006,7 @@
   },
   "PhotoPost": {
     "addPhotos": "Ajouter des photos",
+    "dropHint": "ou glissez-les ici",
     "addMore": "Ajouter d’autres photos",
     "tooMany": "Un article peut contenir jusqu’à {max} photos.",
     "photos": "Photos",

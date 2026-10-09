@@ -83,7 +83,7 @@ export function FollowLists({
                   role="tab"
                   aria-selected={tab === id}
                   onClick={() => setTab(id)}
-                  className={`relative py-4 text-[15px] ${
+                  className={`relative py-3 text-[15px] ${
                     tab === id ? 'font-medium text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >

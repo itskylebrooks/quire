@@ -64,7 +64,7 @@ export default async function HomePage({ searchParams }: Props) {
   );
 
   const tabClass = (active: boolean) =>
-    `relative py-5 ${active ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
+    `relative py-3 ${active ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
 
   const feed = (
     <main className="min-h-[calc(100vh-50px)] border-line min-[721px]:border-x">

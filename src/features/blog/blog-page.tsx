@@ -123,7 +123,7 @@ export async function BlogPage({
       : listed;
   const heading = section?.title;
   const tabClass = (current: boolean) =>
-    `relative py-5 ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
+    `relative py-3 ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
 
   return (
     <div className="mx-auto grid max-w-[960px] md:grid-cols-[300px_1fr]">

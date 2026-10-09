@@ -262,7 +262,6 @@
       "games": "Spiele"
     },
     "title": "Themen",
-    "yours": "Deine Themen",
     "description": "Texte auf Quire nach Themen.",
     "intro": "Folge Themen, um deinen Themen-Feed auf der Startseite zu gestalten. Autorinnen und Autoren wählen bis zu drei pro Beitrag.",
     "counts": "{posts, plural, one {# Beitrag} other {# Beiträge}} · {followers, plural, one {# Follower} other {# Follower}}",

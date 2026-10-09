@@ -120,15 +120,15 @@ export default async function HomePage({ searchParams }: Props) {
       </TabContent>
     </main>
   );
-  // Beside the feed: signed in, what the reader chose (what's waited longest on Read later, their
-  // topics) and the drafts they left off; signed out, people and topics to start with.
+  // Beside the feed: signed in, what's waited longest on Read later and the drafts the reader left
+  // off; signed out, people and topics to start with.
   const aside = (
     <div className="sticky top-[50px] hidden max-w-[340px] self-start px-6 py-6 min-[1025px]:block">
       {!viewer && (
         <WhoToFollow suggestions={suggestions} followedIds={followedIds} signedIn={false} />
       )}
       {viewer && <ReadLaterStrip posts={waiting} />}
-      <TopicStrip topics={topics} followed={followedTopics} signedIn={!!viewer} />
+      {!viewer && <TopicStrip topics={topics} />}
       {viewer && <ContinueWriting drafts={drafts} />}
     </div>
   );

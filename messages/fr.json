@@ -262,7 +262,6 @@
       "games": "Jeux"
     },
     "title": "Thèmes",
-    "yours": "Vos thèmes",
     "description": "Trouvez des textes sur Quire par thème.",
     "intro": "Suivez des thèmes pour façonner votre fil Thèmes sur l’accueil. Les auteurs en choisissent jusqu’à trois par article.",
     "counts": "{posts, plural, one {# article} other {# articles}} · {followers, plural, one {# abonné} other {# abonnés}}",

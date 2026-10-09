@@ -262,7 +262,6 @@
       "games": "Games"
     },
     "title": "Topics",
-    "yours": "Your topics",
     "description": "Find writing on Quire by topic.",
     "intro": "Follow topics to shape your Topics feed on the home page. Writers pick up to three for each post.",
     "counts": "{posts, plural, one {# post} other {# posts}} · {followers, plural, one {# follower} other {# followers}}",

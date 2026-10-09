@@ -143,16 +143,14 @@ test('home is your feed: people to follow appear only while Following is empty',
   await context.close();
 });
 
-test('beside the feed: Read later, your topics and your latest draft, each in a frame', async ({
+test('beside the feed: Read later and your latest drafts, each in a frame', async ({
   browser,
   people,
 }) => {
   const reader = await people.create('rl-side');
   const writer = await people.create('rl-side-writer');
   const post = await createPost(writer, { title: 'Waiting to be read' });
-  await admin().from('post_topics').insert({ post_id: post.id, topic: 'books' });
   await admin().from('saved_posts').insert({ user_id: reader.id, post_id: post.id });
-  await admin().from('topic_follows').insert({ user_id: reader.id, topic: 'books' });
   await createPost(reader, { title: 'Half a thought', status: 'draft' });
 
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -166,10 +164,8 @@ test('beside the feed: Read later, your topics and your latest draft, each in a 
   const saved = block('Read later').getByRole('link', { name: /Waiting to be read/ });
   await expect(saved).toContainText(`@${writer.handle}`);
   await expect(saved).toContainText('Today');
-  // Each topic says how lively it was this week.
-  await expect(block('Your topics').getByRole('link', { name: /Books/ })).toContainText(
-    /new this week/,
-  );
+  // Only what the reader chose: no topics here.
+  await expect(page.getByRole('heading', { level: 2, name: 'Your topics' })).toHaveCount(0);
   // Back to the draft, in the editor.
   await block('Continue writing')
     .getByRole('link', { name: /Half a thought/ })

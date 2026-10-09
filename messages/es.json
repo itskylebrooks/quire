@@ -262,7 +262,6 @@
       "games": "Juegos"
     },
     "title": "Temas",
-    "yours": "Tus temas",
     "description": "Encuentra textos en Quire por tema.",
     "intro": "Sigue temas para dar forma a tu feed Temas en el inicio. Quien escribe elige hasta tres para cada publicación.",
     "counts": "{posts, plural, one {# publicación} other {# publicaciones}} · {followers, plural, one {# seguidor} other {# seguidores}}",

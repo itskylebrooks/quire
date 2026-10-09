@@ -262,7 +262,6 @@
       "games": "Giochi"
     },
     "title": "Argomenti",
-    "yours": "I tuoi argomenti",
     "description": "Trova testi su Quire per argomento.",
     "intro": "Segui gli argomenti per dare forma al feed Argomenti della home. Chi scrive ne sceglie fino a tre per ogni post.",
     "counts": "{posts, plural, one {# post} other {# post}} · {followers, plural, one {# follower} other {# follower}}",

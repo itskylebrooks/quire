@@ -20,6 +20,7 @@ import { profileName } from '@features/profiles/types';
 import { formatPostDate } from '@shared/lib/format-date';
 import { blogPath, editorPath, postPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
+import { OfficialMark } from '@features/profiles/official-mark';
 import { topicPath, useTopicName } from '@features/topics/types';
 
 /**
@@ -166,6 +167,7 @@ export function PostCard({
             <Link href={blogPath(post.author.handle)} className="font-semibold text-ink">
               {profileName(post.author)}
             </Link>
+            <OfficialMark profile={post.author} size={14} className="ml-1" />
             {date && <> · {date}</>}
             {post.audience === 'friends' && (
               <span className="whitespace-nowrap">

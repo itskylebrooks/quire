@@ -36,7 +36,7 @@ import type {
   Section,
 } from './types';
 
-const PROFILE_COLUMNS = 'id, handle, display_name, bio, avatar_url';
+const PROFILE_COLUMNS = 'id, handle, display_name, bio, avatar_url, official';
 export const SUMMARY_COLUMNS = `id, slug, title, excerpt, preview_image_url, preview_description, status,
   pinned, pin_color, published_at, scheduled_at, view_count, author_id, word_count, edited_at`;
 

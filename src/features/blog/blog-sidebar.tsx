@@ -6,6 +6,7 @@ import type { Blog } from '@features/posts/types';
 import { profileName } from '@features/profiles/types';
 import { blogPath, sectionPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
+import { OfficialMark } from '@features/profiles/official-mark';
 import { ModerationMenu } from '@features/moderation/moderation-menu';
 import { FriendButton } from '@features/friends/friend-button';
 import type { FriendState } from '@features/friends/queries';
@@ -51,7 +52,9 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
   return (
     <aside className="px-6 py-8 md:sticky md:top-[50px] md:self-start">
       <Avatar profile={profile} size={88} />
-      <h1 className="mt-4 text-[22px] font-bold leading-tight">{profileName(profile)}</h1>
+      <h1 className="mt-4 flex items-center gap-1.5 text-[22px] font-bold leading-tight">
+        {profileName(profile)} <OfficialMark profile={profile} size={20} />
+      </h1>
       {profile.displayName && <p className="text-muted">@{profile.handle}</p>}
 
       {!viewer.isOwner && (
@@ -69,7 +72,8 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
               />
             )
           )}
-          {viewer.signedIn && !viewer.blocking && (
+          {/* Quire's own account is followed by everyone and is nobody's friend. */}
+          {viewer.signedIn && !viewer.blocking && !profile.official && (
             <FriendButton profileId={profile.id} initial={viewer.friend} />
           )}
           <ModerationMenu

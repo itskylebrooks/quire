@@ -140,6 +140,12 @@ marked in yellow on the page, and a banner says they aren't in force.
 
 ## 9. First week
 
+- [ ] Create Quire's own account, before anyone else signs up: sign in with an address you
+      keep (say `team@quire.blog`), finish the welcome step with any handle, then in Supabase's
+      SQL editor run `select public.make_official(id) from profiles where handle = '<it>';`. It
+      becomes @quire with the Official mark, and every account follows it from then on (any
+      that already exist are added). Post updates there: they reach the feed and the bell, not
+      email or browser notifications.
 - [ ] Make yourself a moderator: `insert into public.moderators (user_id) values ('<your id>')`.
 - [ ] Watch `/moderation`, the error alerts and the email provider's dashboard daily.
 - [ ] Check `pnpm audit --prod` and Dependabot weekly; update Next.js on its patch releases.

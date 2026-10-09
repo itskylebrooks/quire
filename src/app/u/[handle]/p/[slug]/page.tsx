@@ -37,6 +37,7 @@ import { blogPath, editorPath, postPath } from '@shared/lib/paths';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 import { getViewer } from '@features/profiles/viewer';
 import { Avatar } from '@features/profiles/avatar';
+import { OfficialMark } from '@features/profiles/official-mark';
 import { FollowButton } from '@features/social/follow-button';
 
 type Props = { params: Promise<{ handle: string; slug: string }> };
@@ -123,7 +124,10 @@ export default async function PostPage({ params }: Props) {
           >
             <Avatar profile={post.author} size={48} />
             <span className="min-w-0">
-              <span className="block truncate text-lg font-bold">{profileName(post.author)}</span>
+              <span className="flex items-center gap-1.5 text-lg font-bold">
+                <span className="truncate">{profileName(post.author)}</span>
+                <OfficialMark profile={post.author} />
+              </span>
               {post.author.displayName && (
                 <span className="block text-muted">@{post.author.handle}</span>
               )}

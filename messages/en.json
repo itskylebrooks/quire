@@ -22,7 +22,8 @@
     "stats": "Stats",
     "moderation": "Moderation",
     "signOut": "Sign out",
-    "language": "Language"
+    "language": "Language",
+    "official": "Official Quire account"
   },
   "Theme": {
     "label": "Theme",

@@ -44,6 +44,11 @@ posts or promoted placements, on readers' pages or authors'.
     drafts; each card shows a pen or a camera). Posts has search within the blog and the posts
     (pinned ones first, newest first).
 - **Built** Blog menu: "All posts", sections, and up to 10 navigation links.
+- **Built** Quire's own account (@quire, with an Official mark): every account follows it from
+  the moment it picks a handle, and may unfollow. Its posts reach the feed and the bell, never
+  email or browser notifications. It can't be befriended and is never suggested; handles that
+  could pass for it (anything starting with "quire", or a word in it starting so) are reserved.
+  Made from the dashboard (`make_official`, docs/launch.md §9).
 - **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,
   linked from sign-in ("By continuing, you accept…"), About and the menu. Drafts until
   reviewed: the operator's details live in one file and blanks show on the page.

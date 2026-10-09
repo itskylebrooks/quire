@@ -38,6 +38,10 @@ export default function TermsPage() {
             are reserved, may be refused or taken back.
           </li>
           <li>
+            New accounts follow @quire, Quire&apos;s own blog, where we post updates about the app.
+            They come to your feed, never by email, and you can unfollow at any time.
+          </li>
+          <li>
             You can download everything you&apos;ve put on Quire, and delete your account, at any
             time in Settings.
           </li>

@@ -47,6 +47,6 @@ The people affected get a notification from "Quire" (moderators aren't named) wi
 - **Publishing:** at most 3 new posts a day for accounts younger than a day, otherwise 20.
 - **Reports:** at most 20 a day per person.
 
-These limits are set in `supabase/migrations/20261015100000_moderation.sql` (`guard_activity`,
-`guard_publishing`). Clients can't set dates or states on anything they add, so the limits can't be
+These limits are set in the database (`guard_activity`, `guard_publishing`; the moderation part
+of `supabase/migrations/20261010000000_baseline.sql` and any later changes). Clients can't set dates or states on anything they add, so the limits can't be
 dodged by backdating.

@@ -89,28 +89,28 @@ Why it changed, when that isn't obvious. Wrapped at 100 columns.
 
 ## Layout
 
-| Path                                 | What                                                       |
-| ------------------------------------ | ---------------------------------------------------------- |
-| `src/app`                            | Routes. `/@handle/...` URLs are rewritten to `/u/...`      |
-| `src/i18n`, `messages`               | Language choice, translators, and the six message files    |
-| `src/features/posts`                 | Content model, Supabase queries, post renderer             |
-| `src/features/editor`                | TipTap editor, slash menu, publish panel, server actions   |
-| `src/features/photos`, `media`       | Photo posts (carousel, viewer); private photo serving      |
-| `src/features/friends`               | The friends list and each post's audience                  |
-| `src/features/notifications`         | The notifications panel                                    |
-| `src/features/feed`, `blog`          | Post cards, feeds, blog pages and sidebar                  |
-| `src/features/comments`, `reactions` | Comment threads, reactions and their actions               |
-| `src/features/social`, `topics`      | Follows, follow lists; topics and their pages              |
-| `src/features/saved`                 | Saved posts (the reading list)                             |
-| `src/features/email`, `push`         | Email sending, digests, unsubscribe; browser notifications |
-| `src/features/stats`                 | Writers' stats                                             |
-| `src/features/moderation`            | Reports, blocks, the moderators' queue and actions         |
-| `src/features/settings`, `account`   | Settings sections; export and account deletion             |
-| `src/shared`                         | UI pieces, Supabase clients, helpers                       |
-| `supabase/migrations`                | Database schema with row-level security                    |
-| `supabase/tests`, `tests`            | Database, unit, API and browser tests                      |
-| `scripts/seed*.ts`                   | Six sample blogs, long and short posts, photo posts        |
-| `scripts/setup.mjs`                  | `pnpm bootstrap`                                           |
+| Path                                 | What                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| `src/app`                            | Routes. `/@handle/...` URLs are rewritten to `/u/...`                       |
+| `src/i18n`, `messages`               | Language choice, translators, and the six message files                     |
+| `src/features/posts`                 | Content model, Supabase queries, post renderer                              |
+| `src/features/editor`                | TipTap editor, slash menu, publish panel, server actions                    |
+| `src/features/photos`, `media`       | Photo posts (carousel, viewer); private photo serving                       |
+| `src/features/friends`               | The friends list and each post's audience                                   |
+| `src/features/notifications`         | The notifications panel                                                     |
+| `src/features/feed`, `blog`          | Post cards, feeds, blog pages and sidebar                                   |
+| `src/features/comments`, `reactions` | Comment threads, reactions and their actions                                |
+| `src/features/social`, `topics`      | Follows, follow lists; topics and their pages                               |
+| `src/features/saved`                 | Saved posts (the reading list)                                              |
+| `src/features/email`, `push`         | Email sending, digests, unsubscribe; browser notifications                  |
+| `src/features/stats`                 | Writers' stats                                                              |
+| `src/features/moderation`            | Reports, blocks, the moderators' queue and actions                          |
+| `src/features/settings`, `account`   | Settings sections; export and account deletion                              |
+| `src/shared`                         | UI pieces, Supabase clients, helpers                                        |
+| `supabase/migrations`                | Database schema with row-level security (one baseline, then new migrations) |
+| `supabase/tests`, `tests`            | Database, unit, API and browser tests                                       |
+| `scripts/seed*.ts`                   | Six sample blogs, long and short posts, photo posts                         |
+| `scripts/setup.mjs`                  | `pnpm bootstrap`                                                            |
 
 ## Deploying
 

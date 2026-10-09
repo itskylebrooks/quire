@@ -2,13 +2,20 @@ import 'server-only';
 
 import nodemailer, { type Transporter } from 'nodemailer';
 
+import { secureSmtpUrl } from './smtp-url';
+
 let transport: Transporter | null | undefined;
 
-/** The SMTP connection (SMTP_URL, e.g. smtps://user:pass@smtp.example.com:465), or null if unset. */
+/**
+ * The SMTP connection (SMTP_URL, e.g. smtps://user:pass@smtp.example.com:465), or null if unset.
+ * In production it's always encrypted (smtp-url.ts).
+ */
 export function mailer(): Transporter | null {
   if (transport === undefined) {
     const url = process.env.SMTP_URL;
-    transport = url ? nodemailer.createTransport(url) : null;
+    transport = url
+      ? nodemailer.createTransport(secureSmtpUrl(url, process.env.NODE_ENV === 'production'))
+      : null;
   }
   return transport;
 }

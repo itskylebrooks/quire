@@ -192,6 +192,7 @@
     "uploadsUnavailable": "Les envois nécessitent Supabase.",
     "signInToUpload": "Connectez-vous pour envoyer des images.",
     "uploadFailed": "L’envoi a échoué. Réessayez.",
+    "uploadTimedOut": "L’envoi a pris trop de temps. Vérifiez votre connexion et réessayez.",
     "subscribersFull": "Ce blog a atteint le nombre d’abonnés par e-mail qu’il peut accueillir pour l’instant.",
     "notShared": "Ce brouillon n’est pas partagé.",
     "imageHeic": "Ce navigateur ne sait pas lire les photos HEIC. Enregistrez-la d’abord en JPEG (sur Mac : ouvrez-la dans Aperçu, puis Fichier → Exporter).",

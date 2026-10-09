@@ -192,6 +192,7 @@
     "uploadsUnavailable": "Las subidas necesitan Supabase.",
     "signInToUpload": "Inicia sesión para subir imágenes.",
     "uploadFailed": "No se pudo subir. Inténtalo de nuevo.",
+    "uploadTimedOut": "La subida tardó demasiado. Comprueba tu conexión e inténtalo de nuevo.",
     "subscribersFull": "Este blog ya tiene todos los suscriptores por correo que puede admitir por ahora.",
     "notShared": "Este borrador no está compartido.",
     "imageHeic": "Este navegador no puede abrir fotos HEIC. Guárdala antes como JPEG (en Mac: ábrela en Vista Previa y elige Archivo → Exportar).",

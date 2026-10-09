@@ -192,6 +192,7 @@
     "uploadsUnavailable": "Uploads need Supabase.",
     "signInToUpload": "Sign in to upload images.",
     "uploadFailed": "Upload failed. Try again.",
+    "uploadTimedOut": "The upload took too long. Check your connection and try again.",
     "subscribersFull": "This blog has as many email subscribers as it can take right now.",
     "notShared": "This draft isn’t shared.",
     "imageHeic": "This browser can’t read HEIC photos. Save it as JPEG first (on a Mac: open it in Preview, then File → Export).",

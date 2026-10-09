@@ -192,6 +192,7 @@
     "uploadsUnavailable": "I caricamenti richiedono Supabase.",
     "signInToUpload": "Accedi per caricare immagini.",
     "uploadFailed": "Caricamento non riuscito. Riprova.",
+    "uploadTimedOut": "Il caricamento ha richiesto troppo tempo. Controlla la connessione e riprova.",
     "subscribersFull": "Questo blog ha raggiunto il numero di iscritti via email che può accogliere per ora.",
     "notShared": "Questa bozza non è condivisa.",
     "imageHeic": "Questo browser non legge le foto HEIC. Salvala prima in JPEG (su Mac: aprila in Anteprima, poi File → Esporta).",

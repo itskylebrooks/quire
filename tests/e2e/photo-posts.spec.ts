@@ -229,3 +229,27 @@ test('a photo post needs photos and a sentence before it goes out; HEIC gets a c
   ).toBeVisible();
   await context.close();
 });
+
+test('an upload that never gets through stops, says so, and leaves the photo out', async ({
+  browser,
+  people,
+}) => {
+  test.setTimeout(90_000);
+  const writer = await people.create('ph-stuck');
+  const context = await browser.newContext();
+  await people.signIn(context, writer);
+  const page = await context.newPage();
+  // Storage takes the request and never answers, like a connection that drops halfway.
+  await page.route('**/storage/v1/object/images/**', () => {});
+  await page.goto('/write/photos');
+  await expect(page).toHaveURL(/\/write\/[0-9a-f-]{36}$/);
+  await addPhotos(page, 'Add photos', [[page, 'stuck.jpg', 400, 300, '#7a9e7e']]);
+  // The preview shows (blurred) while it tries, then gives up in about 20 seconds.
+  await expect(page.getByRole('button', { name: 'Photo 1 of 1' })).toBeVisible();
+  await expect(
+    page.getByText('The upload took too long. Check your connection and try again.'),
+  ).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('button', { name: 'Photo 1 of 1' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add photos' })).toBeVisible();
+  await context.close();
+});

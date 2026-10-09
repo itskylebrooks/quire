@@ -192,6 +192,7 @@
     "uploadsUnavailable": "Uploads brauchen Supabase.",
     "signInToUpload": "Melde dich an, um Bilder hochzuladen.",
     "uploadFailed": "Hochladen fehlgeschlagen. Versuch es noch einmal.",
+    "uploadTimedOut": "Das Hochladen hat zu lange gedauert. Prüfe deine Verbindung und versuche es noch einmal.",
     "subscribersFull": "Dieser Blog hat gerade so viele E-Mail-Abonnenten, wie er aufnehmen kann.",
     "notShared": "Dieser Entwurf ist nicht geteilt.",
     "imageHeic": "Dieser Browser kann HEIC-Fotos nicht öffnen. Speichere das Foto zuerst als JPEG (auf dem Mac: in Vorschau öffnen, dann Ablage → Exportieren).",

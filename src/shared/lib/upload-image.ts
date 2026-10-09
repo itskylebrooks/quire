@@ -3,6 +3,7 @@
 import { variantUrl, variantWidthsFor } from './image-variants';
 import { mediaUrl } from './media-path';
 import { createSupabaseBrowserClient } from './supabase/browser';
+import { timedOut } from './supabase/upload-timeout';
 
 /** What gets stored, by type. HEIC (iPhone photos) is accepted and stored as JPEG. */
 const TYPES: Record<string, string> = {
@@ -23,7 +24,8 @@ export type UploadError =
   | 'imageUnreadable'
   | 'uploadsUnavailable'
   | 'signInToUpload'
-  | 'uploadFailed';
+  | 'uploadFailed'
+  | 'uploadTimedOut';
 
 export type UploadedImage = {
   url: string;
@@ -146,7 +148,8 @@ export async function uploadImage(
     put(path, prepared.file),
     ...prepared.variants.map((variant) => put(variantUrl(path, variant.width), variant.file)),
   ]);
-  if (results[0]!.error) return { error: 'uploadFailed' };
+  const failed = results[0]!.error;
+  if (failed) return { error: timedOut(failed) ? 'uploadTimedOut' : 'uploadFailed' };
   // A copy that didn't make it is simply left out; the full image still works everywhere.
   const variants = prepared.variants
     .filter((_, index) => !results[index + 1]!.error)

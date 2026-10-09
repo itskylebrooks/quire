@@ -151,7 +151,9 @@ posts or promoted placements, on readers' pages or authors'.
   (including location); an image the browser can't redraw is refused, never uploaded as is.
   Photos get 640px and 1280px copies too, and pages pick the right one (`srcset`), with the
   size known up front so nothing jumps while loading. HEIC (iPhone) photos work where the
-  browser can read them (Safari); elsewhere a message says to save them as JPEG.
+  browser can read them (Safari); elsewhere a message says to save them as JPEG. An upload that
+  can't get through gives up after 20 seconds plus a second per 100 KB, says to check the
+  connection, and leaves the photo out.
 - **Built** Two kinds of post, chosen at the start and never changed: the pen starts an essay,
   the camera a photo post. The camera opens the photo picker first and lands in the new photo
   post with the photos already showing, each with a spinner until it's uploaded, so the title and

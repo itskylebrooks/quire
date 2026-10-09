@@ -37,11 +37,13 @@ select throws_ok(format($$select public.accept_friend_request(%L)$$, :'cal'), 'P
 select lives_ok(format($$select public.accept_friend_request(%L)$$, :'ana'), 'Ben accepts');
 reset role;
 select tests.as_nobody();
-select set_eq($$select owner_id || '>' || friend_id from public.friends$$,
+-- Only this test's people: the database may hold other requests and friends.
+select set_eq(format($$select owner_id || '>' || friend_id from public.friends where owner_id in (%L, %L, %L)$$, :'ana', :'ben', :'cal'),
   array[:'ana' || '>' || :'ben', :'ben' || '>' || :'ana'], 'friends, each on the other''s list');
 select ok(exists(select 1 from public.follows where follower_id = :'ben' and followee_id = :'ana'),
   'accepting follows back');
-select is_empty($$select * from public.friend_requests$$, 'the request is done');
+select is_empty(format($$select * from public.friend_requests where from_id in (%1$L, %2$L, %3$L) or to_id in (%1$L, %2$L, %3$L)$$, :'ana', :'ben', :'cal'),
+  'the request is done');
 select is((select count(*) from public.notifications where recipient_id = :'ben' and kind = 'friend_request'),
   0::bigint, 'its notification goes');
 select is((select count(*) from public.notifications where recipient_id = :'ana' and actor_id = :'ben'
@@ -64,7 +66,8 @@ select tests.as_user(:'ben');
 delete from public.friends where friend_id = :'ana';
 reset role;
 select tests.as_nobody();
-select is_empty($$select * from public.friends$$, 'removed on both sides');
+select is_empty(format($$select * from public.friends where owner_id in (%L, %L, %L)$$, :'ana', :'ben', :'cal'),
+  'removed on both sides');
 select is((select count(*) from public.follows where (follower_id = :'ana' and followee_id = :'ben')
   or (follower_id = :'ben' and followee_id = :'ana')), 2::bigint, 'the follows stay');
 
@@ -95,7 +98,8 @@ select tests.as_user(:'cal');
 delete from public.follows where follower_id = :'cal' and followee_id = :'ana';
 reset role;
 select tests.as_nobody();
-select is_empty($$select * from public.friends$$, 'unfollowing ends the friendship');
+select is_empty(format($$select * from public.friends where owner_id in (%L, %L, %L)$$, :'ana', :'ben', :'cal'),
+  'unfollowing ends the friendship');
 insert into public.blocks (blocker_id, blocked_id) values (:'ana', :'cal');
 select tests.as_user(:'cal');
 select throws_ok(format($$select public.send_friend_request(%L)$$, :'ana'), 'P0001', null,

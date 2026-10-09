@@ -36,6 +36,11 @@ http://127.0.0.1:54323. Google and Apple sign-in stay off until you add their ke
 The development server compiles each page the first time it's opened and runs React's checks,
 so it's slower than the real thing. To feel the speed readers get: `pnpm build && pnpm start`.
 
+The local Supabase runs only what Quire uses (no Realtime, Edge Functions or log analytics),
+which keeps it to eight containers. Colima's disk file grows as Docker churns and doesn't hand
+space back on its own; it trims weekly while running, and this returns it any time:
+`colima ssh -- sudo fstrim -a`.
+
 | Script           | What                                                         |
 | ---------------- | ------------------------------------------------------------ |
 | `pnpm bootstrap` | Set up or bring up to date: dependencies, Supabase, settings |

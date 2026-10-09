@@ -129,7 +129,7 @@ export default async function HomePage({ searchParams }: Props) {
       )}
       {viewer && <ReadLaterStrip posts={waiting} />}
       {!viewer && <TopicStrip topics={topics} />}
-      {viewer && <ContinueWriting drafts={drafts} handle={viewer.handle} />}
+      {viewer && <ContinueWriting drafts={drafts} />}
     </div>
   );
 

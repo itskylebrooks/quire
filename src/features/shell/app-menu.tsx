@@ -1,13 +1,13 @@
 'use client';
 
-import { Bookmark, ChartColumn, Compass, User } from 'lucide-react';
+import { Bookmark, ChartColumn, Compass, FileText, User } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import type { Profile } from '@features/profiles/types';
-import { blogPath } from '@shared/lib/paths';
+import { blogPath, ownerListPath } from '@shared/lib/paths';
 
 const itemClass = (active: boolean) =>
   `flex items-center gap-3 rounded-lg py-1.5 pl-2 pr-3 text-[17px] transition-colors ${
@@ -35,8 +35,7 @@ function MenuLink({
 
 /**
  * The signed-in left menu beside the home feed: what you use while reading. Settings and
- * moderation live in the account pop-up; home and notifications in the header; drafts beside the
- * feed (Continue writing) and on the writer's blog. A Wallet entry
+ * moderation live in the account pop-up; home and notifications in the header. A Wallet entry
  * joins it when tips arrive.
  */
 export function AppMenu({ profile }: { profile: Profile }) {
@@ -49,6 +48,12 @@ export function AppMenu({ profile }: { profile: Profile }) {
         </MenuLink>
         <MenuLink href={blogPath(profile.handle)} icon={<User size={20} aria-hidden />}>
           {t('myBlog')}
+        </MenuLink>
+        <MenuLink
+          href={ownerListPath(profile.handle, 'drafts')}
+          icon={<FileText size={20} aria-hidden />}
+        >
+          {t('drafts')}
         </MenuLink>
         <MenuLink href="/saved" icon={<Bookmark size={20} aria-hidden />}>
           {t('saved')}

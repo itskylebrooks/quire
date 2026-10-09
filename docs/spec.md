@@ -199,8 +199,7 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Home: the feed in the middle, centered at every width. Beside it on wide screens,
   signed in, only what the reader chose: **Read later**, the five posts that have waited there
   longest (each in its own frame: writer, date, minutes to read), and **Continue writing**, the
-  writer's three latest drafts as plain rows (a pen or a camera for the type, and the title)
-  and a link to all of them on their blog.
+  writer's three latest drafts, one row each (a pen or a camera for the type, and the title).
   Each only when there is something. Signed out, Writers you might like and the busiest eight
   topics, two to a row, each saying how many posts it had this week.
 - **Built** Explore (`/explore`): search at the top (posts by their words, blogs by name;
@@ -285,7 +284,7 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Header, everywhere: the wordmark (home), New post, New photo post, Notifications, the
   account button. No search button: search is on Explore.
-- **Built** Left sidebar on the home page (desktop): Explore, My blog, Read later, Stats,
+- **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later, Stats,
   with About at the bottom. What you use while reading; nothing the header already has.
 - **Built** On phones, a bar along the bottom with what's used most: Home, Explore, Read later,
   My blog (Drafts is a tab of it). Not while writing.

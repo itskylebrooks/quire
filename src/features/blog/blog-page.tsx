@@ -117,6 +117,15 @@ export async function BlogPage({
   const subscriberCount = isOwner
     ? ((await supabase.rpc('email_subscriber_count', { p_author: blog.profile.id })).data ?? 0)
     : 0;
+  // The writer's own friends list, counted for their sidebar (the table shows owners only theirs).
+  const friendCount = isOwner
+    ? ((
+        await supabase
+          .from('friends')
+          .select('friend_id', { count: 'exact', head: true })
+          .eq('owner_id', blog.profile.id)
+      ).count ?? 0)
+    : undefined;
 
   // Suspended: readers see nothing, but the author still sees what they published.
   const list =
@@ -155,6 +164,7 @@ export async function BlogPage({
           friend: friends.has(blog.profile.id),
         }}
         subscriberCount={subscriberCount}
+        friendCount={friendCount}
       />
       <main className="min-h-screen border-line md:border-x">
         {suspended && !isOwner && (

@@ -31,8 +31,9 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Public blog page at `/@handle`, in two columns:
   - Sidebar (300px, spacing rather than dividers): avatar, name, handle, Follow, the email
-    envelope next to it (§7), the "…" menu (report, block), about text, website, counters
-    (followers, following, posts), the blog menu, and the RSS link. The writer sees it as
+    envelope next to it (§7), the "…" menu (report, block), about text, website, counters in two
+    columns (Followers and Following, then Posts; on the writer's own blog Followers and Friends,
+    then Following and Posts), the blog menu, and the RSS link. The writer sees it as
     readers do: new posts start from the header.
   - Main column: tabs **Posts**, **Recommended** (`/@handle/recommended`, posts by others the
     writer recommended, each with their note but no "Recommended by", since whose blog it is
@@ -52,8 +53,9 @@ posts or promoted placements, on readers' pages or authors'.
   on your own blog a third tab, **Friends**, the only place your friends list is kept
   (`/@handle/friends`; nobody else ever sees it). On your own lists your friends come first
   (marked, for you alone), then mutual follows, then everyone else, newest first; on someone
-  else's, the people you follow come first. Anyone who follows you is marked "Follows you" (on
-  your own Followers that would be everyone, so not there).
+  else's, the people you follow come first. The tabs are the dialog's header. Under each name, one
+  tag at most: a blue "Friend" (your own lists only), else "Follows you" (not on your own
+  Followers, where everyone does).
 - **Built** Private follow lists: Settings → Privacy → "Show who follows me and whom I follow"
   (On by default). Off, others see the counts but can't open the lists; the database holds to
   it (the follows themselves too). It hides your own lists only: someone who follows you and

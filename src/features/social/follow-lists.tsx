@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Users, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -38,7 +38,8 @@ export function FollowLists({
   name: string;
   isOwner: boolean;
   viewerId: string | null;
-  counts: { followers: number; following: number };
+  /** Friends only on the writer's own blog (nobody else ever sees how many). */
+  counts: { followers: number; following: number; friends?: number };
   /** Opened by its address. */
   initial?: FollowTab | null;
 }) {
@@ -60,21 +61,49 @@ export function FollowLists({
     }
   };
 
-  const counter = 'transition-colors hover:text-ink';
+  const counter = 'text-left transition-colors hover:text-ink';
   return (
     <>
       <button type="button" onClick={() => show('followers')} className={counter}>
         {tBlog.rich('followers', { count: counts.followers, b: bold })}
       </button>
+      {isOwner && counts.friends !== undefined && (
+        <button type="button" onClick={() => show('friends')} className={counter}>
+          {tBlog.rich('friends', { count: counts.friends, b: bold })}
+        </button>
+      )}
       <button type="button" onClick={() => show('following')} className={counter}>
         {tBlog.rich('following', { count: counts.following, b: bold })}
       </button>
       <Modal open={open} onClose={close} labelledBy={titleId} className="max-w-[480px]">
         <div className="flex h-[min(640px,85vh)] flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-2xl">
-          <div className="flex shrink-0 items-center justify-between py-2 pl-6 pr-3">
-            <h2 id={titleId} className="truncate text-[15px] font-semibold">
-              {name}
-            </h2>
+          {/* The tabs are the header; the name stays for screen readers (it names the dialog). */}
+          <h2 id={titleId} className="sr-only">
+            {name}
+          </h2>
+          <div className="flex shrink-0 items-center gap-2 border-b border-line pl-6 pr-3">
+            <div role="tablist" aria-label={t('label')} className="flex flex-1 gap-6">
+              {(isOwner
+                ? (['followers', 'following', 'friends'] as const)
+                : (['followers', 'following'] as const)
+              ).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  onClick={() => setTab(id)}
+                  className={`relative py-4 text-[15px] ${
+                    tab === id ? 'font-medium text-ink' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {t(`${id}.tab`)}
+                  {tab === id && (
+                    <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent" />
+                  )}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               onClick={close}
@@ -83,32 +112,6 @@ export function FollowLists({
             >
               <X size={18} />
             </button>
-          </div>
-          <div
-            role="tablist"
-            aria-label={t('label')}
-            className="flex gap-6 border-b border-line px-6"
-          >
-            {(isOwner
-              ? (['followers', 'following', 'friends'] as const)
-              : (['followers', 'following'] as const)
-            ).map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={`relative pb-3 pt-1 text-[15px] ${
-                  tab === id ? 'font-medium text-ink' : 'text-muted hover:text-ink'
-                }`}
-              >
-                {t(`${id}.tab`)}
-                {tab === id && (
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent" />
-                )}
-              </button>
-            ))}
           </div>
           <FollowListPanel
             key={tab}
@@ -236,23 +239,25 @@ function FollowListPanel({
                     className="flex items-center gap-1.5 font-semibold hover:underline"
                   >
                     <span className="truncate">{profileName(entry.profile)}</span>
-                    {/* Your friends, marked on your own lists only (nobody else sees it). */}
-                    {isOwner && entry.friend && tab !== 'friends' && (
-                      <span
-                        title={t('friendTitle')}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent"
-                      >
-                        <Users size={11} aria-hidden /> {t('friend')}
-                      </span>
-                    )}
                   </Link>
+                  {/* One tag at most: Friend (your own lists only; nobody else sees it), else
+                      Follows you (not on your own Followers, where everyone does), else none. */}
                   <p className="flex items-center gap-1.5 text-sm text-muted">
                     <span className="truncate">@{entry.profile.handle}</span>
-                    {/* On your own Followers everyone does, so it would say nothing there. */}
-                    {entry.followsYou && !(isOwner && tab === 'followers') && (
-                      <span className="shrink-0 rounded bg-line/70 px-1.5 text-[11px] font-medium">
-                        {t('followsYou')}
+                    {isOwner && entry.friend && tab !== 'friends' ? (
+                      <span
+                        title={t('friendTitle')}
+                        className="shrink-0 rounded bg-accent/15 px-1.5 text-[11px] font-medium text-accent"
+                      >
+                        {t('friend')}
                       </span>
+                    ) : (
+                      entry.followsYou &&
+                      !(isOwner && tab === 'followers') && (
+                        <span className="shrink-0 rounded bg-line/70 px-1.5 text-[11px] font-medium">
+                          {t('followsYou')}
+                        </span>
+                      )
                     )}
                   </p>
                 </div>

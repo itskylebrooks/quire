@@ -134,16 +134,19 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   // Settings doesn't have it). Nobody else gets that tab.
   await page.goto('/settings/privacy');
   await expect(page.getByText(/friends list/i)).toHaveCount(0);
+  // On their own blog the counters include Friends (two rows: Followers, Friends; Following,
+  // Posts); it opens the lists on that tab.
   await page.goto(`/@${writer.handle}`);
-  await page.getByRole('button', { name: /following/ }).click();
+  await page.getByRole('button', { name: '1 Friend' }).click();
   const lists = page.getByRole('dialog');
-  await lists.getByRole('tab', { name: 'Friends' }).click();
   await expect(lists.getByRole('tab', { name: 'Friends' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
   await expect(lists.getByRole('link', { name: `@${friend.handle}` })).toBeVisible();
   expect((await outsiderPage.goto(`/@${writer.handle}/friends`))?.status()).toBe(404);
+  await outsiderPage.goto(`/@${writer.handle}`);
+  await expect(outsiderPage.getByRole('button', { name: /^\d+ Friends?$/ })).toHaveCount(0);
   await outsiderPage.goto(`/@${writer.handle}/followers`);
   await expect(outsiderPage.getByRole('tab', { name: 'Followers' })).toBeVisible();
   await expect(outsiderPage.getByRole('tab', { name: 'Friends' })).toHaveCount(0);

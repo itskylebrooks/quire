@@ -33,6 +33,8 @@ type Props = {
   subscriberCount?: number;
   /** The followers / following / friends dialog, opened by its address. */
   openList?: FollowTab;
+  /** How many are on the writer's friends list (their own blog only). */
+  friendCount?: number;
 };
 
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">{chunks}</b>;
@@ -42,7 +44,14 @@ const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">
  * (new posts start from the header; drafts and scheduled posts are on the Drafts page). Spacing,
  * not rules, separates the parts.
  */
-export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, openList }: Props) {
+export function BlogSidebar({
+  blog,
+  active = {},
+  viewer,
+  subscriberCount = 0,
+  openList,
+  friendCount,
+}: Props) {
   const t = useTranslations('Blog');
   const tSub = useTranslations('Subscribe');
   const { profile, stats, settings } = blog;
@@ -93,8 +102,9 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
         </a>
       )}
 
-      {/* A div: the lists dialog lives inside, and a <p> can't hold it. */}
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+      {/* Two columns: Followers and Friends (yours only), then Following and Posts. A div: the
+          lists dialog lives inside, and a <p> can't hold it. */}
+      <div className="mt-4 grid w-fit grid-cols-2 gap-x-6 gap-y-1 text-sm text-muted">
         {viewer.isOwner || settings.showFollows ? (
           <FollowLists
             profileId={profile.id}
@@ -102,7 +112,11 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
             name={profileName(profile)}
             isOwner={viewer.isOwner}
             viewerId={viewer.id}
-            counts={{ followers: stats.followers, following: stats.following }}
+            counts={{
+              followers: stats.followers,
+              following: stats.following,
+              friends: viewer.isOwner ? friendCount : undefined,
+            }}
             initial={openList ?? null}
           />
         ) : (

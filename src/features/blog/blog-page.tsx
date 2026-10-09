@@ -163,7 +163,10 @@ export async function BlogPage({
           </p>
         )}
         {tabs.length > 1 && (
-          <nav className="flex gap-6 border-b border-line px-6 text-[15px]" aria-label={t('tabs')}>
+          <nav
+            className="flex justify-center gap-8 border-b border-line px-6 text-[15px]"
+            aria-label={t('tabs')}
+          >
             {tabs.map((tab) => (
               <Link
                 key={tab.id}

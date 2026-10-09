@@ -160,11 +160,11 @@ posts or promoted placements, on readers' pages or authors'.
   pasted or dropped into it join the photos). Read as a carousel right in the feed: the title,
   the photos side by side (swipe, scroll, arrows on hover, arrow keys; a "2/5" counter and
   dots), the description with "more" to open it in place. A tap on a photo does nothing (they're
-  already whole; no full-screen viewer); the title opens the post. All photos share one frame in
-  the first photo's own shape (only extremes held back: 1:2 to 2:1), so the first photo never
-  has anything beside it. It's as wide as the column unless the photo is taller than 4:5, then
-  narrower and centered; and never taller than 60% of the screen. Later photos of another shape
-  show whole inside it, the space beside them in the colors of their own edges. Up to 20 photos,
+  already whole; no full-screen viewer); the title opens the post. All photos share one frame,
+  always as wide as the column: the first photo's shape, kept between 4:5 and 2:1, and never
+  taller than 60% of the screen. Every photo shows whole inside it; one of another shape (or
+  taller than the frame can be, the first included) has the space beside it filled with the
+  colors of its own edges. Up to 20 photos,
   each with alt text.
 - **Built** The photo composer shows that same frame, so its height holds while moving between
   photos and it's plain that the first photo sets the shape. Along the photo's bottom edge: a

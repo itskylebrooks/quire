@@ -48,38 +48,34 @@ function edgeFill(img: HTMLImageElement, frame: number): string | null {
   }
 }
 
+/** The frame's own shape as it's drawn (its height may be capped by the screen). */
+const frameRatio = (img: HTMLImageElement) => {
+  const box = img.parentElement?.getBoundingClientRect();
+  return box && box.height > 0 ? box.width / box.height : 1;
+};
+
 /**
  * One photo, shown whole. The frame rounds the corners; a photo of another shape than the frame
- * leaves space beside it, filled with the colors of its own edges (no blur), so it doesn't sit
- * in empty bars. Also the composer's preview, so writers see the frame readers will.
+ * as drawn (a later photo, or a tall one under the screen's height cap) leaves space beside it,
+ * filled with the colors of its own edges (no blur), so it doesn't sit in empty bars. Also the
+ * composer's preview, so writers see the frame readers will.
  */
 export function PhotoSlide({
   photo,
-  ratio,
   sizes,
   eager,
 }: {
   photo: CarouselPhoto;
-  ratio: number;
   sizes?: string;
   eager: boolean;
 }) {
   const ref = useRef<HTMLImageElement>(null);
   const [fill, setFill] = useState<string | null>(null);
-  // A photo of the frame's shape fills it edge to edge, no backdrop at all. Another shape is
-  // sized from its own proportions to touch two sides exactly.
-  const own = photo.width && photo.height ? photo.width / photo.height : null;
-  const fits = !own || Math.abs(own - ratio) < 0.02;
-  const box = fits
-    ? 'h-full w-full object-cover'
-    : own < ratio
-      ? 'h-full w-auto max-w-full'
-      : 'h-auto w-full max-h-full';
   // A photo that loaded before the page came alive missed its load event.
   useEffect(() => {
     const img = ref.current;
-    if (img?.complete && !fits) setFill(edgeFill(img, ratio));
-  }, [ratio, fits]);
+    if (img?.complete) setFill(edgeFill(img, frameRatio(img)));
+  }, []);
   return (
     <>
       <span
@@ -99,9 +95,10 @@ export function PhotoSlide({
         loading={eager ? 'eager' : 'lazy'}
         crossOrigin="anonymous"
         draggable={false}
-        onLoad={(event) => !fits && setFill(edgeFill(event.currentTarget, ratio))}
-        className={`relative ${box}`}
-        style={fits ? undefined : { aspectRatio: own! }}
+        onLoad={(event) => setFill(edgeFill(event.currentTarget, frameRatio(event.currentTarget)))}
+        className="relative h-full w-full object-contain"
+        // Also inline: a photo must never stretch, even with a stylesheet out of date.
+        style={{ objectFit: 'contain' }}
       />
     </>
   );
@@ -171,14 +168,17 @@ export function PhotoCarousel({
           const el = event.currentTarget;
           setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
         }}
-        className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // Pinned to the frame's edges rather than h-full: with the frame's height capped by the
+        // screen, WebKit resolves a percentage height against the uncapped aspect-ratio height,
+        // which pushed photos up. Absolute insets always follow the box as drawn.
+        className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {photos.map((photo, i) => (
           <div
             key={`${photo.src}-${i}`}
             className="relative flex h-full w-full shrink-0 snap-center snap-always items-center justify-center"
           >
-            <PhotoSlide photo={photo} ratio={ratio} sizes={sizes} eager={eager && i === 0} />
+            <PhotoSlide photo={photo} sizes={sizes} eager={eager && i === 0} />
           </div>
         ))}
       </div>

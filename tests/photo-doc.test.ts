@@ -110,18 +110,15 @@ describe('photo posts', () => {
     expect(photos[0]).toMatchObject({ width: null, variants: [640] });
   });
 
-  it('give a carousel the first photo’s own shape, only extremes held back', () => {
+  it('give a carousel the first photo’s shape, between portrait (4:5) and wide (2:1)', () => {
     expect(carouselRatio({ width: 1500, height: 1000 })).toBe(1.5);
-    expect(carouselRatio({ width: 1024, height: 1536 })).toBeCloseTo(2 / 3);
-    expect(carouselRatio({ width: 1000, height: 3000 })).toBe(1 / 2);
+    expect(carouselRatio({ width: 1024, height: 1536 })).toBe(4 / 5);
     expect(carouselRatio({ width: 4000, height: 1000 })).toBe(2);
     expect(carouselRatio({ width: null, height: null })).toBeCloseTo(4 / 3);
   });
 
-  it('size a tall photo’s frame narrower: no taller than 4:5 at full width, or 60% of the screen', () => {
-    expect(frameStyle(1.5).width).toBe('min(100%, 90vh)');
-    // 2:3 is 5/6 of the width of a 4:5 frame of the same height.
-    expect(frameStyle(2 / 3).width).toBe('min(83.333%, 40vh)');
+  it('keep the frame the column’s full width, its height capped at 60% of the screen', () => {
+    expect(frameStyle(4 / 5)).toEqual({ aspectRatio: 4 / 5, width: '100%', maxHeight: '60vh' });
   });
 });
 

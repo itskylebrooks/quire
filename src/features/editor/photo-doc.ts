@@ -142,31 +142,21 @@ export function docFromPhotoPost(post: { description: string; photos: Photo[] })
 }
 
 /**
- * The shape all of a post's photos share in a carousel: the first photo's own, so it fills the
- * frame with nothing beside it (only extremes are held back: no taller than 1:2, no wider than
- * 2:1). The frame doesn't change while swiping; later photos of another shape show whole inside.
+ * The shape all of a post's photos share in a carousel: the first photo's, kept between portrait
+ * (4:5) and wide (2:1), so the frame doesn't change while swiping. Photos of another shape (or
+ * taller than the frame can be) show whole inside it, the space beside them in their own colors.
  */
 export function carouselRatio(first: { width: number | null; height: number | null } | undefined) {
   const ratio = first?.width && first.height ? first.width / first.height : 4 / 3;
-  return Math.min(2, Math.max(1 / 2, ratio));
+  return Math.min(2, Math.max(4 / 5, ratio));
 }
 
-/** The tallest a frame gets at the column's full width: 4:5. A taller photo gets a narrower one. */
-const TALLEST = 4 / 5;
-
-/** The tallest a frame gets on any screen: 60% of its height, so a photo fits without scrolling. */
-const MOST_OF_SCREEN = 60;
-
 /**
- * The frame's size for a shape: the column's width, unless the photo is taller than 4:5, then
- * narrower (centered) so it's no taller than a 4:5 frame would be; and never taller than 60% of
- * the screen (on a laptop, a portrait photo is narrower still, so all of it shows at once).
+ * The frame's size for a shape: always the column's full width, and never taller than 60% of the
+ * screen, so a photo fits without scrolling. When the screen caps it, the frame gets wider than
+ * its shape and every photo, the first too, shows whole with colored sides.
  */
 export function frameStyle(ratio: number) {
-  const share = Math.min(1, ratio / TALLEST) * 100;
-  return {
-    aspectRatio: ratio,
-    width: `min(${+share.toFixed(3)}%, ${+(ratio * MOST_OF_SCREEN).toFixed(3)}vh)`,
-    marginInline: 'auto',
-  };
+  // The width is set outright: left to aspect-ratio, the height cap would narrow the frame.
+  return { aspectRatio: ratio, width: '100%', maxHeight: '60vh' };
 }

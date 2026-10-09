@@ -175,7 +175,7 @@ export function PhotoComposer({
           >
             <div
               key={current.key}
-              className="motion-appear relative flex h-full w-full items-center justify-center"
+              className="motion-appear absolute inset-0 flex items-center justify-center"
             >
               <PhotoSlide
                 photo={{
@@ -185,7 +185,6 @@ export function PhotoComposer({
                   width: current.width,
                   height: current.height,
                 }}
-                ratio={carouselRatio(photos[0])}
                 eager
               />
             </div>

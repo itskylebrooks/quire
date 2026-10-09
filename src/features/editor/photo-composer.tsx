@@ -220,7 +220,8 @@ export function PhotoComposer({
               ? 'border-accent bg-accent/5 text-accent'
               : 'border-line bg-line/20 text-muted hover:border-ink/40 hover:text-ink'
           }`}
-          style={frameStyle(4 / 3)}
+          // Nothing to fit yet: the whole column, as tall as a frame can be.
+          style={{ aspectRatio: 4 / 3, width: '100%', maxHeight: '60vh' }}
         >
           <ImagePlus size={32} strokeWidth={1.5} aria-hidden />
           <span className="text-[15px] font-medium">{t('addPhotos')}</span>

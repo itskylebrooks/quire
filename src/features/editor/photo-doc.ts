@@ -152,11 +152,16 @@ export function carouselRatio(first: { width: number | null; height: number | nu
 }
 
 /**
- * The frame's size for a shape: always the column's full width, and never taller than 60% of the
- * screen, so a photo fits without scrolling. When the screen caps it, the frame gets wider than
- * its shape and every photo, the first too, shows whole with colored sides.
+ * The frame's size for a shape: the column's full width, but never taller than 60% of the screen,
+ * so a photo fits without scrolling. When the screen caps the height, the frame keeps its shape
+ * and gets narrower (centered), so the first photo always fills it; only photos of another shape
+ * show colored sides.
  */
 export function frameStyle(ratio: number) {
-  // The width is set outright: left to aspect-ratio, the height cap would narrow the frame.
-  return { aspectRatio: ratio, width: '100%', maxHeight: '60vh' };
+  return {
+    aspectRatio: ratio,
+    width: '100%',
+    maxWidth: `calc(60vh * ${ratio})`,
+    marginInline: 'auto',
+  };
 }

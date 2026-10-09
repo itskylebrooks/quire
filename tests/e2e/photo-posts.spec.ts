@@ -145,16 +145,18 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   // Both photos (the second has no alt text, so it isn't announced as an image).
   await expect(big.locator('img')).toHaveCount(2);
   await expect(page.getByText('Boats in, gulls after.')).toBeVisible();
-  const [photoWidth, textWidth] = await Promise.all([
-    big.evaluate((el) => el.getBoundingClientRect().width),
+  const [photo, text] = await Promise.all([
+    big.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect),
     // The description's paragraph (its bold words alone are only as wide as they are).
     page
       .getByRole('paragraph')
       .filter({ hasText: 'Cold and bright.' })
-      .evaluate((el) => el.getBoundingClientRect().width),
+      .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect),
   ]);
-  // The photos keep to the post's column, like the text.
-  expect(Math.abs(photoWidth - textWidth)).toBeLessThan(2);
+  // The photos keep to the post's column, like the text: as wide, or narrower and centered when
+  // the screen is too short for the first photo's shape at full width.
+  expect(photo.width).toBeLessThan(text.width + 1);
+  expect(Math.abs(photo.left - text.left - (text.right - photo.right))).toBeLessThan(2);
   await context.close();
 });
 

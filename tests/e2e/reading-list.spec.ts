@@ -143,7 +143,7 @@ test('home is your feed: people to follow appear only while Following is empty',
   await context.close();
 });
 
-test('beside the feed: Read later and your latest drafts, each in a frame', async ({
+test('beside the feed: Read later in frames, and your latest drafts', async ({
   browser,
   people,
 }) => {
@@ -166,7 +166,14 @@ test('beside the feed: Read later and your latest drafts, each in a frame', asyn
   await expect(saved).toContainText('Today');
   // Only what the reader chose: no topics here.
   await expect(page.getByRole('heading', { level: 2, name: 'Your topics' })).toHaveCount(0);
-  // Back to the draft, in the editor.
+  // All of them on the writer's blog (no Drafts in the menu any more), or back to one.
+  await expect(block('Continue writing').getByRole('link', { name: 'All drafts' })).toHaveAttribute(
+    'href',
+    `/@${reader.handle}/my/drafts`,
+  );
+  await expect(
+    page.getByRole('navigation', { name: 'Your Quire' }).getByRole('link', { name: 'Drafts' }),
+  ).toHaveCount(0);
   await block('Continue writing')
     .getByRole('link', { name: /Half a thought/ })
     .click();

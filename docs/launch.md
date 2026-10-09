@@ -33,14 +33,49 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 
 ## 3. Scheduled jobs
 
-Two endpoints need a cron, each called with `Authorization: Bearer $CRON_SECRET`:
+Two endpoints need calling on a schedule, each with `Authorization: Bearer $CRON_SECRET`:
 
-- [ ] `GET /api/push/dispatch` every minute (browser notifications for scheduled posts).
-- [ ] `GET /api/email/dispatch` every five minutes (new-post emails, digests, replies emails,
-      retries, cleanup of unconfirmed subscribers).
+- `GET /api/push/dispatch` every minute (browser notifications for scheduled posts, retries).
+- `GET /api/email/dispatch` every five minutes (new-post emails, digests, replies emails,
+  retries, cleanup of unconfirmed subscribers).
 
-On Vercel: `vercel.json` crons (per-minute needs a paid plan). On Supabase: `pg_cron` +
-`pg_net`, see docs/push.md for the SQL.
+Vercel's crons run at most once a day on the free (Hobby) plan, so use Supabase's, which are
+free. Checked against the local database; the secret sits in Supabase Vault, not in the job.
+
+- [ ] In Supabase → Database → Extensions, enable `pg_cron` and `pg_net`.
+- [ ] In the SQL editor, store the secret (the same value as `CRON_SECRET` on the host):
+      `sql
+  select vault.create_secret('<CRON_SECRET>', 'cron_secret',
+    'Bearer token for Quire''s cron endpoints');
+  `
+- [ ] Schedule both jobs:
+      `sql
+      select cron.schedule('quire-push', '* * * * *', $$
+      select net.http_get(
+      'https://quire.blog/api/push/dispatch',
+      headers => jsonb_build_object('Authorization', 'Bearer ' ||
+      (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+      timeout_milliseconds => 30000
+      );
+  $$ );
+  select cron.schedule('quire-email', '*/5 * * * *', $$
+    select net.http_get(
+      'https://quire.blog/api/email/dispatch',
+      headers => jsonb_build_object('Authorization', 'Bearer ' ||
+        (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+      timeout_milliseconds => 60000
+    );
+  $$);
+  `
+  $$
+- [ ] A few minutes later, check they answer 200:
+      `select status_code, created from net._http_response order by created desc limit 5;`
+      (and `cron.job_run_details` for the jobs themselves). Sentry's Crons page shows both once
+      it's set up (§5).
+
+To change the secret later: `select vault.update_secret((select id from vault.secrets where
+name = 'cron_secret'), '<new value>');`. On a paid Vercel plan, crons in `vercel.json` work
+too (Vercel sends the header itself); use one or the other, not both.
 
 ## 4. Rate limits at the edge
 

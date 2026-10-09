@@ -29,16 +29,9 @@ post going live later) and retries need a cron:
    `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (a `mailto:` address) and
    `CRON_SECRET` (any long random string). Keep the same key pair for good: changing it
    invalidates every device's subscription.
-2. Call `GET /api/push/dispatch` every minute with `Authorization: Bearer $CRON_SECRET`:
-   - **Vercel** (per-minute crons need a paid plan): add a cron for `/api/push/dispatch`; Vercel
-     sends the `CRON_SECRET` header itself.
-   - **Supabase** (free): enable `pg_cron` and `pg_net`, then
-     ```sql
-     select cron.schedule('quire-push', '* * * * *', $$
-       select net.http_get('https://quire.blog/api/push/dispatch',
-         headers => jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>'));
-     $$);
-     ```
+2. Call `GET /api/push/dispatch` every minute with `Authorization: Bearer $CRON_SECRET`.
+   docs/launch.md §3 has the setup (Supabase's `pg_cron`, free, with the secret in Vault; or
+   Vercel crons on a paid plan), together with the email job.
 3. Everything else (the manifest, icons, service worker) ships with the app. Regenerate the
    icons with `pnpm icons`.
 

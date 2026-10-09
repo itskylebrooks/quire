@@ -2,6 +2,7 @@
 
 import { Check, Clock, UserPlus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
 import {
@@ -38,6 +39,7 @@ export function FriendButton({
   const [state, setState] = useState<FriendState>(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
 
   const go = (next: FriendState, run: () => Promise<{ ok: boolean; error?: string }>) => {
     const before = state;
@@ -50,7 +52,11 @@ export function FriendButton({
         setState(before);
         onChange?.(before);
         setError(result.error ?? null);
+        return;
       }
+      // Asking follows them, and becoming friends opens their Friends posts: what's around the
+      // button (Follow, the counts, the posts) catches up once the action is done.
+      router.refresh();
     });
   };
   const send = () =>

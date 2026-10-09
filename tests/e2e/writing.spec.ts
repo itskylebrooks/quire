@@ -199,11 +199,14 @@ test('times are the reader’s own: a scheduled post shows when it goes out wher
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'Asia/Tokyo' });
   await people.signIn(context, writer);
   const page = await context.newPage();
+  // The first page tells the server the browser's zone (it keeps the host's guess, UTC here);
+  // every page after is drawn in it.
+  await page.goto('/about');
+  await expect
+    .poll(async () => (await context.cookies()).find((c) => c.name === 'quire-tz')?.value)
+    .toBe('Asia%2FTokyo');
   await page.goto(`/@${writer.handle}/my/drafts`);
   const scheduled = page.getByRole('region', { name: 'Scheduled' });
-  // The first page may still be in the host's guess; the browser tells the server its zone and
-  // the page is drawn again in it.
   await expect(scheduled.getByText(/goes live .*12:00\s?PM/)).toBeVisible();
-  expect((await context.cookies()).find((c) => c.name === 'quire-tz')?.value).toBe('Asia%2FTokyo');
   await context.close();
 });

@@ -186,3 +186,21 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   await outsider.close();
   await friendContext.close();
 });
+
+test('asking to be friends follows too, and the blog says so at once', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('fr-asked');
+  const asker = await people.create('fr-asker');
+  const context = await browser.newContext({ locale: 'en-US' });
+  await people.signIn(context, asker);
+  const page = await context.newPage();
+  await page.goto(`/@${writer.handle}`);
+  await page.getByRole('button', { name: 'Add to friends' }).click();
+  await expect(page.getByRole('button', { name: /Request sent/ })).toBeVisible();
+  // No reload needed: Follow and the count catch up.
+  await expect(page.getByRole('button', { name: 'Following', exact: true })).toBeVisible();
+  await expect(page.getByText(/^1\s*Follower$/)).toBeVisible();
+  await context.close();
+});

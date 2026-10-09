@@ -66,6 +66,8 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
             // friends comes first, unfollowing after.
             viewer.friend !== 'friends' && (
               <FollowButton
+                // A friend request follows too; the button starts over when the page catches up.
+                key={String(viewer.following)}
                 profileId={profile.id}
                 initiallyFollowing={viewer.following}
                 signedIn={viewer.signedIn}

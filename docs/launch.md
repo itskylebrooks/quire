@@ -45,9 +45,9 @@ free. Checked against the local database; the secret sits in Supabase Vault, not
 - [ ] In Supabase → Database → Extensions, enable `pg_cron` and `pg_net`.
 - [ ] In the SQL editor, store the secret (the same value as `CRON_SECRET` on the host):
       `sql
-  select vault.create_secret('<CRON_SECRET>', 'cron_secret',
-    'Bearer token for Quire''s cron endpoints');
-  `
+select vault.create_secret('<CRON_SECRET>', 'cron_secret',
+  'Bearer token for Quire''s cron endpoints');
+`
 - [ ] Schedule both jobs:
       `sql
       select cron.schedule('quire-push', '* * * * *', $$
@@ -140,8 +140,26 @@ Session replay is off.
       point-in-time).
 - [ ] Do one restore drill: restore yesterday's backup into a scratch project, run
       `pnpm test:db` against it, note how long it took. Repeat twice a year.
-- [ ] Storage (`images` bucket) isn't in the database backup. Enable the bucket's versioning or
-      schedule a copy to a second bucket/provider.
+- [ ] Photos aren't in the database backup. `.github/workflows/photo-backup.yml` copies both
+      buckets (`images`, and `post-images` for Friends posts) every night to a separate store.
+      Photos deleted since the last run are kept 30 days under `deleted/<date>/`, then removed,
+      so an accident can be undone and a deleted account's photos still really go. Set it up
+      before the first real upload:
+  - [ ] Create a bucket elsewhere. Cloudflare R2 (no download fees) or Backblaze B2; a private
+        bucket, e.g. `quire-photos-backup`, and an API token that can read and write only it.
+  - [ ] In Supabase → Storage → S3 Connection: enable it, note the endpoint and region, and
+        create an access key.
+  - [ ] In GitHub → Settings → Secrets and variables → Actions, add the **secrets**
+        `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`,
+        `PHOTO_BACKUP_ACCESS_KEY_ID`, `PHOTO_BACKUP_SECRET_ACCESS_KEY`, and the **variables**
+        `SUPABASE_S3_ENDPOINT` (`https://<ref>.supabase.co/storage/v1/s3`),
+        `SUPABASE_S3_REGION`, `PHOTO_BACKUP_ENDPOINT` (for R2:
+        `https://<account>.r2.cloudflarestorage.com`), `PHOTO_BACKUP_PROVIDER` (`Cloudflare`
+        for R2, `Other` otherwise) and, last, `PHOTO_BACKUP_BUCKET`, which switches it on.
+  - [ ] Actions → Photo backup → Run workflow, once by hand; check the Report step lists both
+        buckets. Then it runs nightly.
+  - [ ] Include photos in the restore drill: copy a few back with
+        `rclone copy backup:<bucket>/current/images/<user id> …` and open them.
 
 ## 7. Scale, when it comes
 
@@ -171,7 +189,7 @@ marked in yellow on the page, and a banner says they aren't in force.
       appeals) and `abuse@` (reports from outside the app).
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
       moderators' notices a year, unconfirmed subscribers a week, backups 7 days on Supabase
-      Pro), cookies (session, `quire-locale`, `theme`, `quire-handle`), and the processors.
+      Pro, deleted photos 30 days in the photo backup), cookies (session, `quire-locale`, `theme`, `quire-handle`), and the processors.
 
 ## 9. First week
 

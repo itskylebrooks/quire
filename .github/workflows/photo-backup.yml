@@ -1,0 +1,81 @@
+name: Photo backup
+
+# The database backup doesn't include photos, so every night both photo buckets (`images`, and
+# `post-images` for Friends posts) are copied from Supabase Storage to a separate store over S3.
+# Photos deleted or replaced since the last run move to `deleted/<date>/`, where they're kept 30
+# days so an accident can be undone, then removed for good (a deleted account's photos must
+# really go; the Privacy page says how long). Setup: docs/launch.md §6.
+#
+# Off until the repository variable PHOTO_BACKUP_BUCKET is set.
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # Every night, at a quiet minute.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: photo-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Copy photos
+    if: vars.PHOTO_BACKUP_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      # Where photos come from: Supabase → Storage → S3 Connection.
+      RCLONE_CONFIG_SOURCE_TYPE: s3
+      RCLONE_CONFIG_SOURCE_PROVIDER: Other
+      RCLONE_CONFIG_SOURCE_ENDPOINT: ${{ vars.SUPABASE_S3_ENDPOINT }}
+      RCLONE_CONFIG_SOURCE_REGION: ${{ vars.SUPABASE_S3_REGION }}
+      RCLONE_CONFIG_SOURCE_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_SOURCE_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_SOURCE_FORCE_PATH_STYLE: 'true'
+      # Where they go: any S3-compatible store (Cloudflare R2, Backblaze B2…).
+      RCLONE_CONFIG_BACKUP_TYPE: s3
+      RCLONE_CONFIG_BACKUP_PROVIDER: ${{ vars.PHOTO_BACKUP_PROVIDER || 'Other' }}
+      RCLONE_CONFIG_BACKUP_ENDPOINT: ${{ vars.PHOTO_BACKUP_ENDPOINT }}
+      RCLONE_CONFIG_BACKUP_REGION: ${{ vars.PHOTO_BACKUP_REGION || 'auto' }}
+      RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: ${{ secrets.PHOTO_BACKUP_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.PHOTO_BACKUP_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_BACKUP_NO_CHECK_BUCKET: 'true'
+      BUCKET: ${{ vars.PHOTO_BACKUP_BUCKET }}
+    steps:
+      - name: Install rclone
+        run: sudo apt-get update -q && sudo apt-get install -y -q rclone && rclone version
+
+      - name: Copy both buckets
+        run: |
+          set -euo pipefail
+          today=$(date -u +%F)
+          for source in images post-images; do
+            # Photos never change once uploaded (each has its own name), so size is enough to
+            # tell what's new; deleted or replaced ones move aside instead of vanishing.
+            rclone sync "source:$source" "backup:$BUCKET/current/$source" \
+              --size-only --fast-list --transfers 16 --checkers 32 \
+              --backup-dir "backup:$BUCKET/deleted/$today/$source" \
+              --stats-one-line --stats 60s
+          done
+
+      - name: Forget what was deleted over 30 days ago
+        # By the folder's date (the day it was deleted), not the files' own times: those are when
+        # the photo was uploaded, which can be years before it was deleted.
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d '30 days ago' +%F)
+          for day in $(rclone lsf "backup:$BUCKET/deleted" --dirs-only 2>/dev/null | tr -d /); do
+            if [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$day" < "$cutoff" ]]; then
+              echo "Removing photos deleted on $day"
+              rclone purge "backup:$BUCKET/deleted/$day"
+            fi
+          done
+
+      - name: Report
+        run: |
+          for source in images post-images; do
+            echo "$source: $(rclone size "backup:$BUCKET/current/$source" --json)"
+          done

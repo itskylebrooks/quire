@@ -134,8 +134,9 @@ export default function PrivacyPage() {
           <li>Download all your data as JSON, in Settings → Account.</li>
           <li>
             Delete your account there too; it&apos;s gone at once, except comments others replied
-            to, which stay blank under &ldquo;Deleted account&rdquo;, and backups, which roll over
-            within 7 days.
+            to, which stay blank under &ldquo;Deleted account&rdquo;, and backups: the
+            database&apos;s roll over within 7 days, the copy of photos keeps deleted ones for 30
+            days, then they&apos;re gone.
           </li>
           <li>Correct your profile and settings at any time.</li>
           <li>

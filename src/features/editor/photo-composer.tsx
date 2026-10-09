@@ -248,6 +248,7 @@ export function PhotoComposer({
                   height: current.height,
                 }}
                 eager
+                cover={current.pending}
               />
             </div>
             {current.pending && spinner(44)}

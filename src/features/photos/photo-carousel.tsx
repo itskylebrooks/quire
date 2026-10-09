@@ -64,18 +64,21 @@ export function PhotoSlide({
   photo,
   sizes,
   eager,
+  cover = false,
 }: {
   photo: CarouselPhoto;
   sizes?: string;
   eager: boolean;
+  /** Fill the frame edge to edge instead (the composer's blurred preview while uploading). */
+  cover?: boolean;
 }) {
   const ref = useRef<HTMLImageElement>(null);
   const [fill, setFill] = useState<string | null>(null);
   // A photo that loaded before the page came alive missed its load event.
   useEffect(() => {
     const img = ref.current;
-    if (img?.complete) setFill(edgeFill(img, frameRatio(img)));
-  }, []);
+    if (img?.complete && !cover) setFill(edgeFill(img, frameRatio(img)));
+  }, [cover]);
   return (
     <>
       <span
@@ -95,10 +98,12 @@ export function PhotoSlide({
         loading={eager ? 'eager' : 'lazy'}
         crossOrigin="anonymous"
         draggable={false}
-        onLoad={(event) => setFill(edgeFill(event.currentTarget, frameRatio(event.currentTarget)))}
+        onLoad={(event) =>
+          !cover && setFill(edgeFill(event.currentTarget, frameRatio(event.currentTarget)))
+        }
         className="relative h-full w-full object-contain"
         // Also inline: a photo must never stretch, even with a stylesheet out of date.
-        style={{ objectFit: 'contain' }}
+        style={{ objectFit: cover ? 'cover' : 'contain' }}
       />
     </>
   );

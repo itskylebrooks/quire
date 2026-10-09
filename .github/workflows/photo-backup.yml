@@ -70,7 +70,8 @@ jobs:
           for day in $(rclone lsf "backup:$BUCKET/deleted" --dirs-only 2>/dev/null | tr -d /); do
             if [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$day" < "$cutoff" ]]; then
               echo "Removing photos deleted on $day"
-              rclone purge "backup:$BUCKET/deleted/$day"
+              # Not `purge`: on a bucket that reports versioning it deletes nothing.
+              rclone delete "backup:$BUCKET/deleted/$day" --fast-list
             fi
           done
 

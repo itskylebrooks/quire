@@ -46,7 +46,7 @@ free. Checked against the local database; the secret sits in Supabase Vault, not
 - [ ] In the SQL editor, store the secret (the same value as `CRON_SECRET` on the host):
       `sql
 select vault.create_secret('<CRON_SECRET>', 'cron_secret',
-  'Bearer token for Quire''s cron endpoints');
+'Bearer token for Quire''s cron endpoints');
 `
 - [ ] Schedule both jobs:
       `sql
@@ -147,6 +147,8 @@ Session replay is off.
       before the first real upload:
   - [ ] Create a bucket elsewhere. Cloudflare R2 (no download fees) or Backblaze B2; a private
         bucket, e.g. `quire-photos-backup`, and an API token that can read and write only it.
+        It must not keep old versions, or purged photos linger as hidden ones: R2 doesn't; on
+        B2 set the bucket's lifecycle to "Keep only the last version".
   - [ ] In Supabase → Storage → S3 Connection: enable it, note the endpoint and region, and
         create an access key.
   - [ ] In GitHub → Settings → Secrets and variables → Actions, add the **secrets**
@@ -157,7 +159,9 @@ Session replay is off.
         `https://<account>.r2.cloudflarestorage.com`), `PHOTO_BACKUP_PROVIDER` (`Cloudflare`
         for R2, `Other` otherwise) and, last, `PHOTO_BACKUP_BUCKET`, which switches it on.
   - [ ] Actions → Photo backup → Run workflow, once by hand; check the Report step lists both
-        buckets. Then it runs nightly.
+        buckets. Then it runs nightly. (The steps were tried against local Supabase storage:
+        copy, a repeat run sending nothing, deleted photos moving aside, the purge keeping them
+        through day 30 and removing them on day 31, and a byte-for-byte check.)
   - [ ] Include photos in the restore drill: copy a few back with
         `rclone copy backup:<bucket>/current/images/<user id> …` and open them.
 

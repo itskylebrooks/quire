@@ -871,7 +871,6 @@
       "p11": "Presque une carte postale. Il ne manque qu’un mot au dos.",
       "p12": "Dites-leur quelque chose de gentil. Les photos vous entendent."
     },
-    "descriptionLeft": "{count, plural, one {encore environ # mot} other {encore environ # mots}}",
     "descriptionProgress": "Où en est la description",
     "bodyLabel": "Texte de l’article",
     "retrying": "Pas encore enregistré. Nouvel essai…",
@@ -1009,7 +1008,6 @@
     "addPhotos": "Ajouter des photos",
     "addMore": "Ajouter d’autres photos",
     "tooMany": "Un article peut contenir jusqu’à {max} photos.",
-    "uploading": "Envoi de {done} sur {total}…",
     "photos": "Photos",
     "order": "Ordre des photos",
     "photoNumber": "Photo {number} sur {count}",

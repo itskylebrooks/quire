@@ -871,7 +871,6 @@
       "p11": "Quasi una cartolina. Manca solo una riga sul retro.",
       "p12": "Di’ loro qualcosa di carino. Le foto ti sentono."
     },
-    "descriptionLeft": "{count, plural, one {ancora circa # parola} other {ancora circa # parole}}",
     "descriptionProgress": "Quanto dice già la descrizione",
     "bodyLabel": "Testo del post",
     "retrying": "Non ancora salvato. Nuovo tentativo…",
@@ -1009,7 +1008,6 @@
     "addPhotos": "Aggiungi foto",
     "addMore": "Aggiungi altre foto",
     "tooMany": "Un post può contenere fino a {max} foto.",
-    "uploading": "Caricamento {done} di {total}…",
     "photos": "Foto",
     "order": "Ordine delle foto",
     "photoNumber": "Foto {number} di {count}",

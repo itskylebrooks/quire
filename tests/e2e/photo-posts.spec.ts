@@ -67,10 +67,8 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   // a question to get it going.
   const nudge = page.getByRole('progressbar', { name: 'How much the description says' });
   await expect(nudge).toHaveAttribute('aria-valuenow', '0');
-  await expect(page.getByText('about 6 more words')).toBeVisible();
   await page.keyboard.type('Cold and bright.');
   await expect(nudge).toHaveAttribute('aria-valuenow', '14');
-  await expect(page.getByText('about 4 more words')).toBeVisible();
   await page.keyboard.press('Shift+Enter');
   await page.keyboard.type('Boats in, gulls after.');
   // A description is text: the / menu offers lists, nothing else (photos go up top).

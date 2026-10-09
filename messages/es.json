@@ -871,7 +871,6 @@
       "p11": "Casi una postal. Solo falta una línea por detrás.",
       "p12": "Diles algo bonito. Las fotos te oyen."
     },
-    "descriptionLeft": "{count, plural, one {más o menos # palabra más} other {más o menos # palabras más}}",
     "descriptionProgress": "Cuánto dice ya la descripción",
     "bodyLabel": "Texto de la publicación",
     "retrying": "Aún no se ha guardado. Reintentando…",
@@ -1009,7 +1008,6 @@
     "addPhotos": "Añadir fotos",
     "addMore": "Añadir más fotos",
     "tooMany": "Una publicación admite hasta {max} fotos.",
-    "uploading": "Subiendo {done} de {total}…",
     "photos": "Fotos",
     "order": "Orden de las fotos",
     "photoNumber": "Foto {number} de {count}",

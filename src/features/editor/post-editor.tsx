@@ -862,16 +862,13 @@ const PROMPTS = 12;
 
 /**
  * Under a photo post's description until it says enough to go out: a ring that fills as it's
- * written, a playful nudge (a different one each time, picked once rather than on every key), and
- * roughly how much is left, in words. Only on the device, so the server never renders a different
- * nudge to disagree with.
+ * written, and a playful nudge (a different one each time, picked once rather than on every key).
+ * Only on the device, so the server never renders a different nudge to disagree with.
  */
 function DescriptionNudge({ chars }: { chars: number }) {
   const t = useTranslations('Editor');
   const [prompt] = useState(() => 1 + Math.floor(Math.random() * PROMPTS));
   const share = Math.min(1, chars / MIN_DESCRIPTION_CHARS);
-  // About five letters to a word, in all six languages near enough.
-  const wordsLeft = Math.max(1, Math.ceil((MIN_DESCRIPTION_CHARS - chars) / 5));
   const radius = 7;
   const around = 2 * Math.PI * radius;
   return (
@@ -900,11 +897,8 @@ function DescriptionNudge({ chars }: { chars: number }) {
           className="stroke-accent transition-[stroke-dashoffset] duration-200"
         />
       </svg>
-      <span>
-        <span className="text-ink/80">
-          {t(`descriptionPrompts.p${prompt}` as 'descriptionPrompts.p1')}
-        </span>{' '}
-        · {t('descriptionLeft', { count: wordsLeft })}
+      <span className="text-ink/80">
+        {t(`descriptionPrompts.p${prompt}` as 'descriptionPrompts.p1')}
       </span>
     </p>
   );

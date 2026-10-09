@@ -148,7 +148,8 @@ posts or promoted placements, on readers' pages or authors'.
   browser can read them (Safari); elsewhere a message says to save them as JPEG.
 - **Built** Two kinds of post, chosen at the start and never changed: the pen starts an essay,
   the camera a photo post. The camera opens the photo picker first and lands in the new photo
-  post with the photos uploading (canceling changes nothing; `/write/photos` opens one
+  post with the photos already showing, each with a spinner until it's uploaded, so the title and
+  description can be written meanwhile (canceling changes nothing; `/write/photos` opens one
   directly). Both start like a note: a title (required, but a label more than a headline), then
   the text. While they're empty, playful placeholders suggest a way in, a different one each
   visit: ten example titles ("Name it, like “The cat has opinions”"), ten opening lines for an
@@ -175,9 +176,9 @@ posts or promoted placements, on readers' pages or authors'.
   dragging.
 - **Built** A photo post needs a title, a photo and about a sentence on them to go out: 30
   characters, spaces not counted (the database checks it too, when a post goes out or its text
-  changes). Until then, under the description: a ring filling as it's written, a playful nudge
-  (one of twelve, picked at random each time: "Even a cat would have more to say about this.")
-  and roughly what's left ("about 4 more words").
+  changes). Until then, under the description: a ring filling as it's written and a playful
+  nudge (one of twelve, picked at random each time: "Even a cat would have more to say about
+  this.").
 - **Built** Short text posts (no headings, images or embeds; about a minute to read) show whole
   in feeds; longer ones show their opening.
 - **Built** Typography cleanup: quotes, dashes, ellipses and non-breaking spaces, for Russian

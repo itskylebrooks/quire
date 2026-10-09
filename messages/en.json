@@ -871,7 +871,6 @@
       "p11": "Almost a postcard. It just needs a line on the back.",
       "p12": "Say something nice. The photos can hear you."
     },
-    "descriptionLeft": "{count, plural, one {about # more word} other {about # more words}}",
     "descriptionProgress": "How much the description says",
     "bodyLabel": "Post body",
     "retrying": "Not saved yet. Retrying…",
@@ -1009,7 +1008,6 @@
     "addPhotos": "Add photos",
     "addMore": "Add more photos",
     "tooMany": "A post holds up to {max} photos.",
-    "uploading": "Uploading {done} of {total}…",
     "photos": "Photos",
     "order": "Order of the photos",
     "photoNumber": "Photo {number} of {count}",

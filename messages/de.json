@@ -871,7 +871,6 @@
       "p11": "Fast eine Postkarte. Fehlt nur noch eine Zeile auf der Rückseite.",
       "p12": "Sag etwas Nettes. Die Fotos hören zu."
     },
-    "descriptionLeft": "{count, plural, one {noch etwa # Wort} other {noch etwa # Wörter}}",
     "descriptionProgress": "Wie viel die Beschreibung schon sagt",
     "bodyLabel": "Beitragstext",
     "retrying": "Noch nicht gespeichert. Neuer Versuch …",
@@ -1009,7 +1008,6 @@
     "addPhotos": "Fotos hinzufügen",
     "addMore": "Weitere Fotos hinzufügen",
     "tooMany": "Ein Beitrag fasst bis zu {max} Fotos.",
-    "uploading": "Wird hochgeladen: {done} von {total} …",
     "photos": "Fotos",
     "order": "Reihenfolge der Fotos",
     "photoNumber": "Foto {number} von {count}",

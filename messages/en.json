@@ -623,12 +623,7 @@
     "noMatches": "No one matches “{q}”.",
     "friend": "Friend",
     "friendTitle": "On your friends list (only you see this)",
-    "followsYou": "Follows you",
-    "friends": {
-      "tab": "Friends",
-      "empty": "No one yet. Add friends from their blog, or when someone you follow follows you back.",
-      "intro": "People here see your Friends posts. Nobody else can see this list, and nobody is told when you add them."
-    }
+    "followsYou": "Follows you"
   },
   "Reposts": {
     "metaTitle": "Recommended",

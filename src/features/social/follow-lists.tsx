@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 
-import { FriendButton } from '@features/friends/friend-button';
 import { loadFollowPage } from '@features/paging/actions';
 import { Avatar } from '@features/profiles/avatar';
 import { profileName } from '@features/profiles/types';
@@ -15,14 +14,14 @@ import { LoadMore } from '@shared/ui/load-more';
 import { Modal } from '@shared/ui/modal';
 
 import { FollowButton } from './follow-button';
-import type { FollowEntry, FollowTab } from './types';
+import type { FollowEntry, FollowList } from './types';
 
 const bold = (chunks: ReactNode) => <b className="font-semibold text-ink">{chunks}</b>;
 
 /**
  * A blog's followers and following, as a dialog over the blog rather than pages of their own:
- * the two counters open it, each list a tab with a search, and on your own blog a third tab,
- * Friends (your private list, managed here). The old addresses (/@handle/followers…) open it too.
+ * the two counters open it, each list a tab with a search. On your own lists your friends are
+ * marked (for you alone). The old addresses (/@handle/followers…) open it too.
  */
 export function FollowLists({
   profileId,
@@ -40,15 +39,15 @@ export function FollowLists({
   viewerId: string | null;
   counts: { followers: number; following: number };
   /** Opened by its address. */
-  initial?: FollowTab | null;
+  initial?: FollowList | null;
 }) {
   const t = useTranslations('FollowLists');
   const tBlog = useTranslations('Blog');
   const titleId = useId();
-  const [tab, setTab] = useState<FollowTab>(initial ?? 'followers');
+  const [tab, setTab] = useState<FollowList>(initial ?? 'followers');
   const [open, setOpen] = useState(initial !== null);
 
-  const show = (next: FollowTab) => {
+  const show = (next: FollowList) => {
     setTab(next);
     setOpen(true);
   };
@@ -77,10 +76,7 @@ export function FollowLists({
           </h2>
           <div className="flex shrink-0 items-center gap-2 border-b border-line pl-6 pr-3">
             <div role="tablist" aria-label={t('label')} className="flex flex-1 gap-6">
-              {(isOwner
-                ? (['followers', 'following', 'friends'] as const)
-                : (['followers', 'following'] as const)
-              ).map((id) => (
+              {(['followers', 'following'] as const).map((id) => (
                 <button
                   key={id}
                   type="button"
@@ -130,7 +126,7 @@ function FollowListPanel({
   onLeave,
 }: {
   profileId: string;
-  tab: FollowTab;
+  tab: FollowList;
   isOwner: boolean;
   viewerId: string | null;
   onLeave: () => void;
@@ -212,9 +208,6 @@ function FollowListPanel({
         </label>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={status === 'loading'}>
-        {tab === 'friends' && !q && (
-          <p className="px-6 pb-2 text-sm text-muted">{t('friends.intro')}</p>
-        )}
         {items === null ? null : items.length === 0 ? (
           <p className="px-6 py-10 text-center text-sm text-muted">
             {q.trim() ? t('noMatches', { q: q.trim() }) : t(`${tab}.empty`)}
@@ -238,7 +231,7 @@ function FollowListPanel({
                       Follows you (not on your own Followers, where everyone does), else none. */}
                   <p className="flex items-center gap-1.5 text-sm text-muted">
                     <span className="truncate">@{entry.profile.handle}</span>
-                    {isOwner && entry.friend && tab !== 'friends' ? (
+                    {isOwner && entry.friend ? (
                       <span
                         title={t('friendTitle')}
                         className="shrink-0 rounded bg-accent/15 px-1.5 text-[11px] font-medium text-accent"
@@ -255,22 +248,13 @@ function FollowListPanel({
                     )}
                   </p>
                 </div>
-                {tab === 'friends' ? (
-                  <FriendButton
+                {viewerId !== entry.profile.id && (
+                  <FollowButton
                     profileId={entry.profile.id}
-                    initiallyFriend
+                    initiallyFollowing={entry.viewerFollows}
+                    signedIn={!!viewerId}
                     size="sm"
-                    ariaLabel={profileName(entry.profile)}
                   />
-                ) : (
-                  viewerId !== entry.profile.id && (
-                    <FollowButton
-                      profileId={entry.profile.id}
-                      initiallyFollowing={entry.viewerFollows}
-                      signedIn={!!viewerId}
-                      size="sm"
-                    />
-                  )
                 )}
               </li>
             ))}

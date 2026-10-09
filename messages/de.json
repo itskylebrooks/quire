@@ -623,12 +623,7 @@
     "noMatches": "Niemand passt zu „{q}“.",
     "friend": "Freund:in",
     "friendTitle": "Auf deiner Freundesliste (nur du siehst das)",
-    "followsYou": "Folgt dir",
-    "friends": {
-      "tab": "Freunde",
-      "empty": "Noch niemand. Füge Freunde auf ihrem Blog hinzu oder wenn jemand, dem du folgst, dir zurückfolgt.",
-      "intro": "Diese Menschen sehen deine Beiträge für Freunde. Sonst sieht niemand diese Liste, und niemand erfährt, dass du ihn hinzugefügt hast."
-    }
+    "followsYou": "Folgt dir"
   },
   "Reposts": {
     "metaTitle": "Empfehlungen",

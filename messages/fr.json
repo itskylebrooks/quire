@@ -623,12 +623,7 @@
     "noMatches": "Personne ne correspond à « {q} ».",
     "friend": "Ami",
     "friendTitle": "Dans votre liste d’amis (vous seul le voyez)",
-    "followsYou": "Vous suit",
-    "friends": {
-      "tab": "Amis",
-      "empty": "Personne pour l’instant. Ajoutez des amis depuis leur blog, ou quand quelqu’un que vous suivez vous suit en retour.",
-      "intro": "Ces personnes voient vos articles réservés aux amis. Personne d’autre ne voit cette liste, et personne n’est prévenu quand vous l’ajoutez."
-    }
+    "followsYou": "Vous suit"
   },
   "Reposts": {
     "metaTitle": "Recommandations",

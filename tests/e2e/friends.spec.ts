@@ -130,23 +130,25 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   const redirect = await request.get(src, { maxRedirects: 0 });
   expect(redirect.status()).toBe(302);
 
-  // The friends list is a tab of the writer's own follow lists, on their blog (and only there:
-  // Settings doesn't have it). Nobody else gets that tab.
+  // The writer's friends are marked in their own lists, first and with a blue Friend label
+  // (the others who follow back say "Follows you"). Settings has no friends list, and nobody
+  // else ever sees the label.
   await page.goto('/settings/privacy');
   await expect(page.getByText(/friends list/i)).toHaveCount(0);
   await page.goto(`/@${writer.handle}`);
   await page.getByRole('button', { name: /Following$/ }).click();
   const lists = page.getByRole('dialog');
-  await lists.getByRole('tab', { name: 'Friends' }).click();
-  await expect(lists.getByRole('tab', { name: 'Friends' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(lists.getByRole('link', { name: `@${friend.handle}` })).toBeVisible();
+  await expect(lists.getByRole('tab')).toHaveText(['Followers', 'Following']);
+  const rows = lists.getByRole('listitem');
+  await expect(rows.first()).toContainText(`@${friend.handle}`);
+  await expect(rows.first().getByText('Friend', { exact: true })).toBeVisible();
+  await expect(rows.nth(1)).toContainText('Follows you');
   expect((await outsiderPage.goto(`/@${writer.handle}/friends`))?.status()).toBe(404);
   await outsiderPage.goto(`/@${writer.handle}/followers`);
   await expect(outsiderPage.getByRole('tab', { name: 'Followers' })).toBeVisible();
-  await expect(outsiderPage.getByRole('tab', { name: 'Friends' })).toHaveCount(0);
+  await expect(outsiderPage.getByRole('dialog').getByText('Friend', { exact: true })).toHaveCount(
+    0,
+  );
   await own.close();
   await outsider.close();
   await friendContext.close();

@@ -8,7 +8,7 @@ import { searchPostsPage } from '@features/search/queries';
 import { getTopicPage } from '@features/topics/feed';
 import { TOPIC_SLUG } from '@features/topics/types';
 import { MAX_QUERY_LENGTH } from '@features/search/query';
-import { getFollowPage, getFriendEntries } from '@features/social/queries';
+import { getFollowPage } from '@features/social/queries';
 import type { FollowEntry } from '@features/social/types';
 import { allow } from '@shared/lib/rate-limit';
 import { createSupabaseServerClient, signedInClient } from '@shared/lib/supabase/server';
@@ -57,8 +57,8 @@ export async function loadSearchPage(search: unknown, cursor: unknown): Promise<
 }
 
 /**
- * A page of the lists dialog: followers or following (ordered for the viewer by follow_list), or
- * the viewer's own friends. Optionally narrowed by name or handle.
+ * A page of the lists dialog: followers or following (ordered for the viewer by follow_list),
+ * optionally narrowed by name or handle.
  */
 export async function loadFollowPage(
   profileId: unknown,
@@ -69,7 +69,7 @@ export async function loadFollowPage(
   const args = z
     .object({
       profileId: Id,
-      tab: z.enum(['followers', 'following', 'friends']),
+      tab: z.enum(['followers', 'following']),
       query: z.string().trim().max(MAX_QUERY_LENGTH).nullable(),
       cursor: Cursor.nullable(),
     })
@@ -77,11 +77,6 @@ export async function loadFollowPage(
   if (!args.success) return EMPTY;
   const { supabase, userId } = await signedInClient();
   const q = args.data.query || null;
-  if (args.data.tab === 'friends') {
-    // Only ever your own list.
-    if (!userId || userId !== args.data.profileId) return EMPTY;
-    return { items: await getFriendEntries(supabase, userId, q), nextCursor: null };
-  }
   return getFollowPage(supabase, args.data.profileId, args.data.tab, userId, q, args.data.cursor);
 }
 

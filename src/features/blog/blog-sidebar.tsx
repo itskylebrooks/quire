@@ -10,7 +10,7 @@ import { ModerationMenu } from '@features/moderation/moderation-menu';
 import { FriendButton } from '@features/friends/friend-button';
 import { FollowButton } from '@features/social/follow-button';
 import { FollowLists } from '@features/social/follow-lists';
-import type { FollowTab } from '@features/social/types';
+import type { FollowList } from '@features/social/types';
 import { SubscribeBox } from '@features/email/subscribe-box';
 
 type Props = {
@@ -31,8 +31,8 @@ type Props = {
   };
   /** Confirmed email-only subscribers, for the owner. */
   subscriberCount?: number;
-  /** The followers / following / friends dialog, opened by its address. */
-  openList?: FollowTab;
+  /** The followers / following dialog, opened by its address. */
+  openList?: FollowList;
 };
 
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">{chunks}</b>;

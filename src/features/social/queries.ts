@@ -8,10 +8,7 @@ import type { ServerSupabase } from '@shared/lib/supabase/server';
 
 import type { FollowEntry, FollowList } from './types';
 
-export type { FollowEntry, FollowList, FollowTab } from './types';
-
-/** The most friends the dialog lists at once (a private list, so one person's own). */
-const FRIENDS_SHOWN = 500;
+export type { FollowEntry, FollowList } from './types';
 
 /** Profiles for these ids, in this order, with whether the viewer follows each. */
 async function entriesFor(
@@ -75,30 +72,4 @@ export async function getFollowPage(
     items,
     nextCursor: rows.length > PAGE_SIZE ? encodeOffset(offset + PAGE_SIZE) : null,
   };
-}
-
-/** The signed-in person's friends list, newest first, optionally narrowed by name or handle. */
-export async function getFriendEntries(
-  supabase: ServerSupabase,
-  ownerId: string,
-  query: string | null = null,
-): Promise<FollowEntry[]> {
-  const { data } = await supabase
-    .from('friends')
-    .select('friend_id, friend:profiles!friends_friend_id_fkey(handle, display_name)')
-    .eq('owner_id', ownerId)
-    .order('created_at', { ascending: false })
-    .limit(FRIENDS_SHOWN);
-  const needle = query?.toLowerCase();
-  const rows = (data ?? []).filter(
-    (row) =>
-      !needle ||
-      row.friend?.handle.toLowerCase().includes(needle) ||
-      row.friend?.display_name?.toLowerCase().includes(needle),
-  );
-  return entriesFor(
-    supabase,
-    ownerId,
-    rows.map((row) => ({ id: row.friend_id, friend: true, followsYou: false })),
-  );
 }

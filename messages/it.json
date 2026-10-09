@@ -623,12 +623,7 @@
     "noMatches": "Nessuno corrisponde a «{q}».",
     "friend": "Amico",
     "friendTitle": "Nella tua lista di amici (lo vedi solo tu)",
-    "followsYou": "Ti segue",
-    "friends": {
-      "tab": "Amici",
-      "empty": "Ancora nessuno. Aggiungi amici dal loro blog, o quando qualcuno che segui ricambia il follow.",
-      "intro": "Queste persone vedono i tuoi post per gli amici. Nessun altro vede questa lista, e nessuno viene avvisato quando lo aggiungi."
-    }
+    "followsYou": "Ti segue"
   },
   "Reposts": {
     "metaTitle": "Consigli",

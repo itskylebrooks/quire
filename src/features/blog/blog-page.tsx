@@ -20,7 +20,7 @@ import {
   isFollowing,
 } from '@features/posts/queries';
 import type { OwnerList } from '@features/posts/types';
-import type { FollowTab } from '@features/social/types';
+import type { FollowList } from '@features/social/types';
 import { TabIndicator } from '@shared/ui/view-transition';
 import { getBlogEmailState } from '@features/email/queries';
 import { friendIdsAmong } from '@features/friends/queries';
@@ -33,8 +33,8 @@ type Props = {
   search?: string;
   /** The Recommended tab: posts by others the writer recommended. */
   recommended?: boolean;
-  /** Open the followers / following / friends dialog (its own address). */
-  openList?: FollowTab;
+  /** Open the followers / following dialog (its own address). */
+  openList?: FollowList;
 };
 
 export async function BlogPage({
@@ -69,7 +69,7 @@ export async function BlogPage({
   }
 
   const isOwner = viewerId === blog.profile.id;
-  if ((ownerList || openList === 'friends') && !isOwner) notFound();
+  if (ownerList && !isOwner) notFound();
   const section = sectionSlug ? blog.sections.find((s) => s.slug === sectionSlug) : undefined;
   if (sectionSlug && !section) notFound();
 

@@ -48,9 +48,8 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Blog-wide switches: allow comments, allow reactions, show the author's name on
   posts, show sections in the menu.
 - **Built** Followers and following in a dialog over the blog (the counters open it;
-  `/@handle/followers` and `/@handle/following` too): a tab each, a search by name or handle, and
-  on your own blog a third tab, **Friends**, the only place your friends list is kept
-  (`/@handle/friends`; nobody else ever sees it). On your own lists your friends come first
+  `/@handle/followers` and `/@handle/following` too): a tab each, and a search by name or handle.
+  On your own lists your friends come first
   (marked, for you alone), then mutual follows, then everyone else, newest first; on someone
   else's, the people you follow come first. The tabs are the dialog's header. Under each name, one
   tag at most: a blue "Friend" (your own lists only), else "Follows you" (not on your own

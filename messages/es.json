@@ -623,12 +623,7 @@
     "noMatches": "Nadie coincide con «{q}».",
     "friend": "Amigo",
     "friendTitle": "En tu lista de amigos (solo tú lo ves)",
-    "followsYou": "Te sigue",
-    "friends": {
-      "tab": "Amigos",
-      "empty": "Nadie todavía. Añade amigos desde su blog, o cuando alguien a quien sigues te siga de vuelta.",
-      "intro": "Estas personas ven tus publicaciones para amigos. Nadie más ve esta lista, y nadie recibe aviso cuando lo añades."
-    }
+    "followsYou": "Te sigue"
   },
   "Reposts": {
     "metaTitle": "Recomendaciones",

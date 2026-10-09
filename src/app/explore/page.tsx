@@ -28,7 +28,7 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 
 /**
  * Explore, where reading goes beyond what you chose: search at the top (posts by their words,
- * blogs by name), and until something is typed, every topic and people to follow.
+ * blogs by name), and until something is typed, writers you might like and every topic.
  */
 export default async function ExplorePage({ searchParams }: Props) {
   const params = await searchParams;
@@ -79,8 +79,8 @@ export default async function ExplorePage({ searchParams }: Props) {
         )
       ) : (
         <div className="space-y-12 px-6 pt-10">
-          <TopicGrid supabase={supabase} viewerId={viewerId} />
           <People supabase={supabase} viewerId={viewerId} empty={tHome('noSuggestions')} />
+          <TopicGrid supabase={supabase} viewerId={viewerId} />
         </div>
       )}
     </main>

@@ -75,13 +75,23 @@ test('search is on Explore: results while typing, ⌘K from anywhere', async ({ 
   await expect(box).toBeFocused();
   await box.fill('ferrymen');
   await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
-  await expect(page.getByRole('link', { name: 'Ferrymen of the old harbor' })).toBeVisible();
+  // Its own post (earlier runs may have left others of the same name).
+  await expect(
+    page
+      .getByRole('link', { name: 'Ferrymen of the old harbor' })
+      .and(page.locator(`[href^="/@${writer.handle}/"]`)),
+  ).toBeVisible();
   await page.getByRole('link', { name: 'Blogs' }).click();
   await expect(page).toHaveURL(/\/explore\?q=ferrymen&tab=blogs$/);
   // The old address still works for links.
   await page.goto('/search?q=ferrymen');
   await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
-  await expect(page.getByRole('link', { name: 'Ferrymen of the old harbor' })).toBeVisible();
+  // Its own post (earlier runs may have left others of the same name).
+  await expect(
+    page
+      .getByRole('link', { name: 'Ferrymen of the old harbor' })
+      .and(page.locator(`[href^="/@${writer.handle}/"]`)),
+  ).toBeVisible();
 });
 
 test('sign-in links never send people to another site', async ({ page }) => {

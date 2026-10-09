@@ -198,15 +198,15 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Home: the feed in the middle, centered at every width. Beside it on wide screens,
   signed in, only what the reader chose: **Read later**, the five posts that have waited there
   longest, and **Your topics**, the topics they follow (each only when there is something);
-  signed out, Who to follow and the busiest topics.
+  signed out, Writers you might like and the busiest topics.
 - **Built** Explore (`/explore`): search at the top (posts by their words, blogs by name;
   results follow the words as they're typed, Posts and Blogs as tabs), and until something is
-  typed, every topic (with Follow) and "Who to follow". ⌘K opens it from anywhere (or focuses its
+  typed, "Writers you might like" and then every topic (with Follow). ⌘K opens it from anywhere (or focuses its
   field); `/search?q=` and `/topics` lead there.
 - **Built** Topics: a fixed list of 24 curated by Quire, named in every interface language
   and always listed in alphabetical order of those names (addresses stay English,
   `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest; follow topics.
-- **Built** "Who to follow" suggestions with reasons: on Explore, beside the feed signed out,
+- **Built** "Writers you might like", suggestions with reasons: on Explore, beside the feed signed out,
   and in the Following feed while it's empty. Signed in, home is otherwise only your feed.
 - **Built** Read later: a private reading list (`/saved`). "Read later" under any post you can
   read, link-only ones included, and as a bookmark at the end of every card (one tap, without

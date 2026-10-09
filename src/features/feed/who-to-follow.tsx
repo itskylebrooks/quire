@@ -18,7 +18,7 @@ export function WhoToFollow({ suggestions, followedIds, signedIn }: Props) {
   if (suggestions.length === 0) return null;
   return (
     <section>
-      <h2 className="text-lg font-bold">{t('whoToFollow')}</h2>
+      <h2 className="text-lg font-bold">{t('mightLike')}</h2>
       <ul className="mt-4 divide-y divide-line">
         {suggestions.map(({ profile, followers, reason }) => (
           <li key={profile.id} className="py-4">

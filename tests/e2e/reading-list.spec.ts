@@ -130,16 +130,16 @@ test('home is your feed: people to follow appear only while Following is empty',
   await people.signIn(context, newcomer);
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Who to follow' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
 
   await admin().from('follows').insert({ follower_id: newcomer.id, followee_id: writer.id });
   await page.reload();
   await expect(page.getByText('From someone I follow')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Who to follow' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Writers you might like' })).toHaveCount(0);
 
   // Suggestions live on Explore instead.
   await page.goto('/explore');
-  await expect(page.getByRole('heading', { name: 'Who to follow' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
   await context.close();
 });
 

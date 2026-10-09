@@ -397,6 +397,25 @@ html:has([data-scroll-lock]) {
   transform: translateY(12px);
 }
 
+/* Uploading photos: a ring that keeps turning. Under "reduce motion" it turns slowly rather
+   than stopping, since it's what says the upload is still going. */
+.upload-spinner {
+  border-style: solid;
+  animation: upload-spin 0.8s linear infinite;
+}
+
+@keyframes upload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
 /* Backdrops behind a sheet: fade in and out. */
 .motion-fade {
   transition: opacity var(--motion-base) var(--ease-out);

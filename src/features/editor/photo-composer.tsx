@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Captions,
-  ImagePlus,
-  LoaderCircle,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Captions, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type DragEvent, type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
@@ -177,9 +169,14 @@ export function PhotoComposer({
   const tool =
     'relative flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent';
   const altLabel = currentPhoto?.alt ? t('editAlt') : t('addAlt');
+  // A photo still uploading: blurred, under a clear spinning ring.
   const spinner = (size: number) => (
-    <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
-      <LoaderCircle size={size} className="motion-safe:animate-spin" aria-hidden />
+    <span className="absolute inset-0 flex items-center justify-center bg-black/25 backdrop-blur-md">
+      <span
+        aria-hidden
+        className="upload-spinner rounded-full border-white/35 border-t-white shadow-sm"
+        style={{ width: size, height: size, borderWidth: Math.max(2, Math.round(size / 12)) }}
+      />
     </span>
   );
 
@@ -232,7 +229,7 @@ export function PhotoComposer({
                 }}
                 eager
               />
-              {current.pending && spinner(28)}
+              {current.pending && spinner(44)}
             </div>
             <span
               aria-hidden
@@ -365,7 +362,7 @@ export function PhotoComposer({
                     draggable={false}
                     className="h-full w-full object-cover"
                   />
-                  {photo.pending && spinner(18)}
+                  {photo.pending && spinner(24)}
                 </button>
               </li>
             ))}

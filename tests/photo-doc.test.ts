@@ -117,11 +117,11 @@ describe('photo posts', () => {
     expect(carouselRatio({ width: null, height: null })).toBeCloseTo(4 / 3);
   });
 
-  it('keep the frame’s shape: full width, or narrower when 60% of the screen caps its height', () => {
+  it('keep the frame’s shape: full width, or narrower when the screen caps its height', () => {
     expect(frameStyle(4 / 5)).toEqual({
       aspectRatio: 4 / 5,
       width: '100%',
-      maxWidth: 'calc(60vh * 0.8)',
+      maxWidth: 'calc(var(--photo-cap, 70vh) * 0.8)',
       marginInline: 'auto',
     });
   });

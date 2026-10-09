@@ -168,7 +168,8 @@ posts or promoted placements, on readers' pages or authors'.
   dots), the description with "more" to open it in place. A tap on a photo does nothing (they're
   already whole; no full-screen viewer); the title opens the post. All photos share one frame
   in the first photo's shape, kept between 4:5 and 2:1: as wide as the column, or narrower
-  (centered) where that would make it taller than 60% of the screen. Reordering the photos
+  (centered) where that would make it taller than 70% of the screen (75% on phones, which
+  have the height to spare). Reordering the photos
   reshapes it. Every photo shows whole inside it; one of another shape has the space beside it
   filled with the colors of its own edges. Up to 20 photos,
   each with alt text.

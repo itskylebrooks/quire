@@ -23,6 +23,17 @@
   --shadow-float: 0 12px 40px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.06);
 }
 
+/* How tall a photo frame may be: more of the screen on phones, which are tall and narrow, measured
+   with the browser's toolbars showing (svh) so the frame always fits what's visible. */
+:root {
+  --photo-cap: 70vh;
+}
+@media (max-width: 720px) {
+  :root {
+    --photo-cap: 75svh;
+  }
+}
+
 /* Dark: when chosen in Quire, or when the system is dark and Quire was not set to light. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {

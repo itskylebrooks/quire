@@ -176,6 +176,7 @@
     "suspended": "Dein Konto ist gesperrt, deshalb geht das gerade nicht.",
     "rateLimited": "Du machst das sehr oft. Mach eine Pause und versuch es etwas später.",
     "botCheck": "Die Bot-Prüfung ist fehlgeschlagen. Lade die Seite neu und versuche es noch einmal.",
+    "ageNeeded": "Quire ist für Menschen ab 16. Bestätige dein Alter, um fortzufahren.",
     "handleInvalid": "Nutzernamen haben 3–32 Zeichen: Buchstaben, Ziffern, - und _",
     "handleTaken": "Dieser Nutzername ist vergeben.",
     "handleReserved": "Dieser Nutzername ist reserviert. Versuch einen anderen.",
@@ -215,6 +216,7 @@
     "topicsPicked": "{count} ausgewählt",
     "searchable": "Mein Blog in Suchmaschinen anzeigen",
     "searchableNote": "Suchmaschinen wie Google können deine öffentlichen Beiträge anzeigen. Quire sperrt KI-Crawler überall, doch alles Öffentliche im Netz kann trotzdem von Bots kopiert werden, die sich nicht an Regeln halten.",
+    "ageConfirm": "Ich bin mindestens {age} Jahre alt.",
     "saving": "Wird gespeichert …",
     "continue": "Weiter",
     "signOut": "Abmelden"

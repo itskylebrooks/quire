@@ -108,7 +108,7 @@ insert into public.posts (author_id, slug, title) values (auth.uid(), 'newbie-1'
   returning id as newbie_post \gset
 select throws_ok(format($$update public.posts set status = 'published' where id = %L$$, :'newbie_post'),
   'P0001', 'Choose a handle first', 'a draft is fine, but it can''t go out yet');
-update public.profiles set handle = 'newbie-writes' where id = auth.uid();
+update public.profiles set handle = 'newbie-writes', age_confirmed_at = now() where id = auth.uid();
 select lives_ok(format($$insert into public.follows (follower_id, followee_id) values (auth.uid(), %L)$$, :'hana'),
   'with a handle chosen, it can follow');
 select lives_ok(format($$update public.posts set status = 'published' where id = %L$$, :'newbie_post'),

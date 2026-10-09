@@ -795,14 +795,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "allow_comments": boolean,"allow_reactions": boolean,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"notify_new_posts": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean,"website": string | null
+                    "age_confirmed_at": string | null,"allow_comments": boolean,"allow_reactions": boolean,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"notify_new_posts": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                    "age_confirmed_at"?: string | null,"allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
                   }
                   Update: {
-                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                    "age_confirmed_at"?: string | null,"allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
                   }
                   Relationships: [
                     

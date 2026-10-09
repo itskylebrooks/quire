@@ -29,8 +29,9 @@ export default function PrivacyPage() {
       <Part title="What Quire keeps">
         <ul>
           <li>
-            <strong>Your account:</strong> your email address (to send sign-in codes), and if you
-            sign in with Google or Apple, the account ID they give us.
+            <strong>Your account:</strong> your email address (to send sign-in codes), when you
+            confirmed you&apos;re at least {OPERATOR.minimumAge}, and if you sign in with Google or
+            Apple, the account ID they give us.
           </li>
           <li>
             <strong>Your profile and blog:</strong> handle, name, bio, photo, website, sections,

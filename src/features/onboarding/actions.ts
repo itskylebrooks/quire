@@ -25,11 +25,12 @@ const Choice = z.object({
   displayName: z.string().trim().min(1, 'nameRequired').max(80, 'nameTooLong'),
   topics: z.array(z.string().regex(TOPIC_SLUG)).min(MIN_START_TOPICS, 'pickTopics').max(30),
   searchable: z.boolean(),
+  ageConfirmed: z.boolean().refine((yes) => yes, 'ageNeeded'),
 });
 
 /**
- * The first-sign-in step, all of it required: a handle, a name, a few topics, and whether search
- * engines may list the blog. Then on to where they were going.
+ * The first-sign-in step, all of it required: a handle, a name, a few topics, whether search
+ * engines may list the blog, and that the person is at least 16. Then on to where they were going.
  */
 export async function chooseHandle(
   input: z.input<typeof Choice>,
@@ -46,6 +47,8 @@ export async function chooseHandle(
       handle: parsed.data.handle,
       display_name: parsed.data.displayName,
       searchable: parsed.data.searchable,
+      // The database stamps the time (guard_age_confirmed); any date sent is replaced.
+      age_confirmed_at: new Date().toISOString(),
     })
     .eq('id', userId);
   if (error) return failHandle(error, 'saveTryAgain');

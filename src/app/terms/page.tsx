@@ -25,7 +25,10 @@ export default function TermsPage() {
 
       <Part title="Your account">
         <ul>
-          <li>You must be at least {OPERATOR.minimumAge} years old to have an account.</li>
+          <li>
+            You must be at least {OPERATOR.minimumAge} years old to have an account, and you confirm
+            it when you set up your blog.
+          </li>
           <li>
             An account is for one person. Keep access to your email address safe: signing in sends a
             code there.

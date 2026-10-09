@@ -25,6 +25,7 @@ export function WelcomeForm({
   const [displayName, setDisplayName] = useState(initialName);
   const [picked, setPicked] = useState<string[]>([]);
   const [searchable, setSearchable] = useState(true);
+  const [adult, setAdult] = useState(false);
   const [status, setStatus] = useState<HandleStatus | 'checking' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -56,7 +57,7 @@ export function WelcomeForm({
     startTransition(async () => {
       // On success the action moves on to `next`.
       const result = await chooseHandle(
-        { handle: typed, displayName, topics: picked, searchable },
+        { handle: typed, displayName, topics: picked, searchable, ageConfirmed: adult },
         next,
       );
       if (result && !result.ok) setError(result.error);
@@ -74,7 +75,10 @@ export function WelcomeForm({
 
   // Everything is needed: nothing in Quire opens until this is done.
   const ready =
-    status === 'available' && displayName.trim().length > 0 && picked.length >= MIN_START_TOPICS;
+    status === 'available' &&
+    displayName.trim().length > 0 &&
+    picked.length >= MIN_START_TOPICS &&
+    adult;
 
   return (
     <form onSubmit={submit} className="space-y-6">
@@ -159,6 +163,16 @@ export function WelcomeForm({
         </div>
         <p className="text-xs text-muted">{t('searchableNote')}</p>
       </div>
+      {/* The Terms' minimum age; the database won't let the handle go through without it. */}
+      <label className="flex items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={adult}
+          onChange={(event) => setAdult(event.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+        />
+        <span>{t('ageConfirm', { age: 16 })}</span>
+      </label>
       {error && (
         <p role="alert" className="text-sm text-red-500">
           {error}

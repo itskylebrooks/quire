@@ -15,7 +15,9 @@ posts or promoted placements, on readers' pages or authors'.
   ready but off until their keys are added (docs/sign-in-providers.md).
 - **Built** First sign-in, all of it required and nothing to skip: a handle (live availability
   check), a name, at least three topics (they fill the Topics feed), and whether search engines
-  may list the blog (On unless they say otherwise). Until it's done, every page leads back to it
+  may list the blog (On unless they say otherwise), and "I'm at least 16 years old" (the Terms'
+  minimum; the database stamps when, and won't release the temporary handle without it). Until
+  it's done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
 - **Built** Profile: avatar, handle (`@handle`), display name, about text, website. Changing

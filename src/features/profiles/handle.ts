@@ -24,7 +24,7 @@ export const HANDLE_STATUS_ERROR = {
 } as const;
 
 type HandleError =
-  | { key: 'handleTaken' | 'handleReserved' | 'handleRate' | 'handleHeldSoon' }
+  | { key: 'handleTaken' | 'handleReserved' | 'handleRate' | 'handleHeldSoon' | 'ageNeeded' }
   | { key: 'handleHeldUntil'; values: { date: Date } };
 
 /** What went wrong with a failed handle change (database errors carry a hint), or null. */
@@ -43,5 +43,6 @@ export function handleChangeError(error: {
       : { key: 'handleHeldUntil', values: { date: until } };
   }
   if (error.hint === 'handle_rate') return { key: 'handleRate' };
+  if (error.hint === 'age_needed') return { key: 'ageNeeded' };
   return null;
 }

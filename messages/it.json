@@ -176,6 +176,7 @@
     "suspended": "Il tuo account è sospeso, quindi per ora non puoi farlo.",
     "rateLimited": "Lo stai facendo molto spesso. Fai una pausa e riprova un po’ più tardi.",
     "botCheck": "Il controllo anti-bot non è riuscito. Ricarica la pagina e riprova.",
+    "ageNeeded": "Quire è per chi ha almeno 16 anni. Conferma la tua età per continuare.",
     "handleInvalid": "I nomi utente hanno da 3 a 32 caratteri: lettere, numeri, - e _",
     "handleTaken": "Questo nome utente è già preso.",
     "handleReserved": "Questo nome utente è riservato. Provane un altro.",
@@ -215,6 +216,7 @@
     "topicsPicked": "{count} scelti",
     "searchable": "Mostra il mio blog nei motori di ricerca",
     "searchableNote": "I motori di ricerca come Google possono mostrare i tuoi post pubblici. Quire blocca ovunque i crawler di IA, ma tutto ciò che è pubblico sul web può comunque essere copiato da bot che ignorano le regole.",
+    "ageConfirm": "Ho almeno {age} anni.",
     "saving": "Salvataggio…",
     "continue": "Continua",
     "signOut": "Esci"

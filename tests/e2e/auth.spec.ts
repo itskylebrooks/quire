@@ -52,6 +52,9 @@ test('a new person signs in with an email code, and must pick a handle, name and
   const search = page.getByRole('radiogroup', { name: 'Show my blog in search engines' });
   await expect(search.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
   await search.getByRole('radio', { name: 'Off' }).click();
+  // And the Terms' minimum age, confirmed.
+  await expect(go).toBeDisabled();
+  await page.getByRole('checkbox', { name: 'I’m at least 16 years old.' }).check();
   await go.click();
 
   await expect(page).toHaveURL(/\/saved$/);
@@ -62,10 +65,11 @@ test('a new person signs in with an email code, and must pick a handle, name and
   await expect(books.getByRole('button', { name: 'Following' })).toBeVisible();
   const { data } = await admin()
     .from('profiles')
-    .select('display_name, searchable')
+    .select('display_name, searchable, age_confirmed_at')
     .eq('handle', `new-${stamp}`)
     .single();
-  expect(data).toEqual({ display_name: 'New Person', searchable: false });
+  expect(data).toMatchObject({ display_name: 'New Person', searchable: false });
+  expect(data!.age_confirmed_at).not.toBeNull();
 });
 
 test('a wrong code is refused', async ({ page, people }) => {

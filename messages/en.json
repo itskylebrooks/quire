@@ -176,6 +176,7 @@
     "suspended": "Your account is suspended, so you can’t do that right now.",
     "rateLimited": "You’re doing that a lot. Take a break and try again a bit later.",
     "botCheck": "The bot check didn’t pass. Reload the page and try again.",
+    "ageNeeded": "Quire is for people aged 16 and over. Confirm your age to continue.",
     "handleInvalid": "Handles are 3–32 characters: letters, numbers, - and _",
     "handleTaken": "That handle is taken.",
     "handleReserved": "That handle is reserved. Try another.",
@@ -215,6 +216,7 @@
     "topicsPicked": "{count} picked",
     "searchable": "Show my blog in search engines",
     "searchableNote": "Search engines like Google can list your public posts. Quire blocks AI crawlers everywhere, but anything public on the web can still be copied by bots that ignore the rules.",
+    "ageConfirm": "I’m at least {age} years old.",
     "saving": "Saving…",
     "continue": "Continue",
     "signOut": "Sign out"

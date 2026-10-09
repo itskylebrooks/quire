@@ -347,10 +347,6 @@
     "typeText": "Post di testo",
     "typePhoto": "Post fotografico",
     "untitled": "Senza titolo",
-    "status": {
-      "draft": "Bozza",
-      "scheduled": "Programmato"
-    },
     "commentsTitle": "Commenti",
     "reactionsTitle": "Reazioni",
     "viewsTitle": "Visualizzazioni",
@@ -595,8 +591,6 @@
     "searchLabel": "Cerca in questo blog",
     "noMatches": "Nessun post corrisponde alla ricerca.",
     "noPosts": "Ancora nessun post.",
-    "newPost": "Nuovo post",
-    "newPhotoPost": "Nuovo post fotografico",
     "blocked": "Hai bloccato questo blog.",
     "followers": "{count, plural, one {<b>#</b> follower} other {<b>#</b> follower}}",
     "following": "<b>{count}</b> seguiti",

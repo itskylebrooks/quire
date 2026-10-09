@@ -21,12 +21,9 @@ import { blogPath, editorPath, postPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
 import { topicPath, useTopicName } from '@features/topics/types';
 
-const LABELLED_STATUSES = ['draft', 'scheduled'] as const;
-const hasStatusLabel = (status: string): status is (typeof LABELLED_STATUSES)[number] =>
-  (LABELLED_STATUSES as readonly string[]).includes(status);
-
 /**
- * `ownerView` links to the editor and shows the post's status instead of public counters.
+ * `ownerView` (the writer's Drafts and Scheduled tabs) links drafts to the editor, marks each
+ * post's type, and leaves out public counters.
  * `showPin` marks the pinned post; only the author's own blog does that, so a pin never reads as
  * a promoted placement in shared feeds.
  */
@@ -178,11 +175,6 @@ export function PostCard({
               </>
             )}
             {showPin && post.pinned && <> · {t('pinned')}</>}
-            {ownerView && hasStatusLabel(post.status) && (
-              <span className="ml-2 rounded bg-line/70 px-1.5 py-0.5 text-[11px] font-medium text-ink">
-                {t(`status.${post.status}`)}
-              </span>
-            )}
           </p>
           <h2 className="mt-1 break-words font-display text-[21px] font-semibold leading-snug">
             <Link href={href}>{post.title || t('untitled')}</Link>

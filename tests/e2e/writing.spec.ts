@@ -36,6 +36,9 @@ test('write, publish with a topic, then update a live post', async ({ browser, p
   await expect(panel.getByText('Later', { exact: true })).toBeVisible();
   await expect(panel.getByText('Draft', { exact: true })).toHaveCount(0);
   await expect(panel.getByText('Show share buttons')).toHaveCount(0);
+  // A short post is shown whole in feeds: no card or link preview to set up.
+  await expect(panel.getByText('Feed preview')).toHaveCount(0);
+  await expect(panel.getByText('Social preview')).toHaveCount(0);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
     'hidden',
   );
@@ -90,13 +93,9 @@ test('Friends posts stay with friends; scheduled posts wait', async ({ browser, 
   await page.getByRole('textbox', { name: 'Title' }).fill('For a few friends');
   await page.locator('.ProseMirror').click();
   await page.keyboard.type('Not for the front page.');
-  // One tap in the editor, not a choice in the publish dialog.
-  await page.getByRole('radio', { name: 'Friends' }).click();
-  await expect(page.getByRole('radio', { name: 'Friends' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  // Public or Friends: chosen when publishing, side by side.
   await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: 'Friends' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Publish now' }).click();
   await expect(page.getByText('Friends only')).toBeVisible();
   const hiddenUrl = page.url();
@@ -117,6 +116,10 @@ test('Friends posts stay with friends; scheduled posts wait', async ({ browser, 
   // Saved once the dialog closes (leaving sooner would cancel the save).
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto(`/@${writer.handle}/my/scheduled`);
+  // Drafts and scheduled posts are tabs of one page.
+  await expect(
+    page.getByRole('navigation', { name: 'Your posts' }).getByRole('link', { name: /Scheduled/ }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByText("Tomorrow's news")).toBeVisible();
   await visitor.goto(`/@${writer.handle}`);
   await expect(visitor.getByText("Tomorrow's news")).toHaveCount(0);

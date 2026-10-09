@@ -1,12 +1,12 @@
 'use client';
 
-import { ArrowUp, ImageUp, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ArrowUp, Check, Globe, ImageUp, MessageSquare, Smile, Users, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useState, useTransition } from 'react';
 
 import { SLUG_PATTERN } from '@features/posts/schema';
 import type { PostStatus, PublishSettings, Section } from '@features/posts/types';
-import { MAX_POST_TOPICS, type Topic, useTopicName } from '@features/topics/types';
+import { MAX_POST_TOPICS, sortTopics, type Topic, useTopicName } from '@features/topics/types';
 import { addSection } from '@features/settings/actions';
 import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
 import { Modal } from '@shared/ui/modal';
@@ -22,6 +22,8 @@ type Props = {
   handle: string;
   sections: Section[];
   topics: Topic[];
+  /** Whether the feed and social previews are worth setting (not for photo or short posts). */
+  previews: boolean;
   onClose: () => void;
   onDone: (result: {
     status: PostStatus;
@@ -47,7 +49,7 @@ const toLocalInput = (iso: string | null) => {
 export function PublishPanel({ open, ...props }: Props) {
   const titleId = useId();
   return (
-    <Modal open={open} onClose={props.onClose} labelledBy={titleId} className="max-w-[760px]">
+    <Modal open={open} onClose={props.onClose} labelledBy={titleId} className="max-w-[560px]">
       <PublishForm {...props} titleId={titleId} />
     </Modal>
   );
@@ -55,9 +57,22 @@ export function PublishPanel({ open, ...props }: Props) {
 
 /** The form itself; mounted fresh each time the dialog opens. */
 function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
-  const { postId, currentStatus, initial, defaultSlug, handle, onClose, onDone, titleId } = props;
+  const {
+    postId,
+    currentStatus,
+    initial,
+    defaultSlug,
+    handle,
+    previews,
+    onClose,
+    onDone,
+    titleId,
+  } = props;
   const t = useTranslations('Publish');
+  const tFriends = useTranslations('Friends');
   const topicName = useTopicName();
+  const locale = useLocale();
+  const [topics] = useState(() => sortTopics(props.topics, topicName, locale));
   const [s, setS] = useState<PublishSettings>(initial);
   // A post that's out stays out (Update changes it); only one not out yet picks a time.
   const notOutYet = currentStatus !== 'published';
@@ -137,9 +152,17 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
   const submitLabel =
     s.status === 'scheduled' ? t('schedule') : notOutYet ? t('publishNow') : t('update');
 
+  const chooseWhen = (value: PublishSettings['status']) => {
+    set('status', value);
+    // The time input shows a default (an hour from now); store it so Schedule works.
+    if (value === 'scheduled' && !s.scheduledAt) {
+      set('scheduledAt', new Date(Date.now() + 3_600_000).toISOString());
+    }
+  };
+
   return (
     <div
-      className="relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-2xl sm:flex-row"
+      className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-2xl"
       onKeyDown={(event) => {
         // Cmd/Ctrl+Enter confirms, from any field in the panel.
         if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
@@ -148,42 +171,57 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
         }
       }}
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={t('close')}
-        className="absolute right-3 top-3 rounded-md p-1.5 text-muted hover:bg-line/50 hover:text-ink"
-      >
-        <X size={18} />
-      </button>
-      <div className="flex-1 space-y-8 overflow-y-auto p-6">
-        <h2 id={titleId} className="text-sm font-medium text-muted">
+      <div className="flex shrink-0 items-center justify-between border-b border-line py-2 pl-6 pr-3">
+        <h2 id={titleId} className="text-[15px] font-semibold">
           {t('title')}
         </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('close')}
+          className="rounded-md p-1.5 text-muted hover:bg-line/50 hover:text-ink"
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      <div className="flex-1 space-y-7 overflow-y-auto px-6 py-5">
+        <Group title={tFriends('audience')}>
+          <div
+            role="radiogroup"
+            aria-label={tFriends('audience')}
+            className="grid grid-cols-2 gap-2"
+          >
+            <Choice
+              selected={s.audience === 'public'}
+              onSelect={() => set('audience', 'public')}
+              icon={<Globe size={15} aria-hidden />}
+              label={tFriends('public')}
+              hint={tFriends('publicHint')}
+            />
+            <Choice
+              selected={s.audience === 'friends'}
+              onSelect={() => set('audience', 'friends')}
+              icon={<Users size={15} aria-hidden />}
+              label={tFriends('friends')}
+              hint={tFriends('friendsHint')}
+            />
+          </div>
+        </Group>
 
         {notOutYet && (
           <Group title={t('when')}>
-            {WHEN.map((value) => (
-              <label key={value} className="flex cursor-pointer gap-3 py-1.5">
-                <input
-                  type="radio"
-                  name="visibility"
-                  checked={s.status === value}
-                  onChange={() => {
-                    set('status', value);
-                    // The time input shows a default (an hour from now); store it so Schedule works.
-                    if (value === 'scheduled' && !s.scheduledAt) {
-                      set('scheduledAt', new Date(Date.now() + 3_600_000).toISOString());
-                    }
-                  }}
-                  className="mt-1 accent-[rgb(var(--color-accent))]"
+            <div role="radiogroup" aria-label={t('when')} className="grid grid-cols-2 gap-2">
+              {WHEN.map((value) => (
+                <Choice
+                  key={value}
+                  selected={s.status === value}
+                  onSelect={() => chooseWhen(value)}
+                  label={t(`statuses.${value}.label`)}
+                  hint={t(`statuses.${value}.hint`)}
                 />
-                <span>
-                  <span className="block text-sm">{t(`statuses.${value}.label`)}</span>
-                  <span className="block text-xs text-muted">{t(`statuses.${value}.hint`)}</span>
-                </span>
-              </label>
-            ))}
+              ))}
+            </div>
             {s.status === 'scheduled' && (
               <input
                 type="datetime-local"
@@ -195,7 +233,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
                   )
                 }
                 aria-label={t('publishAt')}
-                className="ml-7 mt-1 rounded-lg border border-line bg-transparent px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm"
               />
             )}
             {currentStatus === 'scheduled' && (
@@ -241,53 +279,58 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
           </p>
         </Group>
 
-        <Group title={t('feedPreview')} hint={t('feedPreviewHint')}>
-          <ImageField
-            value={s.previewImageUrl}
-            onChange={(url) => set('previewImageUrl', url)}
-            onError={setError}
-            kind="card"
-          />
-          <textarea
-            value={s.previewDescription ?? ''}
-            onChange={(event) => set('previewDescription', event.target.value)}
-            placeholder={t('cardDescription')}
-            aria-label={t('cardDescriptionLabel')}
-            rows={2}
-            maxLength={300}
-            className="w-full resize-none rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
-          />
-        </Group>
+        {/* A photo post or a short post is shown whole: its card and link preview need no setup. */}
+        {previews && (
+          <>
+            <Group title={t('feedPreview')} hint={t('feedPreviewHint')}>
+              <ImageField
+                value={s.previewImageUrl}
+                onChange={(url) => set('previewImageUrl', url)}
+                onError={setError}
+                kind="card"
+              />
+              <textarea
+                value={s.previewDescription ?? ''}
+                onChange={(event) => set('previewDescription', event.target.value)}
+                placeholder={t('cardDescription')}
+                aria-label={t('cardDescriptionLabel')}
+                rows={2}
+                maxLength={300}
+                className="w-full resize-none rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+              />
+            </Group>
 
-        <Group title={t('socialPreview')} hint={t('socialPreviewHint')}>
-          <ImageField
-            value={s.socialImageUrl}
-            onChange={(url) => set('socialImageUrl', url)}
-            onError={setError}
-            kind="share"
-          />
-          <input
-            value={s.socialTitle ?? ''}
-            onChange={(event) => set('socialTitle', event.target.value)}
-            placeholder={t('shareTitle')}
-            aria-label={t('shareTitleLabel')}
-            maxLength={200}
-            className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
-          />
-          <input
-            value={s.socialDescription ?? ''}
-            onChange={(event) => set('socialDescription', event.target.value)}
-            placeholder={t('shareDescription')}
-            aria-label={t('shareDescriptionLabel')}
-            maxLength={300}
-            className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
-          />
-        </Group>
+            <Group title={t('socialPreview')} hint={t('socialPreviewHint')}>
+              <ImageField
+                value={s.socialImageUrl}
+                onChange={(url) => set('socialImageUrl', url)}
+                onError={setError}
+                kind="share"
+              />
+              <input
+                value={s.socialTitle ?? ''}
+                onChange={(event) => set('socialTitle', event.target.value)}
+                placeholder={t('shareTitle')}
+                aria-label={t('shareTitleLabel')}
+                maxLength={200}
+                className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+              />
+              <input
+                value={s.socialDescription ?? ''}
+                onChange={(event) => set('socialDescription', event.target.value)}
+                placeholder={t('shareDescription')}
+                aria-label={t('shareDescriptionLabel')}
+                maxLength={300}
+                className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+              />
+            </Group>
+          </>
+        )}
 
         <Group title={t('topics')}>
           <p className="-mt-1 text-sm text-muted">{t('topicsHint', { count: MAX_POST_TOPICS })}</p>
           <div className="flex flex-wrap gap-2">
-            {props.topics.map((topic) => {
+            {topics.map((topic) => {
               const on = s.topics.includes(topic.slug);
               const full = !on && s.topics.length >= MAX_POST_TOPICS;
               return (
@@ -313,49 +356,52 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
           </div>
         </Group>
 
+        {/* Sections are the blog's own shelves: a list, unlike the topics' pills. */}
         <Group title={t('sections')}>
-          <div className="flex flex-wrap gap-2">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
             {sections.map((section) => {
               const on = s.sectionIds.includes(section.id);
               return (
-                <button
-                  key={section.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() =>
-                    set(
-                      'sectionIds',
-                      on
-                        ? s.sectionIds.filter((id) => id !== section.id)
-                        : [...s.sectionIds, section.id],
-                    )
-                  }
-                  className={`rounded-full border px-3 py-1 text-sm ${on ? 'border-accent text-accent' : 'border-line text-muted hover:text-ink'}`}
-                >
-                  {section.title}
-                </button>
+                <li key={section.id}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      set(
+                        'sectionIds',
+                        on
+                          ? s.sectionIds.filter((id) => id !== section.id)
+                          : [...s.sectionIds, section.id],
+                      )
+                    }
+                    className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition-colors hover:bg-line/30 ${on ? 'text-ink' : 'text-muted'}`}
+                  >
+                    {section.title}
+                    {on && <Check size={16} className="text-accent" aria-hidden />}
+                  </button>
+                </li>
               );
             })}
-          </div>
-          <div className="flex gap-2">
-            <input
-              value={newSection}
-              onChange={(event) => setNewSection(event.target.value)}
-              onKeyDown={(event) => event.key === 'Enter' && createSection()}
-              placeholder={t('newSection')}
-              aria-label={t('newSectionLabel')}
-              maxLength={60}
-              className="flex-1 rounded-lg border border-line bg-transparent px-3 py-1.5 text-sm outline-none focus:border-accent"
-            />
-            <button
-              type="button"
-              onClick={createSection}
-              disabled={!newSection.trim() || pending}
-              className="rounded-lg border border-line px-3 text-sm disabled:opacity-40"
-            >
-              {t('create')}
-            </button>
-          </div>
+            <li className="flex items-center gap-2 py-1.5 pl-4 pr-1.5">
+              <input
+                value={newSection}
+                onChange={(event) => setNewSection(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && createSection()}
+                placeholder={t('newSection')}
+                aria-label={t('newSectionLabel')}
+                maxLength={60}
+                className="min-w-0 flex-1 bg-transparent py-1 text-sm outline-none placeholder:text-muted"
+              />
+              <button
+                type="button"
+                onClick={createSection}
+                disabled={!newSection.trim() || pending}
+                className="rounded-lg px-3 py-1 text-sm text-accent hover:bg-line/40 disabled:text-muted disabled:opacity-50"
+              >
+                {t('create')}
+              </button>
+            </li>
+          </ul>
         </Group>
 
         <Group title={t('pin')}>
@@ -387,34 +433,41 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
         </Group>
 
         <Group title={t('community')}>
-          <Toggle
-            checked={s.commentsEnabled}
-            onChange={(v) => set('commentsEnabled', v)}
-            label={t('allowComments')}
-          />
-          <Toggle
-            checked={s.reactionsEnabled}
-            onChange={(v) => set('reactionsEnabled', v)}
-            label={t('allowReactions')}
-          />
+          <div className="grid grid-cols-2 gap-2">
+            <Choice
+              role="switch"
+              selected={s.commentsEnabled}
+              onSelect={() => set('commentsEnabled', !s.commentsEnabled)}
+              icon={<MessageSquare size={15} aria-hidden />}
+              label={t('allowComments')}
+            />
+            <Choice
+              role="switch"
+              selected={s.reactionsEnabled}
+              onSelect={() => set('reactionsEnabled', !s.reactionsEnabled)}
+              icon={<Smile size={15} aria-hidden />}
+              label={t('allowReactions')}
+            />
+          </div>
         </Group>
       </div>
 
-      <div className="flex shrink-0 flex-col items-center justify-center gap-3 border-t border-line p-6 sm:w-[200px] sm:border-l sm:border-t-0">
+      <div className="flex shrink-0 items-center gap-3 border-t border-line px-6 py-3">
+        {error && (
+          <p role="alert" className="min-w-0 flex-1 text-sm text-red-500">
+            {error}
+          </p>
+        )}
         <button
           type="button"
           onClick={submit}
           disabled={!canSubmit}
-          aria-label={submitLabel}
           title={`${submitLabel} (⌘↵)`}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white disabled:opacity-50"
+          className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
         >
-          <ArrowUp size={24} />
-        </button>
-        <span className="text-sm font-medium text-accent">
           {pending ? t('saving') : submitLabel}
-        </span>
-        {error && <p className="text-center text-sm text-red-500">{error}</p>}
+          <ArrowUp size={16} aria-hidden />
+        </button>
       </div>
     </div>
   );
@@ -422,11 +475,49 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
-      <h3 className="text-xl font-bold">{title}</h3>
-      {hint && <p className="text-xs text-muted">{hint}</p>}
+    <section className="space-y-2.5">
+      <h3 className="text-[15px] font-semibold">{title}</h3>
+      {hint && <p className="-mt-1.5 text-xs text-muted">{hint}</p>}
       {children}
     </section>
+  );
+}
+
+/** One of two side by side: a choice (radio) or an on/off setting (switch). */
+function Choice({
+  selected,
+  onSelect,
+  label,
+  hint,
+  icon,
+  role = 'radio',
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  label: string;
+  hint?: string;
+  icon?: ReactNode;
+  role?: 'radio' | 'switch';
+}) {
+  return (
+    <button
+      type="button"
+      role={role}
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`relative flex flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
+        selected ? 'border-accent bg-accent/5' : 'border-line hover:border-ink/40'
+      }`}
+    >
+      <span
+        className={`flex items-center gap-2 pr-5 text-sm font-medium ${selected ? 'text-ink' : 'text-muted'}`}
+      >
+        {icon}
+        {label}
+      </span>
+      {hint && <span className="text-xs text-muted">{hint}</span>}
+      {selected && <Check size={15} aria-hidden className="absolute right-3 top-3 text-accent" />}
+    </button>
   );
 }
 

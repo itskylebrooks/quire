@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
@@ -20,11 +21,15 @@ import {
   isFollowing,
 } from '@features/posts/queries';
 import type { OwnerList } from '@features/posts/types';
+import { TabIndicator } from '@shared/ui/view-transition';
 import { getBlogEmailState } from '@features/email/queries';
 import { friendIdsAmong } from '@features/friends/queries';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
 type Props = { handle: string; sectionSlug?: string; ownerList?: OwnerList; search?: string };
+
+/** The writer's own lists, as tabs on the Drafts page ("Hidden by moderators" only when needed). */
+const OWNER_LISTS: OwnerList[] = ['drafts', 'scheduled', 'moderated'];
 
 export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props) {
   const [supabase, viewerId, t] = await Promise.all([
@@ -85,10 +90,12 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
     suspended && isOwner && !ownerList && !section && !search
       ? { items: await getOwnPublishedPosts(supabase, blog.profile.id), nextCursor: null }
       : listed;
-  const heading = ownerList ? t(`lists.${ownerList}.title`) : section?.title;
+  const heading = section?.title;
+  const tabClass = (current: boolean) =>
+    `relative py-5 ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
 
   return (
-    <div className="mx-auto grid max-w-[1020px] md:grid-cols-[380px_1fr]">
+    <div className="mx-auto grid max-w-[960px] md:grid-cols-[300px_1fr]">
       <BlogSidebar
         blog={
           // A suspended blog keeps its name, but not its links, sections or bio, for readers.
@@ -102,7 +109,7 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
               }
             : blog
         }
-        active={{ section: sectionSlug, list: ownerList }}
+        active={{ section: sectionSlug }}
         viewer={{
           signedIn: !!viewerId,
           isOwner,
@@ -112,7 +119,6 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
           email,
           friend: friends.has(blog.profile.id),
         }}
-        ownerCounts={ownerCounts}
         repostCount={repostCount}
         subscriberCount={subscriberCount}
       />
@@ -121,6 +127,29 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
           <p role="status" className="border-b border-line px-6 py-4 text-sm text-muted">
             {t('suspended')}
           </p>
+        )}
+        {ownerList && ownerCounts && (
+          <nav
+            className="flex gap-6 border-b border-line px-6 text-[15px]"
+            aria-label={t('yourPosts')}
+          >
+            {OWNER_LISTS.filter(
+              (list) => list !== 'moderated' || ownerCounts.moderated > 0 || ownerList === list,
+            ).map((list) => (
+              <Link
+                key={list}
+                href={ownerListPath(blog.profile.handle, list)}
+                className={tabClass(ownerList === list)}
+                aria-current={ownerList === list ? 'page' : undefined}
+              >
+                {t(`lists.${list}.title`)}
+                {ownerCounts[list] > 0 && (
+                  <span className="ml-1.5 text-muted">{ownerCounts[list]}</span>
+                )}
+                {ownerList === list && <TabIndicator bar="owner-lists" />}
+              </Link>
+            ))}
+          </nav>
         )}
         {heading && <h2 className="px-6 pt-6 text-2xl font-bold">{heading}</h2>}
         {!ownerList && (

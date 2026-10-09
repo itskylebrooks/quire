@@ -347,10 +347,6 @@
     "typeText": "Text post",
     "typePhoto": "Photo post",
     "untitled": "Untitled",
-    "status": {
-      "draft": "Draft",
-      "scheduled": "Scheduled"
-    },
     "commentsTitle": "Comments",
     "reactionsTitle": "Reactions",
     "viewsTitle": "Views",
@@ -595,8 +591,6 @@
     "searchLabel": "Search this blog",
     "noMatches": "No posts match your search.",
     "noPosts": "No posts yet.",
-    "newPost": "New post",
-    "newPhotoPost": "New photo post",
     "blocked": "You blocked this blog.",
     "followers": "{count, plural, one {<b>#</b> follower} other {<b>#</b> followers}}",
     "following": "<b>{count}</b> following",

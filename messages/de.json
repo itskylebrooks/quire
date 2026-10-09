@@ -347,10 +347,6 @@
     "typeText": "Textbeitrag",
     "typePhoto": "Fotobeitrag",
     "untitled": "Ohne Titel",
-    "status": {
-      "draft": "Entwurf",
-      "scheduled": "Geplant"
-    },
     "commentsTitle": "Kommentare",
     "reactionsTitle": "Reaktionen",
     "viewsTitle": "Aufrufe",
@@ -595,8 +591,6 @@
     "searchLabel": "Diesen Blog durchsuchen",
     "noMatches": "Keine Beiträge passen zu deiner Suche.",
     "noPosts": "Noch keine Beiträge.",
-    "newPost": "Neuer Beitrag",
-    "newPhotoPost": "Neuer Fotobeitrag",
     "blocked": "Du hast diesen Blog blockiert.",
     "followers": "{count, plural, one {<b>#</b> Follower} other {<b>#</b> Follower}}",
     "following": "<b>{count}</b> gefolgt",

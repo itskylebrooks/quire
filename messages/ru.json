@@ -347,10 +347,6 @@
     "typeText": "Текстовый пост",
     "typePhoto": "Фотопост",
     "untitled": "Без названия",
-    "status": {
-      "draft": "Черновик",
-      "scheduled": "Запланирован"
-    },
     "commentsTitle": "Комментарии",
     "reactionsTitle": "Реакции",
     "viewsTitle": "Просмотры",
@@ -595,8 +591,6 @@
     "searchLabel": "Поиск по блогу",
     "noMatches": "Ничего не найдено.",
     "noPosts": "Постов пока нет.",
-    "newPost": "Новый пост",
-    "newPhotoPost": "Новый фотопост",
     "blocked": "Вы заблокировали этот блог.",
     "followers": "{count, plural, one {<b>#</b> подписчик} few {<b>#</b> подписчика} many {<b>#</b> подписчиков} other {<b>#</b> подписчика}}",
     "following": "<b>{count}</b> в подписках",

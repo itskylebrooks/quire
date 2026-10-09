@@ -27,10 +27,12 @@ posts or promoted placements, on readers' pages or authors'.
 ## 2. Blogs
 
 - **Built** Public blog page at `/@handle`, in two columns:
-  - Sidebar: avatar, name, handle, Follow (owner: New post), the email envelope next to
-    Follow (§7), the "…" menu (report, block), about text, website, counters (followers,
-    following, posts, recommendations), the blog menu, and the RSS link.
-  - Owner-only lists: Scheduled, Drafts, and Hidden by moderators when there is any.
+  - Sidebar (300px, spacing rather than dividers): avatar, name, handle, Follow, the email
+    envelope next to it (§7), the "…" menu (report, block), about text, website, counters
+    (followers, following, posts, recommendations), the blog menu, and the RSS link. The
+    writer sees it as readers do: new posts start from the header.
+  - The writer's own lists are tabs of the Drafts page (`/@handle/my/drafts`): Drafts,
+    Scheduled, and Hidden by moderators when there is any. Each card shows a pen or a camera.
   - Main column: search within the blog, then the posts (pinned ones first, newest first).
 - **Built** Blog menu: "All posts", sections, and up to 10 navigation links.
 - **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several.
@@ -51,7 +53,8 @@ posts or promoted placements, on readers' pages or authors'.
   (goes out at a chosen time). Publishing publishes, now or later: there is no publishing "as a
   draft", and a published post doesn't go back to drafts (a scheduled one can, from the publish
   panel).
-- **Built** Audience, one tap in the editor: **Public** or **Friends**. Friends are a private list
+- **Built** Audience, chosen in the publish panel (and changed with Update): **Public** or
+  **Friends**. Friends are a private list
   each writer keeps (Settings → Privacy, or "Add to friends" on someone's blog): no requests,
   nobody sees who is on it or is told. When someone you follow follows you back, their follow
   notification offers "Add to friends?"; a mutual follow alone unlocks nothing.
@@ -69,14 +72,17 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Autosave about a second after typing stops. Editing a live post works on a private
   copy until the author presses Update. Editing the same post in two places is detected and
   autosave pauses rather than overwrite.
-- **Built** Editor top bar: Public/Friends and the formatting (bold, italic, underline, strike,
-  code, link; in essays also alignment, callouts, an image, block links; typography cleanup) on
-  the left, preview, delete and publish on the right. On phones the formatting takes a second
-  row. The save status shows only while saving or just after; nothing labels a draft as one.
-- **Built** Publish panel: when (now, or a date and time; not shown for a post that's already
-  out), slug, feed preview (image and description), social preview (image, title, description),
-  up to three topics, sections (create inline), pin, and community switches (comments,
-  reactions). Share buttons (on public posts) and related posts are always there.
+- **Built** Editor top bar, icons only: the formatting (bold, italic, underline, strike, code,
+  link; in essays also heading, subheading, alignment, callouts, an image, block links;
+  typography cleanup) on the left, preview, delete and publish on the right. On phones the
+  formatting takes a second row. Saving, saved, uploading and the like show quietly beside the
+  writer's name; nothing labels a draft as one.
+- **Built** Publish panel, one column with the button at the bottom: who can see it (Public or
+  Friends) and when (now, or a date and time; not shown for a post that's already out), each a
+  pair side by side; the link; feed preview (image and description) and social preview (image,
+  title, description), only for long posts (a photo post or a short one is shown whole); up to
+  three topics, in alphabetical order; sections as a list (create inline); pin; comments and
+  reactions side by side. Share buttons (on public posts) and related posts are always there.
   Cmd/Ctrl+Enter confirms.
 - **Built** Dialogs and the header panels keep the page behind them still: it doesn't scroll.
 - **Built** Preview a post as readers will see it (only its author can open the preview);
@@ -147,7 +153,8 @@ posts or promoted placements, on readers' pages or authors'.
   each card naming its topic), and **Trending** (the algorithm alone). Signed out, Trending
   leads and the other two ask to sign in.
 - **Built** Topics: a fixed list of 24 curated by Quire, named in every interface language
-  (addresses stay English, `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest;
+  and always listed in alphabetical order of those names (addresses stay English,
+  `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest;
   follow topics.
 - **Built** "Who to follow" suggestions with reasons: beside the feed signed out, on the Topics
   page, and in the Following feed while it's empty. Signed in, home is otherwise only your feed.

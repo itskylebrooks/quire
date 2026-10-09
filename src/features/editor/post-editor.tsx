@@ -18,6 +18,8 @@ import {
   Pilcrow,
   Strikethrough,
   Eye,
+  Heading2,
+  Heading3,
   ImagePlus,
   Trash2,
   Underline,
@@ -31,11 +33,11 @@ import type { Topic } from '@features/topics/types';
 import type { Profile } from '@features/profiles/types';
 import { profileName } from '@features/profiles/types';
 import { ANCHORED_BLOCKS, isAnchor, newAnchor } from '@features/posts/anchors';
+import { isShortPost } from '@features/posts/short-post';
 import { blogPath, editorPath, ownerListPath, postPath } from '@shared/lib/paths';
 import { looksLikeImage, pickImageFile, uploadImage } from '@shared/lib/upload-image';
 
 import { imageAttrs } from './block-commands';
-import { AudienceSwitch } from '@features/friends/audience-switch';
 
 import { PhotoComposer, type PhotoComposerHandle } from './photo-composer';
 import { type Photo, joinPost, splitPost } from './photo-doc';
@@ -111,6 +113,7 @@ export function PostEditor({ post, author, sections, topics }: Props) {
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [previews, setPreviews] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -279,30 +282,6 @@ export function PostEditor({ post, author, sections, topics }: Props) {
     }
   }, [postId, t]);
 
-  /**
-   * Changes made outside autosave that move the post's edit version (the audience): finish any
-   * save in progress or pending, then hold new ones until the change hands back the version.
-   */
-  const changeExclusively = useCallback(
-    async (change: () => Promise<string | null>) => {
-      clearTimeout(timer.current);
-      if (dirty.current) await save();
-      while (inFlight.current) await inFlight.current;
-      const run = (async () => {
-        const next = await change();
-        if (next) version.current = next;
-      })();
-      inFlight.current = run;
-      try {
-        await run;
-      } finally {
-        inFlight.current = null;
-      }
-      if (dirty.current) timer.current = setTimeout(() => void saveRef.current(), AUTOSAVE_MS);
-    },
-    [save],
-  );
-
   // Lets the retry timer call the latest save without a dependency cycle.
   const saveRef = useRef(save);
   useEffect(() => {
@@ -394,6 +373,9 @@ export function PostEditor({ post, author, sections, topics }: Props) {
     clearTimeout(timer.current);
     dirty.current = true; // Make sure the latest content is stored before publishing.
     await save();
+    // A photo post or a short one is shown whole in feeds: no previews to set up.
+    const doc = editorRef.current?.getJSON();
+    setPreviews(!photoPost && !!doc && !isShortPost(doc));
     // Publishing works from the stored copy, so only continue once it holds the latest edits.
     if (!conflictRef.current && !dirty.current) setPanelOpen(true);
   };
@@ -453,18 +435,12 @@ export function PostEditor({ post, author, sections, topics }: Props) {
   return (
     <div>
       <div className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur">
-        {/* Who reads it and how it looks on the left, what to do with it on the right. */}
+        {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
         <div className="mx-auto flex max-w-[860px] flex-wrap items-center gap-1 px-4 py-2">
-          <AudienceSwitch
-            postId={postId}
-            initial={post.audience}
-            exclusive={changeExclusively}
-            onError={setMessage}
-          />
           {/* Formatting, always at hand (on a phone, a second row). In a photo post, only what its
               description shows; images go in an essay's text, a photo post's photos above it. */}
           {editor && (
-            <div className="order-last w-full sm:order-none sm:ml-2 sm:w-auto sm:border-l sm:border-line sm:pl-2">
+            <div className="order-last w-full sm:order-none sm:w-auto">
               <EditorToolbar
                 editor={editor}
                 linkOpen={linkOpen}
@@ -477,13 +453,7 @@ export function PostEditor({ post, author, sections, topics }: Props) {
               />
             </div>
           )}
-          <span
-            className="ml-auto mr-2 min-w-0 truncate text-xs text-muted"
-            role="status"
-            aria-live="polite"
-          >
-            {statusText}
-          </span>
+          <span className="ml-auto" />
           <IconButton title={t('preview')} onClick={openPreview}>
             <Eye size={18} />
           </IconButton>
@@ -504,9 +474,13 @@ export function PostEditor({ post, author, sections, topics }: Props) {
       </div>
 
       <main className="mx-auto max-w-column px-4 pb-32 pt-10">
+        {/* Saving, saved, uploading…: said quietly beside the writer's name. */}
         <div className="mb-6 flex items-center gap-3">
           <Avatar profile={author} size={40} />
-          <span className="font-semibold">{profileName(author)}</span>
+          <span className="shrink-0 font-semibold">{profileName(author)}</span>
+          <span className="min-w-0 truncate text-sm text-muted" role="status" aria-live="polite">
+            {statusText}
+          </span>
         </div>
         {conflict ? (
           <p
@@ -563,6 +537,7 @@ export function PostEditor({ post, author, sections, topics }: Props) {
         handle={author.handle}
         sections={sections}
         topics={topics}
+        previews={previews}
         onClose={() => setPanelOpen(false)}
         onDone={({ status: next, url, version: nextVersion, settings: saved }) => {
           setPanelOpen(false);
@@ -676,6 +651,8 @@ function EditorToolbar({
       strike: e.isActive('strike'),
       code: e.isActive('code'),
       link: e.isActive('link'),
+      heading2: e.isActive('heading', { level: 2 }),
+      heading3: e.isActive('heading', { level: 3 }),
       align: e.isActive({ textAlign: 'center' })
         ? 'center'
         : e.isActive({ textAlign: 'right' })
@@ -773,6 +750,20 @@ function EditorToolbar({
       {!photoPost && (
         <>
           <span className="mx-1 h-5 w-px bg-line" aria-hidden />
+          <IconButton
+            title={t('blocks.heading2.title')}
+            active={state.heading2}
+            onClick={() => chain().toggleHeading({ level: 2 }).run()}
+          >
+            <Heading2 size={18} />
+          </IconButton>
+          <IconButton
+            title={t('blocks.heading3.title')}
+            active={state.heading3}
+            onClick={() => chain().toggleHeading({ level: 3 }).run()}
+          >
+            <Heading3 size={18} />
+          </IconButton>
           <IconButton
             title={t(`align.${nextAlign}`)}
             onClick={() => chain().setTextAlign(nextAlign).run()}

@@ -347,10 +347,6 @@
     "typeText": "Article texte",
     "typePhoto": "Article photo",
     "untitled": "Sans titre",
-    "status": {
-      "draft": "Brouillon",
-      "scheduled": "Programmé"
-    },
     "commentsTitle": "Commentaires",
     "reactionsTitle": "Réactions",
     "viewsTitle": "Vues",
@@ -595,8 +591,6 @@
     "searchLabel": "Rechercher dans ce blog",
     "noMatches": "Aucun article ne correspond à votre recherche.",
     "noPosts": "Aucun article pour l’instant.",
-    "newPost": "Nouvel article",
-    "newPhotoPost": "Nouvel article photo",
     "blocked": "Vous avez bloqué ce blog.",
     "followers": "{count, plural, one {<b>#</b> abonné} other {<b>#</b> abonnés}}",
     "following": "<b>{count}</b> abonnements",

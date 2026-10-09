@@ -1,9 +1,9 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import type { TopicWithStats } from './queries';
-import { topicPath, useTopicName } from './types';
+import { sortTopics, topicPath, useTopicName } from './types';
 
 /** Topics to explore, beside the feed: followed ones first, then the busiest. */
 export function TopicStrip({
@@ -15,12 +15,18 @@ export function TopicStrip({
 }) {
   const t = useTranslations('Topics');
   const topicName = useTopicName();
+  const locale = useLocale();
   if (topics.length === 0) return null;
-  const shown = [...topics]
-    .sort(
-      (a, b) => Number(followed.has(b.slug)) - Number(followed.has(a.slug)) || b.posts - a.posts,
-    )
-    .slice(0, 12);
+  // The twelve that matter most to the reader (followed, then busiest), in alphabetical order.
+  const shown = sortTopics(
+    [...topics]
+      .sort(
+        (a, b) => Number(followed.has(b.slug)) - Number(followed.has(a.slug)) || b.posts - a.posts,
+      )
+      .slice(0, 12),
+    topicName,
+    locale,
+  );
   return (
     <section className="mt-8 first:mt-0">
       <h2 className="text-lg font-bold">{t('title')}</h2>

@@ -64,6 +64,7 @@ const toSettings = (
 ): PublishSettings => ({
   // A draft opening the publish panel is about to go out now.
   status: row.status === 'scheduled' ? 'scheduled' : 'published',
+  audience: row.audience === 'friends' ? 'friends' : 'public',
   scheduledAt: row.scheduled_at,
   slug: row.slug,
   previewImageUrl: row.preview_image_url,

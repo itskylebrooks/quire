@@ -14,3 +14,13 @@ export function useTopicName(): (topic: Topic) => string {
   const t = useTranslations('Topics.names');
   return (topic) => (t.has(topic.slug as never) ? t(topic.slug as never) : topic.name);
 }
+
+/** Topics in the alphabetical order of their names in the reader's language. */
+export function sortTopics<T extends Topic>(
+  topics: T[],
+  name: (topic: Topic) => string,
+  locale: string,
+): T[] {
+  const collator = new Intl.Collator(locale);
+  return [...topics].sort((a, b) => collator.compare(name(a), name(b)));
+}

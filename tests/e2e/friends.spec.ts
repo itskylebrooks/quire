@@ -64,14 +64,16 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   await expect(page.getByText('Photo 1 of 1', { exact: true })).toBeVisible();
   await page.locator('.ProseMirror').click();
   await page.keyboard.type('Tomatoes, finally.');
-  await page.getByRole('radio', { name: 'Friends' }).click();
-  await expect(page.getByRole('radio', { name: 'Friends' })).toHaveAttribute(
+  await expect(page.getByText('Draft saved')).toBeVisible();
+  // Who can see it is chosen when publishing.
+  await page.getByRole('button', { name: 'Publish' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name: 'Friends' }).click();
+  await expect(dialog.getByRole('radio', { name: 'Friends' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
-  await expect(page.getByText('Draft saved')).toBeVisible();
-  await page.getByRole('button', { name: 'Publish' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Publish now' }).click();
+  await dialog.getByRole('button', { name: 'Publish now' }).click();
   await expect(page).toHaveURL(new RegExp(`/@${writer.handle}/[A-Za-z0-9_-]+$`));
   const postUrl = new URL(page.url()).pathname;
   const { data: post } = await db
@@ -108,10 +110,12 @@ test('a Friends post and its photos reach the friends list and no one else', asy
     .toBeGreaterThan(0);
   expect((await friendPage.request.get(src)).status()).toBe(200);
 
-  // Made public from the editor: everyone sees it, photos back on the public bucket.
+  // Made public with Update: everyone sees it, photos back on the public bucket.
   await page.goto(postUrl);
   await page.getByRole('link', { name: 'Edit' }).click();
-  await page.getByRole('radio', { name: 'Public' }).click();
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: 'Public' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Update' }).click();
   await expect
     .poll(
       async () =>

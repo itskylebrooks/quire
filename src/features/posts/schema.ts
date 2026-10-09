@@ -25,6 +25,7 @@ const optionalText = (max: number) =>
 export const PublishSettingsSchema = z
   .object({
     status: z.enum(['published', 'scheduled']),
+    audience: z.enum(['public', 'friends']),
     scheduledAt: z.string().datetime({ offset: true }).nullable(),
     slug: z.string().regex(SLUG_PATTERN, 'slugInvalid'),
     previewImageUrl: optionalUrl,

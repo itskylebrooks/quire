@@ -134,6 +134,8 @@ export async function publishPost(
       excerpt: buildExcerpt(content),
       // The database sets published_at from status and scheduled_at.
       status,
+      // Public or Friends, chosen here; the photos follow below (settlePostImages).
+      audience: settings.audience,
       scheduled_at: status === 'scheduled' ? settings.scheduledAt : null,
       slug: settings.slug,
       preview_image_url: settings.previewImageUrl,

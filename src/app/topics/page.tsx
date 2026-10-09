@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { WhoToFollow } from '@features/feed/who-to-follow';
 import { getFollowedIds, getSuggestedProfiles } from '@features/posts/queries';
 import { getFollowedTopics, getTopics } from '@features/topics/queries';
 import { FollowTopicButton } from '@features/topics/follow-topic-button';
 import { getTopicName } from '@features/topics/topic-names';
-import { topicPath } from '@features/topics/types';
+import { sortTopics, topicPath } from '@features/topics/types';
 import { getViewerId } from '@shared/lib/supabase/server';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
@@ -18,13 +18,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TopicsPage() {
   const [supabase, viewerId] = await Promise.all([createSupabaseServerClient(), getViewerId()]);
-  const [topics, followed, t, topicName, suggestions] = await Promise.all([
+  const [allTopics, followed, t, topicName, suggestions, locale] = await Promise.all([
     getTopics(supabase),
     getFollowedTopics(supabase, viewerId),
     getTranslations('Topics'),
     getTopicName(),
     getSuggestedProfiles(supabase, 6, viewerId),
+    getLocale(),
   ]);
+  const topics = sortTopics(allTopics, topicName, locale);
   const followedIds = await getFollowedIds(
     supabase,
     viewerId,

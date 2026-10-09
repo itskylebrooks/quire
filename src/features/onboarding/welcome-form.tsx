@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 
 import { HANDLE_STATUS_ERROR, type HandleStatus } from '@features/profiles/handle';
-import { type Topic, useTopicName } from '@features/topics/types';
+import { sortTopics, type Topic, useTopicName } from '@features/topics/types';
 
 import { checkHandle, chooseHandle } from './actions';
 
@@ -27,6 +27,7 @@ export function WelcomeForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const topicName = useTopicName();
+  const locale = useLocale();
   const typed = handle.trim().toLowerCase().replace(/^@/, '');
 
   // Check availability as they type, debounced; stale answers are ignored.
@@ -116,7 +117,7 @@ export function WelcomeForm({
             {t('topicsQuestion')} <span className="text-muted">{t('optional')}</span>
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {topics.map((topic) => {
+            {sortTopics(topics, topicName, locale).map((topic) => {
               const on = picked.includes(topic.slug);
               return (
                 <button

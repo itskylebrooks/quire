@@ -347,10 +347,6 @@
     "typeText": "Publicación de texto",
     "typePhoto": "Publicación de fotos",
     "untitled": "Sin título",
-    "status": {
-      "draft": "Borrador",
-      "scheduled": "Programada"
-    },
     "commentsTitle": "Comentarios",
     "reactionsTitle": "Reacciones",
     "viewsTitle": "Visitas",
@@ -595,8 +591,6 @@
     "searchLabel": "Buscar en este blog",
     "noMatches": "Ninguna publicación coincide con tu búsqueda.",
     "noPosts": "Todavía no hay publicaciones.",
-    "newPost": "Nueva publicación",
-    "newPhotoPost": "Nueva publicación de fotos",
     "blocked": "Bloqueaste este blog.",
     "followers": "{count, plural, one {<b>#</b> seguidor} other {<b>#</b> seguidores}}",
     "following": "<b>{count}</b> siguiendo",

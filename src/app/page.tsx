@@ -68,7 +68,10 @@ export default async function HomePage({ searchParams }: Props) {
 
   const feed = (
     <main className="min-h-[calc(100vh-50px)] border-line min-[721px]:border-x">
-      <nav className="flex gap-6 border-b border-line px-6 text-[15px]" aria-label={t('feed')}>
+      <nav
+        className="flex justify-center gap-6 border-b border-line px-6 text-[15px]"
+        aria-label={t('feed')}
+      >
         {tabs.map(([value, label]) => (
           <Link
             key={value}

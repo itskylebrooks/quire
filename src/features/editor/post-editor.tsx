@@ -346,13 +346,22 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
     };
   }, [save]);
 
-  // Grow the title field with its content.
-  useEffect(() => {
+  // Grow the title field with its content, or with the example title while it's empty (a long
+  // one wraps on a phone), and again when the window changes width.
+  const growTitle = useCallback(() => {
     const el = titleRef.current;
     if (!el) return;
     el.style.height = 'auto';
+    const empty = !el.value;
+    if (empty) el.value = el.placeholder;
     el.style.height = `${el.scrollHeight}px`;
-  }, [title]);
+    if (empty) el.value = '';
+  }, []);
+  useEffect(growTitle, [title, growTitle]);
+  useEffect(() => {
+    window.addEventListener('resize', growTitle);
+    return () => window.removeEventListener('resize', growTitle);
+  }, [growTitle]);
 
   insertImagesRef.current = async (files, at) => {
     if (!editor) return;
@@ -546,6 +555,9 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           aria-label={t('title')}
           maxLength={300}
           className="post-title mb-5 w-full resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted/60"
+          // Room below the last line: with the title's tight leading, descenders (g, y) reach past
+          // it and the hidden overflow would cut them.
+          style={{ paddingBottom: '0.15em' }}
         />
         {photoPost && (
           <PhotoComposer ref={composerRef} initial={parts.photos} onChange={changePhotos} />

@@ -397,6 +397,15 @@ html:has([data-scroll-lock]) {
   transform: translateY(12px);
 }
 
+/* Backdrops behind a sheet: fade in and out. */
+.motion-fade {
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.motion-fade[data-state='closed'] {
+  opacity: 0;
+}
+
 /* Small dropdowns and popovers: drop in from their trigger. */
 .motion-dropdown {
   transition:

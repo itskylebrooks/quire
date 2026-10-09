@@ -103,9 +103,10 @@ posts or promoted placements, on readers' pages or authors'.
   alphabetical order; sections as a list (create inline); "Pin to the top of your blog" (On |
   Off; no separate heading to say "pin" twice); comments and reactions side by side. When it
   goes out is at the bottom, beside the button: **Schedule** on the left, **Publish now** on the
-  right. Schedule opens a small picker rising from it (the panel keeps its shape): This evening
-  (until 18:00), Tomorrow morning, Monday morning, or any date and time, in the writer's own
-  time zone. The chosen time then shows on that button and the main one becomes Schedule; from
+  right. Schedule opens a sheet rising from the bottom of the panel, the settings blurred behind
+  it: This evening (until 18:00), Tomorrow morning, Monday morning, or any day on Quire's own
+  calendar (weeks from Monday, days gone by greyed out) and a time stepped by the hour or five
+  minutes, all in the writer's own time zone. The chosen time then shows on that button and the main one becomes Schedule; from
   the picker a scheduled post can publish now instead or go back to drafts. A post that's
   already out has only Update. Share buttons (on public posts) and related posts
   are always there. Cmd/Ctrl+Enter confirms.
@@ -176,7 +177,8 @@ posts or promoted placements, on readers' pages or authors'.
   dragging.
 - **Built** A photo post needs a title, a photo and about a sentence on them to go out: 30
   characters, spaces not counted (the database checks it too, when a post goes out or its text
-  changes). Until then, under the description: a ring filling as it's written and a playful
+  changes). Once writing begins, under the description (fading in, and out when there's
+  enough): a ring filling as it's written and a playful
   nudge (one of twelve, picked at random each time: "Even a cat would have more to say about
   this.").
 - **Built** Short text posts (no headings, images or embeds; about a minute to read) show whole

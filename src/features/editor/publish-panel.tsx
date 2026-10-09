@@ -4,6 +4,10 @@ import {
   ArrowUp,
   CalendarClock,
   Check,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Globe,
   ImageUp,
   MessageSquare,
@@ -12,15 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { type ReactNode, useEffect, useId, useState, useTransition } from 'react';
 
 import { SLUG_PATTERN } from '@features/posts/schema';
 import type { PostStatus, PublishSettings, Section } from '@features/posts/types';
@@ -29,8 +25,7 @@ import { addSection } from '@features/settings/actions';
 import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
 import { Modal } from '@shared/ui/modal';
 import { OnOff } from '@shared/ui/on-off';
-import { Popover } from '@shared/ui/popover';
-import { useDismiss } from '@shared/ui/use-dismiss';
+import { usePresence } from '@shared/ui/use-presence';
 
 import { checkSlug, publishPost, unschedulePost } from './actions';
 
@@ -58,13 +53,6 @@ type Props = {
 };
 
 const PIN_COLORS = ['#1c4e9e', '#2f7d6d', '#b0552c', '#b8922a', '#a33a6b'];
-
-/** "2026-10-07T09:30" for a datetime-local input, in local time. */
-const toLocalInput = (iso: string | null) => {
-  const date = iso ? new Date(iso) : new Date(Date.now() + 3_600_000);
-  const shifted = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return shifted.toISOString().slice(0, 16);
-};
 
 /** Post settings for publishing, as a modal dialog. */
 export function PublishPanel({ open, ...props }: Props) {
@@ -185,7 +173,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
 
   return (
     <div
-      className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-2xl"
+      className="relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-2xl"
       onKeyDown={(event) => {
         // Cmd/Ctrl+Enter confirms, from any field in the panel.
         if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
@@ -502,10 +490,23 @@ function quickTimes(): Array<{
   ];
 }
 
+/** Midnight of a day, local time. */
+const dayOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+/** A day at a time of day, local time. */
+const atTime = (day: Date, hour: number, minute: number) =>
+  new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute);
+/** What to start from without a time yet: an hour from now, on the next quarter hour. */
+const soon = () => {
+  const date = new Date(Date.now() + 3_600_000);
+  date.setMinutes(Math.ceil(date.getMinutes() / 15) * 15, 0, 0);
+  return date;
+};
+
 /**
- * Schedule: a small picker rising from the button, with a few likely times and any date and
- * time below them. Once a time is picked the button shows it (press it to change), and the main
- * button turns into Schedule. Escape closes the picker, not the whole panel.
+ * Schedule: a sheet rising from the bottom of the post settings (which blur behind it), with a
+ * few likely times, then any day on Quire's own calendar and a time. Once a time is set the
+ * button shows it (press it to change), and the main button turns into Schedule. Escape or a
+ * press outside closes the sheet, not the panel.
  */
 function WhenPicker({
   scheduledAt,
@@ -523,10 +524,11 @@ function WhenPicker({
 }) {
   const t = useTranslations('Publish');
   const format = useFormatter();
-  const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss(ref, open, close);
+  const { mounted, state } = usePresence(open, 200);
+  // The day and time being picked, before they're set.
+  const [draft, setDraft] = useState(() => (scheduledAt ? new Date(scheduledAt) : soon()));
+  const [month, setMonth] = useState(() => dayOf(draft));
   // In the writer's own time zone (the app formats in UTC elsewhere), like the times offered.
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const show = (date: Date | string) =>
@@ -540,28 +542,42 @@ function WhenPicker({
     });
   const showShort = (date: Date) =>
     format.dateTime(date, { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone });
+
+  const openSheet = () => {
+    const start = scheduledAt ? new Date(scheduledAt) : soon();
+    setDraft(start);
+    setMonth(new Date(start.getFullYear(), start.getMonth(), 1));
+    setOpen(true);
+  };
   const pick = (date: Date) => {
     onSchedule(date.toISOString());
     setOpen(false);
   };
+  const today = dayOf(new Date());
+  const firstOfMonth = new Date(month.getFullYear(), month.getMonth(), 1);
+  const lead = (firstOfMonth.getDay() + 6) % 7; // Weeks start on Monday.
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const canGoBack = firstOfMonth > today;
+  const stepMonth = (by: number) =>
+    setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
+  const stepTime = (minutes: number) =>
+    setDraft((now) => {
+      const next = new Date(now.getTime() + minutes * 60_000);
+      // Stay on the chosen day: the time wraps around midnight instead.
+      return atTime(dayOf(now), next.getHours(), next.getMinutes());
+    });
+  const draftOk = draft.getTime() > Date.now() + 60_000;
+
   const item =
     'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-line/50';
+  const round =
+    'flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-line/50 hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent';
 
   return (
-    <div
-      ref={ref}
-      className="relative"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
-          event.preventDefault();
-          event.stopPropagation();
-          setOpen(false);
-        }
-      }}
-    >
+    <>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={openSheet}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={scheduledAt ? t('scheduledFor', { when: show(scheduledAt) }) : undefined}
@@ -572,56 +588,187 @@ function WhenPicker({
         <CalendarClock size={16} aria-hidden />
         {scheduledAt ? show(scheduledAt) : t('schedule')}
       </button>
-      <Popover
-        open={open}
-        placement="top-start"
-        role="dialog"
-        className="w-[min(320px,calc(100vw-3rem))] p-1.5"
-      >
-        <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted">{t('whenQuestion')}</p>
-        {quickTimes().map(({ key, when }) => (
-          <button key={key} type="button" onClick={() => pick(when)} className={item}>
-            <span className="truncate">{t(key)}</span>
-            <span className="shrink-0 text-muted">{showShort(when)}</span>
-          </button>
-        ))}
-        <div className="mt-1 border-t border-line px-3 pb-2 pt-2.5">
-          <input
-            type="datetime-local"
-            value={toLocalInput(scheduledAt)}
-            onChange={(event) =>
-              event.target.value && onSchedule(new Date(event.target.value).toISOString())
+      {mounted && (
+        <div
+          data-state={state}
+          className="motion-fade absolute inset-0 z-20 flex items-end justify-center rounded-2xl bg-canvas/40 backdrop-blur-[3px]"
+          onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              setOpen(false);
             }
-            aria-label={t('publishAt')}
-            className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm"
-          />
-        </div>
-        {scheduledAt && (
-          <div className="border-t border-line pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                onNow();
-                setOpen(false);
-              }}
-              className={item}
+          }}
+        >
+          <div
+            role="dialog"
+            aria-label={t('whenQuestion')}
+            data-state={state}
+            className="motion-panel mb-3 max-h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl border border-line bg-canvas p-2 shadow-2xl"
+          >
+            <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted">{t('whenQuestion')}</p>
+            {quickTimes().map(({ key, when }, i) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => pick(when)}
+                className={item}
+                autoFocus={i === 0}
+              >
+                <span className="truncate">{t(key)}</span>
+                <span className="shrink-0 text-muted">{showShort(when)}</span>
+              </button>
+            ))}
+
+            {/* Any day: Quire's own calendar, weeks from Monday; days gone by can't be picked. */}
+            <div
+              className="mt-1 border-t border-line px-3 pt-3"
+              role="group"
+              aria-label={t('publishAt')}
             >
-              {t('publishNowInstead')}
-            </button>
-            {onUnschedule && (
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium">
+                  {format.dateTime(firstOfMonth, { month: 'long', year: 'numeric', timeZone })}
+                </p>
+                <div className="flex">
+                  <button
+                    type="button"
+                    onClick={() => stepMonth(-1)}
+                    disabled={!canGoBack}
+                    aria-label={t('previousMonth')}
+                    className={round}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepMonth(1)}
+                    aria-label={t('nextMonth')}
+                    className={round}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className="mt-2 grid grid-cols-7 text-center text-[11px] text-muted">
+                {Array.from({ length: 7 }, (_, i) => (
+                  <span key={i} aria-hidden>
+                    {format.dateTime(new Date(2024, 0, 1 + i), { weekday: 'narrow', timeZone })}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-1 grid grid-cols-7 gap-y-0.5">
+                {Array.from({ length: lead }, (_, i) => (
+                  <span key={`lead-${i}`} />
+                ))}
+                {Array.from({ length: daysInMonth }, (_, i) => {
+                  const day = new Date(month.getFullYear(), month.getMonth(), i + 1);
+                  const chosen = day.getTime() === dayOf(draft).getTime();
+                  const isToday = day.getTime() === today.getTime();
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      disabled={day < today}
+                      aria-pressed={chosen}
+                      aria-label={format.dateTime(day, { dateStyle: 'full', timeZone })}
+                      onClick={() =>
+                        setDraft((now) => atTime(day, now.getHours(), now.getMinutes()))
+                      }
+                      className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums transition-colors disabled:text-muted/40 ${
+                        chosen
+                          ? 'bg-accent font-medium text-white'
+                          : isToday
+                            ? 'text-accent hover:bg-line/50'
+                            : 'hover:bg-line/50 disabled:hover:bg-transparent'
+                      }`}
+                    >
+                      {i + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* The time: an hour, or five minutes, at a time. */}
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <span className="text-sm text-muted">{t('time')}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => stepTime(-60)}
+                    aria-label={t('hourEarlier')}
+                    className={round}
+                  >
+                    <ChevronsLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepTime(-5)}
+                    aria-label={t('minutesEarlier')}
+                    className={round}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <span className="min-w-[5.5rem] text-center text-sm font-medium tabular-nums">
+                    {format.dateTime(draft, { hour: '2-digit', minute: '2-digit', timeZone })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => stepTime(5)}
+                    aria-label={t('minutesLater')}
+                    className={round}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepTime(60)}
+                    aria-label={t('hourLater')}
+                    className={round}
+                  >
+                    <ChevronsRight size={16} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2 border-t border-line px-1 pt-2">
+              {scheduledAt && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNow();
+                    setOpen(false);
+                  }}
+                  className="rounded-lg px-2 py-1.5 text-sm text-muted transition-colors hover:bg-line/50 hover:text-ink"
+                >
+                  {t('publishNowInstead')}
+                </button>
+              )}
+              {onUnschedule && (
+                <button
+                  type="button"
+                  onClick={onUnschedule}
+                  disabled={pending}
+                  className="rounded-lg px-2 py-1.5 text-sm text-muted transition-colors hover:bg-line/50 hover:text-ink disabled:opacity-50"
+                >
+                  {t('unschedule')}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={onUnschedule}
-                disabled={pending}
-                className={`${item} text-muted disabled:opacity-50`}
+                onClick={() => pick(draft)}
+                disabled={!draftOk}
+                className="ml-auto rounded-full bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
               >
-                {t('unschedule')}
+                {t('setTime', { when: show(draft) })}
               </button>
-            )}
+            </div>
           </div>
-        )}
-      </Popover>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
 

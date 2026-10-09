@@ -44,6 +44,7 @@ import { MIN_DESCRIPTION_CHARS, type Photo, joinPost, splitPost, textChars } fro
 import { Avatar } from '@features/profiles/avatar';
 import { Modal } from '@shared/ui/modal';
 import { useDismiss } from '@shared/ui/use-dismiss';
+import { usePresence } from '@shared/ui/use-presence';
 
 import { deletePost, saveDraft } from './actions';
 import { parseEmbed } from '@features/embeds/providers';
@@ -550,8 +551,12 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           <PhotoComposer ref={composerRef} initial={parts.photos} onChange={changePhotos} />
         )}
         <EditorContent editor={editor} />
-        {photoPost && editor && descriptionChars < MIN_DESCRIPTION_CHARS && (
-          <DescriptionNudge chars={descriptionChars} />
+        {/* Only once writing has begun: before that, the placeholder already asks. */}
+        {photoPost && editor && (
+          <DescriptionNudge
+            chars={descriptionChars}
+            show={descriptionChars > 0 && descriptionChars < MIN_DESCRIPTION_CHARS}
+          />
         )}
       </main>
       <SlashMenuPopup store={menuStore} />
@@ -865,14 +870,18 @@ const PROMPTS = 12;
  * written, and a playful nudge (a different one each time, picked once rather than on every key).
  * Only on the device, so the server never renders a different nudge to disagree with.
  */
-function DescriptionNudge({ chars }: { chars: number }) {
+function DescriptionNudge({ chars, show }: { chars: number; show: boolean }) {
   const t = useTranslations('Editor');
+  // Picked once for the visit, so it stays the same each time it comes back.
   const [prompt] = useState(() => 1 + Math.floor(Math.random() * PROMPTS));
+  // Fades in once writing begins, and out when there's enough (or the text is cleared).
+  const { mounted, state } = usePresence(show, 200);
+  if (!mounted) return null;
   const share = Math.min(1, chars / MIN_DESCRIPTION_CHARS);
   const radius = 7;
   const around = 2 * Math.PI * radius;
   return (
-    <p className="motion-reveal mt-3 flex items-start gap-2 text-sm text-muted">
+    <p data-state={state} className="motion-fade mt-3 flex items-start gap-2 text-sm text-muted">
       <svg
         width="18"
         height="18"

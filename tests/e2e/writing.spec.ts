@@ -19,13 +19,14 @@ test('write, publish with a topic, then update a live post', async ({ browser, p
   await page.getByRole('textbox', { name: 'Title' }).fill('Notes from the harbour');
   await page.locator('.ProseMirror').click();
   await page.keyboard.type('The boats came in late, and the gulls followed them all the way.');
-  // Formatting is in the top bar.
-  await page.keyboard.press('Shift+Home');
+  // Formatting is in the top bar. (Select-all rather than Shift+Home, which doesn't select a
+  // line on macOS.)
+  await page.keyboard.press('ControlOrMeta+A');
   await page.getByRole('button', { name: 'Italic' }).click();
   await expect(page.locator('.ProseMirror em')).toHaveText(
     'The boats came in late, and the gulls followed them all the way.',
   );
-  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
   await expect(page.getByText('Draft saved')).toBeVisible();
 
   // Publish, with a topic. Publishing publishes: now or later (Schedule, beside the button),

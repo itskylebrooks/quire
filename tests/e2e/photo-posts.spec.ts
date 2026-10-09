@@ -65,8 +65,9 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   await page.locator('.ProseMirror').click();
   // About a sentence is needed (30 characters, spaces aside): a ring fills as it's written, beside
   // a question to get it going.
+  // (Only once writing has begun: before that, the placeholder asks on its own.)
   const nudge = page.getByRole('progressbar', { name: 'How much the description says' });
-  await expect(nudge).toHaveAttribute('aria-valuenow', '0');
+  await expect(nudge).toHaveCount(0);
   await page.keyboard.type('Cold and bright.');
   await expect(nudge).toHaveAttribute('aria-valuenow', '14');
   await page.keyboard.press('Shift+Enter');

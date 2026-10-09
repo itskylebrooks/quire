@@ -8,6 +8,7 @@ import { blogPath, sectionPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
 import { ModerationMenu } from '@features/moderation/moderation-menu';
 import { FriendButton } from '@features/friends/friend-button';
+import type { FriendState } from '@features/friends/queries';
 import { FollowButton } from '@features/social/follow-button';
 import { FollowLists } from '@features/social/follow-lists';
 import type { FollowList } from '@features/social/types';
@@ -26,8 +27,8 @@ type Props = {
     moderator: boolean;
     /** Whether new posts from this blog reach the viewer by email (null: not offered). */
     email: { muted: boolean } | null;
-    /** On the viewer's own friends list (only they see this). */
-    friend: boolean;
+    /** Where the viewer stands with the writer: nothing, a request either way, or friends. */
+    friend: FriendState;
   };
   /** Confirmed email-only subscribers, for the owner. */
   subscriberCount?: number;
@@ -60,15 +61,19 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
           {viewer.blocking ? (
             <p className="text-sm text-muted">{t('blocked')}</p>
           ) : (
-            <FollowButton
-              profileId={profile.id}
-              initiallyFollowing={viewer.following}
-              signedIn={viewer.signedIn}
-              email={viewer.email}
-            />
+            // Friends follow each other already, so Follow steps aside: taking someone off your
+            // friends comes first, unfollowing after.
+            viewer.friend !== 'friends' && (
+              <FollowButton
+                profileId={profile.id}
+                initiallyFollowing={viewer.following}
+                signedIn={viewer.signedIn}
+                email={viewer.email}
+              />
+            )
           )}
           {viewer.signedIn && !viewer.blocking && (
-            <FriendButton profileId={profile.id} initiallyFriend={viewer.friend} />
+            <FriendButton profileId={profile.id} initial={viewer.friend} />
           )}
           <ModerationMenu
             target={{ type: 'profile', id: profile.id }}

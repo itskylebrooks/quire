@@ -62,7 +62,9 @@
       "comment_pending": "Tu comentario en <post>{title}</post> está oculto mientras la moderación revisa denuncias sobre él",
       "comment_restored": "Tu comentario en <post>{title}</post> ha vuelto",
       "account_suspended": "Tu cuenta ha sido suspendida",
-      "account_restored": "Tu cuenta vuelve a estar activa"
+      "account_restored": "Tu cuenta vuelve a estar activa",
+      "friend_request": "<who>{name}</who> quiere ser tu amigo",
+      "friend_accepted": "<who>{name}</who> aceptó tu solicitud de amistad"
     },
     "emptyTab": "Todavía no hay nada aquí.",
     "tabs": {
@@ -763,15 +765,22 @@
   },
   "Friends": {
     "add": "Añadir a amigos",
+    "requestSent": "Solicitud enviada",
+    "cancelRequest": "Retirar la solicitud",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "acceptFor": "Aceptar la solicitud de amistad de {name}",
+    "declineFor": "Rechazar la solicitud de amistad de {name}",
+    "remove": "Quitar de amigos",
     "isFriend": "Amigo",
-    "addTitle": "Tus amigos ven tus publicaciones para amigos. Solo tú ves tu lista, y nadie recibe aviso.",
+    "addTitle": "Les pide ser amigos y los sigue. Los amigos ven entre sí sus publicaciones para amigos.",
     "removeTitle": "Quitar de tu lista de amigos",
     "audience": "Quién puede ver esta publicación",
     "public": "Pública",
     "friends": "Amigos",
     "publicHint": "Todos pueden verla",
     "friendsHint": "Solo las personas de tu lista de amigos",
-    "suggestFor": "¿Añadir a {name} a amigos?"
+    "suggestFor": "¿Enviar una solicitud de amistad a {name}?"
   },
   "Saved": {
     "title": "Para leer después",
@@ -819,7 +828,7 @@
     "groups": {
       "comments": "Comentarios y respuestas",
       "mentions": "Menciones",
-      "followers": "Seguidores nuevos",
+      "followers": "Nuevos seguidores y solicitudes de amistad",
       "reposts": "Recomendaciones",
       "newPosts": "Publicaciones nuevas de los blogs que sigues",
       "reactions": "Reacciones y me gusta"
@@ -1092,6 +1101,8 @@
     "someone": "Alguien",
     "untitled": "Sin título",
     "follow": "empezó a seguirte",
+    "friend_request": "quiere ser tu amigo",
+    "friend_accepted": "aceptó tu solicitud de amistad",
     "comment": "comentó «{title}»",
     "reply": "respondió a tu comentario en «{title}»",
     "mention": "te mencionó en «{title}»",

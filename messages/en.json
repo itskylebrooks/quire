@@ -62,7 +62,9 @@
       "comment_pending": "Your comment on <post>{title}</post> is hidden while moderators look at reports about it",
       "comment_restored": "Your comment on <post>{title}</post> is back",
       "account_suspended": "Your account was suspended",
-      "account_restored": "Your account is active again"
+      "account_restored": "Your account is active again",
+      "friend_request": "<who>{name}</who> wants to be friends",
+      "friend_accepted": "<who>{name}</who> accepted your friend request"
     },
     "emptyTab": "Nothing here yet.",
     "tabs": {
@@ -763,15 +765,22 @@
   },
   "Friends": {
     "add": "Add to friends",
+    "requestSent": "Request sent",
+    "cancelRequest": "Take the request back",
+    "accept": "Accept",
+    "decline": "Decline",
+    "acceptFor": "Accept {name}’s friend request",
+    "declineFor": "Decline {name}’s friend request",
+    "remove": "Remove from friends",
     "isFriend": "Friend",
-    "addTitle": "Friends see your Friends posts. Only you see your list, and nobody is told.",
+    "addTitle": "Asks them to be friends, and follows them. Friends see each other’s Friends posts.",
     "removeTitle": "Take off your friends list",
     "audience": "Who can see this post",
     "public": "Public",
     "friends": "Friends",
     "publicHint": "Everyone can see it",
     "friendsHint": "Only people on your friends list",
-    "suggestFor": "Add {name} to friends?"
+    "suggestFor": "Send {name} a friend request?"
   },
   "Saved": {
     "title": "Read later",
@@ -819,7 +828,7 @@
     "groups": {
       "comments": "Comments and replies",
       "mentions": "Mentions",
-      "followers": "New followers",
+      "followers": "New followers and friend requests",
       "reposts": "Recommendations",
       "newPosts": "New posts from blogs you follow",
       "reactions": "Reactions and likes"
@@ -1092,6 +1101,8 @@
     "someone": "Someone",
     "untitled": "Untitled",
     "follow": "started following you",
+    "friend_request": "wants to be friends",
+    "friend_accepted": "accepted your friend request",
     "comment": "commented on “{title}”",
     "reply": "replied to your comment on “{title}”",
     "mention": "mentioned you on “{title}”",

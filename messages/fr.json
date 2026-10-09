@@ -62,7 +62,9 @@
       "comment_pending": "Votre commentaire sur <post>{title}</post> est masqué pendant que la modération examine des signalements",
       "comment_restored": "Votre commentaire sur <post>{title}</post> est de retour",
       "account_suspended": "Votre compte a été suspendu",
-      "account_restored": "Votre compte est de nouveau actif"
+      "account_restored": "Votre compte est de nouveau actif",
+      "friend_request": "<who>{name}</who> souhaite devenir votre ami",
+      "friend_accepted": "<who>{name}</who> a accepté votre demande d’ami"
     },
     "emptyTab": "Rien pour l’instant.",
     "tabs": {
@@ -763,15 +765,22 @@
   },
   "Friends": {
     "add": "Ajouter aux amis",
+    "requestSent": "Demande envoyée",
+    "cancelRequest": "Annuler la demande",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "acceptFor": "Accepter la demande d’ami de {name}",
+    "declineFor": "Refuser la demande d’ami de {name}",
+    "remove": "Retirer des amis",
     "isFriend": "Ami",
-    "addTitle": "Vos amis voient vos articles réservés aux amis. Vous seul voyez votre liste, et personne n’est prévenu.",
+    "addTitle": "Leur demande d’être amis, et les suit. Les amis voient leurs articles réservés aux amis.",
     "removeTitle": "Retirer de vos amis",
     "audience": "Qui peut voir cet article",
     "public": "Public",
     "friends": "Amis",
     "publicHint": "Tout le monde peut le voir",
     "friendsHint": "Seulement les personnes de votre liste d’amis",
-    "suggestFor": "Ajouter {name} aux amis ?"
+    "suggestFor": "Envoyer une demande d’ami à {name} ?"
   },
   "Saved": {
     "title": "À lire plus tard",
@@ -819,7 +828,7 @@
     "groups": {
       "comments": "Commentaires et réponses",
       "mentions": "Mentions",
-      "followers": "Nouveaux abonnés",
+      "followers": "Nouveaux abonnés et demandes d’ami",
       "reposts": "Recommandations",
       "newPosts": "Nouveaux articles des blogs que vous suivez",
       "reactions": "Réactions et mentions J’aime"
@@ -1092,6 +1101,8 @@
     "someone": "Quelqu’un",
     "untitled": "Sans titre",
     "follow": "vous suit désormais",
+    "friend_request": "souhaite devenir votre ami",
+    "friend_accepted": "a accepté votre demande d’ami",
     "comment": "a commenté « {title} »",
     "reply": "a répondu à votre commentaire sur « {title} »",
     "mention": "vous a mentionné sur « {title} »",

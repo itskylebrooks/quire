@@ -72,10 +72,14 @@ posts or promoted placements, on readers' pages or authors'.
   draft", and a published post doesn't go back to drafts (a scheduled one can, from the publish
   panel).
 - **Built** Audience, chosen in the publish panel (and changed with Update): **Public** or
-  **Friends**. Friends are a private list
-  each writer keeps (Settings → Privacy, or "Add to friends" on someone's blog): no requests,
-  nobody sees who is on it or is told. When someone you follow follows you back, their follow
-  notification offers "Add to friends?"; a mutual follow alone unlocks nothing.
+  **Friends**. Friends are mutual: "Add to friends" on someone's blog sends them a request (and
+  follows them); they accept or decline, from the notification or on your blog. Accepting makes
+  you friends both ways, each on the other's list, following each other (it follows back if
+  needed). Declining is quiet: the request simply goes, and the asker isn't told. "Remove from
+  friends" ends it on both sides, quietly, and both keep following; unfollowing, or a block, ends
+  it too. While friends, the blog shows Remove from friends instead of Follow. When someone you
+  follow follows you back, their follow notification offers "Send a friend request?". Nobody but
+  the two of you ever learns you're friends.
 - **Built** A Friends post reaches only people on the list: in Following and on the blog,
   marked "Friends". Never in Topics, Trending, search, RSS, the sitemap, link previews,
   recommendations, email-only subscriptions or suggestions. Notifications, emails and pushes

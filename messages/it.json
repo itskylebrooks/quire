@@ -62,7 +62,9 @@
       "comment_pending": "Il tuo commento su <post>{title}</post> è nascosto mentre i moderatori esaminano delle segnalazioni",
       "comment_restored": "Il tuo commento su <post>{title}</post> è tornato",
       "account_suspended": "Il tuo account è stato sospeso",
-      "account_restored": "Il tuo account è di nuovo attivo"
+      "account_restored": "Il tuo account è di nuovo attivo",
+      "friend_request": "<who>{name}</who> vuole diventare tuo amico",
+      "friend_accepted": "<who>{name}</who> ha accettato la tua richiesta di amicizia"
     },
     "emptyTab": "Ancora niente qui.",
     "tabs": {
@@ -763,15 +765,22 @@
   },
   "Friends": {
     "add": "Aggiungi agli amici",
+    "requestSent": "Richiesta inviata",
+    "cancelRequest": "Ritira la richiesta",
+    "accept": "Accetta",
+    "decline": "Rifiuta",
+    "acceptFor": "Accetta la richiesta di amicizia di {name}",
+    "declineFor": "Rifiuta la richiesta di amicizia di {name}",
+    "remove": "Rimuovi dagli amici",
     "isFriend": "Amico",
-    "addTitle": "Gli amici vedono i tuoi post per gli amici. Solo tu vedi la tua lista, e nessuno viene avvisato.",
+    "addTitle": "Chiede di diventare amici e li segue. Gli amici vedono a vicenda i post per gli amici.",
     "removeTitle": "Togli dalla lista degli amici",
     "audience": "Chi può vedere questo post",
     "public": "Pubblico",
     "friends": "Amici",
     "publicHint": "Tutti possono vederlo",
     "friendsHint": "Solo le persone nella tua lista di amici",
-    "suggestFor": "Aggiungere {name} agli amici?"
+    "suggestFor": "Inviare una richiesta di amicizia a {name}?"
   },
   "Saved": {
     "title": "Da leggere",
@@ -819,7 +828,7 @@
     "groups": {
       "comments": "Commenti e risposte",
       "mentions": "Menzioni",
-      "followers": "Nuovi follower",
+      "followers": "Nuovi follower e richieste di amicizia",
       "reposts": "Consigli",
       "newPosts": "Nuovi post dai blog che segui",
       "reactions": "Reazioni e mi piace"
@@ -1092,6 +1101,8 @@
     "someone": "Qualcuno",
     "untitled": "Senza titolo",
     "follow": "ha iniziato a seguirti",
+    "friend_request": "vuole diventare tuo amico",
+    "friend_accepted": "ha accettato la tua richiesta di amicizia",
     "comment": "ha commentato «{title}»",
     "reply": "ha risposto al tuo commento su «{title}»",
     "mention": "ti ha menzionato in «{title}»",

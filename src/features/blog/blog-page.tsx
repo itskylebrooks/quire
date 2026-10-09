@@ -23,7 +23,7 @@ import type { OwnerList } from '@features/posts/types';
 import type { FollowList } from '@features/social/types';
 import { TabIndicator } from '@shared/ui/view-transition';
 import { getBlogEmailState } from '@features/email/queries';
-import { friendIdsAmong } from '@features/friends/queries';
+import { friendState } from '@features/friends/queries';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
 type Props = {
@@ -91,7 +91,7 @@ export async function BlogPage({
       isSuspended(blog.profile.id),
       isModerator(),
       isOwner ? null : getBlogEmailState(supabase, viewerId, blog.profile.id),
-      isOwner ? new Set<string>() : friendIdsAmong(supabase, viewerId, [blog.profile.id]),
+      friendState(supabase, viewerId, blog.profile.id),
     ]);
   // Tabs: Posts and Recommended on every blog (what the writer recommends is part of it, for
   // anyone to read), and on the writer's own blog, Drafts.
@@ -152,7 +152,7 @@ export async function BlogPage({
           blocking,
           moderator,
           email,
-          friend: friends.has(blog.profile.id),
+          friend: friends,
         }}
         subscriberCount={subscriberCount}
       />

@@ -283,6 +283,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"friend_requests": {
+                  Row: {
+                    "created_at": string,"from_id": string,"to_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"from_id": string,"to_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"from_id"?: string,"to_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "friend_requests_from_id_fkey"
+      columns: ["from_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "friend_requests_from_id_fkey"
+      columns: ["from_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "friend_requests_to_id_fkey"
+      columns: ["to_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "friend_requests_to_id_fkey"
+      columns: ["to_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"friends": {
                   Row: {
                     "created_at": string,"friend_id": string,"owner_id": string
@@ -1375,7 +1413,13 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "blocked_with_me":
+            "accept_friend_request":
+{ Args: { "p_from": string }; Returns: undefined
+                           },
+"befriend":
+{ Args: { "p_a": string,"p_b": string }; Returns: undefined
+                           },
+"blocked_with_me":
 { Args: { "p_other": string }; Returns: boolean
                            },
 "blocks_me":
@@ -1409,6 +1453,9 @@ isOneToOne: false
       } },
 "can_view_post":
 { Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']>,"p_viewer": string }; Returns: boolean
+                           },
+"check_friend_request":
+{ Args: { "p_from": string,"p_to": string }; Returns: undefined
                            },
 "claim_activity_emails":
 { Args: { "p_limit"?: number }; Returns: {
@@ -1672,6 +1719,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"send_friend_request":
+{ Args: { "p_to": string }; Returns: string
+                           },
 "set_post_sections":
 { Args: { "p_post_id": string,"p_section_ids": (string)[] }; Returns: undefined
                            },

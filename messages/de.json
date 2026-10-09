@@ -62,7 +62,9 @@
       "comment_pending": "Dein Kommentar zu <post>{title}</post> ist ausgeblendet, während die Moderation Meldungen dazu prüft",
       "comment_restored": "Dein Kommentar zu <post>{title}</post> ist wieder da",
       "account_suspended": "Dein Konto wurde gesperrt",
-      "account_restored": "Dein Konto ist wieder aktiv"
+      "account_restored": "Dein Konto ist wieder aktiv",
+      "friend_request": "<who>{name}</who> möchte mit dir befreundet sein",
+      "friend_accepted": "<who>{name}</who> hat deine Freundschaftsanfrage angenommen"
     },
     "emptyTab": "Hier ist noch nichts.",
     "tabs": {
@@ -763,15 +765,22 @@
   },
   "Friends": {
     "add": "Zu Freunden hinzufügen",
+    "requestSent": "Anfrage gesendet",
+    "cancelRequest": "Anfrage zurücknehmen",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "acceptFor": "Freundschaftsanfrage von {name} annehmen",
+    "declineFor": "Freundschaftsanfrage von {name} ablehnen",
+    "remove": "Aus Freunden entfernen",
     "isFriend": "Freund:in",
-    "addTitle": "Freunde sehen deine Beiträge für Freunde. Nur du siehst deine Liste, und niemand wird benachrichtigt.",
+    "addTitle": "Fragt, ob ihr Freunde werdet, und folgt der Person. Freunde sehen gegenseitig ihre Beiträge für Freunde.",
     "removeTitle": "Von deiner Freundesliste nehmen",
     "audience": "Wer diesen Beitrag sehen kann",
     "public": "Öffentlich",
     "friends": "Freunde",
     "publicHint": "Alle können ihn sehen",
     "friendsHint": "Nur Menschen auf deiner Freundesliste",
-    "suggestFor": "{name} zu Freunden hinzufügen?"
+    "suggestFor": "{name} eine Freundschaftsanfrage senden?"
   },
   "Saved": {
     "title": "Später lesen",
@@ -819,7 +828,7 @@
     "groups": {
       "comments": "Kommentare und Antworten",
       "mentions": "Erwähnungen",
-      "followers": "Neue Follower",
+      "followers": "Neue Follower und Freundschaftsanfragen",
       "reposts": "Empfehlungen",
       "newPosts": "Neue Beiträge von Blogs, denen du folgst",
       "reactions": "Reaktionen und Likes"
@@ -1092,6 +1101,8 @@
     "someone": "Jemand",
     "untitled": "Ohne Titel",
     "follow": "folgt dir jetzt",
+    "friend_request": "möchte mit dir befreundet sein",
+    "friend_accepted": "hat deine Freundschaftsanfrage angenommen",
     "comment": "hat „{title}“ kommentiert",
     "reply": "hat auf deinen Kommentar zu „{title}“ geantwortet",
     "mention": "hat dich bei „{title}“ erwähnt",

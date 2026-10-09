@@ -31,7 +31,7 @@ moderators and suspended accounts, and check what each can read and change.
   private settings, email queues, digests and writer stats; `10` email-only subscribers and
   drafts kept private; `11` saved posts and grouped notifications; `12` notification emails;
   `13` photo posts; `14` recommendations; `15` follow lists (their order, "Follows you",
-  private lists, and friends kept private).
+  private lists, and friends kept private); `16` friend requests.
 
 Each file runs in a transaction that's rolled back, so nothing is left behind. Helpers in
 `supabase/tests/helpers.psql`:

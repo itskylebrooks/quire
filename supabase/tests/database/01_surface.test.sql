@@ -38,7 +38,8 @@ select set_eq(
     'comments:authenticated:DELETE,SELECT',
     'email_muted_blogs:authenticated:DELETE,SELECT',
     'follows:anon:SELECT',
-    'friends:authenticated:DELETE,INSERT,SELECT',
+    'friend_requests:authenticated:DELETE,SELECT',
+    'friends:authenticated:DELETE,SELECT',
     'follows:authenticated:DELETE,SELECT',
     'handle_history:anon:SELECT',
     'handle_history:authenticated:SELECT',
@@ -122,6 +123,7 @@ select is_empty(
 select set_eq(
   $$select format('%s:%s', p.proname, concat_ws('+', case when has_function_privilege('anon', p.oid, 'execute') then 'anon' end, case when has_function_privilege('authenticated', p.oid, 'execute') then 'authenticated' end)) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and p.prorettype <> 'trigger'::regtype and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) order by 1$$,
   array[
+    'accept_friend_request:authenticated',
     'blocked_with_me:anon+authenticated',
     'blocks_me:anon+authenticated',
     'blog_posts:anon+authenticated',
@@ -162,6 +164,7 @@ select set_eq(
     'require_moderator:authenticated',
     'saved_posts_page:authenticated',
     'search_posts:anon+authenticated',
+    'send_friend_request:authenticated',
     'set_post_sections:authenticated',
     'set_post_topics:authenticated',
     'slug_available:anon+authenticated',

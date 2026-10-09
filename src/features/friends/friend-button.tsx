@@ -1,93 +1,189 @@
 'use client';
 
-import { Check, UserPlus } from 'lucide-react';
+import { Check, Clock, UserPlus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
-import { setFriend } from './actions';
+import {
+  acceptFriendRequest,
+  removeFriend,
+  sendFriendRequest,
+  withdrawFriendRequest,
+} from './actions';
+import type { FriendState } from './queries';
 
 /**
- * Add to friends, or take off. Only the writer sees it and nobody is told: being on the list
- * only means seeing their Friends posts.
+ * Where you stand with someone, as a button: Add to friends (sends a request, which also follows
+ * them); Request sent (press to take it back); Accept and Decline when they asked you; Remove
+ * from friends once you are. Friends are mutual, so friends see each other's Friends posts.
  */
 export function FriendButton({
   profileId,
-  initiallyFriend,
+  initial,
   size = 'md',
   icon = false,
   ariaLabel,
+  onChange,
 }: {
   profileId: string;
-  initiallyFriend: boolean;
+  initial: FriendState;
   size?: 'sm' | 'md';
-  /** Just the icon (the follow-back suggestion, at the side of a notification). */
+  /** Just icons (beside a notification). */
   icon?: boolean;
   /** Names the person for screen readers, where several of these sit together. */
   ariaLabel?: string;
+  onChange?: (state: FriendState) => void;
 }) {
   const t = useTranslations('Friends');
-  const [friend, setFriendState] = useState(initiallyFriend);
+  const [state, setState] = useState<FriendState>(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const toggle = () => {
-    const next = !friend;
-    setFriendState(next);
+
+  const go = (next: FriendState, run: () => Promise<{ ok: boolean; error?: string }>) => {
+    const before = state;
+    setState(next);
     setError(null);
+    onChange?.(next);
     startTransition(async () => {
-      const result = await setFriend(profileId, next);
+      const result = await run();
       if (!result.ok) {
-        setFriendState(!next);
-        setError(result.error);
+        setState(before);
+        onChange?.(before);
+        setError(result.error ?? null);
       }
     });
   };
-  if (icon) {
-    return (
-      <span className="relative inline-flex">
+  const send = () =>
+    go('sent', async () => {
+      const result = await sendFriendRequest(profileId);
+      // Asking someone who'd asked you is a yes.
+      if (result.ok && result.state === 'friends') {
+        setState('friends');
+        onChange?.('friends');
+      }
+      return result;
+    });
+  const accept = () => go('friends', () => acceptFriendRequest(profileId));
+  const withdraw = () => go('none', () => withdrawFriendRequest(profileId));
+  const remove = () => go('none', () => removeFriend(profileId));
+
+  const sizing = size === 'sm' ? 'px-2.5 py-1 text-[13px]' : 'px-3.5 py-2 text-sm';
+  const plain = `inline-flex items-center gap-1.5 rounded-lg border font-medium transition-colors disabled:opacity-60 ${sizing}`;
+  const quiet = `${plain} border-line hover:border-ink/60`;
+  const marked = `${plain} border-accent/40 bg-accent/10 text-accent`;
+  const round =
+    'flex h-9 w-9 items-center justify-center rounded-full border transition-colors disabled:opacity-60';
+
+  let buttons;
+  if (state === 'received') {
+    // They asked you: accept, or decline (quietly).
+    buttons = icon ? (
+      <>
         <button
           type="button"
-          onClick={toggle}
+          onClick={accept}
           disabled={pending}
-          aria-pressed={friend}
-          aria-label={ariaLabel ?? t('add')}
-          title={friend ? t('removeTitle') : t('addTitle')}
-          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors disabled:opacity-60 ${
-            friend
-              ? 'border-accent/40 bg-accent/10 text-accent'
-              : 'border-line bg-canvas text-muted hover:border-ink/60 hover:text-ink'
-          }`}
+          aria-label={t('acceptFor', { name: ariaLabel ?? '' })}
+          title={t('accept')}
+          className={`${round} border-accent/40 bg-accent/10 text-accent hover:bg-accent/20`}
         >
-          {friend ? <Check size={16} aria-hidden /> : <UserPlus size={16} aria-hidden />}
+          <Check size={16} aria-hidden />
         </button>
-        {error && (
-          <span
-            role="alert"
-            className="absolute right-0 top-full mt-1 whitespace-nowrap text-xs text-red-500"
-          >
-            {error}
-          </span>
-        )}
-      </span>
+        <button
+          type="button"
+          onClick={withdraw}
+          disabled={pending}
+          aria-label={t('declineFor', { name: ariaLabel ?? '' })}
+          title={t('decline')}
+          className={`${round} border-line bg-canvas text-muted hover:border-ink/60 hover:text-ink`}
+        >
+          <X size={16} aria-hidden />
+        </button>
+      </>
+    ) : (
+      <>
+        <button type="button" onClick={accept} disabled={pending} className={marked}>
+          <Check size={14} aria-hidden /> {t('accept')}
+        </button>
+        <button type="button" onClick={withdraw} disabled={pending} className={quiet}>
+          {t('decline')}
+        </button>
+      </>
     );
-  }
-  return (
-    <span className="inline-flex flex-col items-start">
+  } else if (state === 'friends') {
+    buttons = icon ? (
+      <span className={`${round} border-accent/40 bg-accent/10 text-accent`} title={t('isFriend')}>
+        <Check size={16} aria-hidden />
+        <span className="sr-only">{t('isFriend')}</span>
+      </span>
+    ) : (
       <button
         type="button"
-        onClick={toggle}
+        onClick={remove}
         disabled={pending}
-        aria-pressed={friend}
-        aria-label={friend ? undefined : ariaLabel}
-        title={friend ? t('removeTitle') : t('addTitle')}
-        className={`inline-flex items-center gap-1.5 rounded-lg border font-medium transition-colors disabled:opacity-60 ${
-          size === 'sm' ? 'px-2.5 py-1 text-[13px]' : 'px-3.5 py-2 text-sm'
-        } ${friend ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line hover:border-ink/60'}`}
+        title={t('removeTitle')}
+        className={marked}
       >
-        {friend ? <Check size={14} aria-hidden /> : <UserPlus size={14} aria-hidden />}
-        {friend ? t('isFriend') : t('add')}
+        <Check size={14} aria-hidden /> {t('remove')}
       </button>
+    );
+  } else if (state === 'sent') {
+    buttons = icon ? (
+      <button
+        type="button"
+        onClick={withdraw}
+        disabled={pending}
+        aria-label={t('cancelRequest')}
+        title={t('cancelRequest')}
+        className={`${round} border-accent/40 bg-accent/10 text-accent`}
+      >
+        <Clock size={16} aria-hidden />
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={withdraw}
+        disabled={pending}
+        title={t('cancelRequest')}
+        className={marked}
+      >
+        <Clock size={14} aria-hidden /> {t('requestSent')}
+      </button>
+    );
+  } else {
+    buttons = icon ? (
+      <button
+        type="button"
+        onClick={send}
+        disabled={pending}
+        aria-label={ariaLabel ?? t('add')}
+        title={t('addTitle')}
+        className={`${round} border-line bg-canvas text-muted hover:border-ink/60 hover:text-ink`}
+      >
+        <UserPlus size={16} aria-hidden />
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={send}
+        disabled={pending}
+        aria-label={ariaLabel}
+        title={t('addTitle')}
+        className={quiet}
+      >
+        <UserPlus size={14} aria-hidden /> {t('add')}
+      </button>
+    );
+  }
+
+  return (
+    <span className={`relative inline-flex ${icon ? 'gap-1.5' : 'flex-wrap gap-2'}`}>
+      {buttons}
       {error && (
-        <span role="alert" className="mt-1 text-xs text-red-500">
+        <span
+          role="alert"
+          className={`text-xs text-red-500 ${icon ? 'absolute right-0 top-full mt-1 whitespace-nowrap' : 'basis-full'}`}
+        >
           {error}
         </span>
       )}

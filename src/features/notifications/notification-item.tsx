@@ -1,7 +1,11 @@
+'use client';
+
 import { Shield } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+
+import type { FriendState } from '@features/friends/queries';
 
 import { profileName } from '@features/profiles/types';
 import { formatPostDate } from '@shared/lib/format-date';
@@ -47,6 +51,8 @@ function describe(n: AppNotification, t: Translate): { text: ReactNode; href: st
 
   switch (n.kind) {
     case 'follow':
+    case 'friend_request':
+    case 'friend_accepted':
       return { text, href: blogPath(n.actor.handle) };
     case 'account_suspended':
     case 'account_restored':
@@ -75,12 +81,16 @@ export function NotificationItem({
   const tFriends = useTranslations('Friends');
   const locale = useLocale();
   const { text, href } = describe(notification, t);
+  // A request to answer, right here. Once answered the entry is gone from the database too.
+  const asked = notification.kind === 'friend_request';
+  const [answered, setAnswered] = useState<FriendState | null>(null);
+  if (asked && answered === 'none') return null;
   const entry = (
     <Link
       href={href}
       onClick={onNavigate}
       className={`flex gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-line/40 ${
-        notification.suggestFriend ? 'pr-14' : ''
+        notification.suggestFriend ? 'pr-14' : asked ? 'pr-24' : ''
       }`}
     >
       {isModerationKind(notification.kind) ? (
@@ -129,18 +139,24 @@ export function NotificationItem({
       )}
     </Link>
   );
-  if (!notification.suggestFriend) return entry;
-  // Someone you follow followed you back: offer the friends list, never decide for you. The
-  // button sits over the row's right side (a button can't go inside the link).
+  if (!notification.suggestFriend && !asked) return entry;
+  // Someone you follow followed you back (offer a friend request, never decide for you), or
+  // someone asked to be friends (accept or decline). The buttons sit over the row's right side
+  // (a button can't go inside the link).
   return (
     <div className="relative">
       {entry}
       <div className="absolute right-3 top-1/2 -translate-y-1/2">
         <FriendButton
           profileId={notification.actor.id}
-          initiallyFriend={false}
+          initial={asked ? 'received' : 'none'}
           icon
-          ariaLabel={tFriends('suggestFor', { name: profileName(notification.actor) })}
+          ariaLabel={
+            asked
+              ? profileName(notification.actor)
+              : tFriends('suggestFor', { name: profileName(notification.actor) })
+          }
+          onChange={setAnswered}
         />
       </div>
     </div>

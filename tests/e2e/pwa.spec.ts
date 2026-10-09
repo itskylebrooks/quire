@@ -207,7 +207,9 @@ test('turn notifications on and off in Settings, and choose what to get', async 
     .not.toContain('repost');
   await expect(page.getByRole('checkbox', { name: 'Reactions and likes: push' })).not.toBeChecked();
   // Followers have no email, so that cell is a dash.
-  await expect(page.getByRole('img', { name: 'New followers: no email' })).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: 'New followers and friend requests: no email' }),
+  ).toBeVisible();
 
   await toggle.getByRole('radio', { name: 'Off' }).click();
   await expect(toggle.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'false');

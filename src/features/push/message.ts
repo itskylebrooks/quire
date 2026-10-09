@@ -56,9 +56,9 @@ export function pushMessage(source: PushSource, t: PushTranslate = english): Pus
     tag,
   });
 
-  if (source.kind === 'follow') {
+  if (['follow', 'friend_request', 'friend_accepted'].includes(source.kind)) {
     return message(
-      t('follow'),
+      t(source.kind),
       source.actor ? `/@${source.actor.handle}` : '/notifications',
       on(source.actor?.handle),
     );

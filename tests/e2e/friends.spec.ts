@@ -40,20 +40,43 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   await people.signIn(own, writer);
   const page = await own.newPage();
 
-  // A follow-back offers "Add to friends?"; nothing happens without a tap.
+  // A follow-back offers "Send a friend request?"; nothing happens without a tap.
   await page.goto('/notifications');
   const panel = page.getByRole('dialog', { name: 'Notifications' });
-  await expect(panel.getByRole('button', { name: /^Add @.* to friends\?$/ })).toHaveCount(2);
+  await expect(panel.getByRole('button', { name: /^Send @.* a friend request\?$/ })).toHaveCount(2);
   // The page behind a panel stays put.
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
     'hidden',
   );
   expect((await db.from('friends').select('friend_id').eq('owner_id', writer.id)).data).toEqual([]);
-  await panel.getByRole('button', { name: `Add @${friend.handle} to friends?` }).click();
+  await panel.getByRole('button', { name: `Send @${friend.handle} a friend request?` }).click();
+  await expect(panel.getByRole('button', { name: 'Take the request back' })).toBeVisible();
   await expect
-    .poll(async () => (await db.from('friends').select('friend_id').eq('owner_id', writer.id)).data)
-    .toEqual([{ friend_id: friend.id }]);
+    .poll(
+      async () => (await db.from('friend_requests').select('to_id').eq('from_id', writer.id)).data,
+    )
+    .toEqual([{ to_id: friend.id }]);
   await page.keyboard.press('Escape');
+
+  // Friends are mutual: the friend is asked, and accepts. Then each is on the other's list.
+  const friendContext = await browser.newContext();
+  await people.signIn(friendContext, friend);
+  const friendPage = await friendContext.newPage();
+  await friendPage.goto('/notifications');
+  const asked = friendPage.getByRole('dialog', { name: 'Notifications' });
+  await expect(asked.getByText(`@${writer.handle} wants to be friends`)).toBeVisible();
+  await asked.getByRole('button', { name: `Accept @${writer.handle}’s friend request` }).click();
+  await expect
+    .poll(async () => (await db.from('friends').select('owner_id, friend_id')).data?.length)
+    .toBe(2);
+  await friendPage.keyboard.press('Escape');
+  // The writer hears, and their blog now says Remove from friends (Follow steps aside).
+  await page.goto('/notifications');
+  await expect(panel.getByText(`@${friend.handle} accepted your friend request`)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await friendPage.goto(`/@${writer.handle}`);
+  await expect(friendPage.getByRole('button', { name: 'Remove from friends' })).toBeVisible();
+  await expect(friendPage.getByRole('button', { name: 'Following', exact: true })).toHaveCount(0);
 
   // A photo post for friends.
   await page.goto('/write/photos');
@@ -101,9 +124,6 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   await expect(outsiderPage.getByText('Our garden')).toHaveCount(0);
 
   // The friend: in Following, marked Friends, photo and all.
-  const friendContext = await browser.newContext();
-  await people.signIn(friendContext, friend);
-  const friendPage = await friendContext.newPage();
   await friendPage.goto('/');
   const card = friendPage.locator('article', { hasText: 'Our garden' });
   await expect(card.getByText('Friends')).toBeVisible();

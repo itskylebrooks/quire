@@ -118,6 +118,8 @@ select tests.as_user(:'friend');
 select is((select count(*) from public.get_post_by_slug(:'writer', 'fr-close')), 0::bigint, 'blocked by the writer: gone, list or not');
 reset role;
 delete from public.blocks where blocker_id = :'writer';
+-- The block ended the friendship; friends again for what follows.
+insert into public.friends (owner_id, friend_id) values (:'writer', :'friend');
 
 select is((select count(*) from public.notifications where kind = 'new_post' and post_id = :'open_post'
   and recipient_id = :'follower'), 1::bigint, 'a public post reaches every follower');

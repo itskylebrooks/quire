@@ -18,6 +18,8 @@ export const NOTIFICATION_KINDS = [
   'account_restored',
   'reaction',
   'comment_like',
+  'friend_request',
+  'friend_accepted',
 ] as const;
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
@@ -53,8 +55,8 @@ export type AppNotification = {
   /** For moderation notices: the moderator's reason. */
   reason: string | null;
   /**
-   * A follow from someone the recipient follows back and hasn't added: offer "Add to friends?".
-   * Never automatic; a mutual follow alone unlocks nothing.
+   * A follow from someone the recipient follows back, with no friendship or request between
+   * them yet: offer "Send a friend request?". Never automatic.
    */
   suggestFriend: boolean;
 };

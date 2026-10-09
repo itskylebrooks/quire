@@ -54,6 +54,13 @@ describe('pushMessage', () => {
       body: 'started following you',
       url: '/@tomas',
     });
+    expect(pushMessage({ ...base, kind: 'friend_request', post: null })).toMatchObject({
+      body: 'wants to be friends',
+      url: '/@tomas',
+    });
+    expect(pushMessage({ ...base, kind: 'friend_accepted', post: null })?.body).toBe(
+      'accepted your friend request',
+    );
   });
 
   it('falls back to the handle when there is no name', () => {

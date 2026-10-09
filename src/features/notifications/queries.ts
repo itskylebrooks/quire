@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { friendIdsAmong } from '@features/friends/queries';
+import { friendIdsAmong, requestsAmong } from '@features/friends/queries';
 import { toProfile } from '@features/profiles/to-profile';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
@@ -68,7 +68,7 @@ export async function getNotifications(
   );
   const { data: auth } = await supabase.auth.getUser();
   const me = auth.user?.id ?? null;
-  const [{ data: followedBack }, friends] = await Promise.all([
+  const [{ data: followedBack }, friends, requests] = await Promise.all([
     followers.length && me
       ? supabase
           .from('follows')
@@ -77,6 +77,7 @@ export async function getNotifications(
           .in('followee_id', followers)
       : Promise.resolve({ data: [] as Array<{ followee_id: string }> }),
     friendIdsAmong(supabase, me, followers),
+    requestsAmong(supabase, me, followers),
   ]);
   const mutual = new Set((followedBack ?? []).map((row) => row.followee_id));
 
@@ -109,7 +110,9 @@ export async function getNotifications(
           row.kind === 'follow' &&
           group.actor_count === 1 &&
           mutual.has(row.actor.id) &&
-          !friends.has(row.actor.id),
+          !friends.has(row.actor.id) &&
+          !requests.sent.has(row.actor.id) &&
+          !requests.received.has(row.actor.id),
       },
     ];
   });

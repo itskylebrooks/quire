@@ -67,8 +67,13 @@ type Raw = {
 export async function getWriterStats(
   supabase: ServerSupabase,
   days: StatPeriod,
+  /** Periods and the daily chart start at midnight where the writer is. */
+  timeZone = 'UTC',
 ): Promise<WriterStats | null> {
-  const { data, error } = await supabase.rpc('writer_stats', { p_days: days });
+  const { data, error } = await supabase.rpc('writer_stats', {
+    p_days: days,
+    p_time_zone: timeZone,
+  });
   if (error || !data) return null;
   const raw = data as unknown as Raw;
   return {

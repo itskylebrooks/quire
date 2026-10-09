@@ -2,7 +2,7 @@
 
 import { ArrowUp, ChevronDown, CornerUpLeft, MoreHorizontal } from 'lucide-react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState, useTransition } from 'react';
 
@@ -205,6 +205,7 @@ function CommentItem({
 }: ItemProps) {
   const t = useTranslations('Comments');
   const locale = useLocale();
+  const timeZone = useTimeZone();
   const router = useRouter();
   const loginHref = useLoginHref();
   const [mode, setMode] = useState<'view' | 'edit' | 'reply' | 'confirm-delete'>('view');
@@ -295,7 +296,7 @@ function CommentItem({
             className="block text-xs text-muted"
             suppressHydrationWarning
           >
-            {formatPostDate(new Date(comment.createdAt), locale)}
+            {formatPostDate(new Date(comment.createdAt), { locale, timeZone })}
             {comment.edited && ` · ${t('edited')}`}
           </a>
         </div>

@@ -84,6 +84,10 @@ export default function PrivacyPage() {
             <code>quire-locale</code> and <code>theme</code>, your language and light or dark;
           </li>
           <li>
+            <code>quire-tz</code>, your time zone as your browser reports it, so dates and times
+            show in yours;
+          </li>
+          <li>
             <code>quire-handle</code>, which remembers your account has finished setting up;
           </li>
           <li>

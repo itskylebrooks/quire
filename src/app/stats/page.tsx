@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { getViewer } from '@features/profiles/viewer';
 import { DailyChart } from '@features/stats/daily-chart';
@@ -31,8 +31,9 @@ export default async function StatsPage({ searchParams }: Props) {
   if (!viewer) redirect('/login?next=/stats');
   const requested = Number((await searchParams).days);
   const days: StatPeriod = STAT_PERIODS.find((period) => period === requested) ?? 30;
+  const timeZone = await getTimeZone();
   const [stats, t, format, locale] = await Promise.all([
-    getWriterStats(await createSupabaseServerClient(), days),
+    getWriterStats(await createSupabaseServerClient(), days, timeZone),
     getTranslations('Stats'),
     getFormatter(),
     getLocale(),
@@ -169,7 +170,7 @@ export default async function StatsPage({ searchParams }: Props) {
                             </Link>
                             {post.liveAt && (
                               <span className="text-xs text-muted">
-                                {formatPostDate(new Date(post.liveAt), locale)}
+                                {formatPostDate(new Date(post.liveAt), { locale, timeZone })}
                               </span>
                             )}
                           </td>

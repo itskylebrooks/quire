@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 
 import type { PostSummary } from '@features/posts/types';
 import { profileName } from '@features/profiles/types';
@@ -15,6 +15,7 @@ export function ReadLaterStrip({ posts }: { posts: PostSummary[] }) {
   const t = useTranslations('Saved');
   const tCard = useTranslations('PostCard');
   const locale = useLocale();
+  const timeZone = useTimeZone();
   if (posts.length === 0) return null;
   return (
     <section className="mt-8 first:mt-0">
@@ -36,7 +37,7 @@ export function ReadLaterStrip({ posts }: { posts: PostSummary[] }) {
               <span className="mt-1 block truncate text-[13px] text-muted">
                 {[
                   profileName(post.author),
-                  post.liveAt && formatPostDate(new Date(post.liveAt), locale),
+                  post.liveAt && formatPostDate(new Date(post.liveAt), { locale, timeZone }),
                   // How long it takes, photos and short posts too: this is a reading list.
                   tCard('minRead', { count: post.readingMinutes }),
                 ]

@@ -11,6 +11,7 @@ import { isPlaceholderHandle } from '@features/profiles/handle';
 import { getViewer } from '@features/profiles/viewer';
 import { SuspensionNotice } from '@features/moderation/suspension-notice';
 import { ServiceWorker } from '@features/pwa/service-worker';
+import { TimeZoneSync } from '@features/shell/time-zone-sync';
 import { MobileNav } from '@features/shell/mobile-nav';
 import { PageTransition } from '@shared/ui/view-transition';
 import { PanelFromAddress } from '@features/shell/panel-from-address';
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <NextIntlClientProvider>
           <ShellProvider signedIn={!!viewer} initialUnread={unread}>
             <ServiceWorker />
+            <TimeZoneSync />
             {viewer && <PanelFromAddress />}
             <SiteHeader />
             <SuspensionNotice />

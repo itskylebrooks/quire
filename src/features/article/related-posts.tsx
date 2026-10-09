@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 
 import type { PostSummary } from '@features/posts/types';
 import { profileName } from '@features/profiles/types';
@@ -10,6 +10,7 @@ import { postPath } from '@shared/lib/paths';
 export function RelatedPosts({ posts }: { posts: PostSummary[] }) {
   const t = useTranslations('Article');
   const locale = useLocale();
+  const timeZone = useTimeZone();
   if (posts.length === 0) return null;
   return (
     <section className="mt-12 border-t border-line pt-8" aria-labelledby="related-title">
@@ -30,7 +31,9 @@ export function RelatedPosts({ posts }: { posts: PostSummary[] }) {
               )}
               <span className="mt-1 block text-xs text-muted">
                 {profileName(post.author)}
-                {post.liveAt && <> · {formatPostDate(new Date(post.liveAt), locale)}</>}
+                {post.liveAt && (
+                  <> · {formatPostDate(new Date(post.liveAt), { locale, timeZone })}</>
+                )}
               </span>
             </Link>
           </li>

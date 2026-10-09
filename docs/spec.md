@@ -49,6 +49,10 @@ posts or promoted placements, on readers' pages or authors'.
   email or browser notifications. It can't be befriended and is never suggested; handles that
   could pass for it (anything starting with "quire", or a word in it starting so) are reserved.
   Made from the dashboard (`make_official`, docs/launch.md §9).
+- **Built** Dates and times in the reader's own time zone: the browser reports it (a cookie;
+  the first page of a first visit uses the host's guess from where the request came from).
+  "Today" and "Yesterday", times under posts, a scheduled post's time, same-day notification
+  groups and the Stats periods all follow it. Views stay counted by UTC day.
 - **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,
   linked from sign-in ("By continuing, you accept…"), About and the menu. Drafts until
   reviewed: the operator's details live in one file and blanks show on the page.

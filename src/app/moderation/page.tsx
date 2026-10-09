@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { getHidden, getLog, getQueue, getSuspensions } from '@features/moderation/queue';
 import { RestoreButton } from '@features/moderation/restore-button';
@@ -41,6 +41,7 @@ export default async function ModerationPage({ searchParams }: Props) {
   if (!(await isModerator())) notFound();
   const { tab: tabParam } = await searchParams;
   const tab = TABS.find((value) => value === tabParam) ?? 'queue';
+  const timeZone = await getTimeZone();
   const [t, locale, format] = await Promise.all([
     getTranslations('ModerationPage'),
     getLocale(),
@@ -165,7 +166,7 @@ export default async function ModerationPage({ searchParams }: Props) {
                 </span>
                 {entry.reason && <span className="text-muted"> · “{entry.reason}”</span>}
                 <span className="block text-xs text-muted" suppressHydrationWarning>
-                  {formatPostDate(new Date(entry.createdAt), locale)}
+                  {formatPostDate(new Date(entry.createdAt), { locale, timeZone })}
                 </span>
               </li>
             ))}

@@ -180,3 +180,30 @@ test('a blog leads with up to three pinned posts', async ({ page, people }) => {
   await expect(pinned.first()).toContainText('Fourth pin');
   await expect(page.locator('article', { hasText: 'First pin' })).not.toContainText('Pinned');
 });
+
+test('times are the reader’s own: a scheduled post shows when it goes out where they are', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('tz-writer');
+  // Tomorrow at 03:00 UTC, which is noon in Tokyo (no daylight saving there, so always +9).
+  const at = new Date();
+  at.setUTCDate(at.getUTCDate() + 1);
+  at.setUTCHours(3, 0, 0, 0);
+  const post = await createPost(writer, { title: 'Morning in Tokyo', status: 'draft' });
+  await admin()
+    .from('posts')
+    .update({ status: 'scheduled', scheduled_at: at.toISOString() })
+    .eq('id', post.id);
+
+  const context = await browser.newContext({ locale: 'en-US', timezoneId: 'Asia/Tokyo' });
+  await people.signIn(context, writer);
+  const page = await context.newPage();
+  await page.goto(`/@${writer.handle}/my/drafts`);
+  const scheduled = page.getByRole('region', { name: 'Scheduled' });
+  // The first page may still be in the host's guess; the browser tells the server its zone and
+  // the page is drawn again in it.
+  await expect(scheduled.getByText(/goes live .*12:00\s?PM/)).toBeVisible();
+  expect((await context.cookies()).find((c) => c.name === 'quire-tz')?.value).toBe('Asia%2FTokyo');
+  await context.close();
+});

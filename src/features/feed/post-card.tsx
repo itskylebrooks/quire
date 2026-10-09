@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTimeZone, useTranslations } from 'next-intl';
 
 import { PhotoCarousel } from '@features/photos/photo-carousel';
 import { PhotoDescription } from '@features/photos/photo-description';
@@ -47,6 +47,7 @@ export function PostCard({
       : postPath(post.author.handle, post.slug);
   const t = useTranslations('PostCard');
   const locale = useLocale();
+  const timeZone = useTimeZone();
   const format = useFormatter();
   const topicName = useTopicName();
   const becauseTopic = post.because?.kind === 'topic' ? post.because.topic : null;
@@ -57,7 +58,7 @@ export function PostCard({
           when: format.dateTime(new Date(post.liveAt), { dateStyle: 'medium', timeStyle: 'short' }),
         })
       : post.liveAt
-        ? formatPostDate(new Date(post.liveAt), locale)
+        ? formatPostDate(new Date(post.liveAt), { locale, timeZone })
         : null;
   return (
     <article

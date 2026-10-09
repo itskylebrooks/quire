@@ -1584,7 +1584,7 @@ isOneToOne: false
 { Args: { "p_after"?: string }; Returns: string
                            },
 "notification_groups":
-{ Args: { "p_limit": number,"p_tab": string }; Returns: {
+{ Args: { "p_limit": number,"p_tab": string,"p_time_zone"?: string }; Returns: {
               "actor_count": number,"actor_ids": (string)[],"emojis": (string)[],"latest_id": number,"unread": boolean
             }[]
                            },
@@ -1652,6 +1652,9 @@ isOneToOne: false
                            },
 "retry_digests":
 { Args: { "p_users": (string)[] }; Returns: undefined
+                           },
+"safe_time_zone":
+{ Args: { "p_zone": string }; Returns: string
                            },
 "saved_posts_page":
 { Args: { "p_limit": number,"p_offset": number,"p_oldest"?: boolean }; Returns: {
@@ -1730,7 +1733,7 @@ isOneToOne: false
 { Args: { "p_reason"?: string,"p_user": string }; Returns: undefined
                            },
 "writer_stats":
-{ Args: { "p_days"?: number }; Returns: Json
+{ Args: { "p_days"?: number,"p_time_zone"?: string }; Returns: Json
                            }
           }
           Enums: {

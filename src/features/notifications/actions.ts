@@ -1,5 +1,6 @@
 'use server';
 
+import { getTimeZone } from 'next-intl/server';
 import { z } from 'zod';
 
 import type { ActionResult } from '@shared/lib/action-result';
@@ -17,7 +18,10 @@ export async function loadNotifications(
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return await fail('signIn');
-  return { ok: true, notifications: await getNotifications(supabase, parsed.data) };
+  return {
+    ok: true,
+    notifications: await getNotifications(supabase, parsed.data, 30, await getTimeZone()),
+  };
 }
 
 export async function loadUnreadCount(): Promise<number> {

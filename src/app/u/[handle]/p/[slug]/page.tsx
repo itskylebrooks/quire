@@ -2,7 +2,7 @@ import { PenLine } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 
 import { RelatedPosts } from '@features/article/related-posts';
@@ -84,6 +84,7 @@ export default async function PostPage({ params }: Props) {
     notFound();
   }
 
+  const timeZone = await getTimeZone();
   const [supabase, viewer, moderator, t, locale, format, topicName] = await Promise.all([
     createSupabaseServerClient(),
     getViewer(),
@@ -163,7 +164,7 @@ export default async function PostPage({ params }: Props) {
         )}
       </header>
       <p className="mt-6 text-muted">
-        {post.liveAt && formatPostDate(new Date(post.liveAt), locale)}
+        {post.liveAt && formatPostDate(new Date(post.liveAt), { locale, timeZone })}
         {post.liveAt && ' · '}
         {post.photos
           ? (await getTranslations('PostCard'))('photos', { count: post.photos.count })
@@ -175,7 +176,7 @@ export default async function PostPage({ params }: Props) {
               dateTime={updated}
               title={format.dateTime(new Date(updated), { dateStyle: 'long', timeStyle: 'short' })}
             >
-              {t('updated', { date: formatPostDate(new Date(updated), locale) })}
+              {t('updated', { date: formatPostDate(new Date(updated), { locale, timeZone }) })}
             </time>
           </>
         )}

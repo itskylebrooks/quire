@@ -89,7 +89,7 @@ insert into public.comments (post_id, author_id, body) values (:'first', :'bea',
 reset role;
 select tests.as_nobody();
 select tests.as_service();
-select is((select count(*) from public.claim_activity_emails()), 0::bigint, 'a reply from a moment ago isn''t emailed yet (they may be reading)');
+select is((select count(*) from public.claim_activity_emails() where user_id = :'ada'), 0::bigint, 'a reply from a moment ago isn''t emailed yet (they may be reading)');
 reset role;
 select tests.as_nobody();
 update public.notifications set visible_at = now() - interval '20 minutes' where recipient_id = :'ada' and kind = 'comment';

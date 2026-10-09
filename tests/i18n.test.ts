@@ -86,11 +86,17 @@ describe('negotiateLocale', () => {
 });
 
 describe('dates in other languages', () => {
-  const now = new Date(2026, 9, 6, 12);
+  const now = new Date(Date.UTC(2026, 9, 6, 12));
   it('use the reader’s language', () => {
-    expect(formatPostDate(new Date(2026, 9, 6, 1), 'ru', now)).toBe('Сегодня');
-    expect(formatPostDate(new Date(2026, 9, 5, 1), 'de', now)).toBe('Gestern');
-    expect(formatPostDate(new Date(2026, 8, 1), 'fr', now)).toBe('1 septembre 2026');
+    expect(formatPostDate(new Date(Date.UTC(2026, 9, 6, 1)), { locale: 'ru', now })).toBe(
+      'Сегодня',
+    );
+    expect(formatPostDate(new Date(Date.UTC(2026, 9, 5, 1)), { locale: 'de', now })).toBe(
+      'Gestern',
+    );
+    expect(formatPostDate(new Date(Date.UTC(2026, 8, 1, 12)), { locale: 'fr', now })).toBe(
+      '1 septembre 2026',
+    );
   });
 });
 

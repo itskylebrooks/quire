@@ -2,7 +2,7 @@
 
 import { Shield } from 'lucide-react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 
 import type { FriendState } from '@features/friends/queries';
@@ -80,6 +80,7 @@ export function NotificationItem({
   const t = useTranslations('Notifications');
   const tFriends = useTranslations('Friends');
   const locale = useLocale();
+  const timeZone = useTimeZone();
   const { text, href } = describe(notification, t);
   // A request to answer, right here. Once answered the entry is gone from the database too.
   const asked = notification.kind === 'friend_request';
@@ -131,7 +132,7 @@ export function NotificationItem({
           </span>
         )}
         <span className="mt-1 block text-xs text-muted">
-          {formatPostDate(new Date(notification.createdAt), locale)}
+          {formatPostDate(new Date(notification.createdAt), { locale, timeZone })}
         </span>
       </span>
       {notification.unread && (

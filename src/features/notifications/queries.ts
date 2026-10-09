@@ -26,10 +26,13 @@ export async function getNotifications(
   supabase: ServerSupabase,
   tab: NotificationTab = 'all',
   limit = 30,
+  /** Same-day entries are grouped by the reader's day. */
+  timeZone = 'UTC',
 ): Promise<AppNotification[]> {
   const { data: groups } = await supabase.rpc('notification_groups', {
     p_tab: tab,
     p_limit: limit,
+    p_time_zone: timeZone,
   });
   if (!groups?.length) return [];
   const secondIds = [...new Set(groups.flatMap((group) => group.actor_ids.slice(1)))];

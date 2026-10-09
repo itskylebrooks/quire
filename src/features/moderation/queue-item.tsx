@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -19,6 +19,7 @@ type Dialog = 'hide' | 'restore' | 'dismiss' | 'suspend' | null;
 export function QueueItemCard({ item }: { item: QueueItem }) {
   const t = useTranslations('Moderation');
   const locale = useLocale();
+  const timeZone = useTimeZone();
   const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null);
   const { preview } = item;
@@ -44,7 +45,7 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
             .join(', ')}
         </span>
         <span className="ml-auto text-xs text-muted" suppressHydrationWarning>
-          {formatPostDate(new Date(item.lastAt), locale)}
+          {formatPostDate(new Date(item.lastAt), { locale, timeZone })}
         </span>
       </div>
 

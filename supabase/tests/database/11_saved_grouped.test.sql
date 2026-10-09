@@ -42,6 +42,14 @@ select throws_ok(format($$insert into public.saved_posts (user_id, post_id) valu
 select set_eq($$select slug from public.saved_posts_page(0, 20)$$, array['sg-link', 'sg-open'],
   'the reading list has both');
 reset role;
+update public.saved_posts set created_at = now() - interval '2 days'
+  where user_id = :'ada' and post_id = :'link';
+select tests.as_user(:'ada');
+select results_eq($$select slug from public.saved_posts_page(0, 20)$$,
+  $$values ('sg-open'::text), ('sg-link')$$, 'the list: newest saves first');
+select results_eq($$select slug from public.saved_posts_page(0, 5, true)$$,
+  $$values ('sg-link'::text), ('sg-open')$$, 'beside the home feed: the ones waiting longest first');
+reset role;
 select tests.as_user(:'cal');
 select throws_ok(format($$insert into public.saved_posts (user_id, post_id) values (auth.uid(), %L)$$, :'open'), '42501', null, 'writers don''t save their own posts');
 select is_empty($$select * from public.saved_posts$$, 'and can''t see who saved theirs');

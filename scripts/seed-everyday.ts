@@ -215,7 +215,7 @@ export const everydayPosts: SeedPost[] = [
       { name: 'harbour-boats', alt: 'Small sailing boats on calm water, the sun low' },
       { name: 'harbour-evening', alt: 'Two boats heading in, the sky going orange' },
     ],
-    description: 'Stayed until the last boat came in.',
+    description: 'Stayed on the pier until the last boat came in.',
   },
 
   // Tomás

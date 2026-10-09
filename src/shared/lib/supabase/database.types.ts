@@ -795,14 +795,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "allow_comments": boolean,"allow_reactions": boolean,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"notify_new_posts": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_sections": boolean,"website": string | null
+                    "allow_comments": boolean,"allow_reactions": boolean,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"notify_new_posts": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
                   }
                   Update: {
-                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
                   }
                   Relationships: [
                     
@@ -1233,13 +1233,7 @@ isOneToOne: false
                     "followers": number | null,"following": number | null,"id": string | null,"posts": number | null
                   }
                   ComputedFields: never
-                  Insert: {
-                           "followers"?: never,"following"?: never,"id"?: string | null,"posts"?: never
-                         }
-                        Update: {
-                           "followers"?: never,"following"?: never,"id"?: string | null,"posts"?: never
-                         }
-                        Relationships: [
+                  Relationships: [
                     
                   ]
                 },"reaction_counts": {
@@ -1459,10 +1453,23 @@ isOneToOne: false
 "email_subscriber_count":
 { Args: { "p_author": string }; Returns: number
                            },
+"follow_counts":
+{ Args: { "p_profile": string }; Returns: {
+              "followers": number,"following": number
+            }[]
+                           },
+"follow_list":
+{ Args: { "p_limit"?: number,"p_list": string,"p_offset"?: number,"p_profile": string,"p_query"?: string }; Returns: {
+              "followed_at": string,"follows_you": boolean,"friend": boolean,"profile_id": string
+            }[]
+                           },
 "following_feed":
 { Args: { "p_before_at"?: string,"p_before_key"?: string,"p_limit"?: number }; Returns: {
               "feed_at": string,"feed_key": string,"note": string,"note_by": string,"post_id": string,"recommender_count": number,"recommender_ids": (string)[]
             }[]
+                           },
+"follows_visible":
+{ Args: { "p_profile": string }; Returns: boolean
                            },
 "forget_comment_text":
 { Args: { "p_comment": number }; Returns: undefined
@@ -1635,7 +1642,7 @@ isOneToOne: false
 { Args: { "p_users": (string)[] }; Returns: undefined
                            },
 "saved_posts_page":
-{ Args: { "p_limit": number,"p_offset": number }; Returns: {
+{ Args: { "p_limit": number,"p_offset": number,"p_oldest"?: boolean }; Returns: {
               "author_id": string,"edited_at": string,"excerpt": string,"id": string,"pin_color": string,"pinned": boolean,"preview_description": string,"preview_image_url": string,"published_at": string,"scheduled_at": string,"slug": string,"status": string,"title": string,"view_count": number,"word_count": number
             }[]
                            },

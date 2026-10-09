@@ -105,6 +105,8 @@ select throws_ok($$insert into public.posts (author_id, slug, title) values (aut
   '23514', null, 'post addresses can''t take reserved blog paths (rss)');
 select throws_ok($$insert into public.posts (author_id, slug, title) values (auth.uid(), 'reposts', 'x')$$,
   '23514', null, 'post addresses can''t take reserved blog paths (reposts)');
+select throws_ok($$insert into public.posts (author_id, slug, title) values (auth.uid(), 'friends', 'x')$$,
+  '23514', null, 'post addresses can''t take reserved blog paths (friends)');
 select throws_ok($$insert into public.posts (author_id, slug, title) values (auth.uid(), 'bad slug!', 'x')$$,
   '23514', null, 'post addresses are letters, digits, - and _');
 

@@ -93,6 +93,26 @@ insert into public.suspensions (profile_id, until, reason) values (:'omar', null
 select tests.as_user(:'omar');
 select throws_ok(format($$insert into storage.objects (bucket_id, name, owner) values ('images', %L, auth.uid())$$, :'omar' || '/photo.png'),
   '42501', null, 'suspended accounts can''t upload');
+reset role;
+select tests.as_nobody();
+
+-- A new account does nothing under its temporary handle: it picks a real one first.
+select gen_random_uuid() as newbie \gset
+insert into auth.users (id, email) values (:'newbie', 'newbie@tests.quire');
+select ok(public.is_placeholder_handle((select handle::text from public.profiles where id = :'newbie')),
+  'a new account starts with a temporary handle');
+select tests.as_user(:'newbie');
+select throws_ok(format($$insert into public.follows (follower_id, followee_id) values (auth.uid(), %L)$$, :'hana'),
+  'P0001', 'Choose a handle first', 'it can''t follow anyone yet');
+insert into public.posts (author_id, slug, title) values (auth.uid(), 'newbie-1', 'First')
+  returning id as newbie_post \gset
+select throws_ok(format($$update public.posts set status = 'published' where id = %L$$, :'newbie_post'),
+  'P0001', 'Choose a handle first', 'a draft is fine, but it can''t go out yet');
+update public.profiles set handle = 'newbie-writes' where id = auth.uid();
+select lives_ok(format($$insert into public.follows (follower_id, followee_id) values (auth.uid(), %L)$$, :'hana'),
+  'with a handle chosen, it can follow');
+select lives_ok(format($$update public.posts set status = 'published' where id = %L$$, :'newbie_post'),
+  'and publish');
 
 select * from finish();
 rollback;

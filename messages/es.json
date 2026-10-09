@@ -175,6 +175,7 @@
     "invalid": "Revisa lo que has escrito.",
     "suspended": "Tu cuenta está suspendida, así que ahora no puedes hacer eso.",
     "rateLimited": "Estás haciendo eso muy a menudo. Tómate un descanso e inténtalo un poco más tarde.",
+    "botCheck": "La comprobación anti-bots no se superó. Recarga la página e inténtalo de nuevo.",
     "handleInvalid": "Los nombres de usuario tienen de 3 a 32 caracteres: letras, números, - y _",
     "handleTaken": "Ese nombre de usuario ya está ocupado.",
     "handleReserved": "Ese nombre de usuario está reservado. Prueba otro.",

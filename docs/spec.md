@@ -239,10 +239,13 @@ posts or promoted placements, on readers' pages or authors'.
   - **Weekly digest**, every Monday: new posts from followed blogs, and/or the week's trending
     posts. Off by default; either or both can be switched on.
   - **Email-only subscribers**: a box on every blog for readers without an account; confirmed
-    from the inbox; at most 1000 per blog; the writer sees the count, never the addresses.
+    from the inbox; at most 1000 per blog; the writer sees the count, never the addresses. A
+    bot check (Cloudflare Turnstile, invisible to most people) guards the box, since every
+    address typed there makes Quire send an email; it's off until it has keys. The sign-in
+    form carries the same check for Supabase, which can demand it for sending codes.
   - **Replies by email**: once a day, comments, replies and mentions not read in the app.
-  - Every email says why it came and has a one-click unsubscribe. Muting a blog keeps it out
-    of the digest too. Failed sends are retried. Emails are in the recipient's language.
+  - Every email says why it came and has a one-click unsubscribe. Failed sends are retried.
+    Emails are in the recipient's language.
 
 ## 8. Writers' stats
 

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
+import { Turnstile, turnstileSiteKey } from '@features/turnstile/turnstile';
 import { createSupabaseBrowserClient } from '@shared/lib/supabase/browser';
 
 import type { AuthProvider } from './providers';
@@ -19,6 +20,10 @@ export function SignInForm({ next, providers }: { next: string; providers: AuthP
   const [step, setStep] = useState<Step>({ kind: 'email' });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The bot check (when Supabase is set to ask for it): a token per attempt to send a code.
+  const [token, setToken] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const checked = !turnstileSiteKey() || token !== null;
 
   if (!supabase) {
     return (
@@ -54,8 +59,9 @@ export function SignInForm({ next, providers }: { next: string; providers: AuthP
       // The language goes with a new account, so its first emails are already in it.
       const { error } = await supabase.auth.signInWithOtp({
         email: value,
-        options: { data: { locale } },
+        options: { data: { locale }, captchaToken: token ?? undefined },
       });
+      setAttempt((n) => n + 1);
       if (error) setError(error.status === 429 ? t('tooMany') : t('sendFailed'));
       else setStep({ kind: 'code', email: value });
     } else {
@@ -108,9 +114,10 @@ export function SignInForm({ next, providers }: { next: string; providers: AuthP
         autoFocus
         className="rounded-lg border border-line bg-transparent px-4 py-2.5 outline-none focus:border-accent"
       />
+      {step.kind === 'email' && <Turnstile action="login" nonce={attempt} onToken={setToken} />}
       <button
         type="submit"
-        disabled={busy}
+        disabled={busy || (step.kind === 'email' && !checked)}
         className="rounded-lg bg-accent py-2.5 font-medium text-white disabled:opacity-60"
       >
         {step.kind === 'email' ? t('sendCode') : t('signIn')}

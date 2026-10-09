@@ -175,6 +175,7 @@
     "invalid": "Vérifiez votre saisie.",
     "suspended": "Votre compte est suspendu, vous ne pouvez donc pas faire cela pour le moment.",
     "rateLimited": "Vous faites cela très souvent. Faites une pause et réessayez un peu plus tard.",
+    "botCheck": "La vérification anti-robot a échoué. Rechargez la page et réessayez.",
     "handleInvalid": "Les identifiants font de 3 à 32 caractères : lettres, chiffres, - et _",
     "handleTaken": "Cet identifiant est déjà pris.",
     "handleReserved": "Cet identifiant est réservé. Essayez-en un autre.",

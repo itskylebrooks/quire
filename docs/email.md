@@ -24,7 +24,10 @@ Preferences are private (`account_settings`, readable and writable only by their
 | Replies email: mentions             | As comments were when this was split off           | Settings → Notifications |
 
 Email-only subscribers (`email_subscribers`, server-only) are capped at 1000 per blog;
-addresses that never confirm are forgotten after a week. The writer sees only how many there
+addresses that never confirm are forgotten after a week. The subscribe box is behind a bot
+check (`src/features/turnstile`, Cloudflare Turnstile): the server verifies the widget's token
+before any confirmation email goes out, and refuses when Cloudflare can't be reached. Without
+keys (`TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) there is no check. The writer sees only how many there
 are. Every email to a subscriber ends their subscription with one click.
 
 Friends posts reach only followers on the writer's friends list, never email-only subscribers.

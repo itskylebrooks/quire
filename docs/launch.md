@@ -54,15 +54,18 @@ instances. Add rules at the host's firewall (Vercel Firewall or Cloudflare):
       real traffic.)
 - [ ] `/search` and `/@*/rss`: cheap to serve but easy to hammer; cap per IP.
 - [ ] Turn on the host's bot protection / managed rules.
-- [ ] Add a bot check to the email subscribe box on blogs. Cloudflare Turnstile is free and
-      invisible to most people. Every address typed into the box makes Quire send a
-      confirmation email, so a script could use it to mail thousands of strangers, and the spam
-      reports that follow would hurt Quire's sending reputation (sign-in codes included). The
-      double opt-in stops fake subscribers, and the rate limit slows one computer, but only a
-      bot check stops scripted sign-ups. It isn't built yet: wire it into
-      `src/features/email/subscribe-box.tsx` (the widget) and
-      `src/features/email/subscribe-actions.ts` (verify the token before sending), switched on
-      by a site key and secret in the environment.
+- [ ] Switch on the bot check (Cloudflare Turnstile, free, invisible to most people). Every
+      address typed into a blog's subscribe box makes Quire send a confirmation email, so a
+      script could use it to mail thousands of strangers, and the spam reports that follow
+      would hurt Quire's sending reputation (sign-in codes included). The double opt-in stops
+      fake subscribers and the rate limit slows one computer; only a bot check stops scripted
+      sign-ups. It's built and off until it has keys:
+  - [ ] In the Cloudflare dashboard, Turnstile → Add widget: name "Quire", hostname
+        `quire.blog`, mode Managed. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and
+        `TURNSTILE_SECRET_KEY` in the host's environment. Done: the subscribe box checks.
+  - [ ] The same for sign-in codes (anyone can ask for one to any address): in Supabase →
+        Authentication → Attack Protection, enable Captcha, provider Turnstile, with the same
+        secret. The sign-in form already sends the token once the site key is set.
 
 ## 5. Error monitoring
 

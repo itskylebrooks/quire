@@ -175,6 +175,7 @@
     "invalid": "Check what you entered.",
     "suspended": "Your account is suspended, so you can’t do that right now.",
     "rateLimited": "You’re doing that a lot. Take a break and try again a bit later.",
+    "botCheck": "The bot check didn’t pass. Reload the page and try again.",
     "handleInvalid": "Handles are 3–32 characters: letters, numbers, - and _",
     "handleTaken": "That handle is taken.",
     "handleReserved": "That handle is reserved. Try another.",

@@ -132,8 +132,12 @@ const EMBED_HOSTS = [
   'https://open.spotify.com',
 ];
 
+/** Cloudflare's bot check (src/features/turnstile): its script, and the frame it draws in. */
+const TURNSTILE = 'https://challenges.cloudflare.com';
+
 /**
- * Only scripts Quire's own pages emit (each tagged with this request's nonce) may run; styles
+ * Only scripts Quire's own pages emit (each tagged with this request's nonce) may run, and what
+ * they load (the bot check); styles
  * may be inline (React sets some); images can come from anywhere over HTTPS (authors paste image
  * links); the browser talks only to Quire and its Supabase project; embeds come only from the
  * players above; and nothing may frame Quire. Development needs eval for hot reloading.
@@ -143,14 +147,14 @@ function contentSecurityPolicy(nonce: string, supabaseUrl: string | undefined): 
   const supabase = supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : '';
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${TURNSTILE}${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     // Images come from anywhere over HTTPS (authors link them), and from Supabase Storage, which
     // runs over plain HTTP on a developer's machine.
     `img-src 'self' data: blob: https:${supabase}`,
     "font-src 'self'",
     `connect-src 'self'${supabase}${dev ? ' ws: wss:' : ''}`,
-    `frame-src ${EMBED_HOSTS.join(' ')}`,
+    `frame-src ${EMBED_HOSTS.join(' ')} ${TURNSTILE}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "media-src 'self' https:",

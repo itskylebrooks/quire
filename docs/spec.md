@@ -197,8 +197,11 @@ posts or promoted placements, on readers' pages or authors'.
   leads and the other two ask to sign in.
 - **Built** Home: the feed in the middle, centered at every width. Beside it on wide screens,
   signed in, only what the reader chose: **Read later**, the five posts that have waited there
-  longest, and **Your topics**, the topics they follow (each only when there is something);
-  signed out, Writers you might like and the busiest topics.
+  longest (each in its own frame: writer, date, minutes to read); **Your topics**, the topics
+  they follow, two to a row, each saying how many posts it had this week; and **Continue
+  writing**, the writer's three latest drafts, one row each (a pen or a camera for the type, and
+  the title). Each only when there is something. Signed out, Writers you might like and the busiest
+  eight topics.
 - **Built** Explore (`/explore`): search at the top (posts by their words, blogs by name;
   results follow the words as they're typed, Posts and Blogs as tabs), and until something is
   typed, "Writers you might like" and then every topic (with Follow). ⌘K opens it from anywhere (or focuses its

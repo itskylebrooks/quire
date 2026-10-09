@@ -29,6 +29,7 @@ import type {
   FeedTab,
   OwnerList,
   Post,
+  PostFormat,
   PostPhotos,
   PostSummary,
   PublishSettings,
@@ -491,6 +492,33 @@ export async function getOwnerPosts(
   }
   const { data } = await query.returns<SummaryRow[]>();
   return toSummaries(supabase, data ?? []);
+}
+
+export type LatestDraft = {
+  id: string;
+  title: string;
+  format: PostFormat;
+};
+
+/** The author's most recently touched drafts (not untouched blanks), for "Continue writing". */
+export async function getLatestDrafts(
+  supabase: ServerSupabase,
+  authorId: string,
+  limit = 3,
+): Promise<LatestDraft[]> {
+  const { data } = await supabase
+    .from('posts')
+    .select('id, title, format')
+    .eq('author_id', authorId)
+    .eq('status', 'draft')
+    .eq('is_blank', false)
+    .order('updated_at', { ascending: false })
+    .limit(limit);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    format: row.format as PostFormat,
+  }));
 }
 
 /** The author's own published posts, for their view of their blog while it's hidden from others. */

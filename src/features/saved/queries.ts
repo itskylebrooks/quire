@@ -1,8 +1,6 @@
 import 'server-only';
 
 import { PAGE_SIZE, type Page, pageOf, toSummaries } from '@features/posts/queries';
-import { toProfile } from '@features/profiles/to-profile';
-import type { Profile } from '@features/profiles/types';
 import type { PostSummary } from '@features/posts/types';
 import { decodeOffset, encodeOffset } from '@shared/lib/cursor';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
@@ -39,27 +37,15 @@ export async function isSaved(
   return (count ?? 0) > 0;
 }
 
-export type WaitingPost = { id: string; slug: string; title: string; author: Profile };
-
 /** The posts that have waited longest on the reader's Read later list (for beside the feed). */
 export async function getLongestWaiting(
   supabase: ServerSupabase,
   limit = 5,
-): Promise<WaitingPost[]> {
+): Promise<PostSummary[]> {
   const { data } = await supabase.rpc('saved_posts_page', {
     p_offset: 0,
     p_limit: limit,
     p_oldest: true,
   });
-  const rows = data ?? [];
-  if (rows.length === 0) return [];
-  const { data: authors } = await supabase
-    .from('profiles')
-    .select('id, handle, display_name, bio, avatar_url')
-    .in('id', [...new Set(rows.map((row) => row.author_id))]);
-  const byId = new Map((authors ?? []).map((row) => [row.id, toProfile(row)]));
-  return rows.flatMap((row) => {
-    const author = byId.get(row.author_id);
-    return author ? [{ id: row.id, slug: row.slug, title: row.title, author }] : [];
-  });
+  return toSummaries(supabase, data ?? []);
 }

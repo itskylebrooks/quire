@@ -6,7 +6,13 @@ import { TopicStrip } from '@features/topics/topic-strip';
 import { getFollowedTopics, getTopics } from '@features/topics/queries';
 import { WhoToFollow } from '@features/feed/who-to-follow';
 import { loadFeedPage } from '@features/paging/actions';
-import { getFeedPage, getFollowedIds, getSuggestedProfiles } from '@features/posts/queries';
+import {
+  getFeedPage,
+  getFollowedIds,
+  getLatestDrafts,
+  getSuggestedProfiles,
+} from '@features/posts/queries';
+import { ContinueWriting } from '@features/editor/continue-writing';
 import type { FeedTab } from '@features/posts/types';
 import { ReadLaterStrip } from '@features/saved/read-later-strip';
 import { getLongestWaiting } from '@features/saved/queries';
@@ -39,11 +45,12 @@ export default async function HomePage({ searchParams }: Props) {
         ['topics', t('topics')],
       ];
   const tab: FeedTab = tabs.find(([value]) => value === tabParam)?.[0] ?? tabs[0]![0];
-  const [page, topics, followedTopics, waiting] = await Promise.all([
+  const [page, topics, followedTopics, waiting, drafts] = await Promise.all([
     getFeedPage(supabase, tab, viewerId),
     getTopics(supabase),
     getFollowedTopics(supabase, viewerId),
     viewer ? getLongestWaiting(supabase) : Promise.resolve([]),
+    viewer ? getLatestDrafts(supabase, viewer.id) : Promise.resolve([]),
   ]);
   // Home is the reader's own feed. People to follow show signed out (beside the feed), and
   // signed in only when the Following feed is empty, as a way to start it.
@@ -113,8 +120,8 @@ export default async function HomePage({ searchParams }: Props) {
       </TabContent>
     </main>
   );
-  // Beside the feed: signed in, what the reader chose (what's waited longest on Read later, then
-  // their topics); signed out, people and topics to start with.
+  // Beside the feed: signed in, what the reader chose (what's waited longest on Read later, their
+  // topics) and the drafts they left off; signed out, people and topics to start with.
   const aside = (
     <div className="sticky top-[50px] hidden max-w-[340px] self-start px-6 py-6 min-[1025px]:block">
       {!viewer && (
@@ -122,6 +129,7 @@ export default async function HomePage({ searchParams }: Props) {
       )}
       {viewer && <ReadLaterStrip posts={waiting} />}
       <TopicStrip topics={topics} followed={followedTopics} signedIn={!!viewer} />
+      {viewer && <ContinueWriting drafts={drafts} />}
     </div>
   );
 

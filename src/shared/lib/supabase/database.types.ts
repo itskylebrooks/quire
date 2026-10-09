@@ -1314,14 +1314,14 @@ isOneToOne: false
                   ]
                 },"topic_stats": {
                   Row: {
-                    "followers": number | null,"name": string | null,"position": number | null,"posts": number | null,"slug": string | null
+                    "followers": number | null,"name": string | null,"position": number | null,"posts": number | null,"posts_this_week": number | null,"slug": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"slug"?: string | null
+                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"posts_this_week"?: never,"slug"?: string | null
                          }
                         Update: {
-                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"slug"?: string | null
+                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"posts_this_week"?: never,"slug"?: string | null
                          }
                         Relationships: [
                     

@@ -272,7 +272,8 @@
     "top": "Top",
     "latest": "Latest",
     "emptyTop": "Nothing here from the last three months yet. See Latest, or write the first post.",
-    "emptyLatest": "No posts in this topic yet."
+    "emptyLatest": "No posts in this topic yet.",
+    "thisWeek": "{count, plural, =0 {Quiet this week} one {# new this week} other {# new this week}}"
   },
   "About": {
     "metaTitle": "About",
@@ -336,6 +337,7 @@
     "emptyFollowingSignedOut": "Sign in to see posts from blogs you follow.",
     "emptyTrending": "Nothing published yet.",
     "mightLike": "Writers you might like",
+    "continueWriting": "Continue writing",
     "noSuggestions": "No one to suggest yet.",
     "reasonMutual": "Followed by people you follow",
     "reasonTopic": "Writes about topics you follow",

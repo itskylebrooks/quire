@@ -272,7 +272,8 @@
     "top": "Destacados",
     "latest": "Recientes",
     "emptyTop": "Aún no hay nada de los últimos tres meses. Mira los recientes o escribe la primera publicación.",
-    "emptyLatest": "Todavía no hay publicaciones en este tema."
+    "emptyLatest": "Todavía no hay publicaciones en este tema.",
+    "thisWeek": "{count, plural, =0 {Tranquilo esta semana} one {# nuevo esta semana} other {# nuevos esta semana}}"
   },
   "About": {
     "metaTitle": "Acerca de",
@@ -336,6 +337,7 @@
     "emptyFollowingSignedOut": "Inicia sesión para ver las publicaciones de los blogs que sigues.",
     "emptyTrending": "Todavía no se ha publicado nada.",
     "mightLike": "Autores que te pueden gustar",
+    "continueWriting": "Seguir escribiendo",
     "noSuggestions": "Todavía no hay a quién sugerir.",
     "reasonMutual": "Lo siguen personas a las que sigues",
     "reasonTopic": "Escribe sobre temas que sigues",

@@ -6,9 +6,10 @@ import type { TopicWithStats } from './queries';
 import { sortTopics, topicPath, useTopicName } from './types';
 
 /**
- * Topics beside the feed. Signed in, only the ones the reader follows ("Your topics"): home shows
- * what they chose, not more to choose from. Signed out, the busiest twelve and a way to all of
- * them. Always in alphabetical order.
+ * Topics beside the feed, two to a row, each in a frame that says how lively it was this week.
+ * Signed in, only the ones the reader follows ("Your topics"): home shows what they chose, not
+ * more to choose from. Signed out, the busiest eight and a way to all of them. Always in
+ * alphabetical order.
  */
 export function TopicStrip({
   topics,
@@ -25,7 +26,7 @@ export function TopicStrip({
   const shown = sortTopics(
     signedIn
       ? topics.filter((topic) => followed.has(topic.slug))
-      : [...topics].sort((a, b) => b.posts - a.posts).slice(0, 12),
+      : [...topics].sort((a, b) => b.posts - a.posts).slice(0, 8),
     topicName,
     locale,
   );
@@ -33,14 +34,17 @@ export function TopicStrip({
   return (
     <section className="mt-8 first:mt-0">
       <h2 className="text-lg font-bold">{signedIn ? t('yours') : t('title')}</h2>
-      <ul className="mt-3 flex flex-wrap gap-2">
+      <ul className="mt-3 grid grid-cols-2 gap-2">
         {shown.map((topic) => (
-          <li key={topic.slug}>
+          <li key={topic.slug} className="min-w-0">
             <Link
               href={topicPath(topic.slug)}
-              className="block rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:text-ink"
+              className="block rounded-xl border border-line px-3.5 py-3 transition-colors hover:border-ink/40"
             >
-              {topicName(topic)}
+              <span className="block truncate text-[15px] font-medium">{topicName(topic)}</span>
+              <span className="mt-0.5 block truncate text-[13px] text-muted">
+                {t('thisWeek', { count: topic.postsThisWeek })}
+              </span>
             </Link>
           </li>
         ))}

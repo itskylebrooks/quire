@@ -4,19 +4,25 @@ import type { ServerSupabase } from '@shared/lib/supabase/server';
 
 import { TOPIC_SLUG, type Topic } from './types';
 
-export type TopicWithStats = Topic & { followers: number; posts: number };
+export type TopicWithStats = Topic & {
+  followers: number;
+  posts: number;
+  /** Listed posts that went live in the last seven days. */
+  postsThisWeek: number;
+};
 
 /** All topics in their editorial order, with public counts. */
 export async function getTopics(supabase: ServerSupabase): Promise<TopicWithStats[]> {
   const { data } = await supabase
     .from('topic_stats')
-    .select('slug, name, followers, posts')
+    .select('slug, name, followers, posts, posts_this_week')
     .order('position');
   return (data ?? []).map((row) => ({
     slug: row.slug!,
     name: row.name!,
     followers: row.followers ?? 0,
     posts: row.posts ?? 0,
+    postsThisWeek: row.posts_this_week ?? 0,
   }));
 }
 
@@ -27,11 +33,17 @@ export async function getTopic(
   if (!TOPIC_SLUG.test(slug)) return null;
   const { data } = await supabase
     .from('topic_stats')
-    .select('slug, name, followers, posts')
+    .select('slug, name, followers, posts, posts_this_week')
     .eq('slug', slug)
     .maybeSingle();
   return data
-    ? { slug: data.slug!, name: data.name!, followers: data.followers ?? 0, posts: data.posts ?? 0 }
+    ? {
+        slug: data.slug!,
+        name: data.name!,
+        followers: data.followers ?? 0,
+        posts: data.posts ?? 0,
+        postsThisWeek: data.posts_this_week ?? 0,
+      }
     : null;
 }
 

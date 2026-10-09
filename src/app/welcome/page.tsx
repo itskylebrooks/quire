@@ -33,7 +33,7 @@ export default async function WelcomePage({ searchParams }: Props) {
     .order('position');
 
   return (
-    <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4">
+    <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4 py-10">
       <div className="w-full max-w-[380px]">
         <h1 className="display-heading mb-2 text-center text-[32px]">{t('title')}</h1>
         <p className="mb-8 text-center text-sm text-muted">{t('subtitle')}</p>

@@ -25,6 +25,14 @@ test('a new person signs in with an email code, and must pick a handle, name and
   await expect(page.getByRole('button', { name: /Account:/ })).toHaveCount(0);
   await page.goto('/saved');
   await expect(page).toHaveURL(/\/welcome\?next=%2Fsaved/);
+  // On a phone: no tab bar over the form (its places all lead back here), and the way out
+  // can be reached at the bottom.
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(page.getByRole('navigation', { name: 'Your Quire' })).toHaveCount(0);
+  const signOut = page.getByRole('button', { name: 'Sign out' });
+  await signOut.scrollIntoViewIfNeeded();
+  await expect(signOut).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   const handle = page.getByRole('textbox', { name: /Handle/ });
   await handle.fill('admin');

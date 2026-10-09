@@ -11,12 +11,13 @@ import { blogPath } from '@shared/lib/paths';
 /**
  * On narrow screens the left menu is gone, so the places used most sit in a bar along the bottom:
  * Home, Explore, Read later, My blog (drafts are a tab of it; stats are in the account pop-up).
- * Not while writing: the editor's own controls need the space.
+ * Not while writing (the editor's own controls need the space), nor while choosing a handle on
+ * the welcome page: every one of its places leads back there until that's done.
  */
 export function MobileNav({ profile }: { profile: Profile }) {
   const t = useTranslations('Shell');
   const pathname = usePathname();
-  if (pathname.startsWith('/write')) return null;
+  if (pathname.startsWith('/write') || pathname.startsWith('/welcome')) return null;
   const items = [
     { href: '/', icon: House, label: t('homeFeed') },
     { href: '/explore', icon: Compass, label: t('explore') },

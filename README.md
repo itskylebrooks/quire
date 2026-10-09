@@ -50,6 +50,23 @@ so it's slower than the real thing. To feel the speed readers get: `pnpm build &
 Browser tests need Chromium once: `pnpm exec playwright install chromium`. GitHub Actions
 (`.github/workflows/ci.yml`) runs everything on every push to `main` and on pull requests.
 
+## Commits
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org):
+
+```text
+type(scope): what changed, in the imperative
+
+Why it changed, when that isn't obvious. Wrapped at 100 columns.
+```
+
+- **Types:** `feat` (something new for people using Quire), `fix` (a bug), `docs`, `style`
+  (formatting only), `refactor`, `perf`, `test`, `build` (dependencies, tooling), `ci`, `chore`.
+- **Scope** (optional): the area, usually a folder under `src/features` or `db` for migrations,
+  e.g. `feat(editor): heading buttons in the top bar`, `fix(db): keep three pins at most`.
+- **Subject:** lowercase, no period, up to about 72 characters.
+- **Breaking changes:** `feat(api)!: …`, with a `BREAKING CHANGE:` line in the body.
+
 ## Docs
 
 | Doc                                               | What                                           |

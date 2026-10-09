@@ -1043,14 +1043,14 @@ isOneToOne: false
                   ]
                 },"sections": {
                   Row: {
-                    "id": string,"owner_id": string,"position": number,"slug": string,"title": string
+                    "audience": string,"id": string,"owner_id": string,"position": number,"slug": string,"title": string,"section_visible": boolean | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "section_visible"
                   Insert: {
-                    "id"?: string,"owner_id": string,"position"?: number,"slug": string,"title": string
+                    "audience"?: string,"id"?: string,"owner_id": string,"position"?: number,"slug": string,"title": string
                   }
                   Update: {
-                    "id"?: string,"owner_id"?: string,"position"?: number,"slug"?: string,"title"?: string
+                    "audience"?: string,"id"?: string,"owner_id"?: string,"position"?: number,"slug"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -1681,6 +1681,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"section_visible":
+{ Args: { "s": Omit<Database["public"]['Tables']["sections"]['Row'], Database["public"]['Tables']["sections"]['ComputedFields']> }; Returns: boolean
+                           },
 "send_friend_request":
 { Args: { "p_to": string }; Returns: string
                            },

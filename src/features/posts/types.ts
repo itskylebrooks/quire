@@ -26,6 +26,8 @@ export type Section = {
   id: string;
   slug: string;
   title: string;
+  /** Who sees it: everyone, or the writer's friends (its posts may still be public). */
+  audience: 'public' | 'friends';
 };
 
 export type MenuLink = {

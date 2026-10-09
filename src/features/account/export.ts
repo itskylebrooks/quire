@@ -118,7 +118,7 @@ export async function buildExport(db: Db, userId: string) {
     all((from, to) =>
       db
         .from('sections')
-        .select('id, slug, title, position')
+        .select('id, slug, title, audience, position')
         .eq('owner_id', userId)
         .order('position')
         .range(from, to),

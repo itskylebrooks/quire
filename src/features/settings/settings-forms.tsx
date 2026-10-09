@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ImageUp, X } from 'lucide-react';
+import { ArrowRight, ImageUp, Lock, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useState, useTransition } from 'react';
@@ -16,6 +16,7 @@ import {
   addSection,
   removeLink,
   removeSection,
+  setSectionAudience,
   updateOption,
   updateProfile,
 } from './actions';
@@ -209,13 +210,37 @@ export function SectionsForm({ sections }: { sections: Section[] }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">{t('sectionsIntro')}</p>
+      <p className="text-sm text-muted">{t('sectionsFriendsHint')}</p>
       <ul className="space-y-1">
         {sections.map((section) => (
           <li
             key={section.id}
-            className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm"
+            className="flex items-center gap-3 rounded-lg border border-line px-3 py-2 text-sm"
           >
-            {section.title}
+            <span className="min-w-0 flex-1 truncate">{section.title}</span>
+            {/* Friends only: the section, its name and its page are kept from everyone else. */}
+            <button
+              type="button"
+              aria-pressed={section.audience === 'friends'}
+              aria-label={t('sectionFriendsOnlyFor', { name: section.title })}
+              title={t('sectionFriendsOnly')}
+              disabled={pending}
+              onClick={() =>
+                run(() =>
+                  setSectionAudience(
+                    section.id,
+                    section.audience === 'friends' ? 'public' : 'friends',
+                  ),
+                )
+              }
+              className={`flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs transition-colors ${
+                section.audience === 'friends'
+                  ? 'border-accent/60 text-accent'
+                  : 'border-line text-muted hover:text-ink'
+              }`}
+            >
+              <Lock size={12} aria-hidden /> {t('sectionFriendsOnly')}
+            </button>
             <button
               type="button"
               aria-label={t('remove', { name: section.title })}

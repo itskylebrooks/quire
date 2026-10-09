@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { PostEditor } from '@features/editor/post-editor';
 import { getEditablePost } from '@features/posts/queries';
 import { editorPath } from '@shared/lib/paths';
+import type { Section } from '@features/posts/types';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 import { getViewer } from '@features/profiles/viewer';
 
@@ -24,7 +25,12 @@ export default async function EditPostPage({ params }: Props) {
   const supabase = await createSupabaseServerClient();
   const [post, { data: sections }, { data: topics }] = await Promise.all([
     getEditablePost(supabase, id, viewer.id),
-    supabase.from('sections').select('id, slug, title').eq('owner_id', viewer.id).order('position'),
+    supabase
+      .from('sections')
+      .select('id, slug, title, audience')
+      .eq('owner_id', viewer.id)
+      .order('position')
+      .returns<Section[]>(),
     supabase.from('topics').select('slug, name').order('position'),
   ]);
   if (!post) notFound();

@@ -42,7 +42,10 @@ posts or promoted placements, on readers' pages or authors'.
     drafts; each card shows a pen or a camera). Posts has search within the blog and the posts
     (pinned ones first, newest first).
 - **Built** Blog menu: "All posts", sections, and up to 10 navigation links.
-- **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several.
+- **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several. A section can
+  be Friends-only (a lock in Settings and in the menu): it shows, and opens, only for the writer
+  and their friends. It may hold public posts and Friends posts alike; a public post in it stays
+  public everywhere else. Nobody else sees the section's name.
 - **Built** Up to three pinned posts per blog, each with an optional color mark. Pinning a fourth
   unpins the one pinned longest ago (the database keeps the order and the limit).
 - **Built** Blog-wide switches: allow comments, allow reactions, show the author's name on

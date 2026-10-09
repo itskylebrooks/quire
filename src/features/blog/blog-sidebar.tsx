@@ -1,4 +1,4 @@
-import { ArrowUpRight, Globe, Rss } from 'lucide-react';
+import { ArrowUpRight, Globe, Lock, Rss } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -129,9 +129,13 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
             <Link
               key={section.id}
               href={sectionPath(profile.handle, section.slug)}
-              className={itemClass(active.section === section.slug)}
+              className={`inline-flex items-center gap-1.5 ${itemClass(active.section === section.slug)}`}
             >
               {section.title}
+              {/* Only the writer and their friends get this far; the lock says why. */}
+              {section.audience === 'friends' && (
+                <Lock size={12} aria-label={t('friendsSection')} className="shrink-0" />
+              )}
             </Link>
           ))}
         {blog.links.map((link) =>

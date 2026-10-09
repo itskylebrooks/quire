@@ -33,6 +33,7 @@ import type {
   PostPhotos,
   PostSummary,
   PublishSettings,
+  Section,
 } from './types';
 
 const PROFILE_COLUMNS = 'id, handle, display_name, bio, avatar_url';
@@ -383,7 +384,12 @@ export async function getBlog(supabase: ServerSupabase, handle: string): Promise
   if (!row || isPlaceholderHandle(row.handle)) return null;
   const [stats, sections, links] = await Promise.all([
     supabase.from('profile_stats').select('followers, following, posts').eq('id', row.id).single(),
-    supabase.from('sections').select('id, slug, title').eq('owner_id', row.id).order('position'),
+    supabase
+      .from('sections')
+      .select('id, slug, title, audience')
+      .eq('owner_id', row.id)
+      .order('position')
+      .returns<Section[]>(),
     supabase.from('menu_links').select('id, title, url').eq('owner_id', row.id).order('position'),
   ]);
   return {

@@ -10,6 +10,7 @@ import {
   ChevronsRight,
   Globe,
   ImageUp,
+  Lock,
   MessageSquare,
   Smile,
   Users,
@@ -153,7 +154,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
         setError(result.error);
         return;
       }
-      setSections((list) => [...list, { id: result.id, slug: '', title }]);
+      setSections((list) => [...list, { id: result.id, slug: '', title, audience: 'public' }]);
       set('sectionIds', [...s.sectionIds, result.id]);
       setNewSection('');
     });
@@ -350,7 +351,12 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
                     }
                     className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition-colors hover:bg-line/30 ${on ? 'text-ink' : 'text-muted'}`}
                   >
-                    {section.title}
+                    <span className="inline-flex items-center gap-1.5">
+                      {section.title}
+                      {section.audience === 'friends' && (
+                        <Lock size={12} aria-label={t('friendsSection')} className="shrink-0" />
+                      )}
+                    </span>
                     {on && <Check size={16} className="text-accent" aria-hidden />}
                   </button>
                 </li>

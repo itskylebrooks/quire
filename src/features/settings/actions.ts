@@ -150,6 +150,21 @@ export async function addSection(title: string): Promise<ActionResult<{ id: stri
   return { ok: true, id: data.id };
 }
 
+/** Who sees a section: everyone, or the writer's friends. */
+export async function setSectionAudience(
+  id: string,
+  audience: 'public' | 'friends',
+): Promise<ActionResult> {
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return fail('signIn');
+  const { count } = await supabase
+    .from('sections')
+    .update({ audience }, { count: 'exact' })
+    .eq('id', id)
+    .eq('owner_id', userId);
+  return count ? { ok: true } : await fail('saveThatFailed');
+}
+
 export async function removeSection(id: string): Promise<ActionResult> {
   const { supabase, userId } = await signedInClient();
   if (!userId) return fail('signIn');

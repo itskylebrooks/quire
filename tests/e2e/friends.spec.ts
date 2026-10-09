@@ -133,6 +133,19 @@ test('a Friends post and its photos reach the friends list and no one else', asy
     .toBeGreaterThan(0);
   expect((await friendPage.request.get(src)).status()).toBe(200);
 
+  // A Friends-only section: in the menu for the friend (with a lock), unknown to the follower.
+  await db
+    .from('sections')
+    .insert({ owner_id: writer.id, slug: 'garden', title: 'Garden notes', audience: 'friends' });
+  await friendPage.goto(`/@${writer.handle}`);
+  const shelf = friendPage.getByRole('link', { name: 'Garden notes Friends only' });
+  await expect(shelf).toBeVisible();
+  await shelf.click();
+  await expect(friendPage).toHaveURL(new RegExp(`/@${writer.handle}/s/garden$`));
+  await outsiderPage.goto(`/@${writer.handle}`);
+  await expect(outsiderPage.getByRole('link', { name: /Garden notes/ })).toHaveCount(0);
+  expect((await outsiderPage.goto(`/@${writer.handle}/s/garden`))?.status()).toBe(404);
+
   // Made public with Update: everyone sees it, photos back on the public bucket.
   await page.goto(postUrl);
   await page.getByRole('link', { name: 'Edit' }).click();

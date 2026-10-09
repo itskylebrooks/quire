@@ -163,6 +163,7 @@ select set_eq(
     'saved_posts_page:authenticated',
     'search_posts:anon+authenticated',
     'send_friend_request:authenticated',
+    'section_visible:anon+authenticated',
     'set_post_sections:authenticated',
     'set_post_topics:authenticated',
     'slug_available:anon+authenticated',

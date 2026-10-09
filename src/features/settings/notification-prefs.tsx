@@ -1,18 +1,14 @@
 'use client';
 
 import { Minus } from 'lucide-react';
-import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useState, useTransition } from 'react';
 
-import { saveEmailSettings, setBlogEmails } from '@features/email/actions';
+import { saveEmailSettings } from '@features/email/actions';
 import type { EmailSettings } from '@features/email/queries';
-import { Avatar } from '@features/profiles/avatar';
-import { type Profile, profileName } from '@features/profiles/types';
 import { setPushKinds } from '@features/push/actions';
 import { PushDeviceSwitch } from '@features/push/device-settings';
 import type { PUSH_GROUPS, PushKind } from '@features/push/kinds';
-import { blogPath } from '@shared/lib/paths';
 import { OnOff } from '@shared/ui/on-off';
 
 type Prefs = Pick<
@@ -59,9 +55,8 @@ export function NotificationPrefs({
   const [prefs, setPrefs] = useState<Prefs>(initial);
   const [kinds, setKinds] = useState<Set<PushKind>>(new Set(pushKinds));
   const [nextDigestAt, setNextDigestAt] = useState(initial.nextDigestAt);
-  const [muted, setMuted] = useState<Profile[]>(initial.muted);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const changeEmail = (patch: Partial<Prefs>) => {
     const previous = prefs;
@@ -93,13 +88,6 @@ export function NotificationPrefs({
       setError(result.error);
     });
   };
-
-  const unmute = (profile: Profile) =>
-    startTransition(async () => {
-      const result = await setBlogEmails(profile.id, true);
-      if (result.ok) setMuted((list) => list.filter((entry) => entry.id !== profile.id));
-      else setError(result.error);
-    });
 
   // Each half of the digest is an on/off setting, a row like every other in Settings.
   const digestRow = (key: 'digestFollowing' | 'digestTrending', label: string, hint: string) => (
@@ -177,32 +165,6 @@ export function NotificationPrefs({
           <p>{t('pushNote')}</p>
           <p>{tPush('moderationAlways')}</p>
         </div>
-        {prefs.newPosts && muted.length > 0 && (
-          <div>
-            <p className="text-sm text-muted">{tEmail('mutedIntro')}</p>
-            <ul className="mt-2 divide-y divide-line">
-              {muted.map((profile) => (
-                <li key={profile.id} className="flex items-center gap-3 py-2">
-                  <Avatar profile={profile} size={28} />
-                  <Link
-                    href={blogPath(profile.handle)}
-                    className="min-w-0 flex-1 truncate text-sm font-medium"
-                  >
-                    {profileName(profile)}
-                  </Link>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => unmute(profile)}
-                    className="rounded-lg border border-line px-3 py-1 text-[13px] hover:border-ink/70 disabled:opacity-60"
-                  >
-                    {tEmail('unmute')}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
         <div className="rounded-xl border border-line px-4 py-3">
           <PushDeviceSwitch publicKey={publicKey} />
         </div>

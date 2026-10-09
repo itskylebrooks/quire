@@ -31,7 +31,7 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Public blog page at `/@handle`, in two columns:
   - Sidebar (300px, spacing rather than dividers): avatar, name, handle, Follow, the email
-    envelope next to it (§7), the "…" menu (report, block), about text, website, counters
+    "…" menu (report, block), about text, website, counters
     (Followers, Following, Posts), the blog menu, and the RSS link. The writer sees it as
     readers do: new posts start from the header.
   - Main column: tabs **Posts**, **Recommended** (`/@handle/recommended`, posts by others the
@@ -230,7 +230,8 @@ posts or promoted placements, on readers' pages or authors'.
   Push across (email only where one exists: comments and replies, mentions, new posts).
 - **Built** Email (docs/email.md):
   - **New posts**: one email per post from followed blogs, when it goes live. On for new
-    accounts; switched off per blog with the envelope next to Follow, or entirely in Settings.
+    accounts; switched off in Settings (for every blog at once: following a blog means its
+    posts by email, as long as new-post emails are on).
     At most ten a day; the rest wait for the digest.
   - **Weekly digest**, every Monday: new posts from followed blogs, and/or the week's trending
     posts. Off by default; either or both can be switched on.

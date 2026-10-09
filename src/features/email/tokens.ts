@@ -5,12 +5,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { absoluteUrl } from '@shared/lib/site-url';
 
 /**
- * What a signed link does: stop new-post emails from one blog, all new-post emails, the weekly
- * digest, or the daily replies email (for accounts); drop or confirm an email-only subscription
- * (`u` is then the subscriber's id, not an account's).
+ * What a signed link does: stop new-post emails, the weekly digest, or the daily replies email
+ * (for accounts); drop or confirm an email-only subscription (`u` is then the subscriber's id,
+ * not an account's).
  */
-export type UnsubscribeScope =
-  `blog:${string}` | 'posts' | 'digest' | 'activity' | 'sub' | 'confirm';
+export type UnsubscribeScope = 'posts' | 'digest' | 'activity' | 'sub' | 'confirm';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -19,8 +18,7 @@ export const isScope = (value: unknown): value is UnsubscribeScope =>
   value === 'digest' ||
   value === 'activity' ||
   value === 'sub' ||
-  value === 'confirm' ||
-  (typeof value === 'string' && value.startsWith('blog:') && UUID.test(value.slice(5)));
+  value === 'confirm';
 
 function secret(): string | null {
   return process.env.EMAIL_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || null;

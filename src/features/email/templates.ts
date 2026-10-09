@@ -55,27 +55,25 @@ const attr = (url: string) => escape(url);
 
 /**
  * "Mira published “The forgotten river stairs”". For an account, `user` is the account and the
- * footer stops this blog's emails; for an email-only subscriber it's their id and the footer
+ * footer stops new-post emails; for an email-only subscriber it's their id and the footer
  * ends the subscription.
  */
 export async function newPostEmail(
   locale: string,
   user: string,
-  authorId: string,
   post: EmailPost,
   addressee: 'account' | 'subscriber' = 'account',
 ) {
   const t = await emailTranslator(locale);
   const author = authorOf(post);
-  const unsubscribe =
-    addressee === 'subscriber' ? links(user, 'sub') : links(user, `blog:${authorId}`);
+  const unsubscribe = addressee === 'subscriber' ? links(user, 'sub') : links(user, 'posts');
   const settings = absoluteUrl('/settings/notifications#email');
   const title = post.title || t('untitled');
   const html = frame(
     `<p style="margin:0 0 14px;font-size:15px;color:#6b6b6b">${escape(t('newPostIntro', { author }))}</p>
 ${postBlock(post, t, false)}
 <a href="${urlOf(post)}" style="display:inline-block;background:#1c4e9e;color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('read'))}</a>`,
-    `${escape(t('newPostWhy', { author }))}<br><a href="${attr(unsubscribe.page)}" style="color:#6b6b6b">${escape(t('stopBlog', { author }))}</a> · <a href="${attr(settings)}" style="color:#6b6b6b">${escape(t('settings'))}</a>`,
+    `${escape(t('newPostWhy', { author }))}<br><a href="${attr(unsubscribe.page)}" style="color:#6b6b6b">${escape(t('stopPosts'))}</a> · <a href="${attr(settings)}" style="color:#6b6b6b">${escape(t('settings'))}</a>`,
   );
   const text = [
     t('newPostIntro', { author }),
@@ -87,7 +85,7 @@ ${postBlock(post, t, false)}
     '',
     '--',
     t('newPostWhy', { author }),
-    `${t('stopBlog', { author })}: ${unsubscribe.page}`,
+    `${t('stopPosts')}: ${unsubscribe.page}`,
     `${t('settings')}: ${settings}`,
   ].join('\n');
   return { subject: t('newPostSubject', { author, title }), html, text, unsubscribe };

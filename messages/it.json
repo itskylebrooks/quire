@@ -370,10 +370,7 @@
   "Follow": {
     "follow": "Segui",
     "following": "Segui già",
-    "unfollow": "Non seguire più",
-    "emailLabel": "Ricevi via email i nuovi post di questo blog",
-    "emailOn": "Ricevi via email i nuovi post di questo blog. Clicca per smettere.",
-    "emailOff": "Nessuna email da questo blog. Clicca per ricevere i nuovi post via email."
+    "unfollow": "Non seguire più"
   },
   "Search": {
     "title": "Esplora",
@@ -644,8 +641,6 @@
     "badText": "Forse è incompleto. Puoi scegliere quali email ricevere nelle impostazioni.",
     "digest": "il riepilogo settimanale",
     "allPosts": "le email sui nuovi post dei blog che segui",
-    "blogPosts": "le email sui nuovi post di {name}",
-    "thisBlog": "questo blog",
     "settings": "Impostazioni email",
     "activity": "l’email quotidiana sulle risposte",
     "subscription": "i nuovi post di questo blog"
@@ -658,7 +653,7 @@
     "newPostSubject": "{author} ha pubblicato «{title}»",
     "newPostIntro": "{author} ha pubblicato un nuovo post:",
     "newPostWhy": "Ricevi questa email perché segui {author} su Quire.",
-    "stopBlog": "Non ricevere più email da {author}",
+    "stopPosts": "Non ricevere più email sui nuovi post",
     "digestSubject": "La tua settimana su Quire",
     "digestTitle": "La tua settimana su Quire",
     "digestFollowing": "Novità dai blog che segui",
@@ -683,9 +678,7 @@
   },
   "EmailSettings": {
     "sentTo": "Le email arrivano a {email}.",
-    "newPostsHint": "Un’email per ogni post, appena esce. Disattiva i singoli blog con il pulsante della busta accanto a «Segui» sulla loro pagina.",
-    "mutedIntro": "Nessuna email da questi blog:",
-    "unmute": "Riattiva email",
+    "newPostsHint": "Un’email per ogni post dei blog che segui, appena esce.",
     "digestHeading": "Riepilogo settimanale",
     "digestFollowing": "Nuovi post dai blog che seguo",
     "digestFollowingHint": "I post della settimana in un’unica email, ogni lunedì. Ideale con le email per singolo post disattivate.",

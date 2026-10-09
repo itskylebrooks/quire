@@ -22,7 +22,6 @@ import {
 import type { OwnerList } from '@features/posts/types';
 import type { FollowList } from '@features/social/types';
 import { TabIndicator } from '@shared/ui/view-transition';
-import { getBlogEmailState } from '@features/email/queries';
 import { friendState } from '@features/friends/queries';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
@@ -73,7 +72,7 @@ export async function BlogPage({
   const section = sectionSlug ? blog.sections.find((s) => s.slug === sectionSlug) : undefined;
   if (sectionSlug && !section) notFound();
 
-  const [listed, ownerLists, following, blocking, suspended, moderator, email, friends] =
+  const [listed, ownerLists, following, blocking, suspended, moderator, friends] =
     await Promise.all([
       ownerList
         ? { items: [], nextCursor: null }
@@ -90,7 +89,6 @@ export async function BlogPage({
       isBlocking(supabase, viewerId, blog.profile.id),
       isSuspended(blog.profile.id),
       isModerator(),
-      isOwner ? null : getBlogEmailState(supabase, viewerId, blog.profile.id),
       friendState(supabase, viewerId, blog.profile.id),
     ]);
   // Tabs: Posts and Recommended on every blog (what the writer recommends is part of it, for
@@ -151,7 +149,6 @@ export async function BlogPage({
           following,
           blocking,
           moderator,
-          email,
           friend: friends,
         }}
         subscriberCount={subscriberCount}

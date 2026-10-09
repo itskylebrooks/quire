@@ -370,10 +370,7 @@
   "Follow": {
     "follow": "Folgen",
     "following": "Gefolgt",
-    "unfollow": "Entfolgen",
-    "emailLabel": "Neue Beiträge dieses Blogs per E-Mail",
-    "emailOn": "Du bekommst neue Beiträge dieses Blogs per E-Mail. Klicken zum Abbestellen.",
-    "emailOff": "Keine E-Mails von diesem Blog. Klicken, um neue Beiträge per E-Mail zu bekommen."
+    "unfollow": "Entfolgen"
   },
   "Search": {
     "title": "Entdecken",
@@ -644,8 +641,6 @@
     "badText": "Er ist vielleicht unvollständig. In den Einstellungen kannst du festlegen, welche E-Mails du bekommst.",
     "digest": "Wochenübersicht",
     "allPosts": "E-Mails über neue Beiträge der Blogs, denen du folgst",
-    "blogPosts": "E-Mails über neue Beiträge von {name}",
-    "thisBlog": "diesem Blog",
     "settings": "E-Mail-Einstellungen",
     "activity": "die tägliche E-Mail über Antworten",
     "subscription": "neue Beiträge von diesem Blog"
@@ -658,7 +653,7 @@
     "newPostSubject": "{author} hat „{title}“ veröffentlicht",
     "newPostIntro": "{author} hat einen neuen Beitrag veröffentlicht:",
     "newPostWhy": "Du bekommst diese E-Mail, weil du {author} auf Quire folgst.",
-    "stopBlog": "Keine E-Mails mehr von {author}",
+    "stopPosts": "Keine E-Mails zu neuen Beiträgen mehr",
     "digestSubject": "Deine Woche auf Quire",
     "digestTitle": "Deine Woche auf Quire",
     "digestFollowing": "Neu in Blogs, denen du folgst",
@@ -683,9 +678,7 @@
   },
   "EmailSettings": {
     "sentTo": "E-Mails gehen an {email}.",
-    "newPostsHint": "Eine E-Mail pro Beitrag, sobald er erscheint. Einzelne Blogs schaltest du mit dem Umschlag-Knopf neben „Folgen“ auf ihrer Seite aus.",
-    "mutedIntro": "Keine E-Mails von diesen Blogs:",
-    "unmute": "Wieder E-Mails",
+    "newPostsHint": "Eine E-Mail pro Beitrag von jedem Blog, dem du folgst, sobald er erscheint.",
     "digestHeading": "Wochenübersicht",
     "digestFollowing": "Neue Beiträge von Blogs, denen ich folge",
     "digestFollowingHint": "Die Beiträge der Woche in einer E-Mail, jeden Montag. Passt gut zu ausgeschalteten Einzel-E-Mails.",

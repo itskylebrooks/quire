@@ -181,44 +181,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"email_muted_blogs": {
-                  Row: {
-                    "author_id": string,"created_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "author_id": string,"created_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "author_id"?: string,"created_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "email_muted_blogs_author_id_fkey"
-      columns: ["author_id"]
-isOneToOne: false
-      referencedRelation: "profile_stats"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "email_muted_blogs_author_id_fkey"
-      columns: ["author_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "email_muted_blogs_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profile_stats"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "email_muted_blogs_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"email_subscribers": {
                   Row: {
                     "author_id": string,"confirmed_at": string | null,"created_at": string,"email": string,"id": string,"locale": string

@@ -25,8 +25,6 @@ type Props = {
     following: boolean;
     blocking: boolean;
     moderator: boolean;
-    /** Whether new posts from this blog reach the viewer by email (null: not offered). */
-    email: { muted: boolean } | null;
     /** Where the viewer stands with the writer: nothing, a request either way, or friends. */
     friend: FriendState;
   };
@@ -68,7 +66,6 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
                 profileId={profile.id}
                 initiallyFollowing={viewer.following}
                 signedIn={viewer.signedIn}
-                email={viewer.email}
               />
             )
           )}

@@ -55,7 +55,6 @@ export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatch
     const mail = await newPostEmail(
       row.locale,
       subscriber ?? row.recipient_id!,
-      row.author_id,
       {
         title: row.post_title,
         slug: row.post_slug,

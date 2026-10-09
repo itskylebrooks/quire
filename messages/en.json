@@ -370,10 +370,7 @@
   "Follow": {
     "follow": "Follow",
     "following": "Following",
-    "unfollow": "Unfollow",
-    "emailLabel": "Email me new posts from this blog",
-    "emailOn": "You get new posts from this blog by email. Click to stop.",
-    "emailOff": "No emails from this blog. Click to get its new posts by email."
+    "unfollow": "Unfollow"
   },
   "Search": {
     "title": "Explore",
@@ -644,8 +641,6 @@
     "badText": "It may be incomplete. You can change which emails you get in Settings.",
     "digest": "the weekly digest",
     "allPosts": "emails about new posts from blogs you follow",
-    "blogPosts": "emails about new posts from {name}",
-    "thisBlog": "this blog",
     "settings": "Email settings",
     "activity": "the daily email about replies",
     "subscription": "new posts from this blog"
@@ -658,7 +653,7 @@
     "newPostSubject": "{author} published “{title}”",
     "newPostIntro": "{author} published a new post:",
     "newPostWhy": "You get this because you follow {author} on Quire.",
-    "stopBlog": "Stop emails from {author}",
+    "stopPosts": "Stop new-post emails",
     "digestSubject": "Your week on Quire",
     "digestTitle": "Your week on Quire",
     "digestFollowing": "New from blogs you follow",
@@ -683,9 +678,7 @@
   },
   "EmailSettings": {
     "sentTo": "Emails go to {email}.",
-    "newPostsHint": "One email per post, as it comes out. Switch off single blogs with the envelope button next to Follow on their page.",
-    "mutedIntro": "No emails from these blogs:",
-    "unmute": "Email me again",
+    "newPostsHint": "One email per post from every blog you follow, as it comes out.",
     "digestHeading": "Weekly digest",
     "digestFollowing": "New posts from blogs I follow",
     "digestFollowingHint": "The week’s posts in one email, every Monday. Good with new-post emails off.",

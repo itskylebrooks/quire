@@ -4,7 +4,6 @@ import { getTranslations } from 'next-intl/server';
 
 import { isScope, verifyUnsubscribe } from '@features/email/tokens';
 import { confirmUnsubscribe } from '@features/email/unsubscribe-actions';
-import { getAdminClient } from '@shared/lib/supabase/admin';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Unsubscribe');
@@ -24,15 +23,6 @@ export default async function UnsubscribePage({ searchParams }: Props) {
   const t = await getTranslations('Unsubscribe');
   const valid = verifyUnsubscribe(user, scope, token) && isScope(scope) && scope !== 'confirm';
 
-  let blogName: string | null = null;
-  if (valid && scope.startsWith('blog:')) {
-    const { data } = (await getAdminClient()
-      ?.from('profiles')
-      .select('handle, display_name')
-      .eq('id', scope.slice(5))
-      .maybeSingle()) ?? { data: null };
-    blogName = data ? data.display_name || `@${data.handle}` : null;
-  }
   const what = !valid
     ? ''
     : scope === 'digest'
@@ -41,9 +31,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
         ? t('allPosts')
         : scope === 'activity'
           ? t('activity')
-          : scope === 'sub'
-            ? t('subscription')
-            : t('blogPosts', { name: blogName ?? t('thisBlog') });
+          : t('subscription');
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-50px)] max-w-[460px] flex-col justify-center px-4 text-center">

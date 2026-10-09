@@ -15,17 +15,13 @@ each recipient's language:
 
 Preferences are private (`account_settings`, readable and writable only by their owner):
 
-| Setting                             | Default                                            | Where                       |
-| ----------------------------------- | -------------------------------------------------- | --------------------------- |
-| New-post emails                     | On for new accounts (off for accounts from before) | Settings → Notifications    |
-| One blog's emails                   | On while following                                 | The envelope next to Follow |
-| Digest: followed blogs              | Off                                                | Settings → Notifications    |
-| Digest: trending                    | Off                                                | Settings → Notifications    |
-| Replies email: comments and replies | On for new accounts (off for accounts from before) | Settings → Notifications    |
-| Replies email: mentions             | As comments were when this was split off           | Settings → Notifications    |
-
-Blogs someone switched off (`email_muted_blogs`) are listed in Settings, where they can be
-switched back on, and stay out of the digest too.
+| Setting                             | Default                                            | Where                    |
+| ----------------------------------- | -------------------------------------------------- | ------------------------ |
+| New-post emails                     | On for new accounts (off for accounts from before) | Settings → Notifications |
+| Digest: followed blogs              | Off                                                | Settings → Notifications |
+| Digest: trending                    | Off                                                | Settings → Notifications |
+| Replies email: comments and replies | On for new accounts (off for accounts from before) | Settings → Notifications |
+| Replies email: mentions             | As comments were when this was split off           | Settings → Notifications |
 
 Email-only subscribers (`email_subscribers`, server-only) are capped at 1000 per blog;
 addresses that never confirm are forgotten after a week. The writer sees only how many there

@@ -370,10 +370,7 @@
   "Follow": {
     "follow": "Seguir",
     "following": "Siguiendo",
-    "unfollow": "Dejar de seguir",
-    "emailLabel": "Recibir por correo las publicaciones nuevas de este blog",
-    "emailOn": "Recibes por correo las publicaciones nuevas de este blog. Haz clic para dejar de recibirlas.",
-    "emailOff": "No recibes correos de este blog. Haz clic para recibir sus publicaciones nuevas por correo."
+    "unfollow": "Dejar de seguir"
   },
   "Search": {
     "title": "Explorar",
@@ -644,8 +641,6 @@
     "badText": "Puede que esté incompleto. Puedes elegir qué correos recibes en Ajustes.",
     "digest": "el resumen semanal",
     "allPosts": "correos sobre publicaciones nuevas de los blogs que sigues",
-    "blogPosts": "correos sobre publicaciones nuevas de {name}",
-    "thisBlog": "este blog",
     "settings": "Ajustes de correo",
     "activity": "el correo diario sobre respuestas",
     "subscription": "publicaciones nuevas de este blog"
@@ -658,7 +653,7 @@
     "newPostSubject": "{author} publicó «{title}»",
     "newPostIntro": "{author} publicó algo nuevo:",
     "newPostWhy": "Recibes este correo porque sigues a {author} en Quire.",
-    "stopBlog": "No recibir más correos de {author}",
+    "stopPosts": "Dejar de recibir correos de nuevas publicaciones",
     "digestSubject": "Tu semana en Quire",
     "digestTitle": "Tu semana en Quire",
     "digestFollowing": "Novedades de los blogs que sigues",
@@ -683,9 +678,7 @@
   },
   "EmailSettings": {
     "sentTo": "Los correos se envían a {email}.",
-    "newPostsHint": "Un correo por publicación, en cuanto sale. Desactiva blogs concretos con el botón del sobre junto a «Seguir» en su página.",
-    "mutedIntro": "No recibes correos de estos blogs:",
-    "unmute": "Volver a recibir",
+    "newPostsHint": "Un correo por cada publicación de los blogs que sigues, en cuanto sale.",
     "digestHeading": "Resumen semanal",
     "digestFollowing": "Publicaciones nuevas de los blogs que sigo",
     "digestFollowingHint": "Las publicaciones de la semana en un solo correo, cada lunes. Ideal con los correos por publicación desactivados.",

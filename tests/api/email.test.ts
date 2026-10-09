@@ -70,7 +70,7 @@ describe('new posts', () => {
     // Mail apps get a one-click unsubscribe (RFC 8058); the footer links to a confirm page.
     expect(mail.headers['List-Unsubscribe-Post']).toEqual(['List-Unsubscribe=One-Click']);
     unsubscribeUrl = /<([^>]+)>/.exec(mail.headers['List-Unsubscribe']![0]!)![1]!;
-    expect(unsubscribeUrl).toMatch(/\/api\/email\/unsubscribe\?u=.+&s=blog%3A.+&t=.+/);
+    expect(unsubscribeUrl).toMatch(/\/api\/email\/unsubscribe\?u=.+&s=posts&t=.+/);
     expect(mail.Text).toMatch(/\/email\/unsubscribe\?u=/);
   });
 
@@ -81,24 +81,28 @@ describe('new posts', () => {
     expect((await inbox(reader.email)).length).toBe(before);
   });
 
-  it('stop for that blog after one-click unsubscribe, and forged links do nothing', async () => {
+  it('stop after one-click unsubscribe, and forged links do nothing', async () => {
     const forged = new URL(unsubscribeUrl);
     forged.searchParams.set('s', 'digest');
     expect((await oneClick(new Request(forged, { method: 'POST' }))).status).toBe(400);
 
     expect((await oneClick(new Request(unsubscribeUrl, { method: 'POST' }))).status).toBe(200);
     const { data } = await reader.client
-      .from('email_muted_blogs')
-      .select('author_id')
-      .eq('user_id', reader.id);
-    expect(data).toEqual([{ author_id: writer.id }]);
+      .from('account_settings')
+      .select('email_new_posts')
+      .eq('user_id', reader.id)
+      .single();
+    expect(data).toEqual({ email_new_posts: false });
 
     const slug = `mail-quiet-${Date.now().toString(36)}`;
     await createPost(writer, slug);
     await dispatchEmail();
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect((await inbox(reader.email)).some((m) => m.Subject.includes(slug))).toBe(false);
-    await reader.client.from('email_muted_blogs').delete().eq('author_id', writer.id);
+    await reader.client
+      .from('account_settings')
+      .update({ email_new_posts: true })
+      .eq('user_id', reader.id);
   });
 
   it('are never sent to email-only subscribers for Friends posts', async () => {

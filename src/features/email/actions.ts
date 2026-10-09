@@ -6,31 +6,6 @@ import { fail } from '@i18n/fail';
 import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 
-const Uuid = z.string().uuid();
-
-/** Get (or stop getting) new posts from one blog by email. */
-export async function setBlogEmails(
-  authorId: string,
-  on: boolean,
-): Promise<ActionResult<{ muted: boolean }>> {
-  if (!Uuid.safeParse(authorId).success) return fail('noSuchBlog');
-  const { supabase, userId } = await signedInClient();
-  if (!userId) return fail('signIn');
-  const { error } = on
-    ? await supabase
-        .from('email_muted_blogs')
-        .delete()
-        .eq('user_id', userId)
-        .eq('author_id', authorId)
-    : await supabase
-        .from('email_muted_blogs')
-        .upsert(
-          { user_id: userId, author_id: authorId },
-          { onConflict: 'user_id,author_id', ignoreDuplicates: true },
-        );
-  return error ? fail('saveThatFailed') : { ok: true, muted: !on };
-}
-
 const Prefs = z.object({
   newPosts: z.boolean(),
   activity: z.boolean(),

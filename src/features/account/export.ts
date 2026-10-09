@@ -88,7 +88,6 @@ export async function buildExport(db: Db, userId: string) {
     postTopics,
     devices,
     { data: emailSettings },
-    mutedBlogs,
   ] = await Promise.all([
     db
       .from('profiles')
@@ -246,14 +245,6 @@ export async function buildExport(db: Db, userId: string) {
       )
       .eq('user_id', userId)
       .maybeSingle(),
-    all((from, to) =>
-      db
-        .from('email_muted_blogs')
-        .select('author_id, created_at')
-        .eq('user_id', userId)
-        .order('created_at')
-        .range(from, to),
-    ),
   ]);
   if (!profile) throw new Error('No profile');
 
@@ -273,7 +264,6 @@ export async function buildExport(db: Db, userId: string) {
       ...following.map((row) => row.followee_id),
       ...followers.map((row) => row.follower_id),
       ...blocks.map((row) => row.blocked_id),
-      ...mutedBlogs.map((row) => row.author_id),
     ]),
   ]);
   const pendingById = new Map(drafts.map((draft) => [draft.post_id, draft]));
@@ -353,11 +343,6 @@ export async function buildExport(db: Db, userId: string) {
             following: emailSettings.digest_following,
             trending: emailSettings.digest_trending,
           },
-          noEmailsFrom: people(
-            mutedBlogs,
-            (row) => row.author_id,
-            (row) => row.created_at,
-          ),
         }
       : null,
     likedCommentIds: likes.map((row) => row.comment_id),

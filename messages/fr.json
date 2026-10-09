@@ -370,10 +370,7 @@
   "Follow": {
     "follow": "Suivre",
     "following": "Abonné",
-    "unfollow": "Ne plus suivre",
-    "emailLabel": "Recevoir les nouveaux articles de ce blog par e-mail",
-    "emailOn": "Vous recevez les nouveaux articles de ce blog par e-mail. Cliquez pour arrêter.",
-    "emailOff": "Aucun e-mail de ce blog. Cliquez pour recevoir ses nouveaux articles par e-mail."
+    "unfollow": "Ne plus suivre"
   },
   "Search": {
     "title": "Explorer",
@@ -644,8 +641,6 @@
     "badText": "Il est peut-être incomplet. Vous pouvez choisir les e-mails que vous recevez dans les réglages.",
     "digest": "le résumé hebdomadaire",
     "allPosts": "les e-mails sur les nouveaux articles des blogs que vous suivez",
-    "blogPosts": "les e-mails sur les nouveaux articles de {name}",
-    "thisBlog": "ce blog",
     "settings": "Réglages des e-mails",
     "activity": "l’e-mail quotidien sur les réponses",
     "subscription": "les nouveaux articles de ce blog"
@@ -658,7 +653,7 @@
     "newPostSubject": "{author} a publié « {title} »",
     "newPostIntro": "{author} a publié un nouvel article :",
     "newPostWhy": "Vous recevez cet e-mail parce que vous suivez {author} sur Quire.",
-    "stopBlog": "Ne plus recevoir d’e-mails de {author}",
+    "stopPosts": "Ne plus recevoir les e-mails de nouveaux articles",
     "digestSubject": "Votre semaine sur Quire",
     "digestTitle": "Votre semaine sur Quire",
     "digestFollowing": "Nouveautés des blogs que vous suivez",
@@ -683,9 +678,7 @@
   },
   "EmailSettings": {
     "sentTo": "Les e-mails sont envoyés à {email}.",
-    "newPostsHint": "Un e-mail par article, dès sa parution. Désactivez un blog précis avec le bouton enveloppe à côté de « Suivre » sur sa page.",
-    "mutedIntro": "Aucun e-mail de ces blogs :",
-    "unmute": "M’écrire à nouveau",
+    "newPostsHint": "Un e-mail par article de chaque blog que vous suivez, dès sa parution.",
     "digestHeading": "Résumé hebdomadaire",
     "digestFollowing": "Nouveaux articles des blogs que je suis",
     "digestFollowingHint": "Les articles de la semaine en un seul e-mail, chaque lundi. Idéal avec les e-mails par article désactivés.",

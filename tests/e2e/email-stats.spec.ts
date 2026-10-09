@@ -66,33 +66,6 @@ test('choose emails in Settings: a weekly digest instead of one email per post',
   await context.close();
 });
 
-test('stop one blog’s emails from its page, and start them again in Settings', async ({
-  browser,
-  people,
-}) => {
-  const writer = await people.create('mail-blog');
-  const reader = await people.create('mail-fan');
-  await admin().from('follows').insert({ follower_id: reader.id, followee_id: writer.id });
-  const context = await browser.newContext({ locale: 'en-US' });
-  await people.signIn(context, reader);
-  const page = await context.newPage();
-  await page.goto(`/@${writer.handle}`);
-
-  const envelope = page.getByRole('button', { name: 'Email me new posts from this blog' });
-  await expect(envelope).toHaveAttribute('aria-pressed', 'true');
-  await envelope.click();
-  await expect(envelope).toHaveAttribute('aria-pressed', 'false');
-  const muted = async () =>
-    (await admin().from('email_muted_blogs').select('author_id').eq('user_id', reader.id)).data;
-  await expect.poll(muted).toEqual([{ author_id: writer.id }]);
-
-  await page.goto('/settings/notifications');
-  await expect(page.getByText('No emails from these blogs:')).toBeVisible();
-  await page.getByRole('button', { name: 'Email me again' }).click();
-  await expect.poll(muted).toEqual([]);
-  await context.close();
-});
-
 test('an email’s unsubscribe link asks first, then stops those emails', async ({
   browser,
   people,
@@ -118,13 +91,19 @@ test('an email’s unsubscribe link asks first, then stops those emails', async 
   const path = new URL(link).pathname + new URL(link).search;
   await page.goto(path);
   await expect(page.getByRole('heading', { name: 'Unsubscribe?' })).toBeVisible();
-  await expect(page.getByText(`emails about new posts from @${writer.handle}`)).toBeVisible();
-  const muted = async () =>
-    (await admin().from('email_muted_blogs').select('author_id').eq('user_id', reader.id)).data;
-  expect(await muted()).toEqual([]);
+  await expect(page.getByText('emails about new posts from blogs you follow')).toBeVisible();
+  const newPosts = async () =>
+    (
+      await admin()
+        .from('account_settings')
+        .select('email_new_posts')
+        .eq('user_id', reader.id)
+        .single()
+    ).data?.email_new_posts;
+  expect(await newPosts()).toBe(true);
   await page.getByRole('button', { name: 'Unsubscribe' }).click();
   await expect(page.getByRole('heading', { name: 'You’re unsubscribed' })).toBeVisible();
-  expect(await muted()).toEqual([{ author_id: writer.id }]);
+  expect(await newPosts()).toBe(false);
 
   // A tampered link is refused.
   await page.goto(path.replace(/t=[^&]+/, 't=forged'));

@@ -31,15 +31,6 @@ export async function applyUnsubscribe(user: string, scope: UnsubscribeScope): P
     const { error } = await admin.from('email_subscribers').delete().eq('id', user);
     return !error;
   }
-  if (scope.startsWith('blog:')) {
-    const { error } = await admin
-      .from('email_muted_blogs')
-      .upsert(
-        { user_id: user, author_id: scope.slice(5) },
-        { onConflict: 'user_id,author_id', ignoreDuplicates: true },
-      );
-    return !error;
-  }
   const { error } = await admin
     .from('account_settings')
     .update(

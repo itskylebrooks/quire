@@ -25,11 +25,6 @@ select throws_ok($$update public.account_settings set locale = 'xx' where user_i
 select throws_ok($$update public.account_settings set digest_next_at = now() where user_id = auth.uid()$$, '42501', null,
   'nobody schedules their own digest');
 update public.account_settings set email_new_posts = false where user_id = :'cid';
-select lives_ok($$insert into public.email_muted_blogs (user_id, author_id) values (auth.uid(), (select id from public.profiles where handle = 'mail-eve'))$$,
-  'people mute a blog for themselves');
-select throws_ok(format($$insert into public.email_muted_blogs (user_id, author_id) values (%L, %L)$$, :'cid', :'eve'), '42501', null,
-  'but not for anyone else');
-delete from public.email_muted_blogs where author_id = :'eve';
 select throws_ok('select * from public.post_email_queue', '42501', null, 'the outbox is the server''s');
 select throws_ok('select * from public.claim_post_emails()', '42501', null, 'only the server claims emails');
 select throws_ok('select * from public.claim_digests()', '42501', null, 'and digests');
@@ -42,11 +37,9 @@ select throws_ok('select * from public.account_settings', '42501', null, 'signed
 reset role;
 select tests.as_nobody();
 select ok((select email_new_posts from public.account_settings where user_id = :'cid'), 'nobody changes someone else''s settings');
-select is((select count(*) from public.email_muted_blogs where user_id = :'bea'), 0::bigint, 'muting can be undone');
 
--- Mute and opt out for this test's followers: Cid mutes Ada, Dee turned new-post emails off.
-insert into public.email_muted_blogs (user_id, author_id) values (:'cid', :'ada');
-update public.account_settings set email_new_posts = false where user_id = :'dee';
+-- Opted out, for this test's followers: Cid and Dee turned new-post emails off.
+update public.account_settings set email_new_posts = false where user_id in (:'cid', :'dee');
 
 -- New-post emails ----------------------------------------------------------------------------------
 
@@ -56,7 +49,7 @@ reset role;
 select tests.as_nobody();
 select set_eq(format('select recipient_id from public.post_email_queue where post_id = %L', :'first'),
   format('select %L::uuid', :'bea'),
-  'a new post is queued for followers who want it: not the muted, the opted out or the blocked');
+  'a new post is queued for followers who want it: not the opted out or the blocked');
 
 select tests.as_user(:'ada');
 select tests.post(:'ada', 'mail-later', 'scheduled') as later \gset
@@ -140,8 +133,6 @@ select ok(not exists (select 1 from public.digest_posts(:'eve', now() - interval
   where post_id = :'first'), 'and nothing from anyone who blocked the reader');
 select ok(not exists (select 1 from public.digest_posts(:'ada', now() - interval '7 days', true, true)
   where post_id = :'first'), 'nor the reader''s own posts');
-select ok(not exists (select 1 from public.digest_posts(:'cid', now() - interval '7 days', true, true)
-  where post_id = :'first'), 'nor blogs the reader stopped emails from');
 reset role;
 select tests.as_nobody();
 select ok((select digest_next_at > now() + interval '1 day' from public.account_settings where user_id = :'bea'),

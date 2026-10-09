@@ -591,7 +591,13 @@ function WhenPicker({
       {mounted && (
         <div
           data-state={state}
-          className="motion-fade absolute inset-0 z-20 flex items-end justify-center rounded-2xl bg-canvas/40 backdrop-blur-[3px]"
+          className="absolute inset-0 z-20 flex items-end justify-center rounded-2xl bg-canvas/40"
+          style={{
+            opacity: state === 'open' ? 1 : 0,
+            transition: 'opacity 200ms ease-out',
+            backdropFilter: 'blur(3px)',
+            WebkitBackdropFilter: 'blur(3px)',
+          }}
           onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {

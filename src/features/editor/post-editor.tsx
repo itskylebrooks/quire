@@ -881,7 +881,12 @@ function DescriptionNudge({ chars, show }: { chars: number; show: boolean }) {
   const radius = 7;
   const around = 2 * Math.PI * radius;
   return (
-    <p data-state={state} className="motion-fade mt-3 flex items-start gap-2 text-sm text-muted">
+    <p
+      data-state={state}
+      className="mt-3 flex items-start gap-2 text-sm text-muted"
+      // Inline, so the fade never waits on a stylesheet.
+      style={{ opacity: state === 'open' ? 1 : 0, transition: 'opacity 200ms ease-out' }}
+    >
       <svg
         width="18"
         height="18"

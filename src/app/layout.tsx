@@ -1,0 +1,74 @@
+import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
+
+import { getUnreadCount } from '@features/notifications/queries';
+import { ShellProvider } from '@features/shell/shell-context';
+import { createSupabaseServerClient } from '@shared/lib/supabase/server';
+import { getViewer } from '@features/profiles/viewer';
+import { SuspensionNotice } from '@features/moderation/suspension-notice';
+import { ServiceWorker } from '@features/pwa/service-worker';
+import { SearchDialog } from '@features/search/search-dialog';
+import { MobileNav } from '@features/shell/mobile-nav';
+import { PageTransition } from '@shared/ui/view-transition';
+import { PanelFromAddress } from '@features/shell/panel-from-address';
+import { SiteHeader } from '@features/shell/site-header';
+import { THEME_COOKIE, parseTheme } from '@features/shell/theme';
+
+import './fonts.css';
+import './globals.css';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Shell');
+  return {
+    metadataBase: new URL('https://quire.blog'),
+    title: { default: 'Quire', template: '%s · Quire' },
+    description: t('tagline'),
+    applicationName: 'Quire',
+    openGraph: { siteName: 'Quire', type: 'website' },
+    appleWebApp: { capable: true, title: 'Quire', statusBarStyle: 'default' },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#1e1e1e' },
+  ],
+};
+
+/** The fonts nearly every page needs first; other subsets load on demand. */
+const PRELOADED_FONTS = [
+  '/fonts/literata-latin-opsz-normal.woff2',
+  '/fonts/fraunces-latin-full-normal.woff2',
+];
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [viewer, cookieStore, locale] = await Promise.all([getViewer(), cookies(), getLocale()]);
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+  const unread = viewer ? await getUnreadCount(await createSupabaseServerClient()) : 0;
+  return (
+    <html lang={locale} data-theme={theme === 'system' ? undefined : theme}>
+      <head>
+        {PRELOADED_FONTS.map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="" />
+        ))}
+      </head>
+      <body className={`font-sans text-base ${viewer ? 'pb-16 min-[1025px]:pb-0' : ''}`}>
+        <NextIntlClientProvider>
+          <ShellProvider signedIn={!!viewer} initialUnread={unread}>
+            <ServiceWorker />
+            {viewer && <PanelFromAddress />}
+            <SiteHeader />
+            <SearchDialog />
+            <SuspensionNotice />
+            <PageTransition>{children}</PageTransition>
+            {viewer && <MobileNav profile={viewer} />}
+          </ShellProvider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

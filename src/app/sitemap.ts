@@ -1,0 +1,48 @@
+import type { MetadataRoute } from 'next';
+
+import { topicPath } from '@features/topics/types';
+import { blogPath, postPath } from '@shared/lib/paths';
+import { absoluteUrl } from '@shared/lib/site-url';
+import { createSupabasePublicClient } from '@shared/lib/supabase/public';
+
+export const revalidate = 3600;
+
+// One sitemap holds up to 50,000 URLs; this covers the newest posts until it needs splitting.
+const MAX_POSTS = 20_000;
+
+/** Public pages for search engines: listed posts, and blogs, of writers who allow search. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const supabase = createSupabasePublicClient();
+  const { data: posts } = await supabase
+    .from('posts')
+    .select('slug, updated_at, author:profiles!posts_author_id_fkey!inner(handle, searchable)')
+    .eq('author.searchable', true)
+    .order('published_at', { ascending: false })
+    .limit(MAX_POSTS);
+
+  const { data: topics } = await supabase.from('topics').select('slug').order('position');
+
+  const blogs = new Map<string, string>();
+  const entries: MetadataRoute.Sitemap = [];
+  for (const post of posts ?? []) {
+    const handle = post.author.handle;
+    if (!blogs.has(handle)) blogs.set(handle, post.updated_at);
+    entries.push({ url: absoluteUrl(postPath(handle, post.slug)), lastModified: post.updated_at });
+  }
+
+  return [
+    { url: absoluteUrl('/'), changeFrequency: 'hourly' },
+    { url: absoluteUrl('/about'), changeFrequency: 'monthly' },
+    { url: absoluteUrl('/topics'), changeFrequency: 'daily' },
+    ...(topics ?? []).map((topic) => ({
+      url: absoluteUrl(topicPath(topic.slug)),
+      changeFrequency: 'daily' as const,
+    })),
+    ...[...blogs].map(([handle, updated]) => ({
+      url: absoluteUrl(blogPath(handle)),
+      lastModified: updated,
+      changeFrequency: 'daily' as const,
+    })),
+    ...entries,
+  ];
+}

@@ -1,0 +1,93 @@
+-- Shared setup for database tests: \ir ../helpers.psql right after `begin;`.
+-- Everything here lives in the test's transaction and disappears with its rollback.
+
+create extension if not exists pgtap with schema extensions;
+create schema if not exists tests;
+grant usage on schema tests to anon, authenticated, service_role;
+
+-- Someone who signed up `p_age` ago with this handle.
+create function tests.user(p_handle text, p_age interval default interval '30 days') returns uuid
+language plpgsql as $$
+declare
+  uid uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, email) values (uid, p_handle || '@tests.quire');
+  update public.profiles set handle = p_handle, created_at = now() - p_age where id = uid;
+  return uid;
+end;
+$$;
+
+-- Who's asking, for the rest of the transaction (until the next switch). Get back to the test
+-- runner with `reset role; select tests.as_nobody();`.
+create function tests.as_user(p_user uuid) returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
+create function tests.as_anon() returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+  perform set_config('role', 'anon', true);
+end;
+$$;
+
+create function tests.as_service() returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role": "service_role"}', true);
+  perform set_config('role', 'service_role', true);
+end;
+$$;
+
+create function tests.as_nobody() returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;
+
+-- A post in a given state: 'draft', 'published', 'friends' (published, for the writer's friends)
+-- or 'scheduled' (for tomorrow).
+create function tests.post(
+  p_author uuid,
+  p_slug text,
+  p_status text default 'published',
+  p_title text default 'A post'
+) returns uuid
+language plpgsql as $$
+declare
+  pid uuid;
+begin
+  insert into public.posts (author_id, slug, title, content)
+  values (p_author, p_slug, p_title, jsonb_build_object('type', 'doc', 'content', jsonb_build_array(
+    jsonb_build_object('type', 'paragraph', 'content', jsonb_build_array(
+      jsonb_build_object('type', 'text', 'text', 'Words written for a test, enough to count.'))))))
+  returning id into pid;
+  if p_status = 'scheduled' then
+    update public.posts set status = 'scheduled', scheduled_at = now() + interval '1 day' where id = pid;
+  elsif p_status = 'friends' then
+    update public.posts set status = 'published', audience = 'friends' where id = pid;
+  elsif p_status <> 'draft' then
+    update public.posts set status = p_status where id = pid;
+  end if;
+  return pid;
+end;
+$$;
+
+-- Move a published post's date into the past (only the service role may set it directly).
+create function tests.published_ago(p_post uuid, p_age interval) returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role": "service_role"}', true);
+  update public.posts set published_at = now() - p_age where id = p_post;
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;
+
+grant execute on all functions in schema tests to anon, authenticated, service_role;
+
+grant execute on all functions in schema tests to anon, authenticated, service_role;

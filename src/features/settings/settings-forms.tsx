@@ -1,0 +1,361 @@
+'use client';
+
+import { isPlaceholderHandle } from '@features/profiles/handle';
+import { ArrowRight, ImageUp, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { type ReactNode, useState, useTransition } from 'react';
+
+import type { MenuLink, Section } from '@features/posts/types';
+import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
+
+import {
+  type ProfileInput,
+  type ProfileOption,
+  addLink,
+  addSection,
+  removeLink,
+  removeSection,
+  updateOption,
+  updateProfile,
+} from './actions';
+
+const inputClass =
+  'w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent';
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function Switch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 py-1 text-sm">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        onClick={() => onChange(!checked)}
+        className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-line'}`}
+      >
+        <span
+          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`}
+        />
+      </button>
+      {label}
+    </label>
+  );
+}
+
+/** An on/off setting that saves as soon as it's switched, and switches back if that fails. */
+export function OptionSwitch({
+  option,
+  initial,
+  label,
+}: {
+  option: ProfileOption;
+  initial: boolean;
+  label: string;
+}) {
+  const router = useRouter();
+  const [checked, setChecked] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+  const change = (value: boolean) => {
+    setChecked(value);
+    setError(null);
+    startTransition(async () => {
+      const result = await updateOption(option, value);
+      if (result.ok) router.refresh();
+      else {
+        setChecked(!value);
+        setError(result.error);
+      }
+    });
+  };
+  return (
+    <div>
+      <Switch checked={checked} onChange={change} label={label} />
+      {error && (
+        <p role="alert" className="motion-reveal text-sm text-red-500">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ProfileForm({ initial }: { initial: ProfileInput }) {
+  const t = useTranslations('Settings');
+  const tErr = useTranslations('Errors');
+  const router = useRouter();
+  const [form, setForm] = useState(initial);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const set = <K extends keyof ProfileInput>(key: K, value: ProfileInput[K]) =>
+    setForm((current) => ({ ...current, [key]: value }));
+
+  const uploadAvatar = async () => {
+    const file = await pickImageFile();
+    if (!file) return;
+    const result = await uploadImage(file, { sizes: false, avatar: true });
+    if ('error' in result) setNotice({ ok: false, text: tErr(result.error) });
+    else set('avatarUrl', result.url);
+  };
+
+  const submit = () =>
+    startTransition(async () => {
+      const result = await updateProfile(form);
+      setNotice(result.ok ? { ok: true, text: t('saved') } : { ok: false, text: result.error });
+      if (result.ok) router.refresh();
+    });
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center gap-4">
+        {form.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={form.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" />
+        ) : (
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-line text-muted">
+            <ImageUp size={20} aria-hidden />
+          </span>
+        )}
+        <button type="button" onClick={uploadAvatar} className="text-sm text-accent">
+          {t('uploadPhoto')}
+        </button>
+        {form.avatarUrl && (
+          <button
+            type="button"
+            onClick={() => set('avatarUrl', '')}
+            className="text-sm text-muted hover:text-ink"
+          >
+            {t('removePhoto')}
+          </button>
+        )}
+      </div>
+      <Field label={t('handle')}>
+        <div className="flex items-center rounded-lg border border-line px-3 focus-within:border-accent">
+          <span className="text-sm text-muted">quire.blog/@</span>
+          <input
+            value={form.handle}
+            onChange={(event) => set('handle', event.target.value)}
+            className="w-full bg-transparent py-2 text-sm outline-none"
+          />
+        </div>
+        {isPlaceholderHandle(initial.handle) && form.handle === initial.handle && (
+          <p className="mt-1.5 text-xs text-muted">{t('temporaryHandle')}</p>
+        )}
+        {form.handle.trim().toLowerCase() !== initial.handle.toLowerCase() &&
+          !isPlaceholderHandle(initial.handle) && (
+            <p className="mt-1.5 text-xs text-muted">
+              {t('handleRedirect', { handle: initial.handle })}
+            </p>
+          )}
+      </Field>
+      <Field label={t('displayName')}>
+        <input
+          value={form.displayName}
+          onChange={(e) => set('displayName', e.target.value)}
+          placeholder={t('displayNamePlaceholder')}
+          maxLength={80}
+          className={inputClass}
+        />
+      </Field>
+      <Field label={t('about')}>
+        <textarea
+          value={form.bio}
+          onChange={(e) => set('bio', e.target.value)}
+          placeholder={t('aboutPlaceholder')}
+          maxLength={300}
+          rows={3}
+          className={inputClass}
+        />
+      </Field>
+      <Field label={t('website')}>
+        <input
+          value={form.website}
+          onChange={(e) => set('website', e.target.value)}
+          placeholder="https://"
+          className={inputClass}
+        />
+      </Field>
+      <div className="flex items-center gap-4">
+        <button
+          type="button"
+          onClick={submit}
+          disabled={pending}
+          className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white disabled:opacity-60"
+        >
+          {pending ? t('saving') : t('save')}
+        </button>
+        {notice && (
+          <span className={`motion-reveal text-sm ${notice.ok ? 'text-muted' : 'text-red-500'}`}>
+            {notice.text}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function SectionsForm({ sections }: { sections: Section[] }) {
+  const t = useTranslations('Settings');
+  const router = useRouter();
+  const [title, setTitle] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const run = (action: () => Promise<{ ok: boolean; error?: string }>) =>
+    startTransition(async () => {
+      setError(null);
+      const result = await action();
+      if (!result.ok) setError(result.error ?? t('somethingWrong'));
+      else router.refresh();
+    });
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t('sectionsIntro')}</p>
+      <ul className="space-y-1">
+        {sections.map((section) => (
+          <li
+            key={section.id}
+            className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm"
+          >
+            {section.title}
+            <button
+              type="button"
+              aria-label={t('remove', { name: section.title })}
+              disabled={pending}
+              onClick={() => run(() => removeSection(section.id))}
+              className="text-muted hover:text-ink"
+            >
+              <X size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {sections.length < 10 && (
+        <div className="flex gap-2">
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t('newSection')}
+            maxLength={60}
+            className={inputClass}
+          />
+          <button
+            type="button"
+            disabled={pending || !title.trim()}
+            onClick={() =>
+              run(async () => {
+                const result = await addSection(title);
+                if (result.ok) setTitle('');
+                return result;
+              })
+            }
+            className="rounded-lg border border-line px-4 text-sm disabled:opacity-40"
+          >
+            {t('add')}
+          </button>
+        </div>
+      )}
+      {error && <p className="text-sm text-red-500">{error}</p>}
+    </div>
+  );
+}
+
+export function LinksForm({ links }: { links: MenuLink[] }) {
+  const t = useTranslations('Settings');
+  const router = useRouter();
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const run = (action: () => Promise<{ ok: boolean; error?: string }>) =>
+    startTransition(async () => {
+      setError(null);
+      const result = await action();
+      if (!result.ok) setError(result.error ?? t('somethingWrong'));
+      else router.refresh();
+    });
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t('linksIntro')}</p>
+      <ul className="space-y-1">
+        {links.map((link) => (
+          <li
+            key={link.id}
+            className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm"
+          >
+            <span className="min-w-0 truncate">
+              {link.title}{' '}
+              <span className="text-muted">
+                <ArrowRight size={13} aria-hidden className="inline align-[-2px]" /> {link.url}
+              </span>
+            </span>
+            <button
+              type="button"
+              aria-label={t('remove', { name: link.title })}
+              disabled={pending}
+              onClick={() => run(() => removeLink(link.id))}
+              className="text-muted hover:text-ink"
+            >
+              <X size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {links.length < 10 && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t('linkName')}
+            maxLength={60}
+            className={inputClass}
+          />
+          <input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder={t('linkUrl')}
+            className={inputClass}
+          />
+          <button
+            type="button"
+            disabled={pending || !title.trim() || !url.trim()}
+            onClick={() =>
+              run(async () => {
+                const result = await addLink(title, url);
+                if (result.ok) {
+                  setTitle('');
+                  setUrl('');
+                }
+                return result;
+              })
+            }
+            className="rounded-lg border border-line px-4 py-2 text-sm disabled:opacity-40"
+          >
+            {t('add')}
+          </button>
+        </div>
+      )}
+      {error && <p className="text-sm text-red-500">{error}</p>}
+    </div>
+  );
+}

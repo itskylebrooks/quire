@@ -1,0 +1,40 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+
+import { getAuthProviders } from '@features/auth/providers';
+import { SignInForm } from '@features/auth/sign-in-form';
+import { getViewerId } from '@shared/lib/supabase/server';
+import { safeNextPath } from '@shared/lib/safe-next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('SignIn');
+  return { title: t('metaTitle') };
+}
+
+type Props = { searchParams: Promise<{ next?: string | string[]; error?: string | string[] }> };
+
+export default async function LoginPage({ searchParams }: Props) {
+  const [{ next, error }, providers, t, viewerId] = await Promise.all([
+    searchParams,
+    getAuthProviders(),
+    getTranslations('SignIn'),
+    getViewerId(),
+  ]);
+  // Already signed in: carry on to where they were going.
+  if (viewerId) redirect(safeNextPath(next));
+  return (
+    <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4">
+      <div className="w-full max-w-[340px]">
+        <h1 className="display-heading mb-2 text-center text-[32px]">{t('title')}</h1>
+        <p className="mb-6 text-center text-sm text-muted">{t('subtitle')}</p>
+        {error === 'oauth' && (
+          <p role="alert" className="mb-4 text-center text-sm text-red-500">
+            {t('oauthFailed')}
+          </p>
+        )}
+        <SignInForm next={safeNextPath(next)} providers={providers} />
+      </div>
+    </main>
+  );
+}

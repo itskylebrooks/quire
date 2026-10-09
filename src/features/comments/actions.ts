@@ -1,0 +1,71 @@
+'use server';
+
+import { z } from 'zod';
+import { fail, failDb, failIssue } from '@i18n/fail';
+
+import type { ActionResult } from '@shared/lib/action-result';
+import { signedInClient } from '@shared/lib/supabase/server';
+import { pushSoon } from '@features/push/soon';
+
+const Body = z.string().trim().min(1, 'writeSomething').max(5000, 'tooLong');
+
+export async function addComment(
+  postId: string,
+  body: string,
+  parentId: number | null,
+): Promise<ActionResult<{ id: number }>> {
+  const parsed = Body.safeParse(body);
+  if (!parsed.success) return await failIssue(parsed.error.issues);
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return fail('signIn');
+
+  const { data, error } = await supabase
+    .from('comments')
+    .insert({ post_id: postId, author_id: userId, parent_id: parentId, body: parsed.data })
+    .select('id')
+    .single();
+  if (error || !data) return await failDb(error, 'cannotComment');
+  pushSoon();
+  return { ok: true, id: data.id };
+}
+
+export async function editComment(id: number, body: string): Promise<ActionResult> {
+  const parsed = Body.safeParse(body);
+  if (!parsed.success) return await failIssue(parsed.error.issues);
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return fail('signIn');
+  const { count } = await supabase
+    .from('comments')
+    .update({ body: parsed.data }, { count: 'exact' })
+    .eq('id', id)
+    .eq('author_id', userId);
+  return count ? { ok: true } : await fail('commentSaveFailed');
+}
+
+export async function deleteComment(id: number): Promise<ActionResult> {
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return fail('signIn');
+  // The comment's author or the post's author may delete. A comment with replies is blanked
+  // instead, so other people's replies stay.
+  const { error } = await supabase.rpc('delete_comment', { p_comment_id: id });
+  return error ? await fail('commentDeleteFailed') : { ok: true };
+}
+
+export async function toggleCommentLike(
+  commentId: number,
+): Promise<ActionResult<{ liked: boolean }>> {
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return fail('signIn');
+  const { count } = await supabase
+    .from('comment_likes')
+    .delete({ count: 'exact' })
+    .eq('comment_id', commentId)
+    .eq('user_id', userId);
+  if (count && count > 0) return { ok: true, liked: false };
+  const { error } = await supabase
+    .from('comment_likes')
+    .insert({ comment_id: commentId, user_id: userId });
+  if (error) return await failDb(error, 'likeFailed');
+  pushSoon();
+  return { ok: true, liked: true };
+}

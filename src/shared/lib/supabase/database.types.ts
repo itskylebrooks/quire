@@ -1,0 +1,1835 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "account_settings": {
+                  Row: {
+                    "activity_emailed_at": string | null,"digest_following": boolean,"digest_next_at": string | null,"digest_trending": boolean,"email_activity": boolean,"email_mentions": boolean,"email_new_posts": boolean,"locale": string | null,"show_recommendations": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"show_recommendations"?: boolean,"user_id": string
+                  }
+                  Update: {
+                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"show_recommendations"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_settings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "account_settings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comment_likes": {
+                  Row: {
+                    "comment_id": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment_id": number,"user_id": string
+                  }
+                  Update: {
+                    "comment_id"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comment_likes_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comment_likes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comment_likes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comments": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"deleted_at": string | null,"id": number,"moderation": string,"parent_id": number | null,"post_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"deleted_at"?: string | null,"id"?: never,"moderation"?: string,"parent_id"?: number | null,"post_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"deleted_at"?: string | null,"id"?: never,"moderation"?: string,"parent_id"?: number | null,"post_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_muted_blogs": {
+                  Row: {
+                    "author_id": string,"created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_muted_blogs_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_muted_blogs_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_muted_blogs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_muted_blogs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_subscribers": {
+                  Row: {
+                    "author_id": string,"confirmed_at": string | null,"created_at": string,"email": string,"id": string,"locale": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"confirmed_at"?: string | null,"created_at"?: string,"email": string,"id"?: string,"locale"?: string
+                  }
+                  Update: {
+                    "author_id"?: string,"confirmed_at"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"locale"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_subscribers_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_subscribers_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"follows": {
+                  Row: {
+                    "created_at": string,"followee_id": string,"follower_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"followee_id": string,"follower_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"followee_id"?: string,"follower_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "follows_followee_id_fkey"
+      columns: ["followee_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "follows_followee_id_fkey"
+      columns: ["followee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "follows_follower_id_fkey"
+      columns: ["follower_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "follows_follower_id_fkey"
+      columns: ["follower_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"friends": {
+                  Row: {
+                    "created_at": string,"friend_id": string,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"friend_id": string,"owner_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"friend_id"?: string,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "friends_friend_id_fkey"
+      columns: ["friend_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "friends_friend_id_fkey"
+      columns: ["friend_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "friends_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "friends_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"handle_history": {
+                  Row: {
+                    "changed_at": string,"handle": string,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"handle": string,"profile_id": string
+                  }
+                  Update: {
+                    "changed_at"?: string,"handle"?: string,"profile_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "handle_history_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "handle_history_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"menu_links": {
+                  Row: {
+                    "id": string,"owner_id": string,"position": number,"title": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"owner_id": string,"position"?: number,"title": string,"url": string
+                  }
+                  Update: {
+                    "id"?: string,"owner_id"?: string,"position"?: number,"title"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "menu_links_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "menu_links_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"moderation_actions": {
+                  Row: {
+                    "action": string,"created_at": string,"id": number,"moderator_handle": string | null,"moderator_id": string | null,"reason": string,"snapshot": Json | null,"target_id": string,"target_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"id"?: never,"moderator_handle"?: string | null,"moderator_id"?: string | null,"reason"?: string,"snapshot"?: Json | null,"target_id": string,"target_type": string
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"id"?: never,"moderator_handle"?: string | null,"moderator_id"?: string | null,"reason"?: string,"snapshot"?: Json | null,"target_id"?: string,"target_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moderation_actions_moderator_id_fkey"
+      columns: ["moderator_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "moderation_actions_moderator_id_fkey"
+      columns: ["moderator_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"moderators": {
+                  Row: {
+                    "created_at": string,"role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"role"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"role"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moderators_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "moderators_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "actor_id": string,"comment_id": number | null,"created_at": string,"data": NonNullable<Json>,"emoji": string | null,"id": number,"kind": string,"post_id": string | null,"pushed_at": string | null,"read_at": string | null,"recipient_id": string,"visible_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"comment_id"?: number | null,"created_at"?: string,"data"?: NonNullable<Json>,"emoji"?: string | null,"id"?: never,"kind": string,"post_id"?: string | null,"pushed_at"?: string | null,"read_at"?: string | null,"recipient_id": string,"visible_at"?: string
+                  }
+                  Update: {
+                    "actor_id"?: string,"comment_id"?: number | null,"created_at"?: string,"data"?: NonNullable<Json>,"emoji"?: string | null,"id"?: never,"kind"?: string,"post_id"?: string | null,"pushed_at"?: string | null,"read_at"?: string | null,"recipient_id"?: string,"visible_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "notifications_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post_drafts": {
+                  Row: {
+                    "author_id": string,"content": NonNullable<Json>,"post_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"content": NonNullable<Json>,"post_id": string,"title"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string,"content"?: NonNullable<Json>,"post_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_drafts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_drafts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_drafts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: true
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_drafts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: true
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "post_drafts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: true
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_drafts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: true
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_drafts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: true
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post_email_queue": {
+                  Row: {
+                    "attempts": number,"delivered": boolean,"id": number,"post_id": string,"recipient_id": string | null,"send_after": string,"sent_at": string | null,"subscriber_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"delivered"?: boolean,"id"?: never,"post_id": string,"recipient_id"?: string | null,"send_after": string,"sent_at"?: string | null,"subscriber_id"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"delivered"?: boolean,"id"?: never,"post_id"?: string,"recipient_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"subscriber_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_email_queue_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_email_queue_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "post_email_queue_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_email_queue_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_email_queue_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_email_queue_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_email_queue_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_email_queue_subscriber_id_fkey"
+      columns: ["subscriber_id"]
+isOneToOne: false
+      referencedRelation: "email_subscribers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post_sections": {
+                  Row: {
+                    "post_id": string,"section_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "post_id": string,"section_id": string
+                  }
+                  Update: {
+                    "post_id"?: string,"section_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_sections_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_sections_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "post_sections_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_sections_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_sections_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_sections_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post_topics": {
+                  Row: {
+                    "post_id": string,"topic": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "post_id": string,"topic": string
+                  }
+                  Update: {
+                    "post_id"?: string,"topic"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_topics_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_topics_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "post_topics_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_topics_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_topics_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_topics_topic_fkey"
+      columns: ["topic"]
+isOneToOne: false
+      referencedRelation: "topic_stats"
+      referencedColumns: ["slug"]
+    },{
+      foreignKeyName: "post_topics_topic_fkey"
+      columns: ["topic"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["slug"]
+    }
+                  ]
+                },"post_view_events": {
+                  Row: {
+                    "post_id": string,"source": string,"viewed_on": string,"viewer": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "post_id": string,"source"?: string,"viewed_on"?: string,"viewer": string
+                  }
+                  Update: {
+                    "post_id"?: string,"source"?: string,"viewed_on"?: string,"viewer"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_view_events_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_view_events_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "post_view_events_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_view_events_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_view_events_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"posts": {
+                  Row: {
+                    "announced_at": string | null,"audience": string,"author_id": string,"comments_enabled": boolean,"content": NonNullable<Json>,"created_at": string,"edited_at": string | null,"excerpt": string,"format": string,"id": string,"imported_from": string | null,"is_blank": boolean | null,"moderation": string,"moderation_reason": string,"pin_color": string | null,"pinned": boolean,"pinned_at": string | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"reactions_enabled": boolean,"scheduled_at": string | null,"search_vector": unknown,"slug": string,"social_description": string | null,"social_image_url": string | null,"social_title": string | null,"status": string,"title": string,"updated_at": string,"view_count": number,"word_count": number,"moderator_may_open": boolean | null,"post_is_listed": boolean | null,"post_is_live": boolean | null,"post_visible_to_me": boolean | null
+                  }
+                  ComputedFields: "moderator_may_open" | "post_is_listed" | "post_is_live" | "post_visible_to_me"
+                  Insert: {
+                    "announced_at"?: string | null,"audience"?: string,"author_id": string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"reactions_enabled"?: boolean,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug": string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
+                  }
+                  Update: {
+                    "announced_at"?: string | null,"audience"?: string,"author_id"?: string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"reactions_enabled"?: boolean,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "allow_comments": boolean,"allow_reactions": boolean,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"notify_new_posts": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_sections": boolean,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                  }
+                  Update: {
+                    "allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"notify_new_posts"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": number,"last_used_at": string | null,"p256dh": string,"user_agent": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: never,"last_used_at"?: string | null,"p256dh": string,"user_agent"?: string,"user_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: never,"last_used_at"?: string | null,"p256dh"?: string,"user_agent"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reactions": {
+                  Row: {
+                    "created_at": string,"emoji": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"emoji": string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"emoji"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reports": {
+                  Row: {
+                    "created_at": string,"details": string,"id": number,"reason": string,"reporter_id": string,"status": string,"target_id": string,"target_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string,"id"?: never,"reason": string,"reporter_id": string,"status"?: string,"target_id": string,"target_type": string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string,"id"?: never,"reason"?: string,"reporter_id"?: string,"status"?: string,"target_id"?: string,"target_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reposts": {
+                  Row: {
+                    "comment": string,"created_at": string,"id": number,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment"?: string,"created_at"?: string,"id"?: never,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "comment"?: string,"created_at"?: string,"id"?: never,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"retired_handles": {
+                  Row: {
+                    "handle": string,"until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "handle": string,"until"?: string | null
+                  }
+                  Update: {
+                    "handle"?: string,"until"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"saved_posts": {
+                  Row: {
+                    "created_at": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_posts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_posts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "saved_posts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_posts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_posts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_posts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_posts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sections": {
+                  Row: {
+                    "id": string,"owner_id": string,"position": number,"slug": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"owner_id": string,"position"?: number,"slug": string,"title": string
+                  }
+                  Update: {
+                    "id"?: string,"owner_id"?: string,"position"?: number,"slug"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sections_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sections_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"suspended_signups": {
+                  Row: {
+                    "created_at": string,"email_hash": string,"until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email_hash": string,"until"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"email_hash"?: string,"until"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"suspensions": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"profile_id": string,"reason": string,"until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"profile_id": string,"reason"?: string,"until"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"profile_id"?: string,"reason"?: string,"until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suspensions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suspensions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suspensions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suspensions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"topic_follows": {
+                  Row: {
+                    "created_at": string,"topic": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"topic": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"topic"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "topic_follows_topic_fkey"
+      columns: ["topic"]
+isOneToOne: false
+      referencedRelation: "topic_stats"
+      referencedColumns: ["slug"]
+    },{
+      foreignKeyName: "topic_follows_topic_fkey"
+      columns: ["topic"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["slug"]
+    },{
+      foreignKeyName: "topic_follows_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "topic_follows_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"topics": {
+                  Row: {
+                    "name": string,"position": number,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "name": string,"position"?: number,"slug": string
+                  }
+                  Update: {
+                    "name"?: string,"position"?: number,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            "comment_like_counts": {
+                  Row: {
+                    "comment_id": number | null,"likes": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "comment_likes_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listed_posts": {
+                  Row: {
+                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"scheduled_at": string | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                         }
+                        Update: {
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post_counts": {
+                  Row: {
+                    "comments": number | null,"post_id": string | null,"reactions": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "comments"?: never,"post_id"?: string | null,"reactions"?: never
+                         }
+                        Update: {
+                           "comments"?: never,"post_id"?: string | null,"reactions"?: never
+                         }
+                        Relationships: [
+                    
+                  ]
+                },"profile_stats": {
+                  Row: {
+                    "followers": number | null,"following": number | null,"id": string | null,"posts": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "followers"?: never,"following"?: never,"id"?: string | null,"posts"?: never
+                         }
+                        Update: {
+                           "followers"?: never,"following"?: never,"id"?: string | null,"posts"?: never
+                         }
+                        Relationships: [
+                    
+                  ]
+                },"reaction_counts": {
+                  Row: {
+                    "count": number | null,"emoji": string | null,"post_id": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"repost_counts": {
+                  Row: {
+                    "post_id": string | null,"reposts": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "listed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "post_counts"
+      referencedColumns: ["post_id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "trending_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "visible_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"topic_stats": {
+                  Row: {
+                    "followers": number | null,"name": string | null,"position": number | null,"posts": number | null,"slug": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"slug"?: string | null
+                         }
+                        Update: {
+                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"slug"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                },"trending_posts": {
+                  Row: {
+                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"raw": number | null,"scheduled_at": string | null,"score": number | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"visible_posts": {
+                  Row: {
+                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"scheduled_at": string | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                         }
+                        Update: {
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Functions: {
+            "blocked_with_me":
+{ Args: { "p_other": string }; Returns: boolean
+                           },
+"blocks_me":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"blog_posts":
+{ Args: { "p_author_id": string,"p_before_at"?: string,"p_before_id"?: string,"p_exclude_pinned"?: boolean,"p_limit"?: number,"p_query"?: string,"p_section_id"?: string }; Returns: {
+              "author_id": string | null,
+"edited_at": string | null,
+"excerpt": string | null,
+"id": string | null,
+"live_at": string | null,
+"pin_color": string | null,
+"pinned": boolean | null,
+"preview_description": string | null,
+"preview_image_url": string | null,
+"published_at": string | null,
+"scheduled_at": string | null,
+"search_vector": unknown,
+"slug": string | null,
+"status": string | null,
+"title": string | null,
+"view_count": number | null,
+"word_count": number | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "listed_posts"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"can_view_post":
+{ Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']>,"p_viewer": string }; Returns: boolean
+                           },
+"claim_activity_emails":
+{ Args: { "p_limit"?: number }; Returns: {
+              "email": string,"items": Json,"locale": string,"user_id": string
+            }[]
+                           },
+"claim_digests":
+{ Args: { "p_limit"?: number }; Returns: {
+              "email": string,"following": boolean,"locale": string,"since": string,"trending": boolean,"user_id": string
+            }[]
+                           },
+"claim_post_emails":
+{ Args: { "p_limit"?: number }; Returns: {
+              "author_handle": string,"author_id": string,"author_name": string,"deliver": boolean,"email": string,"id": number,"locale": string,"post_excerpt": string,"post_id": string,"post_slug": string,"post_title": string,"recipient_id": string,"subscriber_id": string
+            }[]
+                           },
+"claim_push_batch":
+{ Args: { "p_limit"?: number }; Returns: {
+              "actor_id": string,"comment_id": number,"data": Json,"emoji": string,"id": number,"kind": string,"post_id": string,"read_at": string,"recipient_id": string,"visible_at": string
+            }[]
+                           },
+"close_reports":
+{ Args: { "p_id": string,"p_status": string,"p_type": string }; Returns: undefined
+                           },
+"delete_account":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"delete_comment":
+{ Args: { "p_comment_id": number }; Returns: undefined
+                           },
+"digest_posts":
+{ Args: { "p_following": boolean,"p_since": string,"p_trending": boolean,"p_user": string }; Returns: {
+              "author_handle": string,"author_name": string,"excerpt": string,"live_at": string,"post_id": string,"section": string,"slug": string,"title": string
+            }[]
+                           },
+"dismiss_reports":
+{ Args: { "p_id": string,"p_reason"?: string,"p_type": string }; Returns: undefined
+                           },
+"doc_text":
+{ Args: { "doc": Json }; Returns: string
+                           },
+"email_subscriber_count":
+{ Args: { "p_author": string }; Returns: number
+                           },
+"following_feed":
+{ Args: { "p_before_at"?: string,"p_before_key"?: string,"p_limit"?: number }; Returns: {
+              "feed_at": string,"feed_key": string,"note": string,"note_by": string,"post_id": string,"recommender_count": number,"recommender_ids": (string)[]
+            }[]
+                           },
+"forget_comment_text":
+{ Args: { "p_comment": number }; Returns: undefined
+                           },
+"get_post_by_slug":
+{ Args: { "p_author_id": string,"p_slug": string }; Returns: {
+              "announced_at": string | null,
+"audience": string,
+"author_id": string,
+"comments_enabled": boolean,
+"content": NonNullable<Json>,
+"created_at": string,
+"edited_at": string | null,
+"excerpt": string,
+"format": string,
+"id": string,
+"imported_from": string | null,
+"is_blank": boolean | null,
+"moderation": string,
+"moderation_reason": string,
+"pin_color": string | null,
+"pinned": boolean,
+"pinned_at": string | null,
+"preview_description": string | null,
+"preview_image_url": string | null,
+"published_at": string | null,
+"reactions_enabled": boolean,
+"scheduled_at": string | null,
+"search_vector": unknown,
+"slug": string,
+"social_description": string | null,
+"social_image_url": string | null,
+"social_title": string | null,
+"status": string,
+"title": string,
+"updated_at": string,
+"view_count": number,
+"word_count": number
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "posts"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"handle_hold":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"handle_status":
+{ Args: { "p_handle": string }; Returns: string
+                           },
+"is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_blocked":
+{ Args: { "p_blocked": string,"p_blocker": string }; Returns: boolean
+                           },
+"is_friend":
+{ Args: { "p_owner": string,"p_viewer": string }; Returns: boolean
+                           },
+"is_moderator":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_placeholder_handle":
+{ Args: { "p_handle": string }; Returns: boolean
+                           },
+"is_push_service":
+{ Args: { "p_endpoint": string }; Returns: boolean
+                           },
+"is_reserved_handle":
+{ Args: { "p_handle": string }; Returns: boolean
+                           },
+"is_service_role":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_suspended":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"mark_post_emails_delivered":
+{ Args: { "p_ids": (number)[] }; Returns: undefined
+                           },
+"media_visible":
+{ Args: { "p_owner": string,"p_path": string }; Returns: boolean
+                           },
+"moderate_comment":
+{ Args: { "p_comment": number,"p_reason"?: string,"p_remove": boolean }; Returns: undefined
+                           },
+"moderate_post":
+{ Args: { "p_hide": boolean,"p_post": string,"p_reason"?: string }; Returns: undefined
+                           },
+"moderation_queue":
+{ Args: { "p_limit"?: number }; Returns: {
+              "details": (string)[],"first_at": string,"last_at": string,"reasons": (string)[],"reports": number,"target_id": string,"target_type": string
+            }[]
+                           },
+"moderator_may_open":
+{ Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: boolean
+                           },
+"next_digest_at":
+{ Args: { "p_after"?: string }; Returns: string
+                           },
+"notification_groups":
+{ Args: { "p_limit": number,"p_tab": string }; Returns: {
+              "actor_count": number,"actor_ids": (string)[],"emojis": (string)[],"latest_id": number,"unread": boolean
+            }[]
+                           },
+"notify":
+{ Args: { "p_actor": string,"p_comment"?: number,"p_emoji"?: string,"p_kind": string,"p_post"?: string,"p_recipient": string }; Returns: undefined
+                           },
+"notify_moderation":
+{ Args: { "p_comment": number,"p_kind": string,"p_post": string,"p_reason": string,"p_recipient": string }; Returns: undefined
+                           },
+"open_post_source":
+{ Args: { "p_post": string }; Returns: {
+              "author_id": string,"topics": (string)[]
+            }[]
+                           },
+"post_accepts":
+{ Args: { "p_kind": string,"p_post_id": string }; Returns: boolean
+                           },
+"post_can_be_saved":
+{ Args: { "p_post": string }; Returns: boolean
+                           },
+"post_engagement":
+{ Args: { "p_author": string,"p_post": string }; Returns: {
+              "commenters": number,"reactors": number,"reposters": number
+            }[]
+                           },
+"post_is_listed":
+{ Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: boolean
+                           },
+"post_is_live":
+{ Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: boolean
+                           },
+"post_media":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "audience": string,"content": Json,"cover": Json,"format": string,"id": string,"photo_count": number
+            }[]
+                           },
+"post_visible":
+{ Args: { "p_post_id": string }; Returns: boolean
+                           },
+"post_visible_to_me":
+{ Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: boolean
+                           },
+"prepare_account_deletion":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"record_view":
+{ Args: { "p_post_id": string,"p_source"?: string,"p_viewer": string }; Returns: boolean
+                           },
+"register_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined
+                           },
+"related_posts":
+{ Args: { "p_limit"?: number,"p_post": string }; Returns: {
+              "post_id": string,"score": number
+            }[]
+                           },
+"release_post_emails":
+{ Args: { "p_ids": (number)[] }; Returns: undefined
+                           },
+"reply_accepts":
+{ Args: { "p_parent": number }; Returns: boolean
+                           },
+"require_moderator":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"retry_digests":
+{ Args: { "p_users": (string)[] }; Returns: undefined
+                           },
+"saved_posts_page":
+{ Args: { "p_limit": number,"p_offset": number }; Returns: {
+              "author_id": string,"edited_at": string,"excerpt": string,"id": string,"pin_color": string,"pinned": boolean,"preview_description": string,"preview_image_url": string,"published_at": string,"scheduled_at": string,"slug": string,"status": string,"title": string,"view_count": number,"word_count": number
+            }[]
+                           },
+"search_posts":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query": string }; Returns: {
+              "author_id": string | null,
+"edited_at": string | null,
+"excerpt": string | null,
+"id": string | null,
+"live_at": string | null,
+"pin_color": string | null,
+"pinned": boolean | null,
+"preview_description": string | null,
+"preview_image_url": string | null,
+"published_at": string | null,
+"scheduled_at": string | null,
+"search_vector": unknown,
+"slug": string | null,
+"status": string | null,
+"title": string | null,
+"view_count": number | null,
+"word_count": number | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "listed_posts"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"set_post_sections":
+{ Args: { "p_post_id": string,"p_section_ids": (string)[] }; Returns: undefined
+                           },
+"set_post_topics":
+{ Args: { "p_post_id": string,"p_topics": (string)[] }; Returns: undefined
+                           },
+"slug_available":
+{ Args: { "p_post_id"?: string,"p_slug": string }; Returns: boolean
+                           },
+"suggested_blogs":
+{ Args: { "p_limit"?: number }; Returns: {
+              "profile_id": string,"reason": string,"score": number
+            }[]
+                           },
+"suspend_account":
+{ Args: { "p_reason"?: string,"p_remove_comments"?: boolean,"p_until": string,"p_user": string }; Returns: undefined
+                           },
+"suspended_among":
+{ Args: { "p_users": (string)[] }; Returns: string[]
+                           },
+"take_down_comment":
+{ Args: { "p_action": string,"p_comment": number,"p_moderator": string,"p_reason": string,"p_state": string }; Returns: string
+                           },
+"topic_posts":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_sort"?: string,"p_topic": string }; Returns: {
+              "post_id": string,"score": number
+            }[]
+                           },
+"topics_feed":
+{ Args: { "p_limit"?: number,"p_offset"?: number }; Returns: {
+              "post_id": string,"score": number,"topic": string
+            }[]
+                           },
+"unnotify":
+{ Args: { "p_actor": string,"p_comment"?: number,"p_emoji"?: string,"p_kind": string,"p_post"?: string,"p_recipient": string }; Returns: undefined
+                           },
+"unsuspend_account":
+{ Args: { "p_reason"?: string,"p_user": string }; Returns: undefined
+                           },
+"writer_stats":
+{ Args: { "p_days"?: number }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const

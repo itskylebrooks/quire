@@ -1,0 +1,67 @@
+import type { Profile } from '@features/profiles/types';
+
+/** Kinds the app knows how to show. The database accepts others; they are skipped. */
+export const NOTIFICATION_KINDS = [
+  'follow',
+  'comment',
+  'reply',
+  'mention',
+  'new_post',
+  'repost',
+  'post_hidden',
+  'post_restored',
+  'post_pending',
+  'comment_removed',
+  'comment_restored',
+  'comment_pending',
+  'account_suspended',
+  'account_restored',
+  'reaction',
+  'comment_like',
+] as const;
+
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
+export type NotificationPost = { slug: string; title: string; authorHandle: string };
+
+/** The inbox's tabs. Moderation notices, reposts and new posts appear under All only. */
+export const NOTIFICATION_TABS = ['all', 'comments', 'likes', 'follows'] as const;
+export type NotificationTab = (typeof NOTIFICATION_TABS)[number];
+
+/** Kinds that don't count towards the bell's number: nice to see, nothing to answer. */
+export const QUIET_KINDS = ['reaction', 'comment_like'] as const;
+
+/**
+ * One inbox entry. Likes, reposts and follows of the same thing on the same day are grouped:
+ * `actor` is the newest person, `second` the one before, `actorCount` everyone.
+ */
+export type AppNotification = {
+  id: number;
+  kind: NotificationKind;
+  createdAt: string;
+  unread: boolean;
+  actor: Profile;
+  second: Profile | null;
+  actorCount: number;
+  /** Every emoji in a grouped reaction, once each. */
+  emojis: string[];
+  post: NotificationPost | null;
+  commentId: number | null;
+  /** First words of the comment, for comment and reply notifications. */
+  commentSnippet: string | null;
+  emoji: string | null;
+  /** For moderation notices: the moderator's reason. */
+  reason: string | null;
+  /**
+   * A follow from someone the recipient follows back and hasn't added: offer "Add to friends?".
+   * Never automatic; a mutual follow alone unlocks nothing.
+   */
+  suggestFriend: boolean;
+};
+
+/** Notices from Quire's moderators (no person is shown as the sender). */
+export const isModerationKind = (kind: NotificationKind) =>
+  /^(post|comment|account)_(hidden|restored|pending|removed|suspended)$/.test(kind);
+
+export const isKnownKind = (kind: string): kind is NotificationKind =>
+  (NOTIFICATION_KINDS as readonly string[]).includes(kind);

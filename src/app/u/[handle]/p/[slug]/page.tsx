@@ -1,0 +1,273 @@
+import { PenLine } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { cache } from 'react';
+
+import { RelatedPosts } from '@features/article/related-posts';
+import { ShareMenu } from '@features/article/share-menu';
+import { PhotoPostBody } from '@features/photos/photo-post-body';
+import { updatedAt } from '@features/posts/reading-time';
+import { RepostButton } from '@features/reposts/repost-button';
+import { getRepostState } from '@features/reposts/queries';
+import { SaveButton } from '@features/saved/save-button';
+import { isSaved } from '@features/saved/queries';
+import { redirectIfRenamed } from '@features/profiles/old-handles';
+import { ModerationMenu } from '@features/moderation/moderation-menu';
+import { isModerator } from '@features/moderation/roles';
+import { getTopicName } from '@features/topics/topic-names';
+import { topicPath } from '@features/topics/types';
+import { isBlocking } from '@features/moderation/queries';
+import { ViewTracker } from '@features/article/view-tracker';
+import { CommentsSection } from '@features/comments/comments-section';
+import { getComments } from '@features/comments/queries';
+import { PostBody } from '@features/posts/post-body';
+import {
+  getProfileByHandle,
+  getReadablePost,
+  getRelatedPosts,
+  isFollowing,
+} from '@features/posts/queries';
+import { profileName } from '@features/profiles/types';
+import { getReactions } from '@features/reactions/queries';
+import { ReactionsBar } from '@features/reactions/reactions-bar';
+import { formatPostDate } from '@shared/lib/format-date';
+import { blogPath, editorPath, postPath } from '@shared/lib/paths';
+import { createSupabaseServerClient } from '@shared/lib/supabase/server';
+import { getViewer } from '@features/profiles/viewer';
+import { Avatar } from '@features/profiles/avatar';
+import { FollowButton } from '@features/social/follow-button';
+
+type Props = { params: Promise<{ handle: string; slug: string }> };
+
+// Everything on this page reads with the post's address, which is what opens a hidden post's
+// comments, reactions and topics (and changes nothing for a public one).
+const loadPost = cache(async (handle: string, slug: string) =>
+  getReadablePost(await createSupabaseServerClient(), handle, slug),
+);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { handle, slug } = await params;
+  const post = await loadPost(handle, slug);
+  if (!post) return {};
+  const { settings } = post;
+  const indexable = post.authorSearchable && post.audience === 'public';
+  return {
+    title: post.title,
+    description: post.excerpt,
+    robots: indexable ? undefined : { index: false, follow: false },
+    alternates: {
+      canonical: postPath(post.author.handle, post.slug),
+      types: { 'application/rss+xml': `${blogPath(post.author.handle)}/rss` },
+    },
+    openGraph: {
+      siteName: 'Quire',
+      url: postPath(post.author.handle, post.slug),
+      title: settings.socialTitle ?? post.title,
+      description: settings.socialDescription ?? post.excerpt,
+      type: 'article',
+      publishedTime: post.liveAt ?? undefined,
+      images: [settings.socialImageUrl ?? post.coverUrl].filter((url): url is string => !!url),
+    },
+  };
+}
+
+export default async function PostPage({ params }: Props) {
+  const { handle, slug } = await params;
+  const post = await loadPost(handle, slug);
+  if (!post) {
+    await redirectIfRenamed(await createSupabaseServerClient(), handle, (current) =>
+      postPath(current, slug),
+    );
+    notFound();
+  }
+
+  const [supabase, viewer, moderator, t, locale, format, topicName] = await Promise.all([
+    createSupabaseServerClient(),
+    getViewer(),
+    isModerator(),
+    getTranslations('Article'),
+    getLocale(),
+    getFormatter(),
+    getTopicName(),
+  ]);
+  const [blogRow, reactions, comments, following, related, blocking, reposts, saved] =
+    await Promise.all([
+      getProfileByHandle(supabase, handle),
+      getReactions(supabase, post.id, viewer?.id ?? null),
+      getComments(supabase, post.id, viewer?.id ?? null),
+      isFollowing(supabase, viewer?.id ?? null, post.author.id),
+      getRelatedPosts(supabase, post),
+      isBlocking(supabase, viewer?.id ?? null, post.author.id),
+      getRepostState(supabase, post.id, viewer?.id ?? null),
+      isSaved(supabase, post.id, viewer?.id ?? null),
+    ]);
+  const isOwner = viewer?.id === post.author.id;
+  // Only public posts can be recommended, and never by their author.
+  const repostable = !isOwner && post.audience === 'public';
+  const showAuthor = blogRow?.show_author ?? true;
+  const reactionsOpen = post.settings.reactionsEnabled && (blogRow?.allow_reactions ?? true);
+  const commentsOpen = post.settings.commentsEnabled && (blogRow?.allow_comments ?? true);
+  const updated = updatedAt(post.liveAt, post.editedAt);
+  const reactionTotal = reactions.reduce((total, entry) => total + entry.count, 0);
+
+  return (
+    <main className="mx-auto max-w-column px-4 pb-24 pt-14">
+      <ViewTracker postId={post.id} />
+      <header className="flex items-center gap-3">
+        {showAuthor ? (
+          <Link
+            href={blogPath(post.author.handle)}
+            className="flex min-w-0 flex-1 items-center gap-3"
+          >
+            <Avatar profile={post.author} size={48} />
+            <span className="min-w-0">
+              <span className="block truncate text-lg font-bold">{profileName(post.author)}</span>
+              {post.author.displayName && (
+                <span className="block text-muted">@{post.author.handle}</span>
+              )}
+            </span>
+          </Link>
+        ) : (
+          <span className="flex-1" />
+        )}
+        {isOwner ? (
+          <Link
+            href={editorPath(post.id)}
+            className="flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70"
+          >
+            <PenLine size={16} aria-hidden /> {t('edit')}
+          </Link>
+        ) : (
+          <>
+            {showAuthor && !blocking && (
+              <FollowButton
+                profileId={post.author.id}
+                initiallyFollowing={following}
+                signedIn={!!viewer}
+              />
+            )}
+            <ModerationMenu
+              target={{ type: 'post', id: post.id }}
+              profile={post.author}
+              initiallyBlocked={blocking}
+              signedIn={!!viewer}
+              moderator={moderator}
+            />
+          </>
+        )}
+      </header>
+      <p className="mt-6 text-muted">
+        {post.liveAt && formatPostDate(new Date(post.liveAt), locale)}
+        {post.liveAt && ' · '}
+        {post.photos
+          ? (await getTranslations('PostCard'))('photos', { count: post.photos.count })
+          : t('minRead', { count: post.readingMinutes })}
+        {updated && (
+          <>
+            {' · '}
+            <time
+              dateTime={updated}
+              title={format.dateTime(new Date(updated), { dateStyle: 'long', timeStyle: 'short' })}
+            >
+              {t('updated', { date: formatPostDate(new Date(updated), locale) })}
+            </time>
+          </>
+        )}
+      </p>
+      <h1 className="post-title mb-[30px] mt-2">{post.title}</h1>
+      {post.moderation && (
+        <div
+          role="status"
+          className="mb-8 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm"
+        >
+          <b>
+            {post.moderation.state === 'removed' ? t('moderatedRemoved') : t('moderatedPending')}
+          </b>{' '}
+          {isOwner ? t('onlyYou') : t('youModerate')}
+          {post.moderation.reason && <> {t('reason', { reason: post.moderation.reason })}</>}
+        </div>
+      )}
+      {post.photos ? (
+        <PhotoPostBody photos={post.photos} label={post.title} />
+      ) : (
+        <PostBody content={post.content} />
+      )}
+      {post.topics.length > 0 && (
+        <ul className="mt-10 flex flex-wrap gap-2" aria-label={t('topics')}>
+          {post.topics.map((topic) => (
+            <li key={topic.slug}>
+              <Link
+                href={topicPath(topic.slug)}
+                className="block rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:text-ink"
+              >
+                {topicName(topic)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <p className="mt-10 flex flex-wrap gap-x-2 text-[13px] text-muted">
+        {/* Views are the author's alone; the rest only when there's something to count. */}
+        {[
+          <span key="author">@{post.author.handle}</span>,
+          post.liveAt && (
+            <time key="date" dateTime={post.liveAt}>
+              {format.dateTime(new Date(post.liveAt), { dateStyle: 'medium', timeStyle: 'short' })}
+            </time>
+          ),
+          post.viewCount !== null && (
+            <span key="views">{t('views', { count: post.viewCount })}</span>
+          ),
+          reactionTotal > 0 && (
+            <span key="reactions">{t('reactions', { count: reactionTotal })}</span>
+          ),
+          reposts.count > 0 && <span key="reposts">{t('reposts', { count: reposts.count })}</span>,
+          comments.length > 0 && (
+            <a key="replies" href="#comments">
+              {t('replies', { count: comments.length })}
+            </a>
+          ),
+          post.audience === 'friends' && <span key="friends">{t('friendsNote')}</span>,
+        ]
+          .filter(Boolean)
+          .flatMap((item, index) => (index === 0 ? [item] : [<span key={index}>·</span>, item]))}
+      </p>
+      {/* A Friends post isn't for passing on: its link opens only for the friends list. */}
+      {(post.audience === 'public' || !isOwner) && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {post.audience === 'public' && <ShareMenu title={post.title} />}
+          {repostable && (
+            <RepostButton
+              postId={post.id}
+              initialCount={reposts.count}
+              initiallyReposted={reposts.reposted}
+              signedIn={!!viewer}
+            />
+          )}
+          {!isOwner && (
+            <SaveButton
+              postId={post.id}
+              slug={post.slug}
+              initiallySaved={saved}
+              signedIn={!!viewer}
+            />
+          )}
+        </div>
+      )}
+
+      {reactionsOpen && <ReactionsBar postId={post.id} initial={reactions} signedIn={!!viewer} />}
+      <RelatedPosts posts={related} />
+      <CommentsSection
+        postId={post.id}
+        comments={comments}
+        viewer={viewer}
+        postAuthorId={post.author.id}
+        open={commentsOpen}
+        moderator={moderator}
+      />
+    </main>
+  );
+}

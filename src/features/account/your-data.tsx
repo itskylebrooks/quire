@@ -1,0 +1,133 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useId, useState, useTransition } from 'react';
+
+import { Modal } from '@shared/ui/modal';
+
+import { deleteAccount } from './actions';
+
+/** Settings: download your data, or delete the account. */
+export function YourData({ handle }: { handle: string }) {
+  const t = useTranslations('YourData');
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-sm text-muted">{t('exportText')}</p>
+        {/* A plain link: the browser downloads it, and nothing prefetches it. */}
+        <a
+          href="/settings/export"
+          download
+          className="mt-3 inline-block rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70"
+        >
+          {t('download')}
+        </a>
+      </div>
+      <div>
+        <p className="text-sm text-muted">{t('deleteText')}</p>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="mt-3 rounded-lg border border-red-600/60 px-4 py-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white"
+        >
+          {t('delete')}
+        </button>
+      </div>
+      <DeleteAccountDialog open={open} onClose={() => setOpen(false)} handle={handle} />
+    </div>
+  );
+}
+
+function DeleteAccountDialog({
+  open,
+  onClose,
+  handle,
+}: {
+  open: boolean;
+  onClose: () => void;
+  handle: string;
+}) {
+  const titleId = useId();
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      labelledBy={titleId}
+      role="alertdialog"
+      className="max-w-md"
+    >
+      <DeleteAccountForm titleId={titleId} handle={handle} onClose={onClose} />
+    </Modal>
+  );
+}
+
+function DeleteAccountForm({
+  titleId,
+  handle,
+  onClose,
+}: {
+  titleId: string;
+  handle: string;
+  onClose: () => void;
+}) {
+  const t = useTranslations('YourData');
+  const [typed, setTyped] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const matches = typed.trim().replace(/^@/, '').toLowerCase() === handle.toLowerCase();
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!matches) return;
+    startTransition(async () => {
+      // On success the action redirects home, signed out.
+      const result = await deleteAccount(typed);
+      if (result && !result.ok) setError(result.error);
+    });
+  };
+
+  return (
+    <form onSubmit={submit} className="rounded-2xl border border-line bg-canvas p-6 shadow-2xl">
+      <h2 id={titleId} className="text-lg font-semibold">
+        {t('confirmTitle')}
+      </h2>
+      <p className="mt-2 text-sm text-muted">{t('confirmText')}</p>
+      <label className="mt-4 block text-sm">
+        <span>{t.rich('typeHandle', { handle, b: (chunks) => <strong>{chunks}</strong> })}</span>
+        <input
+          value={typed}
+          onChange={(event) => {
+            setTyped(event.target.value);
+            setError(null);
+          }}
+          data-autofocus
+          autoComplete="off"
+          spellCheck={false}
+          className="mt-1 w-full rounded-lg border border-line bg-transparent px-3 py-2 text-[15px] outline-none focus:border-ink/60"
+        />
+      </label>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-500">
+          {error}
+        </p>
+      )}
+      <div className="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg px-4 py-2 text-sm hover:bg-line/50"
+        >
+          {t('cancel')}
+        </button>
+        <button
+          type="submit"
+          disabled={!matches || pending}
+          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {pending ? t('deleting') : t('delete')}
+        </button>
+      </div>
+    </form>
+  );
+}

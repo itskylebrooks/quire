@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces a run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, lint, types and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Formatting
+        run: pnpm run format:check
+      - name: Lint
+        run: pnpm run lint
+      - name: Types
+        run: pnpm run typecheck
+      - name: Unit tests
+        run: pnpm test
+
+  tests:
+    name: Database, API and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.120.0
+      # The same one command as on a laptop: dependencies, the local Supabase (every migration),
+      # .env.local with throwaway secrets, and the sample blogs. Nothing here needs real secrets.
+      - name: Set up (pnpm bootstrap)
+        run: pnpm bootstrap
+      - name: Settings for the test runners
+        run: grep -E '^[A-Z_]+=' .env.local >> "$GITHUB_ENV"
+      - name: Database tests
+        run: pnpm test:db
+      - name: API tests
+        run: pnpm test:api
+      - name: Chromium for the browser tests
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests (against a production build)
+        run: pnpm test:e2e:prod
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

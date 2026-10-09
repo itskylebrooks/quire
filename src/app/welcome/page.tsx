@@ -1,0 +1,48 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+
+import { WelcomeForm } from '@features/onboarding/welcome-form';
+import { isPlaceholderHandle } from '@features/profiles/handle';
+import { getViewer } from '@features/profiles/viewer';
+import { safeNextPath } from '@shared/lib/safe-next';
+import { createSupabaseServerClient } from '@shared/lib/supabase/server';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Welcome');
+  return { title: t('metaTitle'), robots: { index: false } };
+}
+
+type Props = { searchParams: Promise<{ next?: string | string[] }> };
+
+/**
+ * Right after signing in: people still on their sign-up placeholder handle pick a real one.
+ * Everyone else passes straight through to where they were going.
+ */
+export default async function WelcomePage({ searchParams }: Props) {
+  const next = safeNextPath((await searchParams).next);
+  const t = await getTranslations('Welcome');
+  const viewer = await getViewer();
+  if (!viewer) redirect(`/login?next=${encodeURIComponent(`/welcome?next=${next}`)}`);
+  if (!isPlaceholderHandle(viewer.handle)) redirect(next);
+  const { data: topics } = await (
+    await createSupabaseServerClient()
+  )
+    .from('topics')
+    .select('slug, name')
+    .order('position');
+
+  return (
+    <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4">
+      <div className="w-full max-w-[380px]">
+        <h1 className="display-heading mb-2 text-center text-[32px]">{t('title')}</h1>
+        <p className="mb-8 text-center text-sm text-muted">{t('subtitle')}</p>
+        <WelcomeForm
+          next={next.startsWith('/welcome') ? '/' : next}
+          initialName={viewer.displayName ?? ''}
+          topics={topics ?? []}
+        />
+      </div>
+    </main>
+  );
+}

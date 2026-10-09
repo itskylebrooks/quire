@@ -1,0 +1,144 @@
+import { admin, createPost, expect, test } from './support';
+
+// Two people: a writer and a reader, each in their own browser session.
+
+test('follow, comment, react and recommend; the writer hears about it', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('so-writer');
+  const reader = await people.create('so-reader');
+  const post = await createPost(writer, { title: 'On quiet streets' });
+
+  const readerContext = await browser.newContext();
+  await people.signIn(readerContext, reader);
+  const page = await readerContext.newPage();
+  await page.goto(`/@${writer.handle}/${post.slug}`);
+
+  await page.getByRole('button', { name: 'Follow' }).first().click();
+  await expect(page.getByRole('button', { name: 'Following' }).first()).toBeVisible();
+
+  await page
+    .getByRole('textbox', { name: 'New comment' })
+    .fill('Lovely piece. Which street was it?');
+  await page.getByRole('button', { name: 'Send comment' }).click();
+  await expect(page.getByText('Lovely piece. Which street was it?')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Add a reaction' }).click();
+  await page.locator('.grid.grid-cols-8 button').first().click();
+  await expect(page.getByRole('button', { name: /^\S+ 1$/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Recommend' }).click();
+  await page
+    .getByRole('textbox', { name: 'Note with your recommendation' })
+    .fill('Worth five minutes.');
+  await page.getByRole('button', { name: 'Recommend', exact: true }).last().click();
+  await expect(page.getByRole('button', { name: /Recommended/ })).toBeVisible();
+
+  // Recommendations have their own page, apart from the reader's posts.
+  await page.goto(`/@${reader.handle}/recommended`);
+  await expect(page.getByText('Worth five minutes.')).toBeVisible();
+  await expect(page.getByText('On quiet streets')).toBeVisible();
+
+  // The writer's notifications.
+  const writerContext = await browser.newContext();
+  await people.signIn(writerContext, writer);
+  const writerPage = await writerContext.newPage();
+  await writerPage.goto('/notifications');
+  const name = `@${reader.handle}`;
+  for (const text of ['started following you', 'commented on', 'reacted', 'recommended']) {
+    await expect(writerPage.getByText(new RegExp(`${name}.*${text}`)).first()).toBeVisible();
+  }
+
+  await readerContext.close();
+  await writerContext.close();
+});
+
+test('report a post, then block its writer: they can no longer comment', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('so-spammer');
+  const reader = await people.create('so-blocker');
+  const readersPost = await createPost(reader, { title: "The blocker's own post" });
+  const spam = await createPost(writer, { title: 'Buy followers now' });
+
+  const readerContext = await browser.newContext();
+  await people.signIn(readerContext, reader);
+  const page = await readerContext.newPage();
+  await page.goto(`/@${writer.handle}/${spam.slug}`);
+
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Report post' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Send report' }).click();
+  await expect(page.getByRole('dialog').getByText('Choose a reason.')).toBeVisible();
+  await page.getByRole('dialog').getByText('Spam or scam').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Send report' }).click();
+  await expect(page.getByRole('dialog').getByText('Thanks for telling us')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: `Block @${writer.handle}` }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Block' }).click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+  // The blocked writer tries to comment on the reader's post.
+  const writerContext = await browser.newContext();
+  await people.signIn(writerContext, writer);
+  const writerPage = await writerContext.newPage();
+  await writerPage.goto(`/@${reader.handle}/${readersPost.slug}`);
+  await writerPage.getByRole('textbox', { name: 'New comment' }).fill('Hello?');
+  await writerPage.getByRole('button', { name: 'Send comment' }).click();
+  await expect(writerPage.getByText('You cannot comment on this post.')).toBeVisible();
+
+  await readerContext.close();
+  await writerContext.close();
+});
+
+test('a post recommended by several people you follow shows once, with all of them', async ({
+  browser,
+  people,
+}) => {
+  const reader = await people.create('so-feed');
+  const kyle = await people.create('so-kyle');
+  const anna = await people.create('so-anna');
+  const author = await people.create('so-author');
+  const post = await createPost(author, { title: 'Worth passing on' });
+  const db = admin();
+  await db.from('follows').insert([
+    { follower_id: reader.id, followee_id: kyle.id },
+    { follower_id: reader.id, followee_id: anna.id },
+  ]);
+  await db.from('reposts').insert({ user_id: kyle.id, post_id: post.id, comment: '' });
+  await db
+    .from('reposts')
+    .insert({ user_id: anna.id, post_id: post.id, comment: 'Read the ending.' });
+
+  const context = await browser.newContext();
+  await people.signIn(context, reader);
+  const page = await context.newPage();
+  await page.goto('/');
+  const cards = page.locator('article', { hasText: 'Worth passing on' });
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText(`Recommended by @${anna.handle} and @${kyle.handle}`);
+  await expect(cards).toContainText('Read the ending.');
+
+  // Opting out: Settings → Notifications → In Quire.
+  await page.goto('/settings/notifications');
+  await page.getByRole('switch', { name: 'Show posts recommended by people I follow' }).click();
+  await expect
+    .poll(
+      async () =>
+        (
+          await db
+            .from('account_settings')
+            .select('show_recommendations')
+            .eq('user_id', reader.id)
+            .single()
+        ).data?.show_recommendations,
+    )
+    .toBe(false);
+  await page.goto('/');
+  await expect(page.locator('article', { hasText: 'Worth passing on' })).toHaveCount(0);
+  await context.close();
+});

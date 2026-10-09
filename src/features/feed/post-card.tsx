@@ -1,0 +1,284 @@
+import {
+  Camera,
+  Eye,
+  MessageSquare,
+  PenLine,
+  Smile,
+  Sparkles,
+  ThumbsUp,
+  Users,
+} from 'lucide-react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+
+import { PhotoCarousel } from '@features/photos/photo-carousel';
+import { PhotoDescription } from '@features/photos/photo-description';
+import type { PostSummary } from '@features/posts/types';
+import { profileName } from '@features/profiles/types';
+import { formatPostDate } from '@shared/lib/format-date';
+import { blogPath, editorPath, postPath } from '@shared/lib/paths';
+import { Avatar } from '@features/profiles/avatar';
+import { topicPath, useTopicName } from '@features/topics/types';
+
+const LABELLED_STATUSES = ['draft', 'scheduled'] as const;
+const hasStatusLabel = (status: string): status is (typeof LABELLED_STATUSES)[number] =>
+  (LABELLED_STATUSES as readonly string[]).includes(status);
+
+/**
+ * `ownerView` links to the editor and shows the post's status instead of public counters.
+ * `showPin` marks the pinned post; only the author's own blog does that, so a pin never reads as
+ * a promoted placement in shared feeds.
+ */
+export function PostCard({
+  post,
+  ownerView = false,
+  showPin = false,
+}: {
+  post: PostSummary;
+  ownerView?: boolean;
+  showPin?: boolean;
+}) {
+  const href =
+    ownerView && post.status === 'draft'
+      ? editorPath(post.id)
+      : postPath(post.author.handle, post.slug);
+  const t = useTranslations('PostCard');
+  const locale = useLocale();
+  const format = useFormatter();
+  const topicName = useTopicName();
+  const becauseTopic = post.because?.kind === 'topic' ? post.because.topic : null;
+  const date =
+    post.status === 'scheduled' && post.liveAt && Date.parse(post.liveAt) > Date.now()
+      ? t('goesLive', {
+          when: format.dateTime(new Date(post.liveAt), { dateStyle: 'medium', timeStyle: 'short' }),
+        })
+      : post.liveAt
+        ? formatPostDate(new Date(post.liveAt), locale)
+        : null;
+  return (
+    <article
+      className="border-b border-line px-6 py-6"
+      style={
+        showPin && post.pinned && post.pinColor
+          ? { boxShadow: `inset 3px 0 0 ${post.pinColor}` }
+          : undefined
+      }
+    >
+      {post.recommended && (
+        <div className="mb-3 pl-[48px] text-[13px] text-muted">
+          <p className="flex items-center gap-1.5">
+            <ThumbsUp size={14} aria-hidden className="shrink-0" />
+            <span>
+              {(() => {
+                const [first, second] = post.recommended.by;
+                const who = (person: typeof first) => (chunks: ReactNode) => (
+                  <Link href={blogPath(person!.handle)} className="font-semibold hover:text-ink">
+                    {chunks}
+                  </Link>
+                );
+                return second
+                  ? t.rich('recommendedByMany', {
+                      name: profileName(first!),
+                      second: profileName(second),
+                      others: post.recommended.count - 2,
+                      who: who(first),
+                      who2: who(second),
+                    })
+                  : t.rich('recommendedBy', { name: profileName(first!), who: who(first) });
+              })()}
+            </span>
+          </p>
+          {post.recommended.note && (
+            <p className="mt-1.5 whitespace-pre-line text-[15px] leading-snug text-ink">
+              {post.recommended.by.length > 1 && (
+                <span className="font-semibold">{profileName(post.recommended.note.by)}: </span>
+              )}
+              {post.recommended.note.text}
+            </p>
+          )}
+        </div>
+      )}
+      {post.because && post.because.kind !== 'popular' && (
+        <p className="mb-2 flex items-center gap-1.5 pl-[48px] text-[13px] text-muted">
+          <Sparkles size={13} aria-hidden />
+          <span>
+            {post.because.kind === 'friends' ? (
+              <>
+                <Link
+                  href={blogPath(post.because.user.handle)}
+                  className="font-semibold hover:text-ink"
+                >
+                  {profileName(post.because.user)}
+                </Link>{' '}
+                {post.because.did === 'commented'
+                  ? t('becauseCommented')
+                  : post.because.did === 'reposted'
+                    ? t('becauseReposted')
+                    : t('becauseLiked')}
+              </>
+            ) : (
+              t.rich('becauseTopic', {
+                topic: () => (
+                  <Link
+                    href={topicPath(becauseTopic!.slug)}
+                    className="font-semibold hover:text-ink"
+                  >
+                    {topicName(becauseTopic!)}
+                  </Link>
+                ),
+              })
+            )}
+          </span>
+        </p>
+      )}
+      <div className="flex gap-3">
+        <Link
+          href={blogPath(post.author.handle)}
+          className="shrink-0"
+          aria-label={profileName(post.author)}
+          tabIndex={-1}
+        >
+          <Avatar profile={post.author} size={36} />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-muted">
+            {/* In the writer's own lists (drafts, scheduled), which kind of post it is. */}
+            {ownerView && (
+              <span
+                title={t(post.format === 'photo' ? 'typePhoto' : 'typeText')}
+                className="mr-1.5 inline-block align-[-2px]"
+              >
+                {post.format === 'photo' ? (
+                  <Camera size={14} aria-hidden />
+                ) : (
+                  <PenLine size={14} aria-hidden />
+                )}
+                <span className="sr-only">
+                  {t(post.format === 'photo' ? 'typePhoto' : 'typeText')}
+                </span>
+              </span>
+            )}
+            <Link href={blogPath(post.author.handle)} className="font-semibold text-ink">
+              {profileName(post.author)}
+            </Link>
+            {date && <> · {date}</>}
+            {post.audience === 'friends' && (
+              <span className="whitespace-nowrap">
+                {' · '}
+                <Users size={12} aria-hidden className="inline align-[-1px]" /> {t('friends')}
+              </span>
+            )}
+            {post.topics[0] && !ownerView && (
+              <>
+                {' · '}
+                <Link href={topicPath(post.topics[0].slug)} className="hover:text-ink">
+                  {topicName(post.topics[0])}
+                </Link>
+              </>
+            )}
+            {showPin && post.pinned && <> · {t('pinned')}</>}
+            {ownerView && hasStatusLabel(post.status) && (
+              <span className="ml-2 rounded bg-line/70 px-1.5 py-0.5 text-[11px] font-medium text-ink">
+                {t(`status.${post.status}`)}
+              </span>
+            )}
+          </p>
+          <h2 className="mt-1 break-words font-display text-[21px] font-semibold leading-snug">
+            <Link href={href}>{post.title || t('untitled')}</Link>
+          </h2>
+          {post.photos ? (
+            // A photo post is read right here: swipe the photos, open the description in place.
+            // The title opens the post; a tap on a photo opens it full screen.
+            <>
+              <div className="mt-3">
+                <PhotoCarousel
+                  photos={post.photos.items}
+                  ratio={post.photos.ratio}
+                  sizes="(min-width: 721px) 520px, 100vw"
+                  label={post.title || t('untitled')}
+                />
+              </div>
+              {post.photos.description && (
+                <div className="mt-2.5">
+                  <PhotoDescription body={post.photos.body} clamp />
+                </div>
+              )}
+            </>
+          ) : (
+            post.coverUrl && (
+              <Link href={href} className="mt-3 block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={post.coverUrl} alt="" className="w-full rounded-xl" loading="lazy" />
+              </Link>
+            )
+          )}
+          {/* A short post is read right here, whole; an article shows its opening. */}
+          {post.fullText && !post.photos ? (
+            <p className="mt-1.5 whitespace-pre-line font-serif text-[15px] font-light leading-relaxed">
+              {post.fullText}
+            </p>
+          ) : (
+            post.excerpt &&
+            !post.photos && (
+              <p className="mt-1.5 font-serif text-[15px] font-light leading-relaxed">
+                {post.excerpt}
+              </p>
+            )
+          )}
+          {/* Only what there is: no "0" anywhere. Views are the author's alone. */}
+          {!ownerView &&
+            (post.commentCount > 0 || post.reactionCount > 0 || post.viewCount !== null) && (
+              <div className="mt-3 flex items-center gap-5 text-[13px] text-muted">
+                {post.commentCount > 0 && (
+                  <Link
+                    href={`${href}#comments`}
+                    className="flex items-center gap-1.5"
+                    title={t('commentsTitle')}
+                    aria-label={t('comments', { count: post.commentCount })}
+                  >
+                    <MessageSquare size={16} aria-hidden /> {post.commentCount}
+                  </Link>
+                )}
+                {post.reactionCount > 0 && (
+                  <span
+                    className="flex items-center gap-1.5"
+                    title={t('reactionsTitle')}
+                    aria-label={t('reactions', { count: post.reactionCount })}
+                  >
+                    <Smile size={16} aria-hidden /> {post.reactionCount}
+                  </span>
+                )}
+                {post.viewCount !== null && (
+                  <span
+                    className="flex items-center gap-1.5"
+                    title={t('viewsTitle')}
+                    aria-label={t('views', { count: post.viewCount })}
+                  >
+                    <Eye size={16} aria-hidden /> {post.viewCount}
+                  </span>
+                )}
+              </div>
+            )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function PostList({
+  posts,
+  empty,
+  ownerView,
+  showPin,
+}: {
+  posts: PostSummary[];
+  empty: string;
+  ownerView?: boolean;
+  showPin?: boolean;
+}) {
+  if (posts.length === 0) return <p className="px-6 py-10 text-center text-muted">{empty}</p>;
+  return posts.map((post) => (
+    <PostCard key={post.feedKey ?? post.id} post={post} ownerView={ownerView} showPin={showPin} />
+  ));
+}

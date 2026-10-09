@@ -1,0 +1,264 @@
+# Quire — product spec
+
+A platform for writing and publishing: a block editor, personal blogs with their own pages,
+article pages built for reading, and the ways readers follow along (feeds, topics, emails,
+notifications). This document describes behavior, not implementation.
+
+Status: **Built** (in the app today), **Next** (planned soon), **Later**.
+
+**No ads, ever.** Quire shows no advertising anywhere: no ad slots, ad networks, sponsored
+posts or promoted placements, on readers' pages or authors'.
+
+## 1. Accounts
+
+- **Built** Sign in with an emailed one-time code; no passwords. Google and Apple sign-in are
+  ready but off until their keys are added (docs/sign-in-providers.md).
+- **Built** First sign-in: pick a handle (live availability check), an optional name, and
+  topics to seed the For you feed. Until then the account has a temporary handle.
+- **Built** Profile: avatar, handle (`@handle`), display name, about text, website. Changing
+  the handle keeps old links working (they redirect); a released handle is held for a while
+  before anyone else can take it, and handles can't be changed too often.
+- **Built** Interface language, per browser and per account (see §9).
+- **Built** Download all your data as JSON; delete the account (comments others replied to
+  stay, blank, under "Deleted account").
+- **Next** Two-factor sign-in; linking several sign-in methods to one account.
+- **Later** Several blogs per account; blog members who can post.
+
+## 2. Blogs
+
+- **Built** Public blog page at `/@handle`, in two columns:
+  - Sidebar: avatar, name, handle, Follow (owner: New post), the email envelope next to
+    Follow (§7), the "…" menu (report, block), about text, website, counters (followers,
+    following, posts, recommendations), the blog menu, and the RSS link.
+  - Owner-only lists: Scheduled, Drafts, and Hidden by moderators when there is any.
+  - Main column: search within the blog, then the posts (pinned ones first, newest first).
+- **Built** Blog menu: "All posts", sections, and up to 10 navigation links.
+- **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several.
+- **Built** Up to three pinned posts per blog, each with an optional color mark. Pinning a fourth
+  unpins the one pinned longest ago (the database keeps the order and the limit).
+- **Built** Blog-wide switches: allow comments, allow reactions, show the author's name on
+  posts, show sections in the menu.
+- **Built** Followers, following and recommendations lists (`/@handle/recommended`, apart from
+  the writer's own posts); an RSS feed (`/@handle/rss`).
+- **Built** Import from Telegraph and Teletype (as drafts, images copied over).
+- **Later** Custom domains, then analytics IDs for them.
+
+## 3. Posts
+
+- **Built** URL `/@handle/<slug>`: a short random slug, editable in the publish panel with a
+  live availability check.
+- **Built** States: **Draft** (not published yet; only the author), **Published**, **Scheduled**
+  (goes out at a chosen time). Publishing publishes, now or later: there is no publishing "as a
+  draft", and a published post doesn't go back to drafts (a scheduled one can, from the publish
+  panel).
+- **Built** Audience, one tap in the editor: **Public** or **Friends**. Friends are a private list
+  each writer keeps (Settings → Privacy, or "Add to friends" on someone's blog): no requests,
+  nobody sees who is on it or is told. When someone you follow follows you back, their follow
+  notification offers "Add to friends?"; a mutual follow alone unlocks nothing.
+- **Built** A Friends post reaches only people on the list: in Following and on the blog,
+  marked "Friends". Never in Topics, Trending, search, RSS, the sitemap, link previews,
+  recommendations, email-only subscriptions or suggestions. Notifications, emails and pushes
+  go only to friends; comments and reactions are visible only to people who can see the post;
+  moderators see one only after it's reported. Its photos move to a private bucket and are
+  served by `/media/…` only to people who can see the post (a forwarded photo link stops
+  working); photos in public posts redirect to the public CDN. In emails, a Friends post's
+  photos don't show (mail apps have no session).
+- **Built** One check decides who sees a post: `can_view_post(post, viewer)` in the database.
+  Every policy, feed, page and email goes through it or through `post_is_listed` (live and
+  public), and `supabase/tests/database/03_friends_posts.test.sql` checks every surface.
+- **Built** Autosave about a second after typing stops. Editing a live post works on a private
+  copy until the author presses Update. Editing the same post in two places is detected and
+  autosave pauses rather than overwrite.
+- **Built** Editor top bar: Public/Friends and the formatting (bold, italic, underline, strike,
+  code, link; in essays also alignment, callouts, an image, block links; typography cleanup) on
+  the left, preview, delete and publish on the right. On phones the formatting takes a second
+  row. The save status shows only while saving or just after; nothing labels a draft as one.
+- **Built** Publish panel: when (now, or a date and time; not shown for a post that's already
+  out), slug, feed preview (image and description), social preview (image, title, description),
+  up to three topics, sections (create inline), pin, and community switches (comments,
+  reactions). Share buttons (on public posts) and related posts are always there.
+  Cmd/Ctrl+Enter confirms.
+- **Built** Dialogs and the header panels keep the page behind them still: it doesn't scroll.
+- **Built** Preview a post as readers will see it (only its author can open the preview);
+  delete with confirmation. Drafts aren't shared by link: nothing unpublished is readable by
+  anyone else.
+
+## 4. Article page
+
+- **Built** Author line with Follow (or Edit for the owner), date, reading time, "Updated"
+  date after edits, title, body, topics.
+- **Built** Stats line: handle · date and time · views (the author only) · reactions ·
+  recommendations · replies, each only when there are any.
+- **Built** Share menu (copy link, Telegram, X, Facebook, VK, WhatsApp) and Recommend (public
+  posts only), optionally with a note. In followers' Following feed the post appears once,
+  "Recommended by Kyle and Anna", however many recommend it, and moves up when someone does.
+  Readers can turn recommendations off (Settings → Notifications → In Quire; on by default).
+- **Built** Reactions: any emoji from a searchable picker; each reader can add several.
+- **Built** Comments: sort by date or likes, one level of replies, likes, edit and delete,
+  @mentions, report and block, and a link anchor per comment (`#c_<id>`).
+- **Built** "Read next": related posts.
+- **Built** Views: one per reader per post per day (signed-out readers counted by a keyed
+  hash, never stored in clear).
+
+## 5. Editor
+
+- **Built** Full-page editor: author line, title, then blocks. A toolbar for bold, italic,
+  underline, strikethrough, inline code, link, alignment, callout color, a link to the
+  current block, and typography cleanup.
+- **Built** Slash menu (`/`), with an icon per block and search in English and the writer's
+  language: heading, subheading, bulleted and numbered lists, quote, callout, divider, image,
+  code, embed (YouTube, Vimeo, X, Telegram, Spotify) and table of contents. The three blocks
+  used most on this device come first.
+- **Built** Images by upload, paste or drop, with caption and alt text. They're scaled to at
+  most 2048px and re-encoded in the browser before upload, which also strips camera metadata
+  (including location); an image the browser can't redraw is refused, never uploaded as is.
+  Photos get 640px and 1280px copies too, and pages pick the right one (`srcset`), with the
+  size known up front so nothing jumps while loading. HEIC (iPhone) photos work where the
+  browser can read them (Safari); elsewhere a message says to save them as JPEG.
+- **Built** Two kinds of post, chosen at the start and never changed: the pen starts an essay,
+  the camera a photo post. The camera opens the photo picker first and lands in the new photo
+  post with the photos uploading (canceling changes nothing; `/write/photos` opens one
+  directly). Both start like a note: a title ("Name it, like Night walk"; required, but a label
+  more than a headline), then "What happened today?" or "A few words about the photos". The
+  type is stored when the post is created, and the database refuses content that doesn't fit
+  it (a gallery in an essay, images in a photo post's text). In the writer's Drafts and
+  Scheduled lists a pen or a camera shows which kind each post is.
+- **Built** An essay's images sit in its text (the image button, the `/` menu, paste or drop).
+- **Built** A photo post's photos are a gallery block at the start of the post, the text below
+  their description, with bold, italic, links and lists (the `/` menu offers only lists; images
+  pasted or dropped into it join the photos). Read as a carousel right in the feed: the title,
+  the photos side by side (swipe, scroll, arrows on hover, arrow keys; a "2/5" counter and
+  dots), the description with "more" to open it in place. A tap on a photo opens it whole, full
+  screen; the title opens the post. All photos share one frame, the first photo's shape kept
+  between 4:5 and 16:9; photos of another shape show whole, the space beside them in the colors
+  of their own edges. Up to 20 photos, each with alt text, reordered by dragging or with
+  arrows. A photo post needs a title, a photo and some words to go out (the database checks
+  too).
+- **Built** Short text posts (no headings, images or embeds; about a minute to read) show whole
+  in feeds; longer ones show their opening.
+- **Built** Typography cleanup: quotes, dashes, ellipses and non-breaking spaces, for Russian
+  and English.
+- **Next** More embeds (Instagram, Figma, CodePen, GitHub Gist, SoundCloud, Apple Podcasts).
+
+## 6. Discovery
+
+- **Built** Home feed with three tabs: **Following** (posts from blogs you follow, newest
+  first), **Topics** (one feed of every topic you follow, ranked by engagement and freshness,
+  each card naming its topic), and **Trending** (the algorithm alone). Signed out, Trending
+  leads and the other two ask to sign in.
+- **Built** Topics: a fixed list of 24 curated by Quire, named in every interface language
+  (addresses stay English, `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest;
+  follow topics.
+- **Built** "Who to follow" suggestions with reasons: beside the feed signed out, on the Topics
+  page, and in the Following feed while it's empty. Signed in, home is otherwise only your feed.
+- **Built** Saved posts: a private reading list (`/saved`). Save under any post you can read,
+  link-only ones included; posts that go back to drafts or are removed drop out.
+- **Built** Search as a popup (⌘K, the sidebar on desktop, the header on phones): posts and
+  blogs appear while typing; Enter opens the top one. `/search?q=` keeps working for links.
+
+- **Built** Feed cards carry no reading time (that's on the post page) and show comments and
+  reactions only when there are any, never a "0". Views are private to the author: only they
+  see them, on their cards, post pages and stats.
+
+## 7. Notifications and email
+
+- **Built** In-app notifications: follows, comments, replies, mentions, new posts from
+  followed blogs, recommendations, reactions, comment likes, and notices from moderators. A bell with an unread dot and a panel, the only place for them: no separate page; `/notifications` (where emails and the app shortcut point) opens the panel. Kept for 30 days, notices from moderators for a year. Reactions, comment likes, reposts and follows of
+  the same thing on the same day make one entry ("Anna, Ben and 3 others reacted to …"). Tabs:
+  All, Comments (with replies and mentions), Reactions, Followers. Reactions and comment likes
+  don't count towards the bell's number.
+- **Built** Browser notifications (Web Push) on any device where they're switched on, with a
+  choice of kinds; moderation notices always come through. See docs/push.md.
+- **Built** Settings → Notifications is a table: each kind of event down the side, Email and
+  Push across (email only where one exists: comments and replies, mentions, new posts).
+- **Built** Email (docs/email.md):
+  - **New posts**: one email per post from followed blogs, when it goes live. On for new
+    accounts; switched off per blog with the envelope next to Follow, or entirely in Settings.
+    At most ten a day; the rest wait for the digest.
+  - **Weekly digest**, every Monday: new posts from followed blogs, and/or the week's trending
+    posts. Off by default; either or both can be switched on.
+  - **Email-only subscribers**: a box on every blog for readers without an account; confirmed
+    from the inbox; at most 1000 per blog; the writer sees the count, never the addresses.
+  - **Replies by email**: once a day, comments, replies and mentions not read in the app.
+  - Every email says why it came and has a one-click unsubscribe. Muting a blog keeps it out
+    of the digest too. Failed sends are retried. Emails are in the recipient's language.
+
+## 8. Writers' stats
+
+- **Built** `/stats`: views, followers (and new ones), email subscribers, reactions, comments
+  and recommendations over 7 days, 30 days, 90 days or 12 months, compared with the period before;
+  views per day as a chart; **where readers came from** (Quire, direct, email, search engines,
+  social, other sites); and every post with its views in the period and all time, reactions,
+  comments and recommendations. Engagement counts other people only.
+- **Next** Per-post pages, email open counts.
+
+## 9. Languages
+
+- **Built** The whole interface in English, Russian, German, French, Italian and Spanish:
+  pages, buttons, error messages from the server, browser notifications and emails.
+- **Built** Signed in, the language is chosen in Settings → Appearance; it's saved to the account,
+  follows it to other devices, and is the language of their emails and pushes. Otherwise (and
+  signed out) Quire follows the browser's language, else English.
+- Posts are always shown in the language they were written in. See docs/languages.md.
+
+## 10. Moderation and safety
+
+- **Built** Report posts, comments and blogs; block people (they can't follow you, comment on
+  or react to your posts, or reply to your comments anywhere; they drop out of your trending
+  and search, and their comments elsewhere are collapsed for you).
+- **Built** Moderators: a queue of reports, hide and restore posts and comments, suspend and
+  lift accounts (for a time or until lifted), and a log of every decision. Posts are hidden
+  automatically after several reports from established accounts, pending review.
+- **Built** Rate limits on posting, commenting, following and reporting. See
+  docs/moderation.md.
+
+- **Built** AI crawlers (training and AI search: GPTBot, ClaudeBot, PerplexityBot, CCBot and
+  others) are refused on every page: robots.txt asks them to stay out and the middleware
+  answers 403. Fetches a person asks for in the moment (ChatGPT-User, Claude-User) are allowed.
+- **Built** One setting per writer, Settings → Privacy: "Show my blog in search engines" (on by
+  default). Off: `noindex` on the blog, its sections and posts, and out of the sitemap.
+
+## 10a. Navigation
+
+- **Built** Header, everywhere: the wordmark (home), New post, Notifications, the account
+  button; Search too on phones and on pages without the sidebar.
+- **Built** Left sidebar on the home page (desktop): Search, Topics, My blog, Drafts, Saved, Stats,
+  with About at the bottom. What you use while reading; nothing the header already has.
+- **Built** On phones, a bar along the bottom: Home, Topics, My blog, Drafts, Stats (not
+  while writing).
+- **Built** Account pop-up: the person (a link to their blog), Saved (phones only; desktop has
+  it in the sidebar), Settings, Moderation for moderators, Sign out.
+- **Built** Settings in sections, each at its own address: Profile, Blog, Notifications,
+  Privacy, Appearance, Account (`/settings/<section>`). A side menu on desktop; on phones,
+  `/settings` is the list. On/off switches save as soon as they're flipped.
+
+## 11. App
+
+- **Built** Installable (PWA) with its own icon, an offline page, and push notifications.
+- **Built** Themes: system, light and dark, chosen in Settings → Appearance.
+- **Built** Motion that respects "reduce motion": panels, dialogs and menus animate in and out;
+  pages fade across (the header stays still); a tab's content fades and its underline slides;
+  posts added by "load more" fade in. Page changes use the browser's View Transitions (React's
+  ViewTransition, behind Next.js's experimental flag); browsers without them simply switch.
+
+## 12. Monetisation
+
+- **Later** Quire Pro, a paid plan for writers that extends what they can do with their own
+  blog (custom domain, appearance, series, full stats history, email subscribers without
+  accounts) and never buys reach or visibility. Drafted in docs/pro.md.
+- **Later** A wallet: readers tip authors, authors see their balance and withdraw to a bank
+  account; then paid subscriptions. This needs a marketplace payment provider (for example
+  Stripe Connect), identity checks and payouts, so it is a separate phase. Until then nothing
+  in the interface mentions it.
+
+## 13. Look and feel
+
+- Fraunces for the wordmark, page and post titles, and headings; Literata Light for reading text
+  (posts, excerpts, comments; Latin and Cyrillic); the device's system font, a touch
+  bolder than regular, for everything else (menus, buttons, forms, settings).
+- Reading column about 700px wide; generous type and line height.
+- Accent color: deep marine blue, for links, primary buttons and "you engaged with this"
+  states (a lighter blue in dark mode).
+- Lucide icons, and Quire's own dropdowns rather than the browser's.
+- Quire's own name and wordmark (quire.blog). No logos, illustrations or copy from other
+  products.

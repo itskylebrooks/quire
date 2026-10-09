@@ -1,0 +1,839 @@
+'use client';
+
+import TextAlign from '@tiptap/extension-text-align';
+import { Placeholder } from '@tiptap/extensions';
+import { EditorContent, type JSONContent, useEditor, useEditorState } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import {
+  AlignCenter,
+  Anchor,
+  AlignLeft,
+  AlignRight,
+  ArrowUp,
+  Bold,
+  Code,
+  Italic,
+  Link2,
+  PaintBucket,
+  Pilcrow,
+  Strikethrough,
+  Eye,
+  ImagePlus,
+  Trash2,
+  Underline,
+} from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+
+import type { EditablePost, PostStatus, PublishSettings, Section } from '@features/posts/types';
+import type { Topic } from '@features/topics/types';
+import type { Profile } from '@features/profiles/types';
+import { profileName } from '@features/profiles/types';
+import { ANCHORED_BLOCKS, isAnchor, newAnchor } from '@features/posts/anchors';
+import { blogPath, editorPath, ownerListPath, postPath } from '@shared/lib/paths';
+import { looksLikeImage, pickImageFile, uploadImage } from '@shared/lib/upload-image';
+
+import { imageAttrs } from './block-commands';
+import { AudienceSwitch } from '@features/friends/audience-switch';
+
+import { PhotoComposer, type PhotoComposerHandle } from './photo-composer';
+import { type Photo, joinPost, splitPost } from './photo-doc';
+import { Avatar } from '@features/profiles/avatar';
+import { Modal } from '@shared/ui/modal';
+import { useDismiss } from '@shared/ui/use-dismiss';
+
+import { deletePost, saveDraft } from './actions';
+import { parseEmbed } from '@features/embeds/providers';
+
+import { applyTypography } from './apply-typography';
+import { Callout } from './callout';
+import { BlockAnchors } from './block-anchors';
+import { EmbedNode } from './embed';
+import { FigureImage } from './figure-image';
+import { LinkPopover } from './link-popover';
+import { CALLOUT_COLORS, type CalloutColor } from './callout-colors';
+import { PublishPanel } from './publish-panel';
+import { BLOCK_ITEMS, type BlockId } from './slash-items';
+import { SlashMenu, createSlashMenuStore } from './slash-menu';
+import { SlashMenuPopup } from './slash-menu-popup';
+import { TableOfContents } from './table-of-contents';
+import { Popover } from '@shared/ui/popover';
+
+type Props = {
+  post: EditablePost;
+  author: Profile;
+  sections: Section[];
+  topics: Topic[];
+};
+
+type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+
+const EMPTY_DOC: JSONContent = { type: 'doc', content: [{ type: 'paragraph' }] };
+
+/**
+ * ProseMirror builds node attrs as null-prototype objects, and server actions silently drop
+ * non-plain objects from their arguments, losing heading levels and callout colors.
+ * A JSON round trip turns the document into plain objects.
+ */
+const plainDocument = (doc: JSONContent): JSONContent => JSON.parse(JSON.stringify(doc));
+/** Image files from a paste or drop, at most five at a time. */
+const imageFiles = (list: FileList | null | undefined) =>
+  Array.from(list ?? [])
+    .filter(looksLikeImage)
+    .slice(0, 5);
+
+/**
+ * A photo post's text is the photos' description, shown as plain text: it takes lists, but no
+ * other blocks, and images go with the photos at the top.
+ */
+const DESCRIPTION_BLOCKS: BlockId[] = ['bulletList', 'orderedList'];
+
+const AUTOSAVE_MS = 1000;
+const RETRY_MS = 5000;
+
+export function PostEditor({ post, author, sections, topics }: Props) {
+  const t = useTranslations('Editor');
+  const tErr = useTranslations('Errors');
+  const router = useRouter();
+  const [menuStore] = useState(createSlashMenuStore);
+  const postId = post.id;
+  // The type was chosen when the post was started and never changes. A photo post's photos (a
+  // gallery block) are kept apart from the text the editor holds, and joined again when saving;
+  // an essay's images sit in its text.
+  const photoPost = post.format === 'photo';
+  const [parts] = useState(() => splitPost(post.content));
+  const photosRef = useRef<Photo[]>(parts.photos);
+  const composerRef = useRef<PhotoComposerHandle>(null);
+  const [title, setTitle] = useState(post.title);
+  const [status, setStatus] = useState<PostStatus>(post.status);
+  const [settings, setSettings] = useState<PublishSettings>(post.settings);
+  const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [message, setMessage] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+
+  // Autosave bookkeeping lives in refs so saves never overlap and the latest edit always wins.
+  const titleValue = useRef(title);
+  const dirty = useRef(false);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const version = useRef(post.version);
+  const statusRef = useRef<PostStatus>(post.status);
+  // Set once another tab or device saved newer content; autosave stops so nothing is overwritten.
+  const [conflict, setConflict] = useState(false);
+  const conflictRef = useRef(false);
+  // Whether a live post has unpublished edits. Latched, so the notice does not flicker.
+  const [editingLive, setEditingLive] = useState(post.hasPendingEdits);
+
+  const pickImage = useCallback(async () => {
+    const file = await pickImageFile();
+    if (!file) return null;
+    setMessage(t('uploading'));
+    const result = await uploadImage(file);
+    setMessage('error' in result ? tErr(result.error) : null);
+    return 'url' in result ? imageAttrs({ ...result, src: result.url }) : null;
+  }, [t, tErr]);
+
+  // Paste and drop upload images; kept in a ref so the editor's handlers always see the latest.
+  const insertImagesRef = useRef<(files: File[], at?: number) => Promise<void>>(async () => {});
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    content: parts.body.content?.length ? parts.body : EMPTY_DOC,
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [2, 3] },
+        link: { openOnClick: false, protocols: ['https', 'http', 'mailto'] },
+      }),
+      FigureImage,
+      EmbedNode,
+      BlockAnchors,
+      Callout,
+      TableOfContents,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Placeholder.configure({
+        placeholder: photoPost ? t('descriptionPlaceholder') : t('bodyPlaceholder'),
+      }),
+      SlashMenu.configure({
+        store: menuStore,
+        pickImage,
+        blocks: () => (photoPost ? DESCRIPTION_BLOCKS : null),
+        titles: Object.fromEntries(
+          BLOCK_ITEMS.map((item) => [item.id, t(`blocks.${item.id}.title`)]),
+        ),
+      }),
+    ],
+    editorProps: {
+      handleKeyDown: (_view, event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          setLinkOpen(true);
+          return true;
+        }
+        return false;
+      },
+      handlePaste: (view, event) => {
+        // A supported link pasted on an empty line becomes an embed.
+        const text = event.clipboardData?.getData('text/plain').trim() ?? '';
+        const { $from, empty } = view.state.selection;
+        const onEmptyLine =
+          empty &&
+          $from.depth === 1 &&
+          $from.parent.type.name === 'paragraph' &&
+          $from.parent.content.size === 0;
+        const embed = !photoPost && onEmptyLine && !/\s/.test(text) ? parseEmbed(text) : null;
+        if (embed) {
+          event.preventDefault();
+          // Replace the empty line in one step; deleting it first would leave a neighboring
+          // block selected, and the insert would then overwrite that block.
+          editorRef.current
+            ?.chain()
+            .focus()
+            .insertContentAt({ from: $from.before(), to: $from.after() }, [
+              { type: 'embed', attrs: { ...embed } },
+              { type: 'paragraph' },
+            ])
+            .run();
+          return true;
+        }
+        const files = imageFiles(event.clipboardData?.files);
+        if (files.length === 0) return false;
+        event.preventDefault();
+        if (photoPost) void composerRef.current?.add(files);
+        else void insertImagesRef.current(files);
+        return true;
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        const files = moved ? [] : imageFiles(event.dataTransfer?.files);
+        if (files.length === 0) return false;
+        event.preventDefault();
+        if (photoPost) {
+          void composerRef.current?.add(files);
+          return true;
+        }
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        void insertImagesRef.current(files, at);
+        return true;
+      },
+      attributes: { class: 'prose-post min-h-[50vh] outline-none', 'aria-label': t('bodyLabel') },
+    },
+  });
+
+  editorRef.current = editor;
+
+  const save = useCallback(async () => {
+    if (conflictRef.current) return;
+    const editor = editorRef.current;
+    // The editor is created just after the page appears; a title typed before that waits for it.
+    if (!editor) {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => void saveRef.current(), AUTOSAVE_MS);
+      return;
+    }
+    // Wait for a save already running, then save again only if something changed since.
+    while (inFlight.current) await inFlight.current;
+    if (!dirty.current || conflictRef.current) return;
+    dirty.current = false;
+    // Snapshot now: on unmount the editor may be gone by the time the request is sent.
+    const snapshot = {
+      title: titleValue.current,
+      content: joinPost(plainDocument(editor.getJSON()), photosRef.current),
+    };
+    setSaveState('saving');
+    const run = (async () => {
+      try {
+        const result = await saveDraft({ id: postId, ...snapshot, version: version.current });
+        if (result.ok) {
+          version.current = result.version;
+          if (statusRef.current !== 'draft') setEditingLive(true);
+          setSaveState('saved');
+          setMessage(null);
+          return;
+        }
+        setSaveState('error');
+        setMessage(result.error);
+        if ('conflict' in result) {
+          conflictRef.current = true;
+          setConflict(true);
+        } else {
+          dirty.current = true;
+        }
+      } catch {
+        // Offline or the server failed: keep the edits and try again shortly.
+        dirty.current = true;
+        setSaveState('error');
+        setMessage(t('retrying'));
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => void saveRef.current(), RETRY_MS);
+      }
+    })();
+    inFlight.current = run;
+    try {
+      await run;
+    } finally {
+      inFlight.current = null;
+    }
+  }, [postId, t]);
+
+  /**
+   * Changes made outside autosave that move the post's edit version (the audience): finish any
+   * save in progress or pending, then hold new ones until the change hands back the version.
+   */
+  const changeExclusively = useCallback(
+    async (change: () => Promise<string | null>) => {
+      clearTimeout(timer.current);
+      if (dirty.current) await save();
+      while (inFlight.current) await inFlight.current;
+      const run = (async () => {
+        const next = await change();
+        if (next) version.current = next;
+      })();
+      inFlight.current = run;
+      try {
+        await run;
+      } finally {
+        inFlight.current = null;
+      }
+      if (dirty.current) timer.current = setTimeout(() => void saveRef.current(), AUTOSAVE_MS);
+    },
+    [save],
+  );
+
+  // Lets the retry timer call the latest save without a dependency cycle.
+  const saveRef = useRef(save);
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
+
+  const scheduleSave = useCallback(() => {
+    dirty.current = true;
+    if (conflictRef.current) return;
+    setSaveState('idle');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void save(), AUTOSAVE_MS);
+  }, [save]);
+
+  useEffect(() => {
+    if (!editor) return;
+    editor.on('update', scheduleSave);
+    return () => {
+      editor.off('update', scheduleSave);
+    };
+  }, [editor, scheduleSave]);
+
+  // Leaving: warn on a full page unload, and flush unsaved edits on in-app navigation
+  // (the server action finishes even after this component unmounts).
+  useEffect(() => {
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      if (dirty.current || inFlight.current) {
+        void save();
+        event.preventDefault();
+      }
+    };
+    window.addEventListener('beforeunload', beforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload);
+      clearTimeout(timer.current);
+      if (dirty.current) void save();
+    };
+  }, [save]);
+
+  // Grow the title field with its content.
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [title]);
+
+  insertImagesRef.current = async (files, at) => {
+    if (!editor) return;
+    let position = at;
+    for (const [index, file] of files.entries()) {
+      setMessage(
+        files.length > 1
+          ? t('uploadingMany', { index: index + 1, count: files.length })
+          : t('uploading'),
+      );
+      const result = await uploadImage(file);
+      if ('error' in result) {
+        setMessage(tErr(result.error));
+        continue;
+      }
+      if (editor.isDestroyed) return;
+      const pos = Math.min(position ?? editor.state.selection.from, editor.state.doc.content.size);
+      editor
+        .chain()
+        .focus()
+        .insertContentAt(pos, [
+          { type: 'image', attrs: imageAttrs({ ...result, src: result.url }) },
+          { type: 'paragraph' },
+        ])
+        .run();
+      position = editor.state.selection.from;
+      setMessage(null);
+    }
+  };
+
+  // An essay's image, from the toolbar: uploaded and placed at the cursor.
+  const addImage = async () => {
+    const file = await pickImageFile();
+    if (file) await insertImagesRef.current([file]);
+  };
+
+  const changePhotos = (next: Photo[]) => {
+    photosRef.current = next;
+    scheduleSave();
+  };
+
+  const openPanel = async () => {
+    clearTimeout(timer.current);
+    dirty.current = true; // Make sure the latest content is stored before publishing.
+    await save();
+    // Publishing works from the stored copy, so only continue once it holds the latest edits.
+    if (!conflictRef.current && !dirty.current) setPanelOpen(true);
+  };
+
+  // Cmd/Ctrl+Enter anywhere in the editor opens the publish panel (where it confirms).
+  const openPanelRef = useRef(openPanel);
+  openPanelRef.current = openPanel;
+  const shortcutsLive = !panelOpen && !confirmDelete;
+  useEffect(() => {
+    if (!shortcutsLive) return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !event.repeat) {
+        event.preventDefault();
+        void openPanelRef.current();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [shortcutsLive]);
+
+  // Opens the tab right away (so pop-up blockers allow it), then points it at the preview once
+  // the latest edits are stored.
+  const openPreview = async () => {
+    const tab = window.open('', '_blank');
+    clearTimeout(timer.current);
+    await save();
+    const url = `${editorPath(postId)}/preview`;
+    if (tab) tab.location.href = url;
+    else window.location.href = url;
+  };
+
+  const remove = async () => {
+    const result = await deletePost(postId);
+    if (!result.ok) {
+      setMessage(result.error);
+      setConfirmDelete(false);
+      return;
+    }
+    router.push(
+      status === 'draft' ? ownerListPath(author.handle, 'drafts') : blogPath(author.handle),
+    );
+    router.refresh();
+  };
+
+  const live = status !== 'draft';
+  const statusText =
+    saveState === 'saving'
+      ? t('saving')
+      : saveState === 'error'
+        ? (message ?? t('notSaved'))
+        : saveState === 'saved'
+          ? live
+            ? t('changesSaved')
+            : t('draftSaved')
+          : message;
+
+  return (
+    <div>
+      <div className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur">
+        {/* Who reads it and how it looks on the left, what to do with it on the right. */}
+        <div className="mx-auto flex max-w-[860px] flex-wrap items-center gap-1 px-4 py-2">
+          <AudienceSwitch
+            postId={postId}
+            initial={post.audience}
+            exclusive={changeExclusively}
+            onError={setMessage}
+          />
+          {/* Formatting, always at hand (on a phone, a second row). In a photo post, only what its
+              description shows; images go in an essay's text, a photo post's photos above it. */}
+          {editor && (
+            <div className="order-last w-full sm:order-none sm:ml-2 sm:w-auto sm:border-l sm:border-line sm:pl-2">
+              <EditorToolbar
+                editor={editor}
+                linkOpen={linkOpen}
+                setLinkOpen={setLinkOpen}
+                publicPath={postPath(author.handle, settings.slug)}
+                live={status !== 'draft'}
+                onMessage={setMessage}
+                photoPost={photoPost}
+                onAddImage={photoPost ? undefined : addImage}
+              />
+            </div>
+          )}
+          <span
+            className="ml-auto mr-2 min-w-0 truncate text-xs text-muted"
+            role="status"
+            aria-live="polite"
+          >
+            {statusText}
+          </span>
+          <IconButton title={t('preview')} onClick={openPreview}>
+            <Eye size={18} />
+          </IconButton>
+          <IconButton title={t('deletePost')} onClick={() => setConfirmDelete(true)}>
+            <Trash2 size={18} />
+          </IconButton>
+          <button
+            type="button"
+            onClick={openPanel}
+            disabled={!editor || saveState === 'saving'}
+            title={t('publishShortcut')}
+            aria-label={t('publish')}
+            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white disabled:opacity-60"
+          >
+            <ArrowUp size={18} />
+          </button>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-column px-4 pb-32 pt-10">
+        <div className="mb-6 flex items-center gap-3">
+          <Avatar profile={author} size={40} />
+          <span className="font-semibold">{profileName(author)}</span>
+        </div>
+        {conflict ? (
+          <p
+            role="alert"
+            className="mb-6 flex items-center gap-3 rounded-lg border border-red-500/40 px-4 py-2 text-sm"
+          >
+            <span className="flex-1">{t('conflict')}</span>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="font-medium text-accent"
+            >
+              {t('reload')}
+            </button>
+          </p>
+        ) : live && editingLive ? (
+          <p className="motion-reveal mb-6 rounded-lg bg-line/50 px-4 py-2 text-sm text-muted">
+            {t('editingLive')}
+          </p>
+        ) : null}
+        <textarea
+          ref={titleRef}
+          value={title}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            titleValue.current = event.target.value;
+            scheduleSave();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              editor?.commands.focus('start');
+            }
+          }}
+          placeholder={t('titlePlaceholder')}
+          rows={1}
+          aria-label={t('title')}
+          maxLength={300}
+          className="post-title mb-5 w-full resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted/60"
+        />
+        {photoPost && (
+          <PhotoComposer ref={composerRef} initial={parts.photos} onChange={changePhotos} />
+        )}
+        <EditorContent editor={editor} />
+      </main>
+      <SlashMenuPopup store={menuStore} />
+
+      <PublishPanel
+        open={panelOpen}
+        postId={postId}
+        currentStatus={status}
+        initial={settings}
+        defaultSlug={post.settings.slug}
+        handle={author.handle}
+        sections={sections}
+        topics={topics}
+        onClose={() => setPanelOpen(false)}
+        onDone={({ status: next, url, version: nextVersion, settings: saved }) => {
+          setPanelOpen(false);
+          setSettings(saved);
+          setStatus(next);
+          statusRef.current = next;
+          version.current = nextVersion;
+          setEditingLive(false);
+          setSaveState('idle');
+          if (url) {
+            router.push(url);
+            router.refresh();
+          } else {
+            setMessage(next === 'scheduled' ? t('scheduled') : t('unscheduled'));
+          }
+        }}
+      />
+
+      <Modal
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        labelledBy="delete-title"
+        role="alertdialog"
+        className="max-w-sm"
+      >
+        <div className="rounded-2xl border border-line bg-canvas p-6 shadow-2xl">
+          <h2 id="delete-title" className="text-lg font-semibold">
+            {t('deleteTitle')}
+          </h2>
+          <p className="mt-2 text-sm text-muted">{t('deleteText')}</p>
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              data-autofocus
+              onClick={() => setConfirmDelete(false)}
+              className="rounded-lg px-4 py-2 text-sm hover:bg-line/50"
+            >
+              {t('cancel')}
+            </button>
+            <button
+              type="button"
+              onClick={remove}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+            >
+              {t('delete')}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+function IconButton({
+  title,
+  onClick,
+  active = false,
+  disabled = false,
+  children,
+}: {
+  title: string;
+  onClick: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      disabled={disabled}
+      onMouseDown={(event) => event.preventDefault()} // Keep the editor selection.
+      onClick={onClick}
+      className={`rounded-md p-2 hover:bg-line/50 hover:text-ink disabled:opacity-40 ${active ? 'text-ink' : 'text-muted'}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function EditorToolbar({
+  editor,
+  linkOpen,
+  setLinkOpen,
+  publicPath,
+  live,
+  onMessage,
+  photoPost,
+  onAddImage,
+}: {
+  editor: NonNullable<ReturnType<typeof useEditor>>;
+  linkOpen: boolean;
+  setLinkOpen: (open: boolean) => void;
+  /** Where the post lives (or will), for block links. */
+  publicPath: string;
+  live: boolean;
+  onMessage: (message: string) => void;
+  /** A photo post's description: marks only, no block tools. */
+  photoPost: boolean;
+  /** Puts an image in the text (essays only). */
+  onAddImage?: () => void;
+}) {
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      bold: e.isActive('bold'),
+      italic: e.isActive('italic'),
+      underline: e.isActive('underline'),
+      strike: e.isActive('strike'),
+      code: e.isActive('code'),
+      link: e.isActive('link'),
+      align: e.isActive({ textAlign: 'center' })
+        ? 'center'
+        : e.isActive({ textAlign: 'right' })
+          ? 'right'
+          : 'left',
+      inCallout: e.isActive('callout'),
+      calloutColor: e.getAttributes('callout').color as CalloutColor | undefined,
+    }),
+  });
+  const t = useTranslations('Editor');
+  const [colorsOpen, setColorsOpen] = useState(false);
+  const colorsRef = useRef<HTMLDivElement>(null);
+  const closeColors = useCallback(() => setColorsOpen(false), []);
+  useDismiss(colorsRef, colorsOpen, closeColors);
+
+  const chain = () => editor.chain().focus();
+  // Copy a link to the top-level block holding the cursor, giving it an anchor if it has none.
+  const copyBlockLink = async () => {
+    const { $from } = editor.state.selection;
+    if ($from.depth < 1) return;
+    const pos = $from.before(1);
+    const node = editor.state.doc.nodeAt(pos);
+    if (!node || !ANCHORED_BLOCKS.includes(node.type.name)) {
+      onMessage(t('cannotLink'));
+      return;
+    }
+    let anchor = node.attrs.anchor as unknown;
+    const fresh = !isAnchor(anchor);
+    if (!isAnchor(anchor)) {
+      const taken = new Set<string>();
+      editor.state.doc.forEach((block) => {
+        if (isAnchor(block.attrs.anchor)) taken.add(block.attrs.anchor);
+      });
+      anchor = newAnchor(taken);
+      editor.view.dispatch(
+        editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, anchor }),
+      );
+    }
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${publicPath}#${anchor as string}`,
+      );
+      onMessage(!live ? t('linkCopiedDraft') : fresh ? t('linkCopiedUpdate') : t('linkCopied'));
+    } catch {
+      onMessage(t('clipboardBlocked'));
+    }
+  };
+
+  const linkRef = useRef<HTMLDivElement>(null);
+  const closeLink = useCallback(() => setLinkOpen(false), [setLinkOpen]);
+  useDismiss(linkRef, linkOpen, closeLink);
+  const nextAlign = state.align === 'left' ? 'center' : state.align === 'center' ? 'right' : 'left';
+  const AlignIcon =
+    state.align === 'center' ? AlignCenter : state.align === 'right' ? AlignRight : AlignLeft;
+
+  return (
+    <div className="flex flex-wrap items-center">
+      <IconButton title={t('bold')} active={state.bold} onClick={() => chain().toggleBold().run()}>
+        <Bold size={18} />
+      </IconButton>
+      <IconButton
+        title={t('italic')}
+        active={state.italic}
+        onClick={() => chain().toggleItalic().run()}
+      >
+        <Italic size={18} />
+      </IconButton>
+      <IconButton
+        title={t('underline')}
+        active={state.underline}
+        onClick={() => chain().toggleUnderline().run()}
+      >
+        <Underline size={18} />
+      </IconButton>
+      <IconButton
+        title={t('strike')}
+        active={state.strike}
+        onClick={() => chain().toggleStrike().run()}
+      >
+        <Strikethrough size={18} />
+      </IconButton>
+      <IconButton title={t('code')} active={state.code} onClick={() => chain().toggleCode().run()}>
+        <Code size={18} />
+      </IconButton>
+      <div ref={linkRef} className="relative">
+        <IconButton
+          title={t('link')}
+          active={state.link || linkOpen}
+          onClick={() => setLinkOpen(!linkOpen)}
+        >
+          <Link2 size={18} />
+        </IconButton>
+        <LinkPopover editor={editor} open={linkOpen} onClose={closeLink} />
+      </div>
+      {!photoPost && (
+        <>
+          <span className="mx-1 h-5 w-px bg-line" aria-hidden />
+          <IconButton
+            title={t(`align.${nextAlign}`)}
+            onClick={() => chain().setTextAlign(nextAlign).run()}
+          >
+            <AlignIcon size={18} />
+          </IconButton>
+          <div ref={colorsRef} className="relative">
+            <IconButton
+              title={t('calloutColor')}
+              active={state.inCallout}
+              onClick={() =>
+                state.inCallout ? setColorsOpen((open) => !open) : chain().setCallout().run()
+              }
+            >
+              <PaintBucket size={18} />
+            </IconButton>
+            <Popover open={colorsOpen} placement="bottom-start" className="z-50 w-[220px] p-3">
+              <p className="mb-2 text-xs text-muted">{t('calloutColor')}</p>
+              <div className="grid grid-cols-5 gap-2">
+                {CALLOUT_COLORS.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    title={t(`colors.${color}`)}
+                    aria-label={t('colorCallout', { color: t(`colors.${color}`) })}
+                    aria-pressed={state.calloutColor === color}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      chain().setCallout(color).run();
+                      setColorsOpen(false);
+                    }}
+                    className={`callout-${color} h-7 w-7 rounded-full border-2 ${state.calloutColor === color ? 'border-ink' : 'border-line'}`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  chain().unsetCallout().run();
+                  setColorsOpen(false);
+                }}
+                className="mt-3 text-xs text-muted hover:text-ink"
+              >
+                {t('removeCallout')}
+              </button>
+            </Popover>
+          </div>
+          {onAddImage && (
+            <IconButton title={t('insertImage')} onClick={onAddImage}>
+              <ImagePlus size={18} />
+            </IconButton>
+          )}
+          <IconButton title={t('blockLink')} onClick={copyBlockLink}>
+            <Anchor size={18} />
+          </IconButton>
+        </>
+      )}
+      <IconButton title={t('typography')} onClick={() => applyTypography(editor)}>
+        <Pilcrow size={18} />
+      </IconButton>
+    </div>
+  );
+}

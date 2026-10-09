@@ -1,0 +1,183 @@
+'use client';
+
+import { variantUrl, variantWidthsFor } from './image-variants';
+import { mediaUrl } from './media-path';
+import { createSupabaseBrowserClient } from './supabase/browser';
+
+/** What gets stored, by type. HEIC (iPhone photos) is accepted and stored as JPEG. */
+const TYPES: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+};
+const HEIC = /^image\/hei[cf]$|\.hei[cf]$/i;
+const ACCEPT = [...Object.keys(TYPES), 'image/heic', 'image/heif', '.heic', '.heif'].join(',');
+const MAX_BYTES = 10 * 1024 * 1024;
+
+/** Why an upload failed: an Errors message key. */
+export type UploadError =
+  | 'imageType'
+  | 'imageSize'
+  | 'imageHeic'
+  | 'imageUnreadable'
+  | 'uploadsUnavailable'
+  | 'signInToUpload'
+  | 'uploadFailed';
+
+export type UploadedImage = {
+  url: string;
+  width: number | null;
+  height: number | null;
+  /** Widths of the smaller copies stored next to it (see image-variants.ts). */
+  variants: number[];
+};
+
+/** Images wider or taller than this are scaled down before upload; pages never need more. */
+const MAX_EDGE = 2048;
+
+type Prepared = {
+  file: File;
+  width: number | null;
+  height: number | null;
+  variants: Array<{ width: number; file: File }>;
+};
+
+const isHeic = (file: File) => HEIC.test(file.type) || HEIC.test(file.name);
+
+async function encode(bitmap: ImageBitmap, width: number, type: string, name: string) {
+  const height = Math.max(1, Math.round((bitmap.height * width) / bitmap.width));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.drawImage(bitmap, 0, 0, width, height);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, type, type === 'image/png' ? undefined : 0.86),
+  );
+  return blob ? new File([blob], `${name}.${TYPES[type]}`, { type }) : null;
+}
+
+/**
+ * Shrink a photo to fit MAX_EDGE, make smaller copies, and re-encode them all. Drawing through
+ * a canvas drops every byte that isn't pixels: camera metadata, and with it the place the photo
+ * was taken. That's why an image the browser can't draw is refused rather than uploaded as it
+ * is. GIFs are the exception: a canvas would freeze them, and the format has no camera
+ * metadata.
+ */
+export async function prepareImage(
+  file: File,
+  { sizes = true }: { sizes?: boolean } = {},
+): Promise<Prepared | { error: UploadError }> {
+  const heic = isHeic(file);
+  if (!heic && !TYPES[file.type]) return { error: 'imageType' };
+  if (typeof createImageBitmap !== 'function') {
+    return file.type === 'image/gif'
+      ? { file, width: null, height: null, variants: [] }
+      : { error: 'imageUnreadable' };
+  }
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    // Most browsers outside Apple's can't read HEIC.
+    return { error: heic ? 'imageHeic' : 'imageUnreadable' };
+  }
+  try {
+    if (file.type === 'image/gif') {
+      return { file, width: bitmap.width, height: bitmap.height, variants: [] };
+    }
+    const type =
+      file.type === 'image/png'
+        ? 'image/png'
+        : file.type === 'image/webp'
+          ? 'image/webp'
+          : 'image/jpeg';
+    const name = file.name.replace(/\.[^.]+$/, '') || 'image';
+    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const full = await encode(bitmap, width, type, name);
+    if (!full) return { error: 'imageUnreadable' };
+    const variants: Prepared['variants'] = [];
+    if (sizes) {
+      for (const w of variantWidthsFor(width)) {
+        const copy = await encode(bitmap, w, type, `${name}-${w}w`);
+        if (copy) variants.push({ width: w, file: copy });
+      }
+    }
+    return {
+      file: full,
+      width,
+      height: Math.max(1, Math.round(bitmap.height * scale)),
+      variants,
+    };
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Upload to the public images bucket under the user's own folder, with smaller copies beside it
+ * unless `sizes` is false (avatars, link previews). Returns its address and size: a Quire
+ * /media address for anything in a post (it follows the post's audience, see
+ * features/media/settle.ts), the plain public one for an avatar.
+ */
+export async function uploadImage(
+  input: File,
+  options: { sizes?: boolean; avatar?: boolean } = {},
+): Promise<UploadedImage | { error: UploadError }> {
+  const prepared = await prepareImage(input, options);
+  if ('error' in prepared) return prepared;
+  const ext = TYPES[prepared.file.type];
+  if (!ext) return { error: 'imageType' };
+  if (prepared.file.size > MAX_BYTES) return { error: 'imageSize' };
+  const supabase = createSupabaseBrowserClient();
+  if (!supabase) return { error: 'uploadsUnavailable' };
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { error: 'signInToUpload' };
+
+  const path = `${auth.user.id}/${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  const put = (at: string, file: File) =>
+    supabase.storage
+      .from('images')
+      .upload(at, file, { contentType: file.type, cacheControl: '31536000' });
+  const results = await Promise.all([
+    put(path, prepared.file),
+    ...prepared.variants.map((variant) => put(variantUrl(path, variant.width), variant.file)),
+  ]);
+  if (results[0]!.error) return { error: 'uploadFailed' };
+  // A copy that didn't make it is simply left out; the full image still works everywhere.
+  const variants = prepared.variants
+    .filter((_, index) => !results[index + 1]!.error)
+    .map((variant) => variant.width);
+  return {
+    url: options.avatar
+      ? supabase.storage.from('images').getPublicUrl(path).data.publicUrl
+      : mediaUrl(path),
+    width: prepared.width,
+    height: prepared.height,
+    variants,
+  };
+}
+
+/** Open the file picker and resolve with the chosen files (none if canceled). */
+export function pickImageFiles({ multiple = false } = {}): Promise<File[]> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = ACCEPT;
+    input.multiple = multiple;
+    input.onchange = () => resolve([...(input.files ?? [])]);
+    input.oncancel = () => resolve([]);
+    input.click();
+  });
+}
+
+/** Open the file picker for one image; null if canceled. */
+export async function pickImageFile(): Promise<File | null> {
+  return (await pickImageFiles())[0] ?? null;
+}
+
+/** Whether a dropped or pasted file looks like an image Quire takes (HEIC included). */
+export const looksLikeImage = (file: File) => file.type.startsWith('image/') || isHeic(file);

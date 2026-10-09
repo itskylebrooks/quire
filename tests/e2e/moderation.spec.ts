@@ -1,0 +1,112 @@
+import { admin, createPost, expect, test } from './support';
+
+// A report reaches a moderator, who hides the post (its author sees why), restores it, and
+// suspends someone (who sees the notice and can't comment) before lifting it again.
+
+test('report, hide, restore, suspend and lift', async ({ browser, people }) => {
+  const moderator = await people.create('mo-mod');
+  const writer = await people.create('mo-writer');
+  const reader = await people.create('mo-reader');
+  await admin().from('moderators').insert({ user_id: moderator.id, role: 'moderator' });
+  const post = await createPost(writer, { title: 'Questionable deals inside' });
+
+  // A reader reports the post.
+  const readerContext = await browser.newContext();
+  await people.signIn(readerContext, reader);
+  const readerPage = await readerContext.newPage();
+  await readerPage.goto(`/@${writer.handle}/${post.slug}`);
+  await readerPage.getByRole('button', { name: 'More' }).click();
+  await readerPage.getByRole('button', { name: 'Report post' }).click();
+  await readerPage.getByRole('dialog').getByText('Spam or scam').click();
+  await readerPage.getByRole('dialog').getByRole('textbox').fill('Links to a shady shop');
+  await readerPage.getByRole('dialog').getByRole('button', { name: 'Send report' }).click();
+  await expect(readerPage.getByRole('dialog').getByText('Thanks for telling us')).toBeVisible();
+
+  // The moderator finds it in the queue and hides it.
+  const modContext = await browser.newContext();
+  await people.signIn(modContext, moderator);
+  const modPage = await modContext.newPage();
+  await modPage.goto('/moderation');
+  const item = modPage.getByRole('listitem').filter({ hasText: 'Questionable deals inside' });
+  await expect(item).toContainText('Links to a shady shop');
+  await item.getByRole('button', { name: 'Hide post' }).click();
+  await modPage.getByRole('alertdialog').getByRole('textbox').fill('Undisclosed advertising');
+  await modPage.getByRole('alertdialog').getByRole('button', { name: 'Hide post' }).click();
+  await expect(item).toHaveCount(0);
+
+  // Readers can't open it; its author can, and sees why.
+  expect((await readerPage.goto(`/@${writer.handle}/${post.slug}`))?.status()).toBe(404);
+  const writerContext = await browser.newContext();
+  await people.signIn(writerContext, writer);
+  const writerPage = await writerContext.newPage();
+  await writerPage.goto(`/@${writer.handle}/${post.slug}`);
+  await expect(writerPage.getByText('Moderators hid this post.')).toBeVisible();
+  await expect(writerPage.getByText('Undisclosed advertising')).toBeVisible();
+  await writerPage.goto('/notifications');
+  await expect(writerPage.getByText('Moderators hid your post')).toBeVisible();
+
+  // The moderator restores it from the Hidden tab.
+  await modPage.goto('/moderation?tab=hidden');
+  await modPage
+    .getByRole('listitem')
+    .filter({ hasText: 'Questionable deals inside' })
+    .getByRole('button', { name: 'Restore' })
+    .click();
+  await modPage.getByRole('alertdialog').getByRole('button', { name: 'Restore' }).click();
+  await expect(modPage.getByText('Nothing is hidden.')).toBeVisible();
+  expect((await readerPage.goto(`/@${writer.handle}/${post.slug}`))?.status()).toBe(200);
+
+  // Suspend the reader from their blog's menu.
+  await modPage.goto(`/@${reader.handle}`);
+  await modPage.getByRole('button', { name: 'More' }).click();
+  await modPage.getByRole('button', { name: `Suspend @${reader.handle}` }).click();
+  await modPage.getByRole('alertdialog').getByText('1 day', { exact: true }).click();
+  await modPage.getByRole('alertdialog').getByRole('textbox').fill('Cooling off');
+  await modPage.getByRole('alertdialog').getByRole('button', { name: 'Suspend' }).click();
+  await expect(modPage.getByText('This account is suspended')).toHaveCount(0); // moderators still see the blog
+
+  await readerPage.goto(`/@${writer.handle}/${post.slug}`);
+  await expect(readerPage.getByText('Your account is suspended')).toBeVisible();
+  await expect(readerPage.getByText('Cooling off')).toBeVisible();
+  await readerPage.getByRole('textbox', { name: 'New comment' }).fill('Still here');
+  await readerPage.getByRole('button', { name: 'Send comment' }).click();
+  await expect(
+    readerPage.getByText('Your account is suspended, so you can’t do that right now.'),
+  ).toBeVisible();
+
+  // Lift it.
+  await modPage.goto('/moderation?tab=suspended');
+  await modPage
+    .getByRole('listitem')
+    .filter({ hasText: reader.handle })
+    .getByRole('button', { name: 'Lift' })
+    .click();
+  await modPage.getByRole('alertdialog').getByRole('button', { name: 'Lift suspension' }).click();
+  await expect(modPage.getByText('Nobody is suspended.')).toBeVisible();
+  await readerPage.reload();
+  await expect(readerPage.getByText('Your account is suspended')).toHaveCount(0);
+
+  // Every step is in the log.
+  await modPage.goto('/moderation?tab=log');
+  for (const action of [
+    'hid a post',
+    'restored a post',
+    'suspended an account',
+    'lifted a suspension',
+  ]) {
+    await expect(modPage.getByText(action).first()).toBeVisible();
+  }
+
+  await readerContext.close();
+  await modContext.close();
+  await writerContext.close();
+});
+
+test("the moderation page doesn't exist for anyone else", async ({ browser, people }) => {
+  const reader = await people.create('mo-nobody');
+  const context = await browser.newContext();
+  await people.signIn(context, reader);
+  const page = await context.newPage();
+  expect((await page.goto('/moderation'))?.status()).toBe(404);
+  await context.close();
+});

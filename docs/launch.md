@@ -1,0 +1,135 @@
+# Launch checklist
+
+What's left to do once there is a server. Everything that could be built and tested locally
+is done; these steps need accounts, keys or infrastructure that only exist in production.
+
+## 1. Hosting and database
+
+- [ ] Create the hosted Supabase project. Apply the migrations (`supabase db push`) and set the
+      email templates: Authentication → Emails → copy the body of
+      `supabase/templates/sign-in-code.html` and the subject line from `supabase/config.toml`
+      into **Magic Link** and **Confirm signup**.
+- [ ] Deploy the app (Vercel is the assumed host). Set every variable in `.env.example`:
+      Supabase URL and keys, `NEXT_PUBLIC_SITE_URL=https://quire.blog`, `VIEW_HASH_SECRET`,
+      the VAPID keys (`pnpm dlx web-push generate-vapid-keys`), `CRON_SECRET`, `EMAIL_SECRET`.
+      Generate the secrets with `openssl rand -base64 32` and never reuse them between
+      environments.
+- [ ] Point `quire.blog` at the host and confirm HTTPS works (HSTS is already sent).
+- [ ] Run `pnpm test:e2e` against the deployed site once (`E2E_BASE_URL=https://quire.blog`)
+      with a throwaway account, to catch anything environment-specific.
+
+## 2. Email
+
+- [ ] Choose an SMTP provider (Resend, Postmark, Amazon SES, Mailgun…). Verify `quire.blog`
+      with SPF, DKIM and DMARC. Set `SMTP_URL` and `EMAIL_FROM`.
+- [ ] Use the same provider for Supabase Auth's sign-in codes (Supabase → Authentication →
+      SMTP settings), so all mail comes from one verified domain.
+- [ ] Send yourself one of each from production: a sign-in code, a new-post email, a digest,
+      a replies email, a subscription confirmation. Check they land in the inbox (not spam) in
+      Gmail, iCloud and Outlook.
+- [ ] Set up the provider's bounce and complaint webhooks. Today a hard bounce just fails and
+      retries up to five times; the provider's suppression list stops repeat sends. If volume
+      grows, handle bounces in the app (mark the subscriber or setting off).
+
+## 3. Scheduled jobs
+
+Two endpoints need a cron, each called with `Authorization: Bearer $CRON_SECRET`:
+
+- [ ] `GET /api/push/dispatch` every minute (browser notifications for scheduled posts).
+- [ ] `GET /api/email/dispatch` every five minutes (new-post emails, digests, replies emails,
+      retries, cleanup of unconfirmed subscribers).
+
+On Vercel: `vercel.json` crons (per-minute needs a paid plan). On Supabase: `pg_cron` +
+`pg_net`, see docs/push.md for the SQL.
+
+## 4. Rate limits at the edge
+
+The app limits search (60 a minute) and email subscriptions (5 an hour) per address, in
+memory, per instance. That stops one misbehaving client; it doesn't stop a flood across
+instances. Add rules at the host's firewall (Vercel Firewall or Cloudflare):
+
+- [ ] `/api/*` and server-action POSTs: a few hundred requests a minute per IP.
+- [ ] `/login` and Supabase's `/auth/v1/otp`: sign-in code requests, about 10 an hour per IP.
+      (Supabase also rate-limits emails per hour project-wide; raise `email_sent` there to match
+      real traffic.)
+- [ ] `/search` and `/@*/rss`: cheap to serve but easy to hammer; cap per IP.
+- [ ] Turn on the host's bot protection / managed rules.
+- [ ] Add a bot check to the email subscribe box on blogs. Cloudflare Turnstile is free and
+      invisible to most people. Every address typed into the box makes Quire send a
+      confirmation email, so a script could use it to mail thousands of strangers, and the spam
+      reports that follow would hurt Quire's sending reputation (sign-in codes included). The
+      double opt-in stops fake subscribers, and the rate limit slows one computer, but only a
+      bot check stops scripted sign-ups. It isn't built yet: wire it into
+      `src/features/email/subscribe-box.tsx` (the widget) and
+      `src/features/email/subscribe-actions.ts` (verify the token before sending), switched on
+      by a site key and secret in the environment.
+
+## 5. Error monitoring
+
+Sentry is wired in and off until it has a key. With a key, it reports server errors (pages,
+actions, API routes, cron jobs), browser errors (the editor, menus, dialogs) and crashes of the
+whole page, times a tenth of requests, and checks in from both cron jobs so a job that stops
+running raises an alert. Browser reports go through `/monitoring` on Quire's own domain (ad
+blockers can't hide them; the content security policy stays "self only").
+
+Before anything leaves the server, `src/shared/lib/sentry-scrub.ts` removes email addresses,
+cookies, auth headers, IP addresses, unsubscribe tokens and other keys from addresses, local
+variables and request bodies. `tests/api/sentry.test.ts` checks that against the real SDK.
+Session replay is off.
+
+- [ ] Create a Sentry account and a **Next.js** project. Pick the **EU data region** if the
+      readers are mostly in Europe. The free plan covers 5,000 errors a month.
+- [ ] Set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` (the same DSN) in the host's environment,
+      and `NEXT_PUBLIC_SENTRY_ENVIRONMENT=production` (`preview` for preview deployments).
+- [ ] For readable stack traces: create an auth token (Settings → Auth Tokens, scope
+      `project:releases`) and set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` for
+      builds. Source maps are uploaded, then deleted from the deployment.
+- [ ] In Sentry → Settings → Security & Privacy, turn on "Data Scrubber" and "Use Default
+      Scrubbers" too (a second net behind Quire's own scrubbing).
+- [ ] Alerts:
+  - [ ] Any new issue → email (and Slack, if used).
+  - [ ] More than 10 events in 5 minutes → email (something broke for everyone).
+  - [ ] Crons: `email-dispatch` and `push-dispatch` appear under Crons after their first run;
+        turn on alerts for missed and failed check-ins.
+- [ ] Deploy, then check it works: trigger one error (e.g. temporarily call a server action
+      with bad input that throws) and see it arrive with no personal data in it.
+- [ ] Also add the host's log drain (Vercel → Log Drains) so the JSON error lines are
+      searchable alongside.
+
+## 6. Backups
+
+- [ ] Confirm daily backups are on in Supabase (Pro plan: daily, 7 days; PITR if you want
+      point-in-time).
+- [ ] Do one restore drill: restore yesterday's backup into a scratch project, run
+      `pnpm test:db` against it, note how long it took. Repeat twice a year.
+- [ ] Storage (`images` bucket) isn't in the database backup. Enable the bucket's versioning or
+      schedule a copy to a second bucket/provider.
+
+## 7. Scale, when it comes
+
+- [ ] Email volume: a post from a blog with thousands of followers means thousands of sends from
+      one cron tick. The queue, batching (5 at a time) and retries are in place; when ticks start
+      taking longer than the interval, move sending to a proper queue (Vercel Queues, or a
+      worker reading `post_email_queue`), or raise the provider's rate and the batch size.
+- [ ] Images: uploads are shrunk and stripped in the browser, but served straight from Supabase
+      Storage. Put a CDN or Supabase's image transformations in front when bandwidth matters.
+- [ ] Search: full-text search runs in Postgres; fine to hundreds of thousands of posts. Beyond
+      that, a dedicated index.
+
+## 8. Legal and policy pages
+
+Quire hosts other people's writing and moderates it, so before opening sign-ups:
+
+- [ ] Terms of service, privacy policy (name the processors: Supabase, the SMTP provider, the
+      host), and content rules. Link them from the About page and the sign-in page.
+- [ ] An abuse contact address, and a way for moderators to receive reports from outside
+      (email is enough).
+- [ ] If EU users: cookie notice isn't needed (only functional cookies), but the privacy policy
+      must cover the view counting (a keyed hash, no raw addresses stored) and how long
+      notifications are kept (30 days; moderators' notices a year).
+
+## 9. First week
+
+- [ ] Make yourself a moderator: `insert into public.moderators (user_id) values ('<your id>')`.
+- [ ] Watch `/moderation`, the error alerts and the email provider's dashboard daily.
+- [ ] Check `pnpm audit --prod` and Dependabot weekly; update Next.js on its patch releases.

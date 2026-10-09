@@ -3,13 +3,11 @@
 import { Bell, PenLine } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { usePathname } from 'next/navigation';
 
 import { NewPhotoPostButton } from '@features/editor/new-photo-post-button';
 import { NotificationsPanel } from '@features/notifications/notifications-panel';
 import { profileName, type Profile } from '@features/profiles/types';
 import { Avatar } from '@features/profiles/avatar';
-import { SearchButton } from '@features/search/search-button';
 
 import { AccountPanel } from './account-panel';
 import { useShell } from './shell-context';
@@ -18,7 +16,8 @@ const iconButton =
   'relative flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-line/60 hover:text-ink';
 
 /** Signed-in header controls: new post and new photo post (two doors, so the type of post is
- * clear from the start), search, notifications and the account panel. Home is the wordmark. */
+ * clear from the start), notifications and the account panel. Home is the wordmark; Explore (and
+ * search) is in the menu and the bar along the bottom, and ⌘K. */
 export function HeaderActions({
   profile,
   moderation,
@@ -29,8 +28,6 @@ export function HeaderActions({
 }) {
   const t = useTranslations('Shell');
   const { panel, togglePanel, unread } = useShell();
-  // On the home page from 1025px up, the left menu has Search; elsewhere the header does.
-  const onHome = usePathname() === '/';
 
   return (
     <>
@@ -39,7 +36,6 @@ export function HeaderActions({
           <PenLine size={19} />
         </Link>
         <NewPhotoPostButton label={t('newPhotoPost')} className={iconButton} />
-        <SearchButton className={`${iconButton} ${onHome ? 'min-[1025px]:hidden' : ''}`} />
         <button
           type="button"
           onClick={() => togglePanel('notifications')}

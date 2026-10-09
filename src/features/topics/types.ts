@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 export type Topic = { slug: string; name: string };
 
 export const MAX_POST_TOPICS = 3;
+/** Topics a new account picks to start with, so its Topics feed has something from day one. */
+export const MIN_START_TOPICS = 3;
 
 export const TOPIC_SLUG = /^[a-z0-9-]{2,40}$/;
 

@@ -1,12 +1,11 @@
 'use client';
 
-import { Bookmark, LogOut, Settings, Shield } from 'lucide-react';
+import { ChartColumn, LogOut, Settings, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId } from 'react';
 
-import { isPlaceholderHandle } from '@features/profiles/handle';
 import { profileName, type Profile } from '@features/profiles/types';
 import { signOut } from '@features/auth/actions';
 import { blogPath } from '@shared/lib/paths';
@@ -44,19 +43,11 @@ export function AccountPanel({
           <span className="block truncate text-sm text-muted">@{profile.handle}</span>
         </span>
       </Link>
-      {isPlaceholderHandle(profile.handle) && (
-        <Link
-          href="/welcome"
-          onClick={closePanel}
-          className="mx-2 mt-2 block rounded-xl bg-accent/10 px-3 py-2.5 text-[15px] text-accent hover:bg-accent/15"
-        >
-          {t('chooseHandle')}
-        </Link>
-      )}
       <nav className="p-2 text-[15px]" aria-label={t('accountNav')}>
-        {/* Wide screens have Saved in the home page's side menu; phones get it here. */}
-        <Link href="/saved" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
-          <Bookmark size={18} aria-hidden /> {t('saved')}
+        {/* Phones: Stats is here (the bar along the bottom has Read later); wide screens have it
+            in the home page's side menu. */}
+        <Link href="/stats" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
+          <ChartColumn size={18} aria-hidden /> {t('stats')}
         </Link>
         <Link href="/settings" className={item} onClick={closePanel}>
           <Settings size={18} aria-hidden /> {t('settings')}

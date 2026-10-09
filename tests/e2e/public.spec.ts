@@ -23,8 +23,11 @@ test('home, a post, its blog, RSS and topics work signed out', async ({ page, pe
   expect(rss.headers()['content-type']).toContain('application/rss+xml');
   expect(await rss.text()).toContain('Lighthouses at dusk');
 
+  // Topics are part of Explore; their old address leads there.
   await page.goto('/topics');
-  await expect(page.getByRole('heading', { name: 'Topics' })).toBeVisible();
+  await expect(page).toHaveURL(/\/explore#topics$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Explore' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Topics' })).toBeVisible();
 });
 
 test('Friends posts and drafts stay out of every list, RSS and the sitemap', async ({
@@ -60,24 +63,24 @@ test('member-only pages turn signed-out visitors away', async ({ page }) => {
   expect((await page.request.get('/settings/export')).status()).toBe(401);
 });
 
-test('search is a popup: results while typing, Enter opens the first', async ({ page, people }) => {
+test('search is on Explore: results while typing, ⌘K from anywhere', async ({ page, people }) => {
   const writer = await people.create('pub-seeker');
   await createPost(writer, { title: 'Ferrymen of the old harbor' });
+  // No search button in the header: ⌘K opens Explore, its field ready.
   await page.goto('/about');
-  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('link', { name: 'Search' })).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page).toHaveURL(/\/explore$/);
   const box = page.getByRole('searchbox', { name: 'Search Quire' });
   await expect(box).toBeFocused();
   await box.fill('ferrymen');
-  await expect(page.getByRole('option', { name: /Ferrymen of the old harbor/ })).toBeVisible();
-  await expect(page.getByRole('option', { name: /See all results/ })).toBeVisible();
-  await box.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`/@${writer.handle}/`));
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  // ⌘K opens it anywhere; the old address still works for links.
-  await page.keyboard.press('ControlOrMeta+k');
-  await expect(page.getByRole('searchbox', { name: 'Search Quire' })).toBeFocused();
-  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
+  await expect(page.getByRole('link', { name: 'Ferrymen of the old harbor' })).toBeVisible();
+  await page.getByRole('link', { name: 'Blogs' }).click();
+  await expect(page).toHaveURL(/\/explore\?q=ferrymen&tab=blogs$/);
+  // The old address still works for links.
   await page.goto('/search?q=ferrymen');
+  await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
   await expect(page.getByRole('link', { name: 'Ferrymen of the old harbor' })).toBeVisible();
 });
 

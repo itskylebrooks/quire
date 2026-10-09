@@ -97,6 +97,22 @@ export function plainText(doc: JSONContent): string {
     .join('\n\n');
 }
 
+/**
+ * A photo post's description needs about a sentence, so a carousel isn't sent out with "k" under
+ * it: this many characters, spaces not counted. The database checks the same (posts_say_enough).
+ */
+export const MIN_DESCRIPTION_CHARS = 30;
+const SPACES = /[\s\u00a0\u2007\u202f\u200b\ufeff]/gu;
+
+/** The characters in a document's text, spaces not counted (code points, as Postgres counts). */
+export function textChars(doc: JSONContent): number {
+  const walk = (node: JSONContent): number =>
+    node.type === 'text'
+      ? [...(node.text ?? '').replace(SPACES, '')].length
+      : (node.content ?? []).reduce((sum, child) => sum + walk(child), 0);
+  return walk(doc);
+}
+
 /** A photo post as feeds show it: its photos, and its text as the description. */
 export function photoPostFromDoc(doc: JSONContent): { description: string; photos: Photo[] } {
   const { photos, body } = splitPost(doc);
@@ -126,10 +142,31 @@ export function docFromPhotoPost(post: { description: string; photos: Photo[] })
 }
 
 /**
- * The shape all of a post's photos share in a carousel: the first photo's, kept between portrait
- * (4:5) and wide (16:9), so the frame doesn't change height while swiping.
+ * The shape all of a post's photos share in a carousel: the first photo's own, so it fills the
+ * frame with nothing beside it (only extremes are held back: no taller than 1:2, no wider than
+ * 2:1). The frame doesn't change while swiping; later photos of another shape show whole inside.
  */
 export function carouselRatio(first: { width: number | null; height: number | null } | undefined) {
   const ratio = first?.width && first.height ? first.width / first.height : 4 / 3;
-  return Math.min(16 / 9, Math.max(4 / 5, ratio));
+  return Math.min(2, Math.max(1 / 2, ratio));
+}
+
+/** The tallest a frame gets at the column's full width: 4:5. A taller photo gets a narrower one. */
+const TALLEST = 4 / 5;
+
+/** The tallest a frame gets on any screen: 60% of its height, so a photo fits without scrolling. */
+const MOST_OF_SCREEN = 60;
+
+/**
+ * The frame's size for a shape: the column's width, unless the photo is taller than 4:5, then
+ * narrower (centered) so it's no taller than a 4:5 frame would be; and never taller than 60% of
+ * the screen (on a laptop, a portrait photo is narrower still, so all of it shows at once).
+ */
+export function frameStyle(ratio: number) {
+  const share = Math.min(1, ratio / TALLEST) * 100;
+  return {
+    aspectRatio: ratio,
+    width: `min(${+share.toFixed(3)}%, ${+(ratio * MOST_OF_SCREEN).toFixed(3)}vh)`,
+    marginInline: 'auto',
+  };
 }

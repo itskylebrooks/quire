@@ -47,7 +47,11 @@ test('choose emails in Settings: a weekly digest instead of one email per post',
   // Mentions and comments are separate rows now.
   await page.getByRole('checkbox', { name: 'Mentions: email' }).uncheck();
   await expect(page.getByRole('checkbox', { name: 'Comments and replies: email' })).toBeChecked();
-  await page.getByRole('checkbox', { name: /New posts from blogs I follow/ }).check();
+  // The digest's halves are On | Off rows.
+  await page
+    .getByRole('radiogroup', { name: /New posts from blogs I follow/ })
+    .getByRole('radio', { name: 'On' })
+    .click();
   await expect(page.getByText(/^Next digest: Monday/)).toBeVisible();
   await expect
     .poll(() => settingsOf(person.id))

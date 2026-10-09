@@ -1,17 +1,22 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { BlogPage } from '@features/blog/blog-page';
-import type { OwnerList } from '@features/posts/types';
+import { ownerListPath } from '@shared/lib/paths';
 
 type Props = { params: Promise<{ handle: string; list: string }> };
 
-const LISTS: OwnerList[] = ['drafts', 'scheduled', 'moderated'];
-
 export const metadata: Metadata = { robots: { index: false } };
 
+/**
+ * The writer's Drafts tab. Scheduled posts and posts hidden by moderators are sections of it now;
+ * their old addresses lead there.
+ */
 export default async function Page({ params }: Props) {
   const { handle, list } = await params;
-  if (!LISTS.includes(list as OwnerList)) notFound();
-  return <BlogPage handle={handle} ownerList={list as OwnerList} />;
+  if (list === 'scheduled' || list === 'moderated') {
+    redirect(`${ownerListPath(handle, 'drafts')}#${list}`);
+  }
+  if (list !== 'drafts') notFound();
+  return <BlogPage handle={handle} ownerList="drafts" />;
 }

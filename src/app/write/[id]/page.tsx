@@ -28,5 +28,14 @@ export default async function EditPostPage({ params }: Props) {
     supabase.from('topics').select('slug, name').order('position'),
   ]);
   if (!post) notFound();
-  return <PostEditor post={post} author={viewer} sections={sections ?? []} topics={topics ?? []} />;
+  return (
+    <PostEditor
+      post={post}
+      author={viewer}
+      sections={sections ?? []}
+      topics={topics ?? []}
+      // Picks this visit's placeholders here, so the page and the browser agree on them.
+      seed={Math.floor(Math.random() * 1_000_000)}
+    />
+  );
 }

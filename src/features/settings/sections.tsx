@@ -1,27 +1,23 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { YourData } from '@features/account/your-data';
 import { getEmailSettings } from '@features/email/queries';
 import { ImportForm } from '@features/import/import-form';
-import { FriendButton } from '@features/friends/friend-button';
-import { getFriends } from '@features/friends/queries';
 import { BlockedList } from '@features/moderation/blocked-list';
-import { Avatar } from '@features/profiles/avatar';
 import { getBlockedProfiles } from '@features/moderation/queries';
 import { getBlog } from '@features/posts/queries';
-import { type Profile, profileName } from '@features/profiles/types';
+import type { Profile } from '@features/profiles/types';
 import { InstallApp } from '@features/push/device-settings';
 import type { PushKind } from '@features/push/kinds';
 import { ThemeSwitch } from '@features/shell/theme-switch';
 import { LanguagePicker } from '@i18n/language-picker';
-import { blogPath, ownerListPath } from '@shared/lib/paths';
+import { ownerListPath } from '@shared/lib/paths';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
 import { NotificationPrefs } from './notification-prefs';
 import { LinksForm, OptionSwitch, ProfileForm, SectionsForm } from './settings-forms';
-import { SettingsPage, SettingsPart } from './settings-page';
+import { SettingsCard, SettingsPage, SettingsPart } from './settings-page';
 
 // The six settings sections. Each loads only what it shows.
 
@@ -53,7 +49,7 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
   return (
     <SettingsPage section="blog">
       <SettingsPart title={t('sections.display')}>
-        <div>
+        <SettingsCard>
           <OptionSwitch
             option="showAuthor"
             initial={blog.settings.showAuthor}
@@ -64,7 +60,7 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
             initial={blog.settings.showSections}
             label={t('showSections')}
           />
-        </div>
+        </SettingsCard>
       </SettingsPart>
       <SettingsPart title={t('sections.sections')}>
         <SectionsForm sections={blog.sections} />
@@ -103,7 +99,7 @@ export async function NotificationSettings({ viewer }: { viewer: Profile }) {
         publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
       />
       <SettingsPart title={t('sections.inQuire')}>
-        <div>
+        <SettingsCard>
           <OptionSwitch
             option="notifyNewPosts"
             initial={blog.settings.notifyNewPosts}
@@ -114,7 +110,7 @@ export async function NotificationSettings({ viewer }: { viewer: Profile }) {
             initial={reading?.show_recommendations ?? true}
             label={t('showRecommendations')}
           />
-        </div>
+        </SettingsCard>
       </SettingsPart>
       <SettingsPart title={t('sections.app')}>
         <InstallApp />
@@ -125,17 +121,15 @@ export async function NotificationSettings({ viewer }: { viewer: Profile }) {
 
 export async function PrivacySettings({ viewer }: { viewer: Profile }) {
   const supabase = await createSupabaseServerClient();
-  const [blog, blocked, friends, t, tFriends] = await Promise.all([
+  const [blog, blocked, t] = await Promise.all([
     blogOf(viewer),
     getBlockedProfiles(supabase, viewer.id),
-    getFriends(supabase, viewer.id),
     getTranslations('Settings'),
-    getTranslations('Friends'),
   ]);
   return (
     <SettingsPage section="privacy">
       <SettingsPart title={t('sections.interactions')}>
-        <div>
+        <SettingsCard>
           <OptionSwitch
             option="allowComments"
             initial={blog.settings.allowComments}
@@ -146,36 +140,23 @@ export async function PrivacySettings({ viewer }: { viewer: Profile }) {
             initial={blog.settings.allowReactions}
             label={t('allowReactions')}
           />
-        </div>
+        </SettingsCard>
       </SettingsPart>
-      <SettingsPart title={t('sections.friends')}>
-        <p className="text-sm text-muted">{tFriends('listIntro')}</p>
-        {friends.length === 0 ? (
-          <p className="text-sm text-muted">{tFriends('empty')}</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {friends.map((friend) => (
-              <li key={friend.id} className="flex items-center gap-3 py-2.5">
-                <Avatar profile={friend} size={32} />
-                <Link
-                  href={blogPath(friend.handle)}
-                  className="min-w-0 flex-1 truncate text-sm font-medium"
-                >
-                  {profileName(friend)}
-                </Link>
-                <FriendButton profileId={friend.id} initiallyFriend size="sm" />
-              </li>
-            ))}
-          </ul>
-        )}
-      </SettingsPart>
-      <SettingsPart title={t('sections.search')}>
-        <OptionSwitch
-          option="searchable"
-          initial={blog.settings.searchable}
-          label={t('searchable')}
-        />
-        <p className="text-sm text-muted">{t('searchableNote')}</p>
+      <SettingsPart title={t('sections.visibility')}>
+        <SettingsCard>
+          <OptionSwitch
+            option="searchable"
+            initial={blog.settings.searchable}
+            label={t('searchable')}
+            hint={t('searchableNote')}
+          />
+          <OptionSwitch
+            option="showFollows"
+            initial={blog.settings.showFollows}
+            label={t('showFollows')}
+            hint={t('showFollowsNote')}
+          />
+        </SettingsCard>
       </SettingsPart>
       <SettingsPart title={t('sections.blocked')}>
         <BlockedList profiles={blocked} />
@@ -194,7 +175,7 @@ export async function AppearanceSettings() {
       </SettingsPart>
       <SettingsPart title={t('sections.language')}>
         <p className="text-sm text-muted">{t('languageText')}</p>
-        <LanguagePicker className="max-w-xs" />
+        <LanguagePicker className="w-full" />
       </SettingsPart>
     </SettingsPage>
   );

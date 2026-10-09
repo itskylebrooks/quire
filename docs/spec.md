@@ -13,8 +13,11 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Sign in with an emailed one-time code; no passwords. Google and Apple sign-in are
   ready but off until their keys are added (docs/sign-in-providers.md).
-- **Built** First sign-in: pick a handle (live availability check), an optional name, and
-  topics to seed the For you feed. Until then the account has a temporary handle.
+- **Built** First sign-in, all of it required and nothing to skip: a handle (live availability
+  check), a name, at least three topics (they fill the Topics feed), and whether search engines
+  may list the blog (On unless they say otherwise). Until it's done, every page leads back to it
+  (`/welcome`); the account's temporary handle has no blog page, and the database refuses
+  publishing, comments, reactions, follows, recommendations and reports under it.
 - **Built** Profile: avatar, handle (`@handle`), display name, about text, website. Changing
   the handle keeps old links working (they redirect); a released handle is held for a while
   before anyone else can take it, and handles can't be changed too often.
@@ -29,26 +32,41 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Public blog page at `/@handle`, in two columns:
   - Sidebar (300px, spacing rather than dividers): avatar, name, handle, Follow, the email
     envelope next to it (§7), the "…" menu (report, block), about text, website, counters
-    (followers, following, posts, recommendations), the blog menu, and the RSS link. The
-    writer sees it as readers do: new posts start from the header.
-  - The writer's own lists are tabs of the Drafts page (`/@handle/my/drafts`): Drafts,
-    Scheduled, and Hidden by moderators when there is any. Each card shows a pen or a camera.
-  - Main column: search within the blog, then the posts (pinned ones first, newest first).
+    (followers, following, posts), the blog menu, and the RSS link. The writer sees it as
+    readers do: new posts start from the header.
+  - Main column: tabs **Posts**, **Recommended** (`/@handle/recommended`, posts by others the
+    writer recommended, each with their note but no "Recommended by", since whose blog it is
+    says that; on every blog, with "Nothing recommended yet." while empty) and, for the writer
+    alone, **Drafts**
+    (`/@handle/my/drafts`: anything scheduled or hidden by moderators at the top, then the
+    drafts; each card shows a pen or a camera). Posts has search within the blog and the posts
+    (pinned ones first, newest first).
 - **Built** Blog menu: "All posts", sections, and up to 10 navigation links.
 - **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several.
 - **Built** Up to three pinned posts per blog, each with an optional color mark. Pinning a fourth
   unpins the one pinned longest ago (the database keeps the order and the limit).
 - **Built** Blog-wide switches: allow comments, allow reactions, show the author's name on
   posts, show sections in the menu.
-- **Built** Followers, following and recommendations lists (`/@handle/recommended`, apart from
-  the writer's own posts); an RSS feed (`/@handle/rss`).
+- **Built** Followers and following in a dialog over the blog (the counters open it;
+  `/@handle/followers` and `/@handle/following` too): a tab each, a search by name or handle, and
+  on your own blog a third tab, **Friends**, the only place your friends list is kept
+  (`/@handle/friends`; nobody else ever sees it). On your own lists your friends come first
+  (marked, for you alone), then mutual follows, then everyone else, newest first; on someone
+  else's, the people you follow come first. Anyone who follows you is marked "Follows you" (on
+  your own Followers that would be everyone, so not there).
+- **Built** Private follow lists: Settings → Privacy → "Show who follows me and whom I follow"
+  (On by default). Off, others see the counts but can't open the lists; the database holds to
+  it (the follows themselves too). It hides your own lists only: someone who follows you and
+  keeps theirs open still shows it on theirs.
+- **Built** An RSS feed (`/@handle/rss`).
 - **Built** Import from Telegraph and Teletype (as drafts, images copied over).
 - **Later** Custom domains, then analytics IDs for them.
 
 ## 3. Posts
 
-- **Built** URL `/@handle/<slug>`: a short random slug, editable in the publish panel with a
-  live availability check.
+- **Built** URL `/@handle/<slug>`: a short random slug. A long post's can be edited in the
+  publish panel, with a live availability check; short posts and photo posts keep theirs (one
+  thing fewer to decide).
 - **Built** States: **Draft** (not published yet; only the author), **Published**, **Scheduled**
   (goes out at a chosen time). Publishing publishes, now or later: there is no publishing "as a
   draft", and a published post doesn't go back to drafts (a scheduled one can, from the publish
@@ -72,18 +90,23 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Autosave about a second after typing stops. Editing a live post works on a private
   copy until the author presses Update. Editing the same post in two places is detected and
   autosave pauses rather than overwrite.
-- **Built** Editor top bar, icons only: the formatting (bold, italic, underline, strike, code,
-  link; in essays also heading, subheading, alignment, callouts, an image, block links;
-  typography cleanup) on the left, preview, delete and publish on the right. On phones the
-  formatting takes a second row. Saving, saved, uploading and the like show quietly beside the
-  writer's name; nothing labels a draft as one.
-- **Built** Publish panel, one column with the button at the bottom: who can see it (Public or
-  Friends) and when (now, or a date and time; not shown for a post that's already out), each a
-  pair side by side; the link; feed preview (image and description) and social preview (image,
-  title, description), only for long posts (a photo post or a short one is shown whole); up to
-  three topics, in alphabetical order; sections as a list (create inline); pin; comments and
-  reactions side by side. Share buttons (on public posts) and related posts are always there.
-  Cmd/Ctrl+Enter confirms.
+- **Built** Editor top bar, icons only, as wide as the post's column: the formatting (bold,
+  italic, underline, strike, code, link; in essays also heading, subheading, alignment, callouts,
+  an image, block links; typography cleanup) on the left, preview, delete and publish on the
+  right. On phones the formatting takes a second row. Saving, saved, uploading and the like show
+  quietly beside the writer's name; nothing labels a draft as one.
+- **Built** Publish panel, one column: who can see it (Public or Friends) as a pair side by side;
+  the link, feed preview (image and description) and social preview (image, title, description),
+  only for long posts (a photo post or a short one is shown whole); up to three topics, in
+  alphabetical order; sections as a list (create inline); "Pin to the top of your blog" (On |
+  Off; no separate heading to say "pin" twice); comments and reactions side by side. When it
+  goes out is at the bottom, beside the button: **Schedule** on the left, **Publish now** on the
+  right. Schedule opens a small picker rising from it (the panel keeps its shape): This evening
+  (until 18:00), Tomorrow morning, Monday morning, or any date and time, in the writer's own
+  time zone. The chosen time then shows on that button and the main one becomes Schedule; from
+  the picker a scheduled post can publish now instead or go back to drafts. A post that's
+  already out has only Update. Share buttons (on public posts) and related posts
+  are always there. Cmd/Ctrl+Enter confirms.
 - **Built** Dialogs and the header panels keep the page behind them still: it doesn't scroll.
 - **Built** Preview a post as readers will see it (only its author can open the preview);
   delete with confirmation. Drafts aren't shared by link: nothing unpublished is readable by
@@ -124,22 +147,35 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Two kinds of post, chosen at the start and never changed: the pen starts an essay,
   the camera a photo post. The camera opens the photo picker first and lands in the new photo
   post with the photos uploading (canceling changes nothing; `/write/photos` opens one
-  directly). Both start like a note: a title ("Name it, like Night walk"; required, but a label
-  more than a headline), then "What happened today?" or "A few words about the photos". The
-  type is stored when the post is created, and the database refuses content that doesn't fit
-  it (a gallery in an essay, images in a photo post's text). In the writer's Drafts and
-  Scheduled lists a pen or a camera shows which kind each post is.
+  directly). Both start like a note: a title (required, but a label more than a headline), then
+  the text. While they're empty, playful placeholders suggest a way in, a different one each
+  visit: ten example titles ("Name it, like “The cat has opinions”"), ten opening lines for an
+  essay ("The blank page is bluffing. Say anything."), six for a photo post's description
+  ("Caption it like a postcard home"). The type is stored when the post is created, and the
+  database refuses content that doesn't fit it (a gallery in an essay, images in a photo post's
+  text). In the writer's Drafts tab a pen or a camera shows which kind each post is.
 - **Built** An essay's images sit in its text (the image button, the `/` menu, paste or drop).
 - **Built** A photo post's photos are a gallery block at the start of the post, the text below
   their description, with bold, italic, links and lists (the `/` menu offers only lists; images
   pasted or dropped into it join the photos). Read as a carousel right in the feed: the title,
   the photos side by side (swipe, scroll, arrows on hover, arrow keys; a "2/5" counter and
-  dots), the description with "more" to open it in place. A tap on a photo opens it whole, full
-  screen; the title opens the post. All photos share one frame, the first photo's shape kept
-  between 4:5 and 16:9; photos of another shape show whole, the space beside them in the colors
-  of their own edges. Up to 20 photos, each with alt text, reordered by dragging or with
-  arrows. A photo post needs a title, a photo and some words to go out (the database checks
-  too).
+  dots), the description with "more" to open it in place. A tap on a photo does nothing (they're
+  already whole; no full-screen viewer); the title opens the post. All photos share one frame in
+  the first photo's own shape (only extremes held back: 1:2 to 2:1), so the first photo never
+  has anything beside it. It's as wide as the column unless the photo is taller than 4:5, then
+  narrower and centered; and never taller than 60% of the screen. Later photos of another shape
+  show whole inside it, the space beside them in the colors of their own edges. Up to 20 photos,
+  each with alt text.
+- **Built** The photo composer shows that same frame, so its height holds while moving between
+  photos and it's plain that the first photo sets the shape. Along the photo's bottom edge: a
+  "1/3" counter on the left; move left, move right, alt text (a dot while it's missing) and
+  delete as icons on the right. Below, all the photos as a strip to pick from and reorder by
+  dragging.
+- **Built** A photo post needs a title, a photo and about a sentence on them to go out: 30
+  characters, spaces not counted (the database checks it too, when a post goes out or its text
+  changes). Until then, under the description: a ring filling as it's written, a playful nudge
+  (one of twelve, picked at random each time: "Even a cat would have more to say about this.")
+  and roughly what's left ("about 4 more words").
 - **Built** Short text posts (no headings, images or embeds; about a minute to read) show whole
   in feeds; longer ones show their opening.
 - **Built** Typography cleanup: quotes, dashes, ellipses and non-breaking spaces, for Russian
@@ -152,16 +188,23 @@ posts or promoted placements, on readers' pages or authors'.
   first), **Topics** (one feed of every topic you follow, ranked by engagement and freshness,
   each card naming its topic), and **Trending** (the algorithm alone). Signed out, Trending
   leads and the other two ask to sign in.
+- **Built** Home: the feed in the middle, centered at every width. Beside it on wide screens,
+  signed in, only what the reader chose: **Read later**, the five posts that have waited there
+  longest, and **Your topics**, the topics they follow (each only when there is something);
+  signed out, Who to follow and the busiest topics.
+- **Built** Explore (`/explore`): search at the top (posts by their words, blogs by name;
+  results follow the words as they're typed, Posts and Blogs as tabs), and until something is
+  typed, every topic (with Follow) and "Who to follow". ⌘K opens it from anywhere (or focuses its
+  field); `/search?q=` and `/topics` lead there.
 - **Built** Topics: a fixed list of 24 curated by Quire, named in every interface language
   and always listed in alphabetical order of those names (addresses stay English,
-  `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest;
-  follow topics.
-- **Built** "Who to follow" suggestions with reasons: beside the feed signed out, on the Topics
-  page, and in the Following feed while it's empty. Signed in, home is otherwise only your feed.
-- **Built** Saved posts: a private reading list (`/saved`). Save under any post you can read,
-  link-only ones included; posts that go back to drafts or are removed drop out.
-- **Built** Search as a popup (⌘K, the sidebar on desktop, the header on phones): posts and
-  blogs appear while typing; Enter opens the top one. `/search?q=` keeps working for links.
+  `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest; follow topics.
+- **Built** "Who to follow" suggestions with reasons: on Explore, beside the feed signed out,
+  and in the Following feed while it's empty. Signed in, home is otherwise only your feed.
+- **Built** Read later: a private reading list (`/saved`). "Read later" under any post you can
+  read, link-only ones included, and as a bookmark at the end of every card (one tap, without
+  opening the post; signed out, it leads to signing in); posts that go back to drafts or are
+  removed drop out.
 
 - **Built** Feed cards carry no reading time (that's on the post page) and show comments and
   reactions only when there are any, never a "0". Views are private to the author: only they
@@ -222,22 +265,26 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** AI crawlers (training and AI search: GPTBot, ClaudeBot, PerplexityBot, CCBot and
   others) are refused on every page: robots.txt asks them to stay out and the middleware
   answers 403. Fetches a person asks for in the moment (ChatGPT-User, Claude-User) are allowed.
-- **Built** One setting per writer, Settings → Privacy: "Show my blog in search engines" (on by
-  default). Off: `noindex` on the blog, its sections and posts, and out of the sitemap.
+- **Built** One setting per writer, chosen on the welcome step and kept in Settings → Privacy →
+  Visibility: "Show my blog in search engines" (On by default). Off: `noindex` on the blog, its sections and
+  posts, and out of the sitemap.
 
 ## 10a. Navigation
 
-- **Built** Header, everywhere: the wordmark (home), New post, Notifications, the account
-  button; Search too on phones and on pages without the sidebar.
-- **Built** Left sidebar on the home page (desktop): Search, Topics, My blog, Drafts, Saved, Stats,
+- **Built** Header, everywhere: the wordmark (home), New post, New photo post, Notifications, the
+  account button. No search button: search is on Explore.
+- **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later, Stats,
   with About at the bottom. What you use while reading; nothing the header already has.
-- **Built** On phones, a bar along the bottom: Home, Topics, My blog, Drafts, Stats (not
-  while writing).
-- **Built** Account pop-up: the person (a link to their blog), Saved (phones only; desktop has
+- **Built** On phones, a bar along the bottom with what's used most: Home, Explore, Read later,
+  My blog (Drafts is a tab of it). Not while writing.
+- **Built** Account pop-up: the person (a link to their blog), Stats (phones only; desktop has
   it in the sidebar), Settings, Moderation for moderators, Sign out.
 - **Built** Settings in sections, each at its own address: Profile, Blog, Notifications,
   Privacy, Appearance, Account (`/settings/<section>`). A side menu on desktop; on phones,
-  `/settings` is the list. On/off switches save as soon as they're flipped.
+  `/settings` is the list. Every on/off setting is a row, what it is and what it means on the
+  left and an **On | Off** pair on the right, rows grouped in a card; they save as soon as
+  they're changed. Choices among more (theme, language) take the full width. The email and push
+  grid in Notifications stays a table of boxes.
 
 ## 11. App
 

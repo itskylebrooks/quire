@@ -9,6 +9,8 @@ import { Avatar } from '@features/profiles/avatar';
 import { ModerationMenu } from '@features/moderation/moderation-menu';
 import { FriendButton } from '@features/friends/friend-button';
 import { FollowButton } from '@features/social/follow-button';
+import { FollowLists } from '@features/social/follow-lists';
+import type { FollowTab } from '@features/social/types';
 import { SubscribeBox } from '@features/email/subscribe-box';
 
 type Props = {
@@ -16,6 +18,7 @@ type Props = {
   /** The section being shown, or nothing for "All posts". */
   active?: { section?: string };
   viewer: {
+    id: string | null;
     signedIn: boolean;
     isOwner: boolean;
     following: boolean;
@@ -26,9 +29,10 @@ type Props = {
     /** On the viewer's own friends list (only they see this). */
     friend: boolean;
   };
-  repostCount: number;
   /** Confirmed email-only subscribers, for the owner. */
   subscriberCount?: number;
+  /** The followers / following / friends dialog, opened by its address. */
+  openList?: FollowTab;
 };
 
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">{chunks}</b>;
@@ -38,13 +42,7 @@ const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">
  * (new posts start from the header; drafts and scheduled posts are on the Drafts page). Spacing,
  * not rules, separates the parts.
  */
-export function BlogSidebar({
-  blog,
-  active = {},
-  viewer,
-  repostCount,
-  subscriberCount = 0,
-}: Props) {
+export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, openList }: Props) {
   const t = useTranslations('Blog');
   const tSub = useTranslations('Subscribe');
   const { profile, stats, settings } = blog;
@@ -95,29 +93,27 @@ export function BlogSidebar({
         </a>
       )}
 
-      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-        <Link
-          href={`${blogPath(profile.handle)}/followers`}
-          className="transition-colors hover:text-ink"
-        >
-          {t.rich('followers', { count: stats.followers, b: bold })}
-        </Link>
-        <Link
-          href={`${blogPath(profile.handle)}/following`}
-          className="transition-colors hover:text-ink"
-        >
-          {t.rich('following', { count: stats.following, b: bold })}
-        </Link>
-        <span>{t.rich('posts', { count: stats.posts, b: bold })}</span>
-        {repostCount > 0 && (
-          <Link
-            href={`${blogPath(profile.handle)}/recommended`}
-            className="transition-colors hover:text-ink"
-          >
-            {t.rich('reposts', { count: repostCount, b: bold })}
-          </Link>
+      {/* A div: the lists dialog lives inside, and a <p> can't hold it. */}
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        {viewer.isOwner || settings.showFollows ? (
+          <FollowLists
+            profileId={profile.id}
+            handle={profile.handle}
+            name={profileName(profile)}
+            isOwner={viewer.isOwner}
+            viewerId={viewer.id}
+            counts={{ followers: stats.followers, following: stats.following }}
+            initial={openList ?? null}
+          />
+        ) : (
+          // The writer keeps their lists to themselves: how many, not who.
+          <>
+            <span>{t.rich('followers', { count: stats.followers, b: bold })}</span>
+            <span>{t.rich('following', { count: stats.following, b: bold })}</span>
+          </>
         )}
-      </p>
+        <span>{t.rich('posts', { count: stats.posts, b: bold })}</span>
+      </div>
       {viewer.isOwner && subscriberCount > 0 && (
         <p className="mt-1 text-sm text-muted">{tSub('count', { count: subscriberCount })}</p>
       )}

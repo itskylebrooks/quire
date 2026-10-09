@@ -4,9 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
+import { frameStyle } from '@features/editor/photo-doc';
 import type { CarouselPhoto } from '@features/posts/types';
-
-import { PhotoViewer } from './photo-viewer';
 
 /**
  * The colors along a photo's edges, as a gradient for the space beside it: left to right for a
@@ -52,9 +51,9 @@ function edgeFill(img: HTMLImageElement, frame: number): string | null {
 /**
  * One photo, shown whole. The frame rounds the corners; a photo of another shape than the frame
  * leaves space beside it, filled with the colors of its own edges (no blur), so it doesn't sit
- * in empty bars.
+ * in empty bars. Also the composer's preview, so writers see the frame readers will.
  */
-function Slide({
+export function PhotoSlide({
   photo,
   ratio,
   sizes,
@@ -62,7 +61,7 @@ function Slide({
 }: {
   photo: CarouselPhoto;
   ratio: number;
-  sizes: string;
+  sizes?: string;
   eager: boolean;
 }) {
   const ref = useRef<HTMLImageElement>(null);
@@ -93,7 +92,7 @@ function Slide({
         ref={ref}
         src={photo.src}
         srcSet={photo.srcSet}
-        sizes={photo.srcSet ? sizes : undefined}
+        sizes={photo.srcSet && sizes ? sizes : undefined}
         width={photo.width ?? undefined}
         height={photo.height ?? undefined}
         alt={photo.alt}
@@ -117,8 +116,8 @@ const reducedMotion = () =>
 /**
  * A photo post's photos side by side: swipe or scroll sideways (they snap into place), use the
  * arrows that appear on hover with a mouse, or the arrow keys. All share one frame, so its height
- * never changes while swiping; each photo shows whole inside it (see Slide). Tapping a photo
- * opens it in the full-screen viewer.
+ * never changes while swiping; each photo shows whole inside it (see PhotoSlide). A tap does
+ * nothing: photos are already whole, and a stray tap mid-swipe shouldn't open anything.
  */
 export function PhotoCarousel({
   photos,
@@ -139,10 +138,6 @@ export function PhotoCarousel({
   const t = useTranslations('Photos');
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  // Which photo the viewer opened on. Kept while it closes, so the closing fade shows the
-  // same photo instead of jumping back to the first.
-  const [viewerAt, setViewerAt] = useState(0);
-  const [open, setOpen] = useState(false);
   const count = photos.length;
 
   const go = (to: number) => {
@@ -161,98 +156,79 @@ export function PhotoCarousel({
     'absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-canvas/90 text-ink shadow-md opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:flex';
 
   return (
-    <>
+    <div
+      role="region"
+      aria-roledescription={t('carousel')}
+      aria-label={label}
+      className="group relative overflow-hidden rounded-xl"
+      style={frameStyle(ratio)}
+    >
       <div
-        role="region"
-        aria-roledescription={t('carousel')}
-        aria-label={label}
-        className="group relative overflow-hidden rounded-xl"
-        style={{ aspectRatio: ratio }}
+        ref={track}
+        tabIndex={count > 1 ? 0 : undefined}
+        onKeyDown={onKeyDown}
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+        }}
+        className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div
-          ref={track}
-          tabIndex={count > 1 ? 0 : undefined}
-          onKeyDown={onKeyDown}
-          onScroll={(event) => {
-            const el = event.currentTarget;
-            setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
-          }}
-          className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {photos.map((photo, i) => (
-            <button
-              key={`${photo.src}-${i}`}
-              type="button"
-              onClick={() => {
-                setViewerAt(i);
-                setOpen(true);
-              }}
-              aria-label={t('open', { number: i + 1, count })}
-              className="relative flex h-full w-full shrink-0 snap-center snap-always items-center justify-center"
-            >
-              <Slide photo={photo} ratio={ratio} sizes={sizes} eager={eager && i === 0} />
-            </button>
-          ))}
-        </div>
+        {photos.map((photo, i) => (
+          <div
+            key={`${photo.src}-${i}`}
+            className="relative flex h-full w-full shrink-0 snap-center snap-always items-center justify-center"
+          >
+            <PhotoSlide photo={photo} ratio={ratio} sizes={sizes} eager={eager && i === 0} />
+          </div>
+        ))}
+      </div>
 
-        {count > 1 && (
-          <>
+      {count > 1 && (
+        <>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-2.5 top-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium tabular-nums text-white"
+          >
+            {index + 1}/{count}
+          </span>
+          {count <= MAX_DOTS && (
             <span
               aria-hidden
-              className="pointer-events-none absolute right-2.5 top-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium tabular-nums text-white"
+              className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5"
             >
-              {index + 1}/{count}
+              {photos.map((photo, i) => (
+                <span
+                  key={`${photo.src}-${i}`}
+                  className={`h-1.5 w-1.5 rounded-full shadow transition-colors ${i === index ? 'bg-white' : 'bg-white/50'}`}
+                />
+              ))}
             </span>
-            {count <= MAX_DOTS && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5"
-              >
-                {photos.map((photo, i) => (
-                  <span
-                    key={`${photo.src}-${i}`}
-                    className={`h-1.5 w-1.5 rounded-full shadow transition-colors ${i === index ? 'bg-white' : 'bg-white/50'}`}
-                  />
-                ))}
-              </span>
-            )}
-            {index > 0 && (
-              <button
-                type="button"
-                onClick={() => go(index - 1)}
-                aria-label={t('previous')}
-                className={`${arrow} left-2.5`}
-              >
-                <ChevronLeft size={18} />
-              </button>
-            )}
-            {index < count - 1 && (
-              <button
-                type="button"
-                onClick={() => go(index + 1)}
-                aria-label={t('next')}
-                className={`${arrow} right-2.5`}
-              >
-                <ChevronRight size={18} />
-              </button>
-            )}
-            <span className="sr-only" aria-live="polite">
-              {t('position', { number: index + 1, count })}
-            </span>
-          </>
-        )}
-      </div>
-      <PhotoViewer
-        photos={photos}
-        start={viewerAt}
-        open={open}
-        onClose={(at) => {
-          setOpen(false);
-          // Come back to the photo the viewer ended on.
-          const el = track.current;
-          if (el) el.scrollLeft = at * el.clientWidth;
-        }}
-      />
-    </>
+          )}
+          {index > 0 && (
+            <button
+              type="button"
+              onClick={() => go(index - 1)}
+              aria-label={t('previous')}
+              className={`${arrow} left-2.5`}
+            >
+              <ChevronLeft size={18} />
+            </button>
+          )}
+          {index < count - 1 && (
+            <button
+              type="button"
+              onClick={() => go(index + 1)}
+              aria-label={t('next')}
+              className={`${arrow} right-2.5`}
+            >
+              <ChevronRight size={18} />
+            </button>
+          )}
+          <span className="sr-only" aria-live="polite">
+            {t('position', { number: index + 1, count })}
+          </span>
+        </>
+      )}
+    </div>
   );
 }

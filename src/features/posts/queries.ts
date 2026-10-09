@@ -14,6 +14,7 @@ import {
 } from '@shared/lib/cursor';
 import type { Tables } from '@shared/lib/supabase/database.types';
 import { type ServerSupabase, getViewerId } from '@shared/lib/supabase/server';
+import { isPlaceholderHandle } from '@features/profiles/handle';
 import { toProfile } from '@features/profiles/to-profile';
 import { plainText } from '@features/editor/photo-doc';
 import { photosFromDoc } from '@features/photos/photos';
@@ -26,7 +27,6 @@ import type {
   Blog,
   EditablePost,
   FeedTab,
-  OwnerCounts,
   OwnerList,
   Post,
   PostPhotos,
@@ -101,21 +101,34 @@ export async function toSummaries(
   // Views are the author's alone: everyone else's cards never carry them.
   const viewerId = await getViewerId().catch(() => null);
   const authorIds = [...new Set(rows.map((row) => row.author_id))];
-  const [{ data: authors }, { data: counts }, topics, { data: media }] = await Promise.all([
-    supabase.from('profiles').select(PROFILE_COLUMNS).in('id', authorIds),
-    supabase
-      .from('post_counts')
-      .select('post_id, comments, reactions')
-      .in(
-        'post_id',
+  const [{ data: authors }, { data: counts }, topics, { data: media }, { data: saved }] =
+    await Promise.all([
+      supabase.from('profiles').select(PROFILE_COLUMNS).in('id', authorIds),
+      supabase
+        .from('post_counts')
+        .select('post_id, comments, reactions')
+        .in(
+          'post_id',
+          rows.map((row) => row.id),
+        ),
+      getTopicsForPosts(
+        supabase,
         rows.map((row) => row.id),
       ),
-    getTopicsForPosts(
-      supabase,
-      rows.map((row) => row.id),
-    ),
-    supabase.rpc('post_media', { p_ids: rows.map((row) => row.id) }),
-  ]);
+      supabase.rpc('post_media', { p_ids: rows.map((row) => row.id) }),
+      // Which of these the reader has put aside, for the Read later mark on each card.
+      viewerId
+        ? supabase
+            .from('saved_posts')
+            .select('post_id')
+            .eq('user_id', viewerId)
+            .in(
+              'post_id',
+              rows.map((row) => row.id),
+            )
+        : Promise.resolve({ data: [] as Array<{ post_id: string }> }),
+    ]);
+  const savedIds = new Set((saved ?? []).map((row) => row.post_id));
   const mediaById = new Map((media ?? []).map((row) => [row.id, row]));
   const authorById = new Map((authors ?? []).map((row) => [row.id, toProfile(row)]));
   const countsById = new Map((counts ?? []).map((row) => [row.post_id, row]));
@@ -144,6 +157,7 @@ export async function toSummaries(
         editedAt: row.edited_at,
         commentCount: Number(count?.comments ?? 0),
         reactionCount: Number(count?.reactions ?? 0),
+        saved: row.author_id === viewerId ? null : savedIds.has(row.id),
         topics: topics.get(row.id) ?? [],
         author,
       },
@@ -364,7 +378,8 @@ export async function getProfileByHandle(supabase: ServerSupabase, handle: strin
 
 export async function getBlog(supabase: ServerSupabase, handle: string): Promise<Blog | null> {
   const row = await getProfileByHandle(supabase, handle);
-  if (!row) return null;
+  // An account still on its temporary handle has no blog yet.
+  if (!row || isPlaceholderHandle(row.handle)) return null;
   const [stats, sections, links] = await Promise.all([
     supabase.from('profile_stats').select('followers, following, posts').eq('id', row.id).single(),
     supabase.from('sections').select('id, slug, title').eq('owner_id', row.id).order('position'),
@@ -380,6 +395,7 @@ export async function getBlog(supabase: ServerSupabase, handle: string): Promise
       showSections: row.show_sections,
       notifyNewPosts: row.notify_new_posts,
       searchable: row.searchable,
+      showFollows: row.show_follows,
     },
     stats: {
       followers: Number(stats.data?.followers ?? 0),
@@ -492,24 +508,6 @@ export async function getOwnPublishedPosts(
     .limit(100)
     .returns<SummaryRow[]>();
   return toSummaries(supabase, data ?? []);
-}
-
-export async function getOwnerCounts(
-  supabase: ServerSupabase,
-  authorId: string,
-): Promise<OwnerCounts> {
-  const base = () =>
-    supabase.from('posts').select('*', { count: 'exact', head: true }).eq('author_id', authorId);
-  const [scheduled, drafts, moderated] = await Promise.all([
-    base().eq('status', 'scheduled').gt('scheduled_at', new Date().toISOString()),
-    base().eq('status', 'draft').eq('is_blank', false),
-    base().neq('moderation', 'visible'),
-  ]);
-  return {
-    scheduled: scheduled.count ?? 0,
-    drafts: drafts.count ?? 0,
-    moderated: moderated.count ?? 0,
-  };
 }
 
 /**

@@ -1,16 +1,17 @@
 'use client';
 
-import { ChartColumn, FileText, Hash, House, User } from 'lucide-react';
+import { Bookmark, Compass, House, User } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 
 import type { Profile } from '@features/profiles/types';
-import { blogPath, ownerListPath } from '@shared/lib/paths';
+import { blogPath } from '@shared/lib/paths';
 
 /**
- * On narrow screens the left menu is gone, so its entries sit in a bar along the bottom. Not
- * while writing: the editor's own controls need the space.
+ * On narrow screens the left menu is gone, so the places used most sit in a bar along the bottom:
+ * Home, Explore, Read later, My blog (drafts are a tab of it; stats are in the account pop-up).
+ * Not while writing: the editor's own controls need the space.
  */
 export function MobileNav({ profile }: { profile: Profile }) {
   const t = useTranslations('Shell');
@@ -18,10 +19,9 @@ export function MobileNav({ profile }: { profile: Profile }) {
   if (pathname.startsWith('/write')) return null;
   const items = [
     { href: '/', icon: House, label: t('homeFeed') },
-    { href: '/topics', icon: Hash, label: t('topics') },
+    { href: '/explore', icon: Compass, label: t('explore') },
+    { href: '/saved', icon: Bookmark, label: t('saved') },
     { href: blogPath(profile.handle), icon: User, label: t('myBlog') },
-    { href: ownerListPath(profile.handle, 'drafts'), icon: FileText, label: t('drafts') },
-    { href: '/stats', icon: ChartColumn, label: t('stats') },
   ];
   return (
     <nav

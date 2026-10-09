@@ -83,11 +83,17 @@ test('on a phone the menu sits along the bottom, except while writing', async ({
   });
   await people.signIn(context, person);
   const page = await context.newPage();
-  await page.goto('/topics');
+  await page.goto('/explore');
   const nav = page.getByRole('navigation', { name: 'Your Quire' });
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Topics' })).toHaveAttribute('aria-current', 'page');
-  await nav.getByRole('link', { name: 'Stats' }).click();
+  await expect(nav.getByRole('link', { name: 'Explore' })).toHaveAttribute('aria-current', 'page');
+  // The bar holds what's used most: Home, Explore, Read later, My blog. Stats is in the account
+  // pop-up on phones.
+  await expect(nav.getByRole('link')).toHaveText(['Home', 'Explore', 'Read later', 'My blog']);
+  await nav.getByRole('link', { name: 'Read later' }).click();
+  await expect(page).toHaveURL(/\/saved$/);
+  await page.getByRole('button', { name: /^Account:/ }).click();
+  await page.getByRole('link', { name: 'Stats' }).click();
   await expect(page).toHaveURL(/\/stats/);
   await page.goto('/write');
   await expect(page.getByRole('navigation', { name: 'Your Quire' })).toHaveCount(0);

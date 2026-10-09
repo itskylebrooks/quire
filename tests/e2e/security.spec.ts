@@ -61,7 +61,7 @@ test('the export only ever contains your own data', async ({ browser, people }) 
 });
 
 test('every page sends the security headers', async ({ request }) => {
-  for (const path of ['/', '/about', '/login', '/topics', '/manifest.webmanifest']) {
+  for (const path of ['/', '/about', '/login', '/explore', '/manifest.webmanifest']) {
     const headers = (await request.get(path)).headers();
     expect(headers['x-frame-options'], path).toBe('DENY');
     expect(headers['x-content-type-options'], path).toBe('nosniff');

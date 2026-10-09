@@ -1,14 +1,15 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Check, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Captions, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type DragEvent, type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
+import { PhotoSlide } from '@features/photos/photo-carousel';
 import { variantUrl } from '@shared/lib/image-variants';
 import { looksLikeImage, pickImageFiles, uploadImage } from '@shared/lib/upload-image';
 
 import { takePendingPhotos } from './pending-photos';
-import { MAX_PHOTOS, type Photo, photoKey } from './photo-doc';
+import { MAX_PHOTOS, type Photo, carouselRatio, frameStyle, photoKey } from './photo-doc';
 
 const MAX_ALT = 500;
 /** Uploads running at once: fast enough, and gentle on a phone's connection. */
@@ -30,8 +31,10 @@ export type PhotoComposerHandle = {
 
 /**
  * A photo post's photos, in the composer: until there are any, an "Add photos" button (photos can
- * be dropped on it too); then the chosen photo large, the rest as a strip to pick from and reorder (by dragging or with
- * the arrows). The post's text is their description. Every change goes to `onChange`.
+ * be dropped on it too); then the chosen photo in the frame readers will see (the first photo's
+ * shape), with what can be done to it on the photo itself, and below it all the photos as a strip
+ * to pick from and reorder (by dragging, or with the arrows, which also work on touch screens).
+ * The post's text is their description. Every change goes to `onChange`.
  */
 export function PhotoComposer({
   initial,
@@ -130,8 +133,10 @@ export function PhotoComposer({
   const busy = progress !== null;
   const full = photos.length >= MAX_PHOTOS;
 
+  // Icon buttons on the photo, on a dark pill so they read on any picture.
   const tool =
-    'flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-line/60 hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent';
+    'relative flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent';
+  const altLabel = current?.alt ? t('editAlt') : t('addAlt');
 
   return (
     <div
@@ -162,66 +167,87 @@ export function PhotoComposer({
         </button>
       ) : (
         <section aria-label={t('photos')} className="space-y-3">
-          {/* The chosen photo, whole, with its corners rounded on the photo itself. */}
-          <div className="flex justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element -- uploads live on Supabase Storage */}
-            <img
+          {/* The frame readers get: the first photo decides its shape, so it holds still while
+              moving between photos, and each photo shows whole inside it. */}
+          <div
+            className="relative overflow-hidden rounded-xl bg-line/40"
+            style={frameStyle(carouselRatio(photos[0]))}
+          >
+            <div
               key={current.key}
-              src={copyOf(current, 1280)}
-              alt={current.alt}
-              width={current.width ?? undefined}
-              height={current.height ?? undefined}
-              className="motion-appear h-auto max-h-[60vh] w-auto max-w-full rounded-xl"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="mr-auto text-xs font-medium text-muted">
-              {t('photoNumber', { number: index + 1, count: photos.length })}
+              className="motion-appear relative flex h-full w-full items-center justify-center"
+            >
+              <PhotoSlide
+                photo={{
+                  src: copyOf(current, 1280),
+                  srcSet: undefined,
+                  alt: current.alt,
+                  width: current.width,
+                  height: current.height,
+                }}
+                ratio={carouselRatio(photos[0])}
+                eager
+              />
+            </div>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium tabular-nums text-white"
+            >
+              {index + 1}/{photos.length}
             </span>
-            <button
-              type="button"
-              className={tool}
-              onClick={() => moveTo(current.key, index - 1)}
-              disabled={index === 0}
-              aria-label={t('moveLeft')}
-              title={t('moveLeft')}
-            >
-              <ArrowLeft size={16} />
-            </button>
-            <button
-              type="button"
-              className={tool}
-              onClick={() => moveTo(current.key, index + 1)}
-              disabled={index === photos.length - 1}
-              aria-label={t('moveRight')}
-              title={t('moveRight')}
-            >
-              <ArrowRight size={16} />
-            </button>
-            <button
-              type="button"
-              className={tool}
-              onClick={() => setAltOpen((open) => !open)}
-              aria-expanded={altOpen}
-            >
-              {current.alt ? (
+            <div className="absolute bottom-2.5 right-2.5 flex items-center rounded-full bg-black/55 p-0.5 text-white backdrop-blur-sm">
+              {photos.length > 1 && (
                 <>
-                  {t('altText')} <Check size={14} aria-hidden />
+                  <button
+                    type="button"
+                    className={tool}
+                    onClick={() => moveTo(current.key, index - 1)}
+                    disabled={index === 0}
+                    aria-label={t('moveLeft')}
+                    title={t('moveLeft')}
+                  >
+                    <ArrowLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className={tool}
+                    onClick={() => moveTo(current.key, index + 1)}
+                    disabled={index === photos.length - 1}
+                    aria-label={t('moveRight')}
+                    title={t('moveRight')}
+                  >
+                    <ArrowRight size={16} />
+                  </button>
+                  <span aria-hidden className="mx-0.5 h-4 w-px bg-white/30" />
                 </>
-              ) : (
-                t('addAlt')
               )}
-            </button>
-            <button
-              type="button"
-              className={tool}
-              onClick={() => remove(current.key)}
-              aria-label={t('remove')}
-              title={t('remove')}
-            >
-              <Trash2 size={16} />
-            </button>
+              <button
+                type="button"
+                className={`${tool} ${altOpen ? 'bg-white/20' : ''}`}
+                onClick={() => setAltOpen((open) => !open)}
+                aria-expanded={altOpen}
+                aria-label={altLabel}
+                title={altLabel}
+              >
+                <Captions size={16} />
+                {/* A photo without a description for people who can't see it. */}
+                {!current.alt && (
+                  <span
+                    aria-hidden
+                    className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-400"
+                  />
+                )}
+              </button>
+              <button
+                type="button"
+                className={tool}
+                onClick={() => remove(current.key)}
+                aria-label={t('remove')}
+                title={t('remove')}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
           </div>
           {altOpen && (
             <input
@@ -243,7 +269,8 @@ export function PhotoComposer({
           )}
 
           {/* All photos in order: pick one, drag one to a new place. */}
-          <ol className="flex gap-2 overflow-x-auto pb-1 pt-1" aria-label={t('order')}>
+          {/* Padded (and pulled back out by as much), so the chosen photo's ring isn't clipped. */}
+          <ol className="-mx-1 flex gap-2 overflow-x-auto p-1" aria-label={t('order')}>
             {photos.map((photo, i) => (
               <li
                 key={photo.key}

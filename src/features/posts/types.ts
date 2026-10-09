@@ -12,6 +12,8 @@ export type BlogSettings = {
   notifyNewPosts: boolean;
   /** Search engines may list the blog (AI crawlers never may). */
   searchable: boolean;
+  /** Others may see who follows the writer and whom they follow (the numbers always show). */
+  showFollows: boolean;
 };
 
 export type ProfileStats = {
@@ -38,13 +40,6 @@ export type Blog = {
   stats: ProfileStats;
   sections: Section[];
   links: MenuLink[];
-};
-
-/** Owner-only counts shown in the blog sidebar. */
-export type OwnerCounts = {
-  scheduled: number;
-  drafts: number;
-  moderated: number;
 };
 
 export type PostStatus = 'draft' | 'published' | 'scheduled';
@@ -101,6 +96,8 @@ export type PostSummary = {
   editedAt: string | null;
   commentCount: number;
   reactionCount: number;
+  /** On the reader's Read later list; null on their own posts (nothing to put aside). */
+  saved: boolean | null;
   author: Profile;
   topics: Topic[];
   /**

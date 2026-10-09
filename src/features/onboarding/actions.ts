@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { fail, failHandle, failIssue } from '@i18n/fail';
 
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
-import { TOPIC_SLUG } from '@features/topics/types';
+import { MIN_START_TOPICS, TOPIC_SLUG } from '@features/topics/types';
 import type { ActionResult } from '@shared/lib/action-result';
 import { safeNextPath } from '@shared/lib/safe-next';
 import { signedInClient } from '@shared/lib/supabase/server';
@@ -22,11 +22,15 @@ export async function checkHandle(input: string): Promise<HandleStatus> {
 
 const Choice = z.object({
   handle: HandleSchema,
-  displayName: z.string().trim().max(80, 'nameTooLong'),
-  topics: z.array(z.string().regex(TOPIC_SLUG)).max(30).default([]),
+  displayName: z.string().trim().min(1, 'nameRequired').max(80, 'nameTooLong'),
+  topics: z.array(z.string().regex(TOPIC_SLUG)).min(MIN_START_TOPICS, 'pickTopics').max(30),
+  searchable: z.boolean(),
 });
 
-/** The first-sign-in step: set a handle (and optionally a name), then carry on. */
+/**
+ * The first-sign-in step, all of it required: a handle, a name, a few topics, and whether search
+ * engines may list the blog. Then on to where they were going.
+ */
 export async function chooseHandle(
   input: z.input<typeof Choice>,
   next: string,
@@ -40,16 +44,15 @@ export async function chooseHandle(
     // An empty name leaves any existing one alone.
     .update({
       handle: parsed.data.handle,
-      ...(parsed.data.displayName ? { display_name: parsed.data.displayName } : {}),
+      display_name: parsed.data.displayName,
+      searchable: parsed.data.searchable,
     })
     .eq('id', userId);
   if (error) return failHandle(error, 'saveTryAgain');
-  // Topics seed the For you feed; failing to save them shouldn't block getting started.
-  if (parsed.data.topics.length > 0) {
-    await supabase.from('topic_follows').upsert(
-      parsed.data.topics.map((topic) => ({ user_id: userId, topic })),
-      { onConflict: 'user_id,topic', ignoreDuplicates: true },
-    );
-  }
+  // Topics fill the Topics feed; failing to save them shouldn't block getting started.
+  await supabase.from('topic_follows').upsert(
+    parsed.data.topics.map((topic) => ({ user_id: userId, topic })),
+    { onConflict: 'user_id,topic', ignoreDuplicates: true },
+  );
   redirect(safeNextPath(next));
 }

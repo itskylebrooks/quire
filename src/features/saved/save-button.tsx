@@ -50,7 +50,8 @@ export function SaveButton({ postId, slug, initiallySaved, signedIn }: Props) {
         }`}
       >
         <Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} />
-        {saved ? t('saved') : t('save')}
+        {/* One label; whether it's on the list shows in the filled mark (and aria-pressed). */}
+        {t('save')}
       </button>
       {error && (
         <p

@@ -40,6 +40,11 @@ export async function SettingsPage({
   );
 }
 
+/** Settings that sit together, one row each, in one bordered card. */
+export function SettingsCard({ children }: { children: ReactNode }) {
+  return <div className="divide-y divide-line rounded-xl border border-line">{children}</div>;
+}
+
 export function SettingsPart({
   title,
   id,

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, useTransition } from 'react';
 
 import { removePushSubscription, savePushSubscription, sendTestPush } from './actions';
+import { OnOff } from '@shared/ui/on-off';
 
 type Support = 'checking' | 'ready' | 'install-first' | 'unsupported';
 
@@ -195,19 +196,12 @@ export function PushDeviceSwitch({ publicKey }: { publicKey: string | null }) {
           {status && <p className="text-sm text-muted">{status}</p>}
         </div>
         {usable && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={on}
-            aria-label={t('onThisDevice')}
+          <OnOff
+            checked={on}
+            onChange={(value) => void (value ? device.turnOn() : device.turnOff())}
+            label={t('onThisDevice')}
             disabled={pending}
-            onClick={on ? device.turnOff : device.turnOn}
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-accent' : 'bg-line'}`}
-          >
-            <span
-              className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0'}`}
-            />
-          </button>
+          />
         )}
       </div>
       {on && (

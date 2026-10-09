@@ -72,6 +72,7 @@ const OPTION_COLUMNS = {
   showSections: 'show_sections',
   notifyNewPosts: 'notify_new_posts',
   searchable: 'searchable',
+  showFollows: 'show_follows',
 } as const;
 const ACCOUNT_OPTION_COLUMNS = {
   showRecommendations: 'show_recommendations',

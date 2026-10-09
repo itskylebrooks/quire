@@ -9,8 +9,10 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { loadUnreadCount } from '@features/notifications/actions';
+import { EXPLORE_FIELD_ID } from '@features/search/query';
 
 export type HeaderPanelId = 'notifications' | 'account';
 
@@ -20,10 +22,6 @@ type ShellState = {
   openPanel: (panel: HeaderPanelId) => void;
   togglePanel: (panel: HeaderPanelId) => void;
   closePanel: () => void;
-  /** The search popup. */
-  search: boolean;
-  openSearch: () => void;
-  closeSearch: () => void;
   unread: number;
   setUnread: (count: number) => void;
 };
@@ -47,29 +45,27 @@ export function ShellProvider({
 }) {
   const [panel, setPanel] = useState<HeaderPanelId | null>(null);
   const [unread, setUnread] = useState(initialUnread);
-  const [search, setSearch] = useState(false);
-  const openSearch = useCallback(() => {
-    setPanel(null);
-    setSearch(true);
-  }, []);
-  const closeSearch = useCallback(() => setSearch(false), []);
+  const router = useRouter();
 
   // A new server render (navigation, refresh) brings a fresh count.
   useEffect(() => setUnread(initialUnread), [initialUnread]);
 
-  // Cmd/Ctrl+K: the search popup, from anywhere. The editor keeps it for links (it handles
-  // it first).
+  // Cmd/Ctrl+K: search, from anywhere: Explore, or its field when already there. The editor
+  // keeps it for links (it handles it first).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
       if (event.defaultPrevented || event.altKey || event.shiftKey) return;
       if ((event.target as HTMLElement | null)?.closest?.('.ProseMirror')) return;
       event.preventDefault();
-      openSearch();
+      setPanel(null);
+      const field = document.getElementById(EXPLORE_FIELD_ID);
+      if (field) field.focus();
+      else router.push('/explore');
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [openSearch]);
+  }, [router]);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -98,13 +94,10 @@ export function ShellProvider({
       openPanel,
       togglePanel,
       closePanel,
-      search,
-      openSearch,
-      closeSearch,
       unread,
       setUnread,
     }),
-    [signedIn, panel, openPanel, togglePanel, closePanel, search, openSearch, closeSearch, unread],
+    [signedIn, panel, openPanel, togglePanel, closePanel, unread],
   );
   return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
 }

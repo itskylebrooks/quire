@@ -58,7 +58,7 @@ test('without a connection, pages show the offline page', async ({ page, context
   await page.goto('/');
   await serviceWorkerReady(page);
   await context.setOffline(true);
-  await page.goto('/topics');
+  await page.goto('/explore');
   await expect(page.getByRole('heading', { name: 'You’re offline' })).toBeVisible();
   await context.setOffline(false);
 });
@@ -187,10 +187,10 @@ test('turn notifications on and off in Settings, and choose what to get', async 
   const page = await context.newPage();
   await page.goto('/settings/notifications');
 
-  const toggle = page.getByRole('switch', { name: 'Notifications on this device' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  const toggle = page.getByRole('radiogroup', { name: 'Notifications on this device' });
+  await expect(toggle.getByRole('radio', { name: 'Off' })).toHaveAttribute('aria-checked', 'true');
+  await toggle.getByRole('radio', { name: 'On' }).click();
+  await expect(toggle.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
   const stored = async () =>
     (
       await admin().from('push_subscriptions').select('endpoint').eq('user_id', person.id)
@@ -209,8 +209,8 @@ test('turn notifications on and off in Settings, and choose what to get', async 
   // Followers have no email, so that cell is a dash.
   await expect(page.getByRole('img', { name: 'New followers: no email' })).toBeVisible();
 
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.getByRole('radio', { name: 'Off' }).click();
+  await expect(toggle.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'false');
   await expect.poll(stored).toEqual([]);
   await context.close();
 });

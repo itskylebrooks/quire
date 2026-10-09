@@ -35,10 +35,17 @@ test('follow, comment, react and recommend; the writer hears about it', async ({
   await page.getByRole('button', { name: 'Recommend', exact: true }).last().click();
   await expect(page.getByRole('button', { name: /Recommended/ })).toBeVisible();
 
-  // Recommendations have their own page, apart from the reader's posts.
-  await page.goto(`/@${reader.handle}/recommended`);
+  // Recommendations are a tab of the reader's blog, beside their own posts.
+  await page.goto(`/@${reader.handle}`);
+  await page
+    .getByRole('navigation', { name: 'Posts and recommendations' })
+    .getByRole('link', { name: 'Recommended' })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/@${reader.handle}/recommended$`));
   await expect(page.getByText('Worth five minutes.')).toBeVisible();
   await expect(page.getByText('On quiet streets')).toBeVisible();
+  // Whose blog it is already says who recommended it: just their note.
+  await expect(page.getByText(/Recommended by/)).toHaveCount(0);
 
   // The writer's notifications.
   const writerContext = await browser.newContext();
@@ -125,7 +132,10 @@ test('a post recommended by several people you follow shows once, with all of th
 
   // Opting out: Settings → Notifications → In Quire.
   await page.goto('/settings/notifications');
-  await page.getByRole('switch', { name: 'Show posts recommended by people I follow' }).click();
+  await page
+    .getByRole('radiogroup', { name: 'Show posts recommended by people I follow' })
+    .getByRole('radio', { name: 'Off' })
+    .click();
   await expect
     .poll(
       async () =>

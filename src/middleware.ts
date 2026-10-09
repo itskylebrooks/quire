@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { isPlaceholderHandle } from '@features/profiles/handle';
 import { LOCALE_COOKIE, isLocale, negotiateLocale } from '@i18n/locales';
 import { isAiCrawler } from '@shared/lib/ai-crawlers';
 import { getSupabaseConfig } from '@shared/lib/supabase/config';
@@ -8,7 +9,9 @@ import { getSupabaseConfig } from '@shared/lib/supabase/config';
 /**
  * Refreshes the Supabase session cookie on every request so server components see it. On a
  * browser that hasn't picked a language yet, a signed-in person's saved language applies (and
- * someone who never chose gets their browser's language saved, for their emails).
+ * someone who never chose gets their browser's language saved, for their emails). A new account
+ * that hasn't chosen its handle yet is sent to /welcome from every page: that step can't be
+ * skipped (the database refuses anything done under a temporary handle, too).
  */
 export async function middleware(request: NextRequest) {
   // AI crawlers get nothing, whatever robots.txt they read (see ai-crawlers.ts).
@@ -65,8 +68,57 @@ export async function middleware(request: NextRequest) {
     for (const cookie of refreshed) response.cookies.set(cookie);
     response.cookies.set(LOCALE_COOKIE, locale, LOCALE_COOKIE_OPTIONS);
   }
+  // Has this account chosen its handle? Asked once per account and browser, then remembered (a
+  // forged cookie only skips this redirect: the database still refuses everything).
+  const { pathname, search } = request.nextUrl;
+  if (
+    user &&
+    request.cookies.get(HANDLE_COOKIE)?.value !== user.id &&
+    !BEFORE_HANDLE.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+  ) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('handle')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (profile && isPlaceholderHandle(profile.handle)) {
+      const welcome = request.nextUrl.clone();
+      welcome.pathname = '/welcome';
+      welcome.search = `?next=${encodeURIComponent(pathname + search)}`;
+      const redirect = withCsp(NextResponse.redirect(welcome));
+      for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+      return redirect;
+    }
+    if (profile) response.cookies.set(HANDLE_COOKIE, user.id, HANDLE_COOKIE_OPTIONS);
+  }
   return response;
 }
+
+/** Set once the signed-in account has a real handle (its value: the account's id). */
+const HANDLE_COOKIE = 'quire-handle';
+const HANDLE_COOKIE_OPTIONS = {
+  path: '/',
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: 'lax',
+  httpOnly: true,
+} as const;
+
+/** What an account can open before it has a handle: the welcome step, signing in and out, the
+ * About page, links from emails, and what pages load (APIs, photos, the app's own files). */
+const BEFORE_HANDLE = [
+  '/welcome',
+  '/login',
+  '/auth',
+  '/about',
+  '/email',
+  '/api',
+  '/media',
+  '/offline',
+  '/sw.js',
+  '/manifest.webmanifest',
+  '/robots.txt',
+  '/sitemap.xml',
+];
 
 const LOCALE_COOKIE_OPTIONS = { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' } as const;
 

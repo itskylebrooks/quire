@@ -4,8 +4,7 @@
     "home": "Home di Quire",
     "homeFeed": "Home",
     "mainNav": "Menu principale",
-    "search": "Cerca",
-    "searchShortcut": "Cerca (⌘K)",
+    "explore": "Esplora",
     "about": "Chi siamo",
     "aboutQuire": "Informazioni su Quire",
     "join": "Iscriviti",
@@ -16,15 +15,13 @@
     "account": "Account: {name}",
     "accountNav": "Account",
     "yourQuire": "Il tuo Quire",
-    "topics": "Argomenti",
     "myBlog": "Il mio blog",
     "drafts": "Bozze",
-    "saved": "Salvati",
+    "saved": "Da leggere",
     "settings": "Impostazioni",
     "stats": "Statistiche",
     "moderation": "Moderazione",
     "signOut": "Esci",
-    "chooseHandle": "Scegli il tuo nome utente",
     "language": "Lingua"
   },
   "Theme": {
@@ -37,7 +34,9 @@
     "loading": "Caricamento…",
     "loadMore": "Carica altro",
     "loadMoreFailed": "Impossibile caricare altro. Riprova",
-    "untitled": "Senza titolo"
+    "untitled": "Senza titolo",
+    "on": "Sì",
+    "off": "No"
   },
   "Notifications": {
     "title": "Notifiche",
@@ -98,6 +97,7 @@
     "writeSomething": "Prima scrivi qualcosa.",
     "slugInvalid": "Solo lettere, numeri, - e _",
     "topicsMax": "Al massimo tre argomenti.",
+    "pickTopics": "Scegli almeno tre argomenti.",
     "unknownPost": "Post sconosciuto.",
     "unknownPushKind": "Tipo di notifica sconosciuto.",
     "unknownItem": "Elemento sconosciuto.",
@@ -125,6 +125,7 @@
     "notEmoji": "Non è un’emoji.",
     "importUnsupported": "Non è un link a una pagina Telegraph o a un articolo Teletype.",
     "nameTooLong": "I nomi hanno al massimo 80 caratteri.",
+    "nameRequired": "Aggiungi un nome: è così che ti vedono i lettori.",
     "linkStart": "I link iniziano con http o /",
     "linkHttp": "I link devono iniziare con http.",
     "reasonTooLong": "Il motivo deve avere meno di 500 caratteri.",
@@ -179,6 +180,7 @@
     "handleHeldSoon": "Qualcuno usava questo nome utente fino a poco fa. Sarà disponibile tra qualche settimana.",
     "handleHeldUntil": "Qualcuno usava questo nome utente fino a poco fa. Sarà disponibile il {date, date, long}.",
     "handleRate": "Questo mese hai cambiato spesso nome utente. Riprova più tardi.",
+    "handleNeeded": "Scegli prima il tuo nome utente.",
     "notYourself": "Non puoi farlo a te stesso.",
     "importMaxLinks": "Al massimo {count} link alla volta.",
     "importDailyLimit": "Puoi importare fino a {count} post al giorno. Riprova domani.",
@@ -191,24 +193,27 @@
     "notShared": "Questa bozza non è condivisa.",
     "imageHeic": "Questo browser non legge le foto HEIC. Salvala prima in JPEG (su Mac: aprila in Anteprima, poi File → Esporta).",
     "imageUnreadable": "Impossibile leggere l’immagine. Prova a salvarla in JPEG o PNG.",
-    "descriptionFirst": "Aggiungi prima qualche parola sulle foto.",
+    "descriptionFirst": "Scrivi prima almeno una frase sulle foto.",
     "photosFirst": "Aggiungi prima le foto."
   },
   "Welcome": {
     "metaTitle": "Benvenuto",
     "title": "Benvenuto su Quire",
-    "subtitle": "Scegli un nome utente per il tuo blog.",
+    "subtitle": "Un paio di cose prima di iniziare. Potrai cambiarle più tardi nelle impostazioni.",
     "checking": "Verifica…",
     "available": "quire.blog/@{handle} è libero.",
     "handleHint": "Il tuo indirizzo su Quire. Puoi cambiarlo più tardi nelle impostazioni.",
     "handle": "Nome utente",
     "name": "Nome",
-    "optional": "(facoltativo)",
     "namePlaceholder": "Come ti vedono i lettori",
     "topicsQuestion": "Che cosa ti piace leggere?",
+    "topicsLeft": "{count, plural, one {Scegline ancora #} other {Scegline almeno altri #}}",
+    "topicsPicked": "{count} scelti",
+    "searchable": "Mostra il mio blog nei motori di ricerca",
+    "searchableNote": "I motori di ricerca come Google possono mostrare i tuoi post pubblici. Quire blocca ovunque i crawler di IA, ma tutto ciò che è pubblico sul web può comunque essere copiato da bot che ignorano le regole.",
     "saving": "Salvataggio…",
     "continue": "Continua",
-    "skip": "Salta per ora"
+    "signOut": "Esci"
   },
   "SignIn": {
     "metaTitle": "Accedi",
@@ -255,6 +260,7 @@
       "games": "Giochi"
     },
     "title": "Argomenti",
+    "yours": "I tuoi argomenti",
     "description": "Trova testi su Quire per argomento.",
     "intro": "Segui gli argomenti per dare forma al feed Argomenti della home. Chi scrive ne sceglie fino a tre per ogni post.",
     "counts": "{posts, plural, one {# post} other {# post}} · {followers, plural, one {# follower} other {# follower}}",
@@ -328,6 +334,7 @@
     "emptyFollowingSignedOut": "Accedi per vedere i post dei blog che segui.",
     "emptyTrending": "Non è stato ancora pubblicato niente.",
     "whoToFollow": "Chi seguire",
+    "noSuggestions": "Ancora nessun suggerimento.",
     "reasonMutual": "Seguito da persone che segui",
     "reasonTopic": "Scrive di argomenti che segui",
     "followers": "{count, plural, one {# follower} other {# follower}}",
@@ -367,19 +374,16 @@
     "emailOff": "Nessuna email da questo blog. Clicca per ricevere i nuovi post via email."
   },
   "Search": {
-    "title": "Cerca",
+    "title": "Esplora",
+    "description": "Cerca post e blog su Quire e trova persone da seguire.",
     "placeholder": "Post, blog, persone…",
     "label": "Cerca su Quire",
     "results": "Risultati",
     "posts": "Post",
     "blogs": "Blog",
-    "intro": "Cerca nei titoli e nel testo di tutti i post pubblicati, o trova un blog per nome.",
     "noPosts": "Nessun post corrisponde a «{q}».",
     "noBlogs": "Nessun blog corrisponde a «{q}».",
-    "typeToSearch": "Cerca post per parole o blog per nome.",
-    "nothingFound": "Nessun risultato per «{q}».",
-    "seeAll": "Tutti i risultati per «{q}»",
-    "untitled": "Senza titolo"
+    "tooMany": "Troppe ricerche tutte insieme. Aspetta un momento e riprova."
   },
   "Article": {
     "readNext": "Leggi anche",
@@ -411,10 +415,10 @@
     "emojiSearch": "Cerca",
     "emojiSearchLabel": "Cerca emoji",
     "noEmoji": "Nessuna emoji trovata",
-    "save": "Salva",
-    "saved": "Salvato",
-    "saveTitle": "Salva per leggere più tardi",
-    "unsaveTitle": "Rimuovi dai salvati",
+    "save": "Leggi dopo",
+    "saveNamed": "Leggi dopo: {title}",
+    "saveTitle": "Tieni da parte per leggerlo dopo",
+    "unsaveTitle": "Rimuovi da «Da leggere»",
     "friendsNote": "Solo per gli amici"
   },
   "Comments": {
@@ -595,9 +599,10 @@
     "followers": "{count, plural, one {<b>#</b> follower} other {<b>#</b> follower}}",
     "following": "<b>{count}</b> seguiti",
     "posts": "{count, plural, one {<b>#</b> post} other {<b>#</b> post}}",
-    "reposts": "{count, plural, one {<b>#</b> consiglio} other {<b>#</b> consigli}}",
-    "yourPosts": "I tuoi post",
     "blogNav": "Blog",
+    "tabs": "Post e consigli",
+    "postsTab": "Post",
+    "recommendedTab": "Consigliati",
     "allPosts": "Tutti i post",
     "newTab": "(si apre in una nuova scheda)",
     "rss": "Feed RSS"
@@ -605,19 +610,28 @@
   "FollowLists": {
     "label": "Follower e seguiti",
     "followers": {
-      "title": "Chi segue {name}",
       "empty": "Ancora nessun follower.",
       "tab": "Follower"
     },
     "following": {
-      "title": "Blog seguiti da {name}",
       "empty": "Non segue ancora nessuno.",
       "tab": "Seguiti"
+    },
+    "close": "Chiudi",
+    "searchPlaceholder": "Cerca per nome",
+    "searchLabel": "Cerca in questo elenco",
+    "noMatches": "Nessuno corrisponde a «{q}».",
+    "friend": "Amico",
+    "friendTitle": "Nella tua lista di amici (lo vedi solo tu)",
+    "followsYou": "Ti segue",
+    "friends": {
+      "tab": "Amici",
+      "empty": "Ancora nessuno. Aggiungi amici dal loro blog, o quando qualcuno che segui ricambia il follow.",
+      "intro": "Queste persone vedono i tuoi post per gli amici. Nessun altro vede questa lista, e nessuno viene avvisato quando lo aggiungi."
     }
   },
   "Reposts": {
     "metaTitle": "Consigli",
-    "title": "Consigliati da {name}",
     "empty": "Ancora nessun consiglio.",
     "showingLatest": "Sono mostrate le ultime {count}."
   },
@@ -698,7 +712,6 @@
     "uploadPhoto": "Carica foto",
     "removePhoto": "Rimuovi",
     "handle": "Nome utente",
-    "temporaryHandle": "Questo è un nome utente provvisorio. Scegline uno tuo: diventerà l’indirizzo del tuo blog.",
     "handleRedirect": "I link a @{handle} continueranno a funzionare: reindirizzano al nuovo nome utente.",
     "displayName": "Nome visualizzato",
     "displayNamePlaceholder": "Il tuo nome",
@@ -734,8 +747,7 @@
       "interactions": "Commenti e reazioni",
       "inQuire": "In Quire",
       "app": "App",
-      "search": "Motori di ricerca",
-      "friends": "Amici"
+      "visibility": "Visibilità"
     },
     "appearanceText": "Chiaro, scuro o come il tuo dispositivo. Ricordato in questo browser.",
     "nav": {
@@ -749,6 +761,8 @@
     "navLabel": "Sezioni delle impostazioni",
     "signedInAs": "Accedi con {email}.",
     "searchable": "Mostra il mio blog nei motori di ricerca",
+    "showFollows": "Mostra chi mi segue e chi seguo",
+    "showFollowsNote": "Se disattivato, gli altri vedono quanti, ma non chi. Chi ti segue può comunque mostrarlo nel proprio elenco.",
     "searchableNote": "I motori di ricerca come Google possono mostrare i tuoi post pubblici. Quire blocca ovunque i crawler di IA, ma tutto ciò che è pubblico sul web può comunque essere copiato da bot che ignorano le regole.",
     "showRecommendations": "Mostra i post consigliati dalle persone che seguo"
   },
@@ -762,14 +776,12 @@
     "friends": "Amici",
     "publicHint": "Tutti possono vederlo",
     "friendsHint": "Solo le persone nella tua lista di amici",
-    "listIntro": "Queste persone vedono i tuoi post per gli amici. Nessun altro vede questa lista, e nessuno viene avvisato quando lo aggiungi.",
-    "empty": "Ancora nessuno. Aggiungi amici dal loro blog, o quando qualcuno che segui ricambia il follow.",
     "suggestFor": "Aggiungere {name} agli amici?"
   },
   "Saved": {
-    "title": "Salvati",
-    "intro": "I post che hai salvato per leggerli più tardi. Solo tu vedi questo elenco.",
-    "empty": "Ancora niente di salvato. Tocca «Salva» sotto un post per ritrovarlo qui."
+    "title": "Da leggere",
+    "intro": "I post che hai messo da parte per leggerli dopo. Solo tu vedi questo elenco.",
+    "empty": "Ancora niente. Tocca «Leggi dopo» sotto un post per ritrovarlo qui."
   },
   "YourData": {
     "exportText": "Un file JSON con il tuo profilo, i post (comprese bozze e modifiche non pubblicate), sezioni, commenti, reazioni, blog seguiti, impostazioni email e link alle tue immagini.",
@@ -824,8 +836,42 @@
   "Editor": {
     "uploading": "Caricamento immagine…",
     "uploadingMany": "Caricamento immagine {index} di {count}…",
-    "bodyPlaceholder": "Cos’è successo oggi?",
-    "descriptionPlaceholder": "Qualche parola sulle foto",
+    "bodyPlaceholders": {
+      "p1": "Cos’è successo oggi?",
+      "p2": "Comincia da dove vuoi. Anche dal mezzo.",
+      "p3": "A cosa stai pensando in questi giorni?",
+      "p4": "Raccontalo come lo racconteresti a un amico.",
+      "p5": "Scrivi la prima frase. Il resto verrà da sé.",
+      "p6": "Cosa hai notato che nessun altro ha visto?",
+      "p7": "Una cosa piccola è un ottimo inizio.",
+      "p8": "Comincia da ciò che ti ha sorpreso.",
+      "p9": "La pagina bianca bluffa. Scrivi qualcosa.",
+      "p10": "Digita / per titoli, immagini e altro. Oppure inizia a scrivere."
+    },
+    "descriptionPlaceholders": {
+      "p1": "Una frase o due sulle foto",
+      "p2": "Dov’era, e cosa stava succedendo?",
+      "p3": "Cosa dovremmo guardare per primo?",
+      "p4": "Racconta la storia dietro queste foto",
+      "p5": "Cosa ti ha fatto prendere la macchina fotografica?",
+      "p6": "Scrivilo come su una cartolina"
+    },
+    "descriptionPrompts": {
+      "p1": "Le tue foto aspettano una didascalia. Con pazienza. Quasi.",
+      "p2": "Un’immagine vale più di mille parole. A noi ne bastano poche.",
+      "p3": "Dicci dov’era, prima che iniziamo a tirare a indovinare.",
+      "p4": "Le foto sono bellissime. Qualche parola però la gradirebbero.",
+      "p5": "Cosa è successo subito prima? O subito dopo?",
+      "p6": "Perfino un gatto avrebbe di più da dire.",
+      "p7": "Una frase. Il te del futuro ti ringrazierà.",
+      "p8": "Racconta la storia dietro lo scatto.",
+      "p9": "Descrivila come la racconteresti a un amico davanti a un caffè.",
+      "p10": "Cosa c’è appena fuori dall’inquadratura? Siamo curiosi.",
+      "p11": "Quasi una cartolina. Manca solo una riga sul retro.",
+      "p12": "Di’ loro qualcosa di carino. Le foto ti sentono."
+    },
+    "descriptionLeft": "{count, plural, one {ancora circa # parola} other {ancora circa # parole}}",
+    "descriptionProgress": "Quanto dice già la descrizione",
     "bodyLabel": "Testo del post",
     "retrying": "Non ancora salvato. Nuovo tentativo…",
     "saving": "Salvataggio…",
@@ -944,7 +990,18 @@
     "previewPublished": "Questa è la versione pubblicata.",
     "backToEditing": "Torna alla modifica",
     "untitled": "Senza titolo",
-    "titlePlaceholder": "Un titolo, tipo «Passeggiata notturna»",
+    "titlePlaceholders": {
+      "p1": "Un titolo, tipo «Passeggiata notturna»",
+      "p2": "Un titolo, tipo «Zuppa, quarto tentativo»",
+      "p3": "Un titolo, tipo «Il gatto ha un’opinione»",
+      "p4": "Un titolo, tipo «Ombrello perso n. 5»",
+      "p5": "Un titolo, tipo «Appunti dal treno delle 8:14»",
+      "p6": "Un titolo, tipo «Sentito al forno»",
+      "p7": "Un titolo, tipo «Perché ho comprato la poltrona verde»",
+      "p8": "Un titolo, tipo «Il primo bagno dell’anno»",
+      "p9": "Un titolo, tipo «Il vicino sta imparando il pianoforte»",
+      "p10": "Un titolo, tipo «Martedì, soprattutto pioggia»"
+    },
     "insertImage": "Inserisci un’immagine"
   },
   "PhotoPost": {
@@ -958,38 +1015,30 @@
     "moveLeft": "Sposta a sinistra",
     "moveRight": "Sposta a destra",
     "remove": "Rimuovi foto",
-    "altText": "Testo alternativo",
     "addAlt": "Aggiungi testo alternativo",
+    "editAlt": "Modifica testo alternativo",
     "altPlaceholder": "Cosa c’è nella foto, per chi non può vederla",
     "altLabel": "Testo alternativo della foto {number}"
   },
   "Photos": {
     "carousel": "carosello",
-    "open": "Apri la foto {number} di {count}",
     "previous": "Foto precedente",
     "next": "Foto successiva",
     "position": "Foto {number} di {count}",
-    "viewer": "Foto",
-    "close": "Chiudi",
     "more": "altro"
   },
   "Publish": {
     "schedule": "Programma",
+    "whenQuestion": "Quando pubblicarlo?",
+    "thisEvening": "Stasera",
+    "tomorrowMorning": "Domani mattina",
+    "mondayMorning": "Lunedì mattina",
+    "publishNowInstead": "Pubblica subito",
+    "scheduledFor": "Programmato per {when}. Cambia",
     "publishNow": "Pubblica ora",
     "update": "Aggiorna",
     "close": "Chiudi",
     "title": "Impostazioni del post",
-    "when": "Quando",
-    "statuses": {
-      "published": {
-        "label": "Ora",
-        "hint": "Esce appena confermi"
-      },
-      "scheduled": {
-        "label": "Più tardi",
-        "hint": "Esce all’orario che scegli"
-      }
-    },
     "publishAt": "Pubblica il",
     "link": "Link",
     "postLink": "Link del post",
@@ -1014,7 +1063,6 @@
     "newSection": "Nuova sezione",
     "newSectionLabel": "Nome della nuova sezione",
     "create": "Crea",
-    "pin": "In evidenza",
     "pinLabel": "Metti in evidenza in cima al blog",
     "pinHint": "Fino a tre post. Mettendone in evidenza un quarto, si toglie quello in evidenza da più tempo.",
     "pinColor": "Colore del segno",
@@ -1036,7 +1084,7 @@
       }
     },
     "saving": "Salvataggio…",
-    "unschedule": "Annulla la programmazione e riporta tra le bozze"
+    "unschedule": "Riporta tra le bozze"
   },
   "PushMessages": {
     "someone": "Qualcuno",

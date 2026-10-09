@@ -8,7 +8,7 @@ import { searchPostsPage } from '@features/search/queries';
 import { getTopicPage } from '@features/topics/feed';
 import { TOPIC_SLUG } from '@features/topics/types';
 import { MAX_QUERY_LENGTH } from '@features/search/query';
-import { getFollowPage } from '@features/social/queries';
+import { getFollowPage, getFriendEntries } from '@features/social/queries';
 import type { FollowEntry } from '@features/social/types';
 import { allow } from '@shared/lib/rate-limit';
 import { createSupabaseServerClient, signedInClient } from '@shared/lib/supabase/server';
@@ -56,17 +56,33 @@ export async function loadSearchPage(search: unknown, cursor: unknown): Promise<
   return searchPostsPage(await createSupabaseServerClient(), args.data.search, args.data.cursor);
 }
 
+/**
+ * A page of the lists dialog: followers or following (ordered for the viewer by follow_list), or
+ * the viewer's own friends. Optionally narrowed by name or handle.
+ */
 export async function loadFollowPage(
   profileId: unknown,
-  list: unknown,
+  tab: unknown,
+  query: unknown,
   cursor: unknown,
 ): Promise<Page<FollowEntry>> {
   const args = z
-    .object({ profileId: Id, list: z.enum(['followers', 'following']), cursor: Cursor })
-    .safeParse({ profileId, list, cursor });
+    .object({
+      profileId: Id,
+      tab: z.enum(['followers', 'following', 'friends']),
+      query: z.string().trim().max(MAX_QUERY_LENGTH).nullable(),
+      cursor: Cursor.nullable(),
+    })
+    .safeParse({ profileId, tab, query, cursor });
   if (!args.success) return EMPTY;
   const { supabase, userId } = await signedInClient();
-  return getFollowPage(supabase, args.data.profileId, args.data.list, userId, args.data.cursor);
+  const q = args.data.query || null;
+  if (args.data.tab === 'friends') {
+    // Only ever your own list.
+    if (!userId || userId !== args.data.profileId) return EMPTY;
+    return { items: await getFriendEntries(supabase, userId, q), nextCursor: null };
+  }
+  return getFollowPage(supabase, args.data.profileId, args.data.tab, userId, q, args.data.cursor);
 }
 
 export async function loadTopicPage(

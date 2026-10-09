@@ -49,7 +49,7 @@ test('header panels, dropdowns, dialogs and reveals animate in and out', async (
   const page = await context.newPage();
 
   // Header panels rise over a dimmed page.
-  await page.goto('/topics');
+  await page.goto('/explore');
   const bell = page.getByRole('button', { name: /^Notifications/ });
   const panel = page.getByRole('dialog', { name: 'Notifications' });
   await expectPresence(

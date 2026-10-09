@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 
+import { signOut } from '@features/auth/actions';
 import { HANDLE_STATUS_ERROR, type HandleStatus } from '@features/profiles/handle';
-import { sortTopics, type Topic, useTopicName } from '@features/topics/types';
+import { MIN_START_TOPICS, sortTopics, type Topic, useTopicName } from '@features/topics/types';
+import { OnOff } from '@shared/ui/on-off';
 
 import { checkHandle, chooseHandle } from './actions';
 
@@ -23,6 +24,7 @@ export function WelcomeForm({
   const [handle, setHandle] = useState('');
   const [displayName, setDisplayName] = useState(initialName);
   const [picked, setPicked] = useState<string[]>([]);
+  const [searchable, setSearchable] = useState(true);
   const [status, setStatus] = useState<HandleStatus | 'checking' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -53,7 +55,10 @@ export function WelcomeForm({
     setError(null);
     startTransition(async () => {
       // On success the action moves on to `next`.
-      const result = await chooseHandle({ handle: typed, displayName, topics: picked }, next);
+      const result = await chooseHandle(
+        { handle: typed, displayName, topics: picked, searchable },
+        next,
+      );
       if (result && !result.ok) setError(result.error);
     });
   };
@@ -67,8 +72,12 @@ export function WelcomeForm({
           ? tErr(HANDLE_STATUS_ERROR[status])
           : t('handleHint');
 
+  // Everything is needed: nothing in Quire opens until this is done.
+  const ready =
+    status === 'available' && displayName.trim().length > 0 && picked.length >= MIN_START_TOPICS;
+
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form onSubmit={submit} className="space-y-6">
       <label className="block">
         <span className="text-sm font-medium">{t('handle')}</span>
         <div className="mt-1 flex items-center rounded-lg border border-line px-3 focus-within:border-accent">
@@ -100,11 +109,11 @@ export function WelcomeForm({
         </span>
       </label>
       <label className="block">
-        <span className="text-sm font-medium">{t('name')}</span>{' '}
-        <span className="text-sm text-muted">{t('optional')}</span>
+        <span className="text-sm font-medium">{t('name')}</span>
         <input
           value={displayName}
           onChange={(event) => setDisplayName(event.target.value)}
+          required
           maxLength={80}
           autoComplete="name"
           placeholder={t('namePlaceholder')}
@@ -113,9 +122,12 @@ export function WelcomeForm({
       </label>
       {topics.length > 0 && (
         <fieldset>
-          <legend className="text-sm font-medium">
-            {t('topicsQuestion')} <span className="text-muted">{t('optional')}</span>
-          </legend>
+          <legend className="text-sm font-medium">{t('topicsQuestion')}</legend>
+          <p className="mt-0.5 text-xs text-muted" aria-live="polite">
+            {picked.length < MIN_START_TOPICS
+              ? t('topicsLeft', { count: MIN_START_TOPICS - picked.length })
+              : t('topicsPicked', { count: picked.length })}
+          </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {sortTopics(topics, topicName, locale).map((topic) => {
               const on = picked.includes(topic.slug);
@@ -140,6 +152,13 @@ export function WelcomeForm({
           </div>
         </fieldset>
       )}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm font-medium">{t('searchable')}</span>
+          <OnOff checked={searchable} onChange={setSearchable} label={t('searchable')} />
+        </div>
+        <p className="text-xs text-muted">{t('searchableNote')}</p>
+      </div>
       {error && (
         <p role="alert" className="text-sm text-red-500">
           {error}
@@ -147,15 +166,23 @@ export function WelcomeForm({
       )}
       <button
         type="submit"
-        disabled={pending || status !== 'available'}
+        disabled={pending || !ready}
         className="w-full rounded-lg bg-accent py-2.5 font-medium text-white disabled:opacity-50"
       >
         {pending ? t('saving') : t('continue')}
       </button>
+      {/* The only way out of this step without finishing it. */}
       <p className="text-center text-sm">
-        <Link href={next} className="text-muted hover:text-ink">
-          {t('skip')}
-        </Link>
+        <button
+          type="button"
+          onClick={async () => {
+            await signOut();
+            window.location.assign('/');
+          }}
+          className="text-muted hover:text-ink"
+        >
+          {t('signOut')}
+        </button>
       </p>
     </form>
   );

@@ -48,7 +48,7 @@ export default async function TopicPage({ params, searchParams }: Props) {
     <main className="mx-auto max-w-[640px] pb-16 min-[721px]:border-x min-[721px]:border-line">
       <div className="px-6 pb-2 pt-10">
         <Link
-          href="/topics"
+          href="/explore#topics"
           className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
         >
           <ArrowLeft size={14} aria-hidden /> {t('all')}

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   carouselRatio,
+  frameStyle,
   docFromPhotoPost,
   joinPost,
   photoPostFromDoc,
   plainText,
   splitPost,
+  textChars,
 } from '@features/editor/photo-doc';
 import { imageSize, variantUrl, variantWidthsFor } from '@shared/lib/image-variants';
 
@@ -108,11 +110,18 @@ describe('photo posts', () => {
     expect(photos[0]).toMatchObject({ width: null, variants: [640] });
   });
 
-  it('give a carousel the first photo’s shape, within portrait and wide limits', () => {
+  it('give a carousel the first photo’s own shape, only extremes held back', () => {
     expect(carouselRatio({ width: 1500, height: 1000 })).toBe(1.5);
-    expect(carouselRatio({ width: 1000, height: 3000 })).toBe(4 / 5);
-    expect(carouselRatio({ width: 4000, height: 1000 })).toBe(16 / 9);
+    expect(carouselRatio({ width: 1024, height: 1536 })).toBeCloseTo(2 / 3);
+    expect(carouselRatio({ width: 1000, height: 3000 })).toBe(1 / 2);
+    expect(carouselRatio({ width: 4000, height: 1000 })).toBe(2);
     expect(carouselRatio({ width: null, height: null })).toBeCloseTo(4 / 3);
+  });
+
+  it('size a tall photo’s frame narrower: no taller than 4:5 at full width, or 60% of the screen', () => {
+    expect(frameStyle(1.5).width).toBe('min(100%, 90vh)');
+    // 2:3 is 5/6 of the width of a 4:5 frame of the same height.
+    expect(frameStyle(2 / 3).width).toBe('min(83.333%, 40vh)');
   });
 });
 
@@ -141,5 +150,20 @@ describe('image sizes', () => {
     expect(
       imageSize({ width: 800, height: 600, variants: [640, 1280] }, 'https://s.test/a.jpg').srcSet,
     ).toBe('https://s.test/a-640w.jpg 640w, https://s.test/a.jpg 800w');
+  });
+});
+
+describe('textChars: how much a photo description says', () => {
+  it('counts characters, spaces of every kind left out, the way the database does', () => {
+    const doc = docFromPhotoPost({
+      description: 'Cold\u00a0and bright.\nBoats in,\u202fgulls after.',
+      photos: [photo('a.jpg')],
+    });
+    // "Coldandbright." (14) + "Boatsin,gullsafter." (19); the photos' alt text isn't counted.
+    expect(textChars(doc)).toBe(33);
+  });
+
+  it('counts an emoji as one, as Postgres does', () => {
+    expect(textChars(docFromPhotoPost({ description: 'Sea 🌊', photos: [] }))).toBe(4);
   });
 });

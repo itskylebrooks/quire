@@ -28,3 +28,15 @@ export function toPrefixTsQuery(query: string): string | null {
 export function likePattern(text: string): string {
   return `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
+
+/** ⌘K focuses Explore's field when Explore is already open. */
+export const EXPLORE_FIELD_ID = 'explore-search';
+
+/** Explore's address for a query (and which results to show). */
+export const explorePath = (q: string, tab: 'posts' | 'blogs' = 'posts') => {
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (q && tab === 'blogs') params.set('tab', 'blogs');
+  const query = params.toString();
+  return query ? `/explore?${query}` : '/explore';
+};

@@ -64,11 +64,3 @@ export async function getBlogReposts(
       : [];
   });
 }
-
-export async function countReposts(supabase: ServerSupabase, profileId: string): Promise<number> {
-  const { count } = await supabase
-    .from('reposts')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', profileId);
-  return count ?? 0;
-}

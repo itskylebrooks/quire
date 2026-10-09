@@ -1,13 +1,12 @@
 'use client';
 
-import { Bookmark, ChartColumn, FileText, Hash, User } from 'lucide-react';
+import { Bookmark, ChartColumn, Compass, FileText, User } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import type { Profile } from '@features/profiles/types';
-import { SearchButton } from '@features/search/search-button';
 import { blogPath, ownerListPath } from '@shared/lib/paths';
 
 const itemClass = (active: boolean) =>
@@ -44,9 +43,8 @@ export function AppMenu({ profile }: { profile: Profile }) {
   return (
     <div className="flex h-full flex-col justify-between py-8 pr-6">
       <nav className="flex flex-col gap-1" aria-label={t('yourQuire')}>
-        <SearchButton className={`${itemClass(false)} w-full`}>{t('search')}</SearchButton>
-        <MenuLink href="/topics" icon={<Hash size={20} aria-hidden />}>
-          {t('topics')}
+        <MenuLink href="/explore" icon={<Compass size={20} aria-hidden />}>
+          {t('explore')}
         </MenuLink>
         <MenuLink href={blogPath(profile.handle)} icon={<User size={20} aria-hidden />}>
           {t('myBlog')}

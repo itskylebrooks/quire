@@ -1,6 +1,5 @@
 'use client';
 
-import { isPlaceholderHandle } from '@features/profiles/handle';
 import { ArrowRight, ImageUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -8,6 +7,7 @@ import { type ReactNode, useState, useTransition } from 'react';
 
 import type { MenuLink, Section } from '@features/posts/types';
 import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
+import { OnOff } from '@shared/ui/on-off';
 
 import {
   type ProfileInput,
@@ -32,42 +32,20 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Switch({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-3 py-1 text-sm">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-line'}`}
-      >
-        <span
-          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`}
-        />
-      </button>
-      {label}
-    </label>
-  );
-}
-
-/** An on/off setting that saves as soon as it's switched, and switches back if that fails. */
+/**
+ * An on/off setting as a row: what it is (and what it means) on the left, On | Off on the right.
+ * It saves as soon as it's switched, and switches back if that fails. Rows sit in a SettingsCard.
+ */
 export function OptionSwitch({
   option,
   initial,
   label,
+  hint,
 }: {
   option: ProfileOption;
   initial: boolean;
   label: string;
+  hint?: string;
 }) {
   const router = useRouter();
   const [checked, setChecked] = useState(initial);
@@ -86,10 +64,16 @@ export function OptionSwitch({
     });
   };
   return (
-    <div>
-      <Switch checked={checked} onChange={change} label={label} />
+    <div className="px-4 py-3">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">{label}</p>
+          {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
+        </div>
+        <OnOff checked={checked} onChange={change} label={label} />
+      </div>
       {error && (
-        <p role="alert" className="motion-reveal text-sm text-red-500">
+        <p role="alert" className="motion-reveal mt-1 text-sm text-red-500">
           {error}
         </p>
       )}
@@ -155,15 +139,11 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
             className="w-full bg-transparent py-2 text-sm outline-none"
           />
         </div>
-        {isPlaceholderHandle(initial.handle) && form.handle === initial.handle && (
-          <p className="mt-1.5 text-xs text-muted">{t('temporaryHandle')}</p>
+        {form.handle.trim().toLowerCase() !== initial.handle.toLowerCase() && (
+          <p className="mt-1.5 text-xs text-muted">
+            {t('handleRedirect', { handle: initial.handle })}
+          </p>
         )}
-        {form.handle.trim().toLowerCase() !== initial.handle.toLowerCase() &&
-          !isPlaceholderHandle(initial.handle) && (
-            <p className="mt-1.5 text-xs text-muted">
-              {t('handleRedirect', { handle: initial.handle })}
-            </p>
-          )}
       </Field>
       <Field label={t('displayName')}>
         <input

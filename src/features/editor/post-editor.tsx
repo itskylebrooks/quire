@@ -40,7 +40,7 @@ import { looksLikeImage, pickImageFile, uploadImage } from '@shared/lib/upload-i
 import { imageAttrs } from './block-commands';
 
 import { PhotoComposer, type PhotoComposerHandle } from './photo-composer';
-import { type Photo, joinPost, splitPost } from './photo-doc';
+import { MIN_DESCRIPTION_CHARS, type Photo, joinPost, splitPost, textChars } from './photo-doc';
 import { Avatar } from '@features/profiles/avatar';
 import { Modal } from '@shared/ui/modal';
 import { useDismiss } from '@shared/ui/use-dismiss';
@@ -67,7 +67,12 @@ type Props = {
   author: Profile;
   sections: Section[];
   topics: Topic[];
+  /** Chooses this visit's placeholders (a different title and opening line each time). */
+  seed?: number;
 };
+
+/** How many placeholders there are of each kind (Editor.*Placeholders.p1…, in every language). */
+const PLACEHOLDERS = { title: 10, body: 10, description: 6 };
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -94,7 +99,7 @@ const DESCRIPTION_BLOCKS: BlockId[] = ['bulletList', 'orderedList'];
 const AUTOSAVE_MS = 1000;
 const RETRY_MS = 5000;
 
-export function PostEditor({ post, author, sections, topics }: Props) {
+export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) {
   const t = useTranslations('Editor');
   const tErr = useTranslations('Errors');
   const router = useRouter();
@@ -104,6 +109,11 @@ export function PostEditor({ post, author, sections, topics }: Props) {
   // gallery block) are kept apart from the text the editor holds, and joined again when saving;
   // an essay's images sit in its text.
   const photoPost = post.format === 'photo';
+  // Something to play with while the page is empty: an example title, and an opening line.
+  const titlePlaceholder = `titlePlaceholders.p${1 + (seed % PLACEHOLDERS.title)}` as const;
+  const bodyPlaceholder = photoPost
+    ? (`descriptionPlaceholders.p${1 + (Math.floor(seed / 10) % PLACEHOLDERS.description)}` as const)
+    : (`bodyPlaceholders.p${1 + (Math.floor(seed / 10) % PLACEHOLDERS.body)}` as const);
   const [parts] = useState(() => splitPost(post.content));
   const photosRef = useRef<Photo[]>(parts.photos);
   const composerRef = useRef<PhotoComposerHandle>(null);
@@ -113,7 +123,7 @@ export function PostEditor({ post, author, sections, topics }: Props) {
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [previews, setPreviews] = useState(false);
+  const [longPost, setLongPost] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -159,7 +169,7 @@ export function PostEditor({ post, author, sections, topics }: Props) {
       TableOfContents,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({
-        placeholder: photoPost ? t('descriptionPlaceholder') : t('bodyPlaceholder'),
+        placeholder: t(bodyPlaceholder as 'bodyPlaceholders.p1'),
       }),
       SlashMenu.configure({
         store: menuStore,
@@ -222,11 +232,25 @@ export function PostEditor({ post, author, sections, topics }: Props) {
         void insertImagesRef.current(files, at);
         return true;
       },
-      attributes: { class: 'prose-post min-h-[50vh] outline-none', 'aria-label': t('bodyLabel') },
+      // A photo post's description is short, and its counter sits right under it.
+      attributes: {
+        class: `prose-post ${photoPost ? 'min-h-[4rem]' : 'min-h-[50vh]'} outline-none`,
+        'aria-label': t('bodyLabel'),
+      },
     },
   });
 
   editorRef.current = editor;
+  // How much a photo post's description has, for the count of what it still needs to go out.
+  const [descriptionChars, setDescriptionChars] = useState(() => textChars(parts.body));
+  useEffect(() => {
+    if (!editor || !photoPost) return;
+    const count = () => setDescriptionChars(textChars(editor.getJSON()));
+    editor.on('update', count);
+    return () => {
+      editor.off('update', count);
+    };
+  }, [editor, photoPost]);
 
   const save = useCallback(async () => {
     if (conflictRef.current) return;
@@ -373,9 +397,9 @@ export function PostEditor({ post, author, sections, topics }: Props) {
     clearTimeout(timer.current);
     dirty.current = true; // Make sure the latest content is stored before publishing.
     await save();
-    // A photo post or a short one is shown whole in feeds: no previews to set up.
+    // A photo post or a short one is shown whole in feeds: no link or previews to set up.
     const doc = editorRef.current?.getJSON();
-    setPreviews(!photoPost && !!doc && !isShortPost(doc));
+    setLongPost(!photoPost && !!doc && !isShortPost(doc));
     // Publishing works from the stored copy, so only continue once it holds the latest edits.
     if (!conflictRef.current && !dirty.current) setPanelOpen(true);
   };
@@ -436,7 +460,8 @@ export function PostEditor({ post, author, sections, topics }: Props) {
     <div>
       <div className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur">
         {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
-        <div className="mx-auto flex max-w-[860px] flex-wrap items-center gap-1 px-4 py-2">
+        {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
+        <div className="mx-auto flex max-w-column flex-wrap items-center gap-1 px-4 py-2">
           {/* Formatting, always at hand (on a phone, a second row). In a photo post, only what its
               description shows; images go in an essay's text, a photo post's photos above it. */}
           {editor && (
@@ -515,7 +540,7 @@ export function PostEditor({ post, author, sections, topics }: Props) {
               editor?.commands.focus('start');
             }
           }}
-          placeholder={t('titlePlaceholder')}
+          placeholder={t(titlePlaceholder as 'titlePlaceholders.p1')}
           rows={1}
           aria-label={t('title')}
           maxLength={300}
@@ -525,6 +550,9 @@ export function PostEditor({ post, author, sections, topics }: Props) {
           <PhotoComposer ref={composerRef} initial={parts.photos} onChange={changePhotos} />
         )}
         <EditorContent editor={editor} />
+        {photoPost && editor && descriptionChars < MIN_DESCRIPTION_CHARS && (
+          <DescriptionNudge chars={descriptionChars} />
+        )}
       </main>
       <SlashMenuPopup store={menuStore} />
 
@@ -537,7 +565,7 @@ export function PostEditor({ post, author, sections, topics }: Props) {
         handle={author.handle}
         sections={sections}
         topics={topics}
-        previews={previews}
+        longPost={longPost}
         onClose={() => setPanelOpen(false)}
         onDone={({ status: next, url, version: nextVersion, settings: saved }) => {
           setPanelOpen(false);
@@ -826,5 +854,58 @@ function EditorToolbar({
         <Pilcrow size={18} />
       </IconButton>
     </div>
+  );
+}
+
+/** How many prompts there are (Editor.descriptionPrompts.p1…p12, in every language). */
+const PROMPTS = 12;
+
+/**
+ * Under a photo post's description until it says enough to go out: a ring that fills as it's
+ * written, a playful nudge (a different one each time, picked once rather than on every key), and
+ * roughly how much is left, in words. Only on the device, so the server never renders a different
+ * nudge to disagree with.
+ */
+function DescriptionNudge({ chars }: { chars: number }) {
+  const t = useTranslations('Editor');
+  const [prompt] = useState(() => 1 + Math.floor(Math.random() * PROMPTS));
+  const share = Math.min(1, chars / MIN_DESCRIPTION_CHARS);
+  // About five letters to a word, in all six languages near enough.
+  const wordsLeft = Math.max(1, Math.ceil((MIN_DESCRIPTION_CHARS - chars) / 5));
+  const radius = 7;
+  const around = 2 * Math.PI * radius;
+  return (
+    <p className="motion-reveal mt-3 flex items-start gap-2 text-sm text-muted">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        role="progressbar"
+        aria-label={t('descriptionProgress')}
+        aria-valuemin={0}
+        aria-valuemax={MIN_DESCRIPTION_CHARS}
+        aria-valuenow={Math.min(chars, MIN_DESCRIPTION_CHARS)}
+        className="mt-px shrink-0 -rotate-90"
+      >
+        <circle cx="9" cy="9" r={radius} fill="none" strokeWidth="2" className="stroke-line" />
+        <circle
+          cx="9"
+          cy="9"
+          r={radius}
+          fill="none"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray={around}
+          strokeDashoffset={around * (1 - share)}
+          className="stroke-accent transition-[stroke-dashoffset] duration-200"
+        />
+      </svg>
+      <span>
+        <span className="text-ink/80">
+          {t(`descriptionPrompts.p${prompt}` as 'descriptionPrompts.p1')}
+        </span>{' '}
+        · {t('descriptionLeft', { count: wordsLeft })}
+      </span>
+    </p>
   );
 }

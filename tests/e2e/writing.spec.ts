@@ -28,15 +28,15 @@ test('write, publish with a topic, then update a live post', async ({ browser, p
   await page.keyboard.press('End');
   await expect(page.getByText('Draft saved')).toBeVisible();
 
-  // Publish, with a topic. Publishing publishes: now or later, never "as a draft". The page
-  // behind the dialog stays put.
+  // Publish, with a topic. Publishing publishes: now or later (Schedule, beside the button),
+  // never "as a draft". The page behind the dialog stays put.
   await page.getByRole('button', { name: 'Publish' }).click();
   const panel = page.getByRole('dialog');
-  await expect(panel.getByText('Now', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Later', { exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Schedule' })).toBeVisible();
   await expect(panel.getByText('Draft', { exact: true })).toHaveCount(0);
   await expect(panel.getByText('Show share buttons')).toHaveCount(0);
-  // A short post is shown whole in feeds: no card or link preview to set up.
+  // A short post is shown whole in feeds: no link, card or link preview to set up.
+  await expect(panel.getByRole('textbox', { name: 'Post link' })).toHaveCount(0);
   await expect(panel.getByText('Feed preview')).toHaveCount(0);
   await expect(panel.getByText('Social preview')).toHaveCount(0);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
@@ -69,7 +69,7 @@ test('write, publish with a topic, then update a live post', async ({ browser, p
 
   // A live post stays out: no choice of when.
   await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.getByRole('dialog').getByText('Later', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Schedule' })).toHaveCount(0);
   await page.getByRole('dialog').getByRole('button', { name: 'Update' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Notes from the harbour, revised' }),
@@ -111,16 +111,31 @@ test('Friends posts stay with friends; scheduled posts wait', async ({ browser, 
   await page.locator('.ProseMirror').click();
   await page.keyboard.type('Wait for it.');
   await page.getByRole('button', { name: 'Publish' }).click();
-  await page.getByRole('dialog').getByText('Later', { exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Schedule' }).click();
+  // Schedule (beside Publish now) opens a picker rising from it: a few likely times, or any.
+  // Picking one shows it on that button, and the main button becomes Schedule.
+  const settings = page.getByRole('dialog', { name: 'Post settings' });
+  await settings.getByRole('button', { name: 'Schedule' }).click();
+  const picker = settings.getByRole('dialog');
+  await expect(picker.getByLabel('Publish at')).toBeVisible();
+  await picker.getByRole('button', { name: /Tomorrow morning/ }).click();
+  await expect(picker).toHaveCount(0);
+  await expect(settings.getByRole('button', { name: /^Scheduled for/ })).toBeVisible();
+  await expect(settings.getByRole('button', { name: 'Publish now' })).toHaveCount(0);
+  await settings.getByRole('button', { name: 'Schedule', exact: true }).click();
   // Saved once the dialog closes (leaving sooner would cancel the save).
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Drafts are a tab of the writer's own blog; scheduled posts sit at the top of it (the old
+  // address leads there).
   await page.goto(`/@${writer.handle}/my/scheduled`);
-  // Drafts and scheduled posts are tabs of one page.
+  await expect(page).toHaveURL(new RegExp(`/@${writer.handle}/my/drafts#scheduled$`));
   await expect(
-    page.getByRole('navigation', { name: 'Your posts' }).getByRole('link', { name: /Scheduled/ }),
+    page
+      .getByRole('navigation', { name: 'Posts and recommendations' })
+      .getByRole('link', { name: 'Drafts' }),
   ).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText("Tomorrow's news")).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Scheduled' }).getByText("Tomorrow's news"),
+  ).toBeVisible();
   await visitor.goto(`/@${writer.handle}`);
   await expect(visitor.getByText("Tomorrow's news")).toHaveCount(0);
 
@@ -135,10 +150,8 @@ test('Friends posts stay with friends; scheduled posts wait', async ({ browser, 
   // Changed their mind: back to the drafts, nothing goes out.
   await page.goto(`/write/${data!.id}`);
   await page.getByRole('button', { name: 'Publish' }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Cancel scheduling and move back to drafts' })
-    .click();
+  await settings.getByRole('button', { name: /^Scheduled for/ }).click();
+  await settings.getByRole('dialog').getByRole('button', { name: 'Back to drafts' }).click();
   await expect(page.getByText('Moved back to drafts')).toBeVisible();
   await expect
     .poll(

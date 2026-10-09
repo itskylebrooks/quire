@@ -13,7 +13,7 @@ import type { ActionResult } from '@shared/lib/action-result';
 import { postPath } from '@shared/lib/paths';
 import { signedInClient } from '@shared/lib/supabase/server';
 import { settlePostImages } from '@features/media/settle';
-import { plainText, splitPost } from './photo-doc';
+import { MIN_DESCRIPTION_CHARS, splitPost, textChars } from './photo-doc';
 import { docToJson } from '@shared/lib/supabase/json';
 import { emailSoon } from '@features/email/soon';
 import { pushSoon } from '@features/push/soon';
@@ -116,11 +116,11 @@ export async function publishPost(
   // Every published block gets an anchor, so any of them can be linked to.
   const content = ensureAnchors((pending?.content ?? post.content) as JSONContent);
   if (!title) return await fail('titleFirst');
-  // A photo post goes out with words about the photos too (the database insists as well).
+  // A photo post goes out with a sentence or so about the photos (the database insists as well).
   if (post.format === 'photo') {
     const photos = splitPost(content).photos;
     if (photos.length === 0) return await fail('photosFirst');
-    if (!plainText(content)) return await fail('descriptionFirst');
+    if (textChars(content) < MIN_DESCRIPTION_CHARS) return await fail('descriptionFirst');
   }
 
   // A post that's out stays out: Update changes it, it can't be scheduled again.

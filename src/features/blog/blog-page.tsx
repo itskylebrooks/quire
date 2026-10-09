@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { BlogSidebar } from '@features/blog/blog-sidebar';
 import { isBlocking } from '@features/moderation/queries';
 import { isModerator, isSuspended } from '@features/moderation/roles';
-import { countReposts } from '@features/reposts/queries';
+import { REPOSTS_SHOWN, getBlogReposts } from '@features/reposts/queries';
 import { redirectIfRenamed } from '@features/profiles/old-handles';
 import { blogPath, ownerListPath, sectionPath } from '@shared/lib/paths';
 import { PostList } from '@features/feed/post-card';
@@ -15,27 +15,41 @@ import { loadBlogPage } from '@features/paging/actions';
 import {
   getBlog,
   getBlogPage,
-  getOwnerCounts,
   getOwnPublishedPosts,
   getOwnerPosts,
   isFollowing,
 } from '@features/posts/queries';
 import type { OwnerList } from '@features/posts/types';
+import type { FollowTab } from '@features/social/types';
 import { TabIndicator } from '@shared/ui/view-transition';
 import { getBlogEmailState } from '@features/email/queries';
 import { friendIdsAmong } from '@features/friends/queries';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
-type Props = { handle: string; sectionSlug?: string; ownerList?: OwnerList; search?: string };
+type Props = {
+  handle: string;
+  sectionSlug?: string;
+  ownerList?: OwnerList;
+  search?: string;
+  /** The Recommended tab: posts by others the writer recommended. */
+  recommended?: boolean;
+  /** Open the followers / following / friends dialog (its own address). */
+  openList?: FollowTab;
+};
 
-/** The writer's own lists, as tabs on the Drafts page ("Hidden by moderators" only when needed). */
-const OWNER_LISTS: OwnerList[] = ['drafts', 'scheduled', 'moderated'];
-
-export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props) {
-  const [supabase, viewerId, t] = await Promise.all([
+export async function BlogPage({
+  handle,
+  sectionSlug,
+  ownerList,
+  search,
+  recommended,
+  openList,
+}: Props) {
+  const [supabase, viewerId, t, tReposts] = await Promise.all([
     createSupabaseServerClient(),
     getViewerId(),
     getTranslations('Blog'),
+    getTranslations('Reposts'),
   ]);
   const blog = await getBlog(supabase, handle);
   if (!blog) {
@@ -44,43 +58,62 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
         ? ownerListPath(current, ownerList)
         : sectionSlug
           ? sectionPath(current, sectionSlug)
-          : blogPath(current);
+          : recommended
+            ? `${blogPath(current)}/recommended`
+            : openList
+              ? `${blogPath(current)}/${openList}`
+              : blogPath(current);
       return search ? `${path}?q=${encodeURIComponent(search)}` : path;
     });
     notFound();
   }
 
   const isOwner = viewerId === blog.profile.id;
-  if (ownerList && !isOwner) notFound();
+  if ((ownerList || openList === 'friends') && !isOwner) notFound();
   const section = sectionSlug ? blog.sections.find((s) => s.slug === sectionSlug) : undefined;
   if (sectionSlug && !section) notFound();
 
-  const [
-    listed,
-    ownerCounts,
-    following,
-    blocking,
-    repostCount,
-    suspended,
-    moderator,
-    email,
-    friends,
-  ] = await Promise.all([
-    ownerList
-      ? getOwnerPosts(supabase, blog.profile.id, ownerList).then((items) => ({
-          items,
-          nextCursor: null,
-        }))
-      : getBlogPage(supabase, blog.profile.id, { sectionId: section?.id, search }),
-    isOwner ? getOwnerCounts(supabase, blog.profile.id) : null,
-    isFollowing(supabase, viewerId, blog.profile.id),
-    isBlocking(supabase, viewerId, blog.profile.id),
-    countReposts(supabase, blog.profile.id),
-    isSuspended(blog.profile.id),
-    isModerator(),
-    isOwner ? null : getBlogEmailState(supabase, viewerId, blog.profile.id),
-    isOwner ? new Set<string>() : friendIdsAmong(supabase, viewerId, [blog.profile.id]),
-  ]);
+  const [listed, ownerLists, following, blocking, suspended, moderator, email, friends] =
+    await Promise.all([
+      ownerList
+        ? { items: [], nextCursor: null }
+        : getBlogPage(supabase, blog.profile.id, { sectionId: section?.id, search }),
+      // The Drafts tab: drafts, and above them anything scheduled or hidden by moderators.
+      ownerList
+        ? Promise.all(
+            (['drafts', 'scheduled', 'moderated'] as const).map((name) =>
+              getOwnerPosts(supabase, blog.profile.id, name),
+            ),
+          ).then(([drafts, scheduled, moderated]) => ({ drafts, scheduled, moderated }))
+        : null,
+      isFollowing(supabase, viewerId, blog.profile.id),
+      isBlocking(supabase, viewerId, blog.profile.id),
+      isSuspended(blog.profile.id),
+      isModerator(),
+      isOwner ? null : getBlogEmailState(supabase, viewerId, blog.profile.id),
+      isOwner ? new Set<string>() : friendIdsAmong(supabase, viewerId, [blog.profile.id]),
+    ]);
+  // Tabs: Posts and Recommended on every blog (what the writer recommends is part of it, for
+  // anyone to read), and on the writer's own blog, Drafts.
+  const reposts = recommended ? await getBlogReposts(supabase, blog.profile) : null;
+  const current = ownerList ? 'drafts' : recommended ? 'recommended' : 'posts';
+  const tabs = [
+    { id: 'posts', href: blogPath(blog.profile.handle), label: t('postsTab') },
+    {
+      id: 'recommended',
+      href: `${blogPath(blog.profile.handle)}/recommended`,
+      label: t('recommendedTab'),
+    },
+    ...(isOwner
+      ? [
+          {
+            id: 'drafts',
+            href: ownerListPath(blog.profile.handle, 'drafts'),
+            label: t('lists.drafts.title'),
+          },
+        ]
+      : []),
+  ];
   const subscriberCount = isOwner
     ? ((await supabase.rpc('email_subscriber_count', { p_author: blog.profile.id })).data ?? 0)
     : 0;
@@ -110,7 +143,9 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
             : blog
         }
         active={{ section: sectionSlug }}
+        openList={openList}
         viewer={{
+          id: viewerId,
           signedIn: !!viewerId,
           isOwner,
           following,
@@ -119,7 +154,6 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
           email,
           friend: friends.has(blog.profile.id),
         }}
-        repostCount={repostCount}
         subscriberCount={subscriberCount}
       />
       <main className="min-h-screen border-line md:border-x">
@@ -128,31 +162,23 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
             {t('suspended')}
           </p>
         )}
-        {ownerList && ownerCounts && (
-          <nav
-            className="flex gap-6 border-b border-line px-6 text-[15px]"
-            aria-label={t('yourPosts')}
-          >
-            {OWNER_LISTS.filter(
-              (list) => list !== 'moderated' || ownerCounts.moderated > 0 || ownerList === list,
-            ).map((list) => (
+        {tabs.length > 1 && (
+          <nav className="flex gap-6 border-b border-line px-6 text-[15px]" aria-label={t('tabs')}>
+            {tabs.map((tab) => (
               <Link
-                key={list}
-                href={ownerListPath(blog.profile.handle, list)}
-                className={tabClass(ownerList === list)}
-                aria-current={ownerList === list ? 'page' : undefined}
+                key={tab.id}
+                href={tab.href}
+                className={tabClass(current === tab.id)}
+                aria-current={current === tab.id ? 'page' : undefined}
               >
-                {t(`lists.${list}.title`)}
-                {ownerCounts[list] > 0 && (
-                  <span className="ml-1.5 text-muted">{ownerCounts[list]}</span>
-                )}
-                {ownerList === list && <TabIndicator bar="owner-lists" />}
+                {tab.label}
+                {current === tab.id && <TabIndicator bar="blog-tabs" />}
               </Link>
             ))}
           </nav>
         )}
         {heading && <h2 className="px-6 pt-6 text-2xl font-bold">{heading}</h2>}
-        {!ownerList && (
+        {!ownerList && !reposts && (
           <form className="border-b border-line px-6 py-4" role="search">
             <label className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm transition-colors focus-within:border-accent">
               <Search size={16} className="text-muted" aria-hidden />
@@ -167,8 +193,36 @@ export async function BlogPage({ handle, sectionSlug, ownerList, search }: Props
             </label>
           </form>
         )}
-        {ownerList ? (
-          <PostList posts={list.items} ownerView empty={t(`lists.${ownerList}.empty`)} />
+        {ownerLists ? (
+          <>
+            {(['scheduled', 'moderated'] as const)
+              .filter((name) => ownerLists[name].length > 0)
+              .map((name) => (
+                <section key={name} id={name} aria-labelledby={`${name}-title`}>
+                  <h2 id={`${name}-title`} className="px-6 pt-6 text-sm font-semibold text-muted">
+                    {t(`lists.${name}.title`)}
+                  </h2>
+                  <PostList posts={ownerLists[name]} ownerView empty="" />
+                </section>
+              ))}
+            <section id="drafts" aria-labelledby="drafts-title">
+              {(ownerLists.scheduled.length > 0 || ownerLists.moderated.length > 0) && (
+                <h2 id="drafts-title" className="px-6 pt-6 text-sm font-semibold text-muted">
+                  {t('lists.drafts.title')}
+                </h2>
+              )}
+              <PostList posts={ownerLists.drafts} ownerView empty={t('lists.drafts.empty')} />
+            </section>
+          </>
+        ) : reposts ? (
+          <>
+            <PostList posts={reposts} empty={tReposts('empty')} noRecommender />
+            {reposts.length === REPOSTS_SHOWN && (
+              <p className="px-6 py-6 text-center text-sm text-muted">
+                {tReposts('showingLatest', { count: REPOSTS_SHOWN })}
+              </p>
+            )}
+          </>
         ) : (
           <PagedPostList
             key={`${section?.id ?? ''}|${search ?? ''}`}

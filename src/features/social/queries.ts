@@ -1,47 +1,26 @@
 import 'server-only';
 
-import { PAGE_SIZE, type Page, pageOf } from '@features/posts/queries';
+import { PAGE_SIZE, type Page } from '@features/posts/queries';
 import { toProfile } from '@features/profiles/to-profile';
-import { decodeKeyset, encodeKeyset } from '@shared/lib/cursor';
+import { likePattern } from '@features/search/query';
+import { decodeOffset, encodeOffset } from '@shared/lib/cursor';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
 import type { FollowEntry, FollowList } from './types';
 
-export type { FollowEntry, FollowList } from './types';
+export type { FollowEntry, FollowList, FollowTab } from './types';
 
-/**
- * Who follows a blog, or whom it follows: newest first, keyed by when the follow happened and
- * the other person's id. Values in the keyset filter are validated by decodeKeyset.
- */
-export async function getFollowPage(
+/** The most friends the dialog lists at once (a private list, so one person's own). */
+const FRIENDS_SHOWN = 500;
+
+/** Profiles for these ids, in this order, with whether the viewer follows each. */
+async function entriesFor(
   supabase: ServerSupabase,
-  profileId: string,
-  list: FollowList,
   viewerId: string | null,
-  cursor: string | null = null,
-): Promise<Page<FollowEntry>> {
-  const after = cursor === null ? null : decodeKeyset(cursor);
-  if (cursor !== null && !after) return { items: [], nextCursor: null };
-  const own = list === 'followers' ? 'followee_id' : 'follower_id';
-  const other = list === 'followers' ? 'follower_id' : 'followee_id';
-
-  let query = supabase
-    .from('follows')
-    .select('created_at, follower_id, followee_id')
-    .eq(own, profileId)
-    .order('created_at', { ascending: false })
-    .order(other, { ascending: false })
-    .limit(PAGE_SIZE + 1);
-  if (after) {
-    query = query.or(
-      `created_at.lt."${after.at}",and(created_at.eq."${after.at}",${other}.lt.${after.id})`,
-    );
-  }
-  const { data } = await query;
-  const { items, more } = pageOf(data ?? []);
-  const ids = items.map((row) => row[other]);
-  if (ids.length === 0) return { items: [], nextCursor: null };
-
+  rows: Array<{ id: string; friend: boolean; followsYou: boolean }>,
+): Promise<FollowEntry[]> {
+  const ids = rows.map((row) => row.id);
+  if (ids.length === 0) return [];
   const [{ data: profiles }, { data: viewerFollows }] = await Promise.all([
     supabase.from('profiles').select('id, handle, display_name, bio, avatar_url').in('id', ids),
     viewerId
@@ -54,12 +33,72 @@ export async function getFollowPage(
   ]);
   const byId = new Map((profiles ?? []).map((row) => [row.id, toProfile(row)]));
   const followed = new Set((viewerFollows ?? []).map((row) => row.followee_id));
-  const last = items.at(-1);
+  return rows.flatMap(({ id, friend, followsYou }) => {
+    const profile = byId.get(id);
+    return profile ? [{ profile, viewerFollows: followed.has(id), friend, followsYou }] : [];
+  });
+}
+
+/**
+ * Who follows a blog, or whom it follows, as the lists dialog shows them (follow_list decides
+ * the order: on your own lists friends, then mutual follows; on others' the people you follow;
+ * then the newest). Optionally narrowed by name or handle.
+ */
+export async function getFollowPage(
+  supabase: ServerSupabase,
+  profileId: string,
+  list: FollowList,
+  viewerId: string | null,
+  query: string | null = null,
+  cursor: string | null = null,
+): Promise<Page<FollowEntry>> {
+  const offset = cursor === null ? 0 : decodeOffset(cursor);
+  if (offset === null) return { items: [], nextCursor: null };
+  const { data } = await supabase.rpc('follow_list', {
+    p_profile: profileId,
+    p_list: list,
+    p_query: query ? likePattern(query) : undefined,
+    p_offset: offset,
+    p_limit: PAGE_SIZE + 1,
+  });
+  const rows = data ?? [];
+  const items = await entriesFor(
+    supabase,
+    viewerId,
+    rows.slice(0, PAGE_SIZE).map((row) => ({
+      id: row.profile_id,
+      friend: row.friend,
+      followsYou: row.follows_you,
+    })),
+  );
   return {
-    items: ids.flatMap((id) => {
-      const profile = byId.get(id);
-      return profile ? [{ profile, viewerFollows: followed.has(id) }] : [];
-    }),
-    nextCursor: more && last ? encodeKeyset({ at: last.created_at, id: last[other] }) : null,
+    items,
+    nextCursor: rows.length > PAGE_SIZE ? encodeOffset(offset + PAGE_SIZE) : null,
   };
+}
+
+/** The signed-in person's friends list, newest first, optionally narrowed by name or handle. */
+export async function getFriendEntries(
+  supabase: ServerSupabase,
+  ownerId: string,
+  query: string | null = null,
+): Promise<FollowEntry[]> {
+  const { data } = await supabase
+    .from('friends')
+    .select('friend_id, friend:profiles!friends_friend_id_fkey(handle, display_name)')
+    .eq('owner_id', ownerId)
+    .order('created_at', { ascending: false })
+    .limit(FRIENDS_SHOWN);
+  const needle = query?.toLowerCase();
+  const rows = (data ?? []).filter(
+    (row) =>
+      !needle ||
+      row.friend?.handle.toLowerCase().includes(needle) ||
+      row.friend?.display_name?.toLowerCase().includes(needle),
+  );
+  return entriesFor(
+    supabase,
+    ownerId,
+    rows.map((row) => ({ id: row.friend_id, friend: true, followsYou: false })),
+  );
 }

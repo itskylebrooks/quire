@@ -14,6 +14,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import { PhotoCarousel } from '@features/photos/photo-carousel';
 import { PhotoDescription } from '@features/photos/photo-description';
+import { SaveIcon } from '@features/saved/save-icon';
 import type { PostSummary } from '@features/posts/types';
 import { profileName } from '@features/profiles/types';
 import { formatPostDate } from '@shared/lib/format-date';
@@ -31,10 +32,13 @@ export function PostCard({
   post,
   ownerView = false,
   showPin = false,
+  noRecommender = false,
 }: {
   post: PostSummary;
   ownerView?: boolean;
   showPin?: boolean;
+  /** A blog's Recommended tab: whose blog it is says who recommended; only their note shows. */
+  noRecommender?: boolean;
 }) {
   const href =
     ownerView && post.status === 'draft'
@@ -45,6 +49,7 @@ export function PostCard({
   const format = useFormatter();
   const topicName = useTopicName();
   const becauseTopic = post.because?.kind === 'topic' ? post.because.topic : null;
+  const canSave = !ownerView && post.saved !== null && post.status !== 'draft';
   const date =
     post.status === 'scheduled' && post.liveAt && Date.parse(post.liveAt) > Date.now()
       ? t('goesLive', {
@@ -62,33 +67,35 @@ export function PostCard({
           : undefined
       }
     >
-      {post.recommended && (
+      {post.recommended && (!noRecommender || post.recommended.note) && (
         <div className="mb-3 pl-[48px] text-[13px] text-muted">
-          <p className="flex items-center gap-1.5">
-            <ThumbsUp size={14} aria-hidden className="shrink-0" />
-            <span>
-              {(() => {
-                const [first, second] = post.recommended.by;
-                const who = (person: typeof first) => (chunks: ReactNode) => (
-                  <Link href={blogPath(person!.handle)} className="font-semibold hover:text-ink">
-                    {chunks}
-                  </Link>
-                );
-                return second
-                  ? t.rich('recommendedByMany', {
-                      name: profileName(first!),
-                      second: profileName(second),
-                      others: post.recommended.count - 2,
-                      who: who(first),
-                      who2: who(second),
-                    })
-                  : t.rich('recommendedBy', { name: profileName(first!), who: who(first) });
-              })()}
-            </span>
-          </p>
+          {!noRecommender && (
+            <p className="flex items-center gap-1.5">
+              <ThumbsUp size={14} aria-hidden className="shrink-0" />
+              <span>
+                {(() => {
+                  const [first, second] = post.recommended.by;
+                  const who = (person: typeof first) => (chunks: ReactNode) => (
+                    <Link href={blogPath(person!.handle)} className="font-semibold hover:text-ink">
+                      {chunks}
+                    </Link>
+                  );
+                  return second
+                    ? t.rich('recommendedByMany', {
+                        name: profileName(first!),
+                        second: profileName(second),
+                        others: post.recommended.count - 2,
+                        who: who(first),
+                        who2: who(second),
+                      })
+                    : t.rich('recommendedBy', { name: profileName(first!), who: who(first) });
+                })()}
+              </span>
+            </p>
+          )}
           {post.recommended.note && (
             <p className="mt-1.5 whitespace-pre-line text-[15px] leading-snug text-ink">
-              {post.recommended.by.length > 1 && (
+              {post.recommended.by.length > 1 && !noRecommender && (
                 <span className="font-semibold">{profileName(post.recommended.note.by)}: </span>
               )}
               {post.recommended.note.text}
@@ -181,7 +188,7 @@ export function PostCard({
           </h2>
           {post.photos ? (
             // A photo post is read right here: swipe the photos, open the description in place.
-            // The title opens the post; a tap on a photo opens it full screen.
+            // The title opens the post.
             <>
               <div className="mt-3">
                 <PhotoCarousel
@@ -218,9 +225,13 @@ export function PostCard({
               </p>
             )
           )}
-          {/* Only what there is: no "0" anywhere. Views are the author's alone. */}
+          {/* Only what there is: no "0" anywhere. Views are the author's alone. Read later sits at
+              the end, on posts that are out and not the reader's own. */}
           {!ownerView &&
-            (post.commentCount > 0 || post.reactionCount > 0 || post.viewCount !== null) && (
+            (post.commentCount > 0 ||
+              post.reactionCount > 0 ||
+              post.viewCount !== null ||
+              canSave) && (
               <div className="mt-3 flex items-center gap-5 text-[13px] text-muted">
                 {post.commentCount > 0 && (
                   <Link
@@ -250,6 +261,14 @@ export function PostCard({
                     <Eye size={16} aria-hidden /> {post.viewCount}
                   </span>
                 )}
+                {canSave && (
+                  <SaveIcon
+                    postId={post.id}
+                    slug={post.slug}
+                    title={post.title || t('untitled')}
+                    initiallySaved={post.saved === true}
+                  />
+                )}
               </div>
             )}
         </div>
@@ -263,14 +282,22 @@ export function PostList({
   empty,
   ownerView,
   showPin,
+  noRecommender,
 }: {
   posts: PostSummary[];
   empty: string;
   ownerView?: boolean;
   showPin?: boolean;
+  noRecommender?: boolean;
 }) {
   if (posts.length === 0) return <p className="px-6 py-10 text-center text-muted">{empty}</p>;
   return posts.map((post) => (
-    <PostCard key={post.feedKey ?? post.id} post={post} ownerView={ownerView} showPin={showPin} />
+    <PostCard
+      key={post.feedKey ?? post.id}
+      post={post}
+      ownerView={ownerView}
+      showPin={showPin}
+      noRecommender={noRecommender}
+    />
   ));
 }

@@ -1,8 +1,26 @@
 'use client';
 
-import { ArrowUp, Check, Globe, ImageUp, MessageSquare, Smile, Users, X } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useId, useState, useTransition } from 'react';
+import {
+  ArrowUp,
+  CalendarClock,
+  Check,
+  Globe,
+  ImageUp,
+  MessageSquare,
+  Smile,
+  Users,
+  X,
+} from 'lucide-react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 
 import { SLUG_PATTERN } from '@features/posts/schema';
 import type { PostStatus, PublishSettings, Section } from '@features/posts/types';
@@ -10,6 +28,9 @@ import { MAX_POST_TOPICS, sortTopics, type Topic, useTopicName } from '@features
 import { addSection } from '@features/settings/actions';
 import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
 import { Modal } from '@shared/ui/modal';
+import { OnOff } from '@shared/ui/on-off';
+import { Popover } from '@shared/ui/popover';
+import { useDismiss } from '@shared/ui/use-dismiss';
 
 import { checkSlug, publishPost, unschedulePost } from './actions';
 
@@ -22,8 +43,11 @@ type Props = {
   handle: string;
   sections: Section[];
   topics: Topic[];
-  /** Whether the feed and social previews are worth setting (not for photo or short posts). */
-  previews: boolean;
+  /**
+   * A long essay: it gets its own link, feed and social previews to set. Photo posts and short
+   * ones are shown whole, so they keep the link they were given and need no previews.
+   */
+  longPost: boolean;
   onClose: () => void;
   onDone: (result: {
     status: PostStatus;
@@ -32,9 +56,6 @@ type Props = {
     settings: PublishSettings;
   }) => void;
 };
-
-/** Publishing publishes: now, or at a set time. Until then a post is simply a draft. */
-const WHEN: Array<PublishSettings['status']> = ['published', 'scheduled'];
 
 const PIN_COLORS = ['#1c4e9e', '#2f7d6d', '#b0552c', '#b8922a', '#a33a6b'];
 
@@ -63,7 +84,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
     initial,
     defaultSlug,
     handle,
-    previews,
+    longPost,
     onClose,
     onDone,
     titleId,
@@ -152,6 +173,8 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
   const submitLabel =
     s.status === 'scheduled' ? t('schedule') : notOutYet ? t('publishNow') : t('update');
 
+  // Publishing publishes: now, or at a set time. Until then a post is simply a draft.
+  const scheduling = notOutYet && s.status === 'scheduled';
   const chooseWhen = (value: PublishSettings['status']) => {
     set('status', value);
     // The time input shows a default (an hour from now); store it so Schedule works.
@@ -209,78 +232,41 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
           </div>
         </Group>
 
-        {notOutYet && (
-          <Group title={t('when')}>
-            <div role="radiogroup" aria-label={t('when')} className="grid grid-cols-2 gap-2">
-              {WHEN.map((value) => (
-                <Choice
-                  key={value}
-                  selected={s.status === value}
-                  onSelect={() => chooseWhen(value)}
-                  label={t(`statuses.${value}.label`)}
-                  hint={t(`statuses.${value}.hint`)}
-                />
-              ))}
-            </div>
-            {s.status === 'scheduled' && (
+        {/* A short post or a photo post keeps the link it was given: one thing fewer to decide. */}
+        {longPost && (
+          <Group title={t('link')}>
+            <p className="text-xs text-muted">quire.blog/@{handle}/</p>
+            <div className="flex items-center gap-2">
               <input
-                type="datetime-local"
-                value={toLocalInput(s.scheduledAt)}
-                onChange={(event) =>
-                  set(
-                    'scheduledAt',
-                    event.target.value ? new Date(event.target.value).toISOString() : null,
-                  )
-                }
-                aria-label={t('publishAt')}
-                className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm"
+                value={s.slug}
+                onChange={(event) => set('slug', event.target.value.trim())}
+                aria-label={t('postLink')}
+                aria-invalid={slugState === 'taken' || slugState === 'invalid'}
+                className="flex-1 rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
               />
-            )}
-            {currentStatus === 'scheduled' && (
-              <button
-                type="button"
-                onClick={unschedule}
-                disabled={pending}
-                className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline disabled:opacity-50"
-              >
-                {t('unschedule')}
-              </button>
-            )}
+              {s.slug !== defaultSlug && (
+                <button
+                  type="button"
+                  onClick={() => set('slug', defaultSlug)}
+                  className="text-xs text-muted hover:text-ink"
+                >
+                  {t('useDefault')}
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-muted" role="status">
+              {slugState === 'taken' && <span className="text-red-500">{t('slugTaken')}</span>}
+              {slugState === 'invalid' && <span className="text-red-500">{t('slugInvalid')}</span>}
+              {slugState === 'checking' && t('checking')}
+              {slugState === 'ok' && s.slug !== initial.slug && currentStatus !== 'draft' && (
+                <span>{t('slugChanged')}</span>
+              )}
+            </p>
           </Group>
         )}
 
-        <Group title={t('link')}>
-          <p className="text-xs text-muted">quire.blog/@{handle}/</p>
-          <div className="flex items-center gap-2">
-            <input
-              value={s.slug}
-              onChange={(event) => set('slug', event.target.value.trim())}
-              aria-label={t('postLink')}
-              aria-invalid={slugState === 'taken' || slugState === 'invalid'}
-              className="flex-1 rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
-            />
-            {s.slug !== defaultSlug && (
-              <button
-                type="button"
-                onClick={() => set('slug', defaultSlug)}
-                className="text-xs text-muted hover:text-ink"
-              >
-                {t('useDefault')}
-              </button>
-            )}
-          </div>
-          <p className="text-xs text-muted" role="status">
-            {slugState === 'taken' && <span className="text-red-500">{t('slugTaken')}</span>}
-            {slugState === 'invalid' && <span className="text-red-500">{t('slugInvalid')}</span>}
-            {slugState === 'checking' && t('checking')}
-            {slugState === 'ok' && s.slug !== initial.slug && currentStatus !== 'draft' && (
-              <span>{t('slugChanged')}</span>
-            )}
-          </p>
-        </Group>
-
         {/* A photo post or a short post is shown whole: its card and link preview need no setup. */}
-        {previews && (
+        {longPost && (
           <>
             <Group title={t('feedPreview')} hint={t('feedPreviewHint')}>
               <ImageField
@@ -404,15 +390,21 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
           </ul>
         </Group>
 
-        <Group title={t('pin')}>
-          <Toggle
-            checked={s.pinned}
-            onChange={(value) => set('pinned', value)}
-            label={t('pinLabel')}
-          />
-          <p className="pl-12 text-xs text-muted">{t('pinHint')}</p>
+        {/* One setting, so no heading over it to say "Pin" twice. */}
+        <Group>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[15px] font-semibold">{t('pinLabel')}</p>
+              <p className="text-xs text-muted">{t('pinHint')}</p>
+            </div>
+            <OnOff
+              checked={s.pinned}
+              onChange={(value) => set('pinned', value)}
+              label={t('pinLabel')}
+            />
+          </div>
           {s.pinned && (
-            <div className="flex gap-2 pl-12" role="radiogroup" aria-label={t('pinColor')}>
+            <div className="flex gap-2" role="radiogroup" aria-label={t('pinColor')}>
               {[null, ...PIN_COLORS].map((color) => (
                 <button
                   key={color ?? 'none'}
@@ -452,31 +444,191 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
         </Group>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 border-t border-line px-6 py-3">
+      {/* When it goes out, at the bottom beside the button: Schedule on the left (a picker rises
+          from it, so the panel keeps its shape), Publish now on the right. */}
+      <div className="shrink-0 space-y-3 border-t border-line px-6 py-3">
         {error && (
-          <p role="alert" className="min-w-0 flex-1 text-sm text-red-500">
+          <p role="alert" className="text-sm text-red-500">
             {error}
           </p>
         )}
-        <button
-          type="button"
-          onClick={submit}
-          disabled={!canSubmit}
-          title={`${submitLabel} (⌘↵)`}
-          className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-        >
-          {pending ? t('saving') : submitLabel}
-          <ArrowUp size={16} aria-hidden />
-        </button>
+        <div className="flex items-center gap-3">
+          {notOutYet && (
+            <WhenPicker
+              scheduledAt={scheduling ? s.scheduledAt : null}
+              onSchedule={(at) =>
+                setS((current) => ({ ...current, status: 'scheduled', scheduledAt: at }))
+              }
+              onNow={() => chooseWhen('published')}
+              onUnschedule={currentStatus === 'scheduled' ? unschedule : null}
+              pending={pending}
+            />
+          )}
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!canSubmit}
+            title={`${submitLabel} (⌘↵)`}
+            className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          >
+            {pending ? t('saving') : submitLabel}
+            <ArrowUp size={16} aria-hidden />
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/** Today (or a later day) at a given hour, local time. */
+function at(daysAhead: number, hour: number): Date {
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
+/** The quick choices: this evening (while it's still afternoon), tomorrow and Monday morning. */
+function quickTimes(): Array<{
+  key: 'thisEvening' | 'tomorrowMorning' | 'mondayMorning';
+  when: Date;
+}> {
+  const now = new Date();
+  const toMonday = (8 - now.getDay()) % 7 || 7;
+  return [
+    ...(now.getHours() < 18 ? [{ key: 'thisEvening' as const, when: at(0, 19) }] : []),
+    { key: 'tomorrowMorning' as const, when: at(1, 9) },
+    ...(toMonday > 1 ? [{ key: 'mondayMorning' as const, when: at(toMonday, 9) }] : []),
+  ];
+}
+
+/**
+ * Schedule: a small picker rising from the button, with a few likely times and any date and
+ * time below them. Once a time is picked the button shows it (press it to change), and the main
+ * button turns into Schedule. Escape closes the picker, not the whole panel.
+ */
+function WhenPicker({
+  scheduledAt,
+  onSchedule,
+  onNow,
+  onUnschedule,
+  pending,
+}: {
+  scheduledAt: string | null;
+  onSchedule: (at: string) => void;
+  onNow: () => void;
+  /** Back to drafts, for a post that's already scheduled. */
+  onUnschedule: (() => void) | null;
+  pending: boolean;
+}) {
+  const t = useTranslations('Publish');
+  const format = useFormatter();
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
+  // In the writer's own time zone (the app formats in UTC elsewhere), like the times offered.
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const show = (date: Date | string) =>
+    format.dateTime(new Date(date), {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone,
+    });
+  const showShort = (date: Date) =>
+    format.dateTime(date, { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone });
+  const pick = (date: Date) => {
+    onSchedule(date.toISOString());
+    setOpen(false);
+  };
+  const item =
+    'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-line/50';
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false);
+        }
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={scheduledAt ? t('scheduledFor', { when: show(scheduledAt) }) : undefined}
+        className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-line/40 ${
+          scheduledAt ? 'border-accent/50 text-accent' : 'border-line'
+        }`}
+      >
+        <CalendarClock size={16} aria-hidden />
+        {scheduledAt ? show(scheduledAt) : t('schedule')}
+      </button>
+      <Popover
+        open={open}
+        placement="top-start"
+        role="dialog"
+        className="w-[min(320px,calc(100vw-3rem))] p-1.5"
+      >
+        <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted">{t('whenQuestion')}</p>
+        {quickTimes().map(({ key, when }) => (
+          <button key={key} type="button" onClick={() => pick(when)} className={item}>
+            <span className="truncate">{t(key)}</span>
+            <span className="shrink-0 text-muted">{showShort(when)}</span>
+          </button>
+        ))}
+        <div className="mt-1 border-t border-line px-3 pb-2 pt-2.5">
+          <input
+            type="datetime-local"
+            value={toLocalInput(scheduledAt)}
+            onChange={(event) =>
+              event.target.value && onSchedule(new Date(event.target.value).toISOString())
+            }
+            aria-label={t('publishAt')}
+            className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm"
+          />
+        </div>
+        {scheduledAt && (
+          <div className="border-t border-line pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                onNow();
+                setOpen(false);
+              }}
+              className={item}
+            >
+              {t('publishNowInstead')}
+            </button>
+            {onUnschedule && (
+              <button
+                type="button"
+                onClick={onUnschedule}
+                disabled={pending}
+                className={`${item} text-muted disabled:opacity-50`}
+              >
+                {t('unschedule')}
+              </button>
+            )}
+          </div>
+        )}
+      </Popover>
+    </div>
+  );
+}
+
+function Group({ title, hint, children }: { title?: string; hint?: string; children: ReactNode }) {
   return (
     <section className="space-y-2.5">
-      <h3 className="text-[15px] font-semibold">{title}</h3>
+      {title && <h3 className="text-[15px] font-semibold">{title}</h3>}
       {hint && <p className="-mt-1.5 text-xs text-muted">{hint}</p>}
       {children}
     </section>
@@ -518,33 +670,6 @@ function Choice({
       {hint && <span className="text-xs text-muted">{hint}</span>}
       {selected && <Check size={15} aria-hidden className="absolute right-3 top-3 text-accent" />}
     </button>
-  );
-}
-
-function Toggle({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  label: string;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-3 py-1 text-sm">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-line'}`}
-      >
-        <span
-          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`}
-        />
-      </button>
-      {label}
-    </label>
   );
 }
 

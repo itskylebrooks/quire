@@ -4,8 +4,7 @@
     "home": "Quire home",
     "homeFeed": "Home",
     "mainNav": "Main",
-    "search": "Search",
-    "searchShortcut": "Search (⌘K)",
+    "explore": "Explore",
     "about": "About",
     "aboutQuire": "About Quire",
     "join": "Join",
@@ -16,15 +15,13 @@
     "account": "Account: {name}",
     "accountNav": "Account",
     "yourQuire": "Your Quire",
-    "topics": "Topics",
     "myBlog": "My blog",
     "drafts": "Drafts",
-    "saved": "Saved",
+    "saved": "Read later",
     "settings": "Settings",
     "stats": "Stats",
     "moderation": "Moderation",
     "signOut": "Sign out",
-    "chooseHandle": "Choose your handle",
     "language": "Language"
   },
   "Theme": {
@@ -37,7 +34,9 @@
     "loading": "Loading…",
     "loadMore": "Load more",
     "loadMoreFailed": "Could not load more. Try again",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "on": "On",
+    "off": "Off"
   },
   "Notifications": {
     "title": "Notifications",
@@ -98,6 +97,7 @@
     "writeSomething": "Write something first.",
     "slugInvalid": "Use letters, numbers, - and _ only",
     "topicsMax": "Up to three topics.",
+    "pickTopics": "Pick at least three topics.",
     "unknownPost": "Unknown post.",
     "unknownPushKind": "Unknown kind of notification.",
     "unknownItem": "Unknown item.",
@@ -125,6 +125,7 @@
     "notEmoji": "Not an emoji.",
     "importUnsupported": "Not a Telegraph page or Teletype article link.",
     "nameTooLong": "Names are up to 80 characters.",
+    "nameRequired": "Add a name: it’s how readers see you.",
     "linkStart": "Links start with http or /",
     "linkHttp": "Links must start with http.",
     "reasonTooLong": "Keep the reason under 500 characters.",
@@ -179,6 +180,7 @@
     "handleHeldSoon": "Someone used that handle until recently. It becomes available in a few weeks.",
     "handleHeldUntil": "Someone used that handle until recently. It becomes available on {date, date, long}.",
     "handleRate": "You have changed your handle often this month. Try again later.",
+    "handleNeeded": "Pick your handle first.",
     "notYourself": "You can’t do that to yourself.",
     "importMaxLinks": "Up to {count} links at a time.",
     "importDailyLimit": "You can import up to {count} posts a day. Try again tomorrow.",
@@ -191,24 +193,27 @@
     "notShared": "This draft isn’t shared.",
     "imageHeic": "This browser can’t read HEIC photos. Save it as JPEG first (on a Mac: open it in Preview, then File → Export).",
     "imageUnreadable": "This image couldn’t be read. Try saving it as JPEG or PNG.",
-    "descriptionFirst": "Add a few words about the photos first.",
+    "descriptionFirst": "Write a sentence or so about the photos first.",
     "photosFirst": "Add photos first."
   },
   "Welcome": {
     "metaTitle": "Welcome",
     "title": "Welcome to Quire",
-    "subtitle": "Pick a handle for your blog.",
+    "subtitle": "A few things before you start. You can change them later in Settings.",
     "checking": "Checking…",
     "available": "quire.blog/@{handle} is yours to take.",
     "handleHint": "Your address on Quire. You can change it later in Settings.",
     "handle": "Handle",
     "name": "Name",
-    "optional": "(optional)",
     "namePlaceholder": "How readers see you",
     "topicsQuestion": "What do you like to read?",
+    "topicsLeft": "{count, plural, one {Pick # more} other {Pick at least # more}}",
+    "topicsPicked": "{count} picked",
+    "searchable": "Show my blog in search engines",
+    "searchableNote": "Search engines like Google can list your public posts. Quire blocks AI crawlers everywhere, but anything public on the web can still be copied by bots that ignore the rules.",
     "saving": "Saving…",
     "continue": "Continue",
-    "skip": "Skip for now"
+    "signOut": "Sign out"
   },
   "SignIn": {
     "metaTitle": "Sign in",
@@ -255,6 +260,7 @@
       "games": "Games"
     },
     "title": "Topics",
+    "yours": "Your topics",
     "description": "Find writing on Quire by topic.",
     "intro": "Follow topics to shape your Topics feed on the home page. Writers pick up to three for each post.",
     "counts": "{posts, plural, one {# post} other {# posts}} · {followers, plural, one {# follower} other {# followers}}",
@@ -328,6 +334,7 @@
     "emptyFollowingSignedOut": "Sign in to see posts from blogs you follow.",
     "emptyTrending": "Nothing published yet.",
     "whoToFollow": "Who to follow",
+    "noSuggestions": "No one to suggest yet.",
     "reasonMutual": "Followed by people you follow",
     "reasonTopic": "Writes about topics you follow",
     "followers": "{count, plural, one {# follower} other {# followers}}",
@@ -367,19 +374,16 @@
     "emailOff": "No emails from this blog. Click to get its new posts by email."
   },
   "Search": {
-    "title": "Search",
+    "title": "Explore",
+    "description": "Search posts and blogs on Quire, and find people to follow.",
     "placeholder": "Posts, blogs, people…",
     "label": "Search Quire",
     "results": "Results",
     "posts": "Posts",
     "blogs": "Blogs",
-    "intro": "Search titles and text of every published post, or find a blog by name.",
     "noPosts": "No posts match “{q}”.",
     "noBlogs": "No blogs match “{q}”.",
-    "typeToSearch": "Search posts by their words, or blogs by name.",
-    "nothingFound": "Nothing found for “{q}”.",
-    "seeAll": "See all results for “{q}”",
-    "untitled": "Untitled"
+    "tooMany": "That’s a lot of searching. Wait a moment, then try again."
   },
   "Article": {
     "readNext": "Read next",
@@ -411,10 +415,10 @@
     "emojiSearch": "Search",
     "emojiSearchLabel": "Search emoji",
     "noEmoji": "No emoji found",
-    "save": "Save",
-    "saved": "Saved",
-    "saveTitle": "Save to read later",
-    "unsaveTitle": "Remove from Saved",
+    "save": "Read later",
+    "saveNamed": "Read later: {title}",
+    "saveTitle": "Keep it to read later",
+    "unsaveTitle": "Remove from Read later",
     "friendsNote": "Friends only"
   },
   "Comments": {
@@ -595,9 +599,10 @@
     "followers": "{count, plural, one {<b>#</b> follower} other {<b>#</b> followers}}",
     "following": "<b>{count}</b> following",
     "posts": "{count, plural, one {<b>#</b> post} other {<b>#</b> posts}}",
-    "reposts": "{count, plural, one {<b>#</b> recommendation} other {<b>#</b> recommendations}}",
-    "yourPosts": "Your posts",
     "blogNav": "Blog",
+    "tabs": "Posts and recommendations",
+    "postsTab": "Posts",
+    "recommendedTab": "Recommended",
     "allPosts": "All posts",
     "newTab": "(opens in a new tab)",
     "rss": "RSS feed"
@@ -605,19 +610,28 @@
   "FollowLists": {
     "label": "Follow lists",
     "followers": {
-      "title": "People following {name}",
       "empty": "No followers yet.",
       "tab": "Followers"
     },
     "following": {
-      "title": "Blogs {name} follows",
       "empty": "Not following anyone yet.",
       "tab": "Following"
+    },
+    "close": "Close",
+    "searchPlaceholder": "Search by name",
+    "searchLabel": "Search this list",
+    "noMatches": "No one matches “{q}”.",
+    "friend": "Friend",
+    "friendTitle": "On your friends list (only you see this)",
+    "followsYou": "Follows you",
+    "friends": {
+      "tab": "Friends",
+      "empty": "No one yet. Add friends from their blog, or when someone you follow follows you back.",
+      "intro": "People here see your Friends posts. Nobody else can see this list, and nobody is told when you add them."
     }
   },
   "Reposts": {
     "metaTitle": "Recommended",
-    "title": "Recommended by {name}",
     "empty": "Nothing recommended yet.",
     "showingLatest": "Showing the latest {count}."
   },
@@ -698,7 +712,6 @@
     "uploadPhoto": "Upload photo",
     "removePhoto": "Remove",
     "handle": "Handle",
-    "temporaryHandle": "This is a temporary handle. Pick your own: it becomes your blog’s address.",
     "handleRedirect": "Links to @{handle} will keep working: they redirect to your new handle.",
     "displayName": "Display name",
     "displayNamePlaceholder": "Your name",
@@ -734,8 +747,7 @@
       "interactions": "Comments and reactions",
       "inQuire": "In Quire",
       "app": "App",
-      "search": "Search engines",
-      "friends": "Friends"
+      "visibility": "Visibility"
     },
     "appearanceText": "Light, dark, or the same as your device. Remembered on this browser.",
     "nav": {
@@ -749,6 +761,8 @@
     "navLabel": "Settings sections",
     "signedInAs": "You sign in with {email}.",
     "searchable": "Show my blog in search engines",
+    "showFollows": "Show who follows me and whom I follow",
+    "showFollowsNote": "Off, others see how many, but not who. Someone who follows you can still show that on their own list.",
     "searchableNote": "Search engines like Google can list your public posts. Quire blocks AI crawlers everywhere, but anything public on the web can still be copied by bots that ignore the rules.",
     "showRecommendations": "Show posts recommended by people I follow"
   },
@@ -762,14 +776,12 @@
     "friends": "Friends",
     "publicHint": "Everyone can see it",
     "friendsHint": "Only people on your friends list",
-    "listIntro": "People here see your Friends posts. Nobody else can see this list, and nobody is told when you add them.",
-    "empty": "No one yet. Add friends from their blog, or when someone you follow follows you back.",
     "suggestFor": "Add {name} to friends?"
   },
   "Saved": {
-    "title": "Saved",
-    "intro": "Posts you saved to read later. Only you can see this list.",
-    "empty": "Nothing saved yet. Press Save under a post to keep it here."
+    "title": "Read later",
+    "intro": "Posts you put aside to read later. Only you can see this list.",
+    "empty": "Nothing here yet. Press Read later under a post to keep it here."
   },
   "YourData": {
     "exportText": "A JSON file with your profile, posts (drafts and unpublished edits included), sections, comments, reactions, follows, email settings and links to your images.",
@@ -824,8 +836,42 @@
   "Editor": {
     "uploading": "Uploading image…",
     "uploadingMany": "Uploading image {index} of {count}…",
-    "bodyPlaceholder": "What happened today?",
-    "descriptionPlaceholder": "A few words about the photos",
+    "bodyPlaceholders": {
+      "p1": "What happened today?",
+      "p2": "Start anywhere. The middle is fine.",
+      "p3": "What’s been on your mind lately?",
+      "p4": "Tell it the way you’d tell a friend.",
+      "p5": "Write the first sentence. The rest will follow.",
+      "p6": "What did you notice that nobody else did?",
+      "p7": "Something small is a fine place to start.",
+      "p8": "Begin with whatever surprised you.",
+      "p9": "The blank page is bluffing. Say anything.",
+      "p10": "Type / for headings, images and more. Or just start writing."
+    },
+    "descriptionPlaceholders": {
+      "p1": "A sentence or two about the photos",
+      "p2": "Where was this, and what was going on?",
+      "p3": "What should we look at first?",
+      "p4": "Tell the story behind these",
+      "p5": "What made you reach for the camera?",
+      "p6": "Caption it like a postcard home"
+    },
+    "descriptionPrompts": {
+      "p1": "Your photos are waiting for a caption. Patiently. Mostly.",
+      "p2": "A picture is worth a thousand words. We only need a few.",
+      "p3": "Tell us where this was before we start guessing.",
+      "p4": "The photos look great. They’d still like a few words.",
+      "p5": "What happened just before? Or just after?",
+      "p6": "Even a cat would have more to say about this.",
+      "p7": "One sentence. Your future self will thank you.",
+      "p8": "Spill the story behind the shot.",
+      "p9": "Describe it like you’re telling a friend over coffee.",
+      "p10": "What’s just outside the frame? We’re curious.",
+      "p11": "Almost a postcard. It just needs a line on the back.",
+      "p12": "Say something nice. The photos can hear you."
+    },
+    "descriptionLeft": "{count, plural, one {about # more word} other {about # more words}}",
+    "descriptionProgress": "How much the description says",
     "bodyLabel": "Post body",
     "retrying": "Not saved yet. Retrying…",
     "saving": "Saving…",
@@ -944,7 +990,18 @@
     "previewPublished": "This is the published version.",
     "backToEditing": "Back to editing",
     "untitled": "Untitled",
-    "titlePlaceholder": "Name it, like “Night walk”",
+    "titlePlaceholders": {
+      "p1": "Name it, like “Night walk”",
+      "p2": "Name it, like “Soup, attempt four”",
+      "p3": "Name it, like “The cat has opinions”",
+      "p4": "Name it, like “Lost umbrella no. 5”",
+      "p5": "Name it, like “Notes from the 8:14”",
+      "p6": "Name it, like “Overheard at the bakery”",
+      "p7": "Name it, like “Why I bought the green chair”",
+      "p8": "Name it, like “First swim of the year”",
+      "p9": "Name it, like “The neighbor is learning piano”",
+      "p10": "Name it, like “Tuesday, mostly rain”"
+    },
     "insertImage": "Insert an image"
   },
   "PhotoPost": {
@@ -958,38 +1015,30 @@
     "moveLeft": "Move left",
     "moveRight": "Move right",
     "remove": "Remove photo",
-    "altText": "Alt text",
     "addAlt": "Add alt text",
+    "editAlt": "Edit alt text",
     "altPlaceholder": "What’s in the photo, for people who can’t see it",
     "altLabel": "Alt text for photo {number}"
   },
   "Photos": {
     "carousel": "carousel",
-    "open": "Open photo {number} of {count}",
     "previous": "Previous photo",
     "next": "Next photo",
     "position": "Photo {number} of {count}",
-    "viewer": "Photo",
-    "close": "Close",
     "more": "more"
   },
   "Publish": {
     "schedule": "Schedule",
+    "whenQuestion": "When should it go out?",
+    "thisEvening": "This evening",
+    "tomorrowMorning": "Tomorrow morning",
+    "mondayMorning": "Monday morning",
+    "publishNowInstead": "Publish now instead",
+    "scheduledFor": "Scheduled for {when}. Change",
     "publishNow": "Publish now",
     "update": "Update",
     "close": "Close",
     "title": "Post settings",
-    "when": "When",
-    "statuses": {
-      "published": {
-        "label": "Now",
-        "hint": "Goes out as soon as you confirm"
-      },
-      "scheduled": {
-        "label": "Later",
-        "hint": "Goes out at the time you pick"
-      }
-    },
     "publishAt": "Publish at",
     "link": "Link",
     "postLink": "Post link",
@@ -1014,7 +1063,6 @@
     "newSection": "New section",
     "newSectionLabel": "New section name",
     "create": "Create",
-    "pin": "Pin",
     "pinLabel": "Pin to the top of your blog",
     "pinHint": "Up to three posts. Pinning a fourth unpins the one pinned longest ago.",
     "pinColor": "Pin color",
@@ -1036,7 +1084,7 @@
       }
     },
     "saving": "Saving…",
-    "unschedule": "Cancel scheduling and move back to drafts"
+    "unschedule": "Back to drafts"
   },
   "PushMessages": {
     "someone": "Someone",

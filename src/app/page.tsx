@@ -8,6 +8,8 @@ import { WhoToFollow } from '@features/feed/who-to-follow';
 import { loadFeedPage } from '@features/paging/actions';
 import { getFeedPage, getFollowedIds, getSuggestedProfiles } from '@features/posts/queries';
 import type { FeedTab } from '@features/posts/types';
+import { ReadLaterStrip } from '@features/saved/read-later-strip';
+import { getLongestWaiting } from '@features/saved/queries';
 import { AppMenu } from '@features/shell/app-menu';
 import { TabContent, TabIndicator } from '@shared/ui/view-transition';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
@@ -37,10 +39,11 @@ export default async function HomePage({ searchParams }: Props) {
         ['topics', t('topics')],
       ];
   const tab: FeedTab = tabs.find(([value]) => value === tabParam)?.[0] ?? tabs[0]![0];
-  const [page, topics, followedTopics] = await Promise.all([
+  const [page, topics, followedTopics, waiting] = await Promise.all([
     getFeedPage(supabase, tab, viewerId),
     getTopics(supabase),
     getFollowedTopics(supabase, viewerId),
+    viewer ? getLongestWaiting(supabase) : Promise.resolve([]),
   ]);
   // Home is the reader's own feed. People to follow show signed out (beside the feed), and
   // signed in only when the Following feed is empty, as a way to start it.
@@ -76,7 +79,7 @@ export default async function HomePage({ searchParams }: Props) {
           <p className="border-b border-line px-6 py-4 text-sm text-muted">
             {t.rich('pickTopics', {
               topics: (chunks) => (
-                <Link href="/topics" className="text-accent hover:underline">
+                <Link href="/explore#topics" className="text-accent hover:underline">
                   {chunks}
                 </Link>
               ),
@@ -110,31 +113,28 @@ export default async function HomePage({ searchParams }: Props) {
       </TabContent>
     </main>
   );
+  // Beside the feed: signed in, what the reader chose (what's waited longest on Read later, then
+  // their topics); signed out, people and topics to start with.
   const aside = (
-    <div className="sticky top-[50px] hidden self-start px-6 py-6 min-[721px]:block">
+    <div className="sticky top-[50px] hidden max-w-[340px] self-start px-6 py-6 min-[1025px]:block">
       {!viewer && (
         <WhoToFollow suggestions={suggestions} followedIds={followedIds} signedIn={false} />
       )}
-      <TopicStrip topics={topics} followed={followedTopics} />
+      {viewer && <ReadLaterStrip posts={waiting} />}
+      <TopicStrip topics={topics} followed={followedTopics} signedIn={!!viewer} />
     </div>
   );
 
-  if (!viewer) {
-    return (
-      <div className="mx-auto grid max-w-[1020px] min-[721px]:grid-cols-[minmax(0,600px)_minmax(0,420px)]">
-        {feed}
-        {aside}
-      </div>
-    );
-  }
-
-  // Signed in: menu, feed and suggestions. The menu narrows below 1240px and hides below 1024px.
+  // The feed in the middle, two equal columns either side (the menu on the left when signed in),
+  // so it's centered at every width. Below 1025px it's the feed alone.
   return (
-    <div className="mx-auto grid max-w-[1440px] justify-center min-[721px]:grid-cols-[minmax(0,600px)_minmax(0,420px)] min-[1025px]:grid-cols-[220px_minmax(0,600px)_minmax(0,420px)] min-[1241px]:grid-cols-[minmax(0,420px)_600px_minmax(0,420px)]">
+    <div className="mx-auto grid max-w-[1440px] justify-center min-[721px]:grid-cols-[minmax(0,600px)] min-[1025px]:grid-cols-[minmax(0,1fr)_600px_minmax(0,1fr)]">
       <aside className="sticky top-[50px] hidden h-[calc(100vh-50px)] justify-end min-[1025px]:flex">
-        <div className="w-[220px]">
-          <AppMenu profile={viewer} />
-        </div>
+        {viewer && (
+          <div className="w-full max-w-[220px]">
+            <AppMenu profile={viewer} />
+          </div>
+        )}
       </aside>
       {feed}
       {aside}

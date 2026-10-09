@@ -3,7 +3,7 @@ import { admin, createPost, expect, test } from './support';
 // The reading list, grouped notifications, a home page without suggestions, and Settings in
 // sections.
 
-test('save a post to read later, find it in Saved, and take it off again', async ({
+test('put a post aside to read later, find it in Read later, and take it off again', async ({
   browser,
   people,
 }) => {
@@ -19,27 +19,34 @@ test('save a post to read later, find it in Saved, and take it off again', async
   const page = await context.newPage();
 
   await page.goto('/saved');
-  await expect(page.getByText('Nothing saved yet.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Read later' })).toBeVisible();
+  await expect(page.getByText('Nothing here yet.')).toBeVisible();
 
   for (const { slug } of [post, linkOnly]) {
     await page.goto(`/@${writer.handle}/${slug}`);
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    const saved = page.getByRole('button', { name: 'Saved' });
+    const saved = page.getByRole('button', { name: 'Read later' });
+    await saved.click();
     await expect(saved).toHaveAttribute('aria-pressed', 'true');
     // The button shows the change at once; it unlocks when the server has it.
     await expect(saved).toBeEnabled();
   }
   // Still saved after a reload.
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read later' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   await page.goto('/saved');
   await expect(page.getByRole('link', { name: 'Worth keeping' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Only by link' })).toBeVisible();
 
   await page.goto(`/@${writer.handle}/${post.slug}`);
-  await page.getByRole('button', { name: 'Saved' }).click();
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Read later' }).click();
+  await expect(page.getByRole('button', { name: 'Read later' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
   await expect
     .poll(
       async () =>
@@ -47,13 +54,13 @@ test('save a post to read later, find it in Saved, and take it off again', async
     )
     .toEqual([{ post_id: linkOnly.id }]);
 
-  // Writers don't get a Save button on their own posts.
+  // Writers don't get a Read later button on their own posts.
   const own = await browser.newContext();
   await people.signIn(own, writer);
   const ownPage = await own.newPage();
   await ownPage.goto(`/@${writer.handle}/${post.slug}`);
   await expect(ownPage.getByRole('heading', { name: 'Worth keeping' })).toBeVisible();
-  await expect(ownPage.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+  await expect(ownPage.getByRole('button', { name: 'Read later' })).toHaveCount(0);
 
   await context.close();
   await own.close();
@@ -130,8 +137,8 @@ test('home is your feed: people to follow appear only while Following is empty',
   await expect(page.getByText('From someone I follow')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Who to follow' })).toHaveCount(0);
 
-  // Suggestions live on Topics instead.
-  await page.goto('/topics');
+  // Suggestions live on Explore instead.
+  await page.goto('/explore');
   await expect(page.getByRole('heading', { name: 'Who to follow' })).toBeVisible();
   await context.close();
 });
@@ -150,10 +157,10 @@ test('Settings on a phone: a list of sections, each on its own page', async ({
   await expect(page).toHaveURL(/\/settings\/privacy$/);
   await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
 
-  // Switches save on their own.
-  const comments = page.getByRole('switch', { name: 'Allow comments' });
-  await expect(comments).toHaveAttribute('aria-checked', 'true');
-  await comments.click();
+  // On | Off settings save on their own.
+  const comments = page.getByRole('radiogroup', { name: 'Allow comments' });
+  await expect(comments.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
+  await comments.getByRole('radio', { name: 'Off' }).click();
   await expect
     .poll(
       async () =>

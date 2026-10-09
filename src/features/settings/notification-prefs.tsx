@@ -13,6 +13,7 @@ import { setPushKinds } from '@features/push/actions';
 import { PushDeviceSwitch } from '@features/push/device-settings';
 import type { PUSH_GROUPS, PushKind } from '@features/push/kinds';
 import { blogPath } from '@shared/lib/paths';
+import { OnOff } from '@shared/ui/on-off';
 
 type Prefs = Pick<
   EmailSettings,
@@ -100,25 +101,25 @@ export function NotificationPrefs({
       else setError(result.error);
     });
 
-  const digestBox = (key: 'digestFollowing' | 'digestTrending', label: string, hint: string) => (
-    <label className="flex items-start gap-3">
-      <input
-        type="checkbox"
-        className="mt-1 accent-accent"
+  // Each half of the digest is an on/off setting, a row like every other in Settings.
+  const digestRow = (key: 'digestFollowing' | 'digestTrending', label: string, hint: string) => (
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{label}</p>
+        <p className="mt-0.5 text-sm text-muted">{hint}</p>
+      </div>
+      <OnOff
         checked={prefs[key]}
-        onChange={(event) => changeEmail({ [key]: event.target.checked })}
+        onChange={(value) => changeEmail({ [key]: value })}
+        label={label}
       />
-      <span>
-        <span className="block text-sm font-medium">{label}</span>
-        <span className="block text-sm text-muted">{hint}</span>
-      </span>
-    </label>
+    </div>
   );
 
   return (
     <>
       <Part title={t('heading')}>
-        <div className="overflow-hidden rounded-lg border border-line">
+        <div className="overflow-hidden rounded-xl border border-line">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line bg-line/25 text-[13px]">
@@ -202,7 +203,7 @@ export function NotificationPrefs({
             </ul>
           </div>
         )}
-        <div className="rounded-lg border border-line px-4 py-3">
+        <div className="rounded-xl border border-line px-4 py-3">
           <PushDeviceSwitch publicKey={publicKey} />
         </div>
         {error && (
@@ -212,17 +213,17 @@ export function NotificationPrefs({
         )}
       </Part>
       <Part title={tEmail('digestHeading')}>
-        <div className="space-y-3">
-          {digestBox('digestFollowing', tEmail('digestFollowing'), tEmail('digestFollowingHint'))}
-          {digestBox('digestTrending', tEmail('digestTrending'), tEmail('digestTrendingHint'))}
-          {nextDigestAt && (prefs.digestFollowing || prefs.digestTrending) && (
-            <p className="text-sm text-muted">
-              {tEmail('nextDigest', {
-                date: format.dateTime(new Date(nextDigestAt), { dateStyle: 'full' }),
-              })}
-            </p>
-          )}
+        <div className="divide-y divide-line rounded-xl border border-line">
+          {digestRow('digestFollowing', tEmail('digestFollowing'), tEmail('digestFollowingHint'))}
+          {digestRow('digestTrending', tEmail('digestTrending'), tEmail('digestTrendingHint'))}
         </div>
+        {nextDigestAt && (prefs.digestFollowing || prefs.digestTrending) && (
+          <p className="text-sm text-muted">
+            {tEmail('nextDigest', {
+              date: format.dateTime(new Date(nextDigestAt), { dateStyle: 'full' }),
+            })}
+          </p>
+        )}
       </Part>
     </>
   );

@@ -61,9 +61,12 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Add photos' }).click();
   await (await chooser).setFiles(await jpeg(page));
-  await expect(page.getByText('Photo 1 of 1', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Photo 1 of 1' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
   await page.locator('.ProseMirror').click();
-  await page.keyboard.type('Tomatoes, finally.');
+  await page.keyboard.type('Tomatoes, finally. The whole street smells of them.');
   await expect(page.getByText('Draft saved')).toBeVisible();
   // Who can see it is chosen when publishing.
   await page.getByRole('button', { name: 'Publish' }).click();
@@ -127,9 +130,23 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   const redirect = await request.get(src, { maxRedirects: 0 });
   expect(redirect.status()).toBe(302);
 
-  // Settings → Privacy lists the friend; nobody else can read the list.
+  // The friends list is a tab of the writer's own follow lists, on their blog (and only there:
+  // Settings doesn't have it). Nobody else gets that tab.
   await page.goto('/settings/privacy');
-  await expect(page.getByRole('link', { name: `@${friend.handle}` })).toBeVisible();
+  await expect(page.getByText(/friends list/i)).toHaveCount(0);
+  await page.goto(`/@${writer.handle}`);
+  await page.getByRole('button', { name: /following/ }).click();
+  const lists = page.getByRole('dialog');
+  await lists.getByRole('tab', { name: 'Friends' }).click();
+  await expect(lists.getByRole('tab', { name: 'Friends' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(lists.getByRole('link', { name: `@${friend.handle}` })).toBeVisible();
+  expect((await outsiderPage.goto(`/@${writer.handle}/friends`))?.status()).toBe(404);
+  await outsiderPage.goto(`/@${writer.handle}/followers`);
+  await expect(outsiderPage.getByRole('tab', { name: 'Followers' })).toBeVisible();
+  await expect(outsiderPage.getByRole('tab', { name: 'Friends' })).toHaveCount(0);
   await own.close();
   await outsider.close();
   await friendContext.close();

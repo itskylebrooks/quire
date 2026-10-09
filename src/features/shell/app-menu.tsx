@@ -40,6 +40,7 @@ function MenuLink({
  */
 export function AppMenu({ profile }: { profile: Profile }) {
   const t = useTranslations('Shell');
+  const tLegal = useTranslations('Legal');
   return (
     <div className="flex h-full flex-col justify-between py-8 pr-6">
       <nav className="flex flex-col gap-1" aria-label={t('yourQuire')}>
@@ -66,6 +67,17 @@ export function AppMenu({ profile }: { profile: Profile }) {
         <Link href="/about" className="transition-colors hover:text-ink">
           {t('aboutQuire')}
         </Link>
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          <Link href="/terms" className="transition-colors hover:text-ink">
+            {tLegal('terms')}
+          </Link>
+          <Link href="/privacy" className="transition-colors hover:text-ink">
+            {tLegal('privacy')}
+          </Link>
+          <Link href="/rules" className="transition-colors hover:text-ink">
+            {tLegal('rules')}
+          </Link>
+        </p>
       </nav>
     </div>
   );

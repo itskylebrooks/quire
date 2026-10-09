@@ -1175,5 +1175,15 @@
     "badText": "Puede que esté incompleto o caducado. Puedes volver a suscribirte desde la página del blog.",
     "toBlog": "Ir al blog",
     "count": "{count, plural, one {# suscriptor por correo} other {# suscriptores por correo}}"
+  },
+  "Legal": {
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "rules": "Normas de contenido",
+    "nav": "Legal",
+    "effective": "En vigor desde",
+    "draft": "Borrador: este texto aún no se ha revisado y no está en vigor.",
+    "englishOnly": "Esta página solo está disponible en inglés.",
+    "agree": "Al continuar, aceptas los <terms>Términos</terms> y las <rules>Normas de contenido</rules>. Cómo trata Quire tus datos: <privacy>Privacidad</privacy>."
   }
 }

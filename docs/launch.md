@@ -123,13 +123,20 @@ Session replay is off.
 
 Quire hosts other people's writing and moderates it, so before opening sign-ups:
 
-- [ ] Terms of service, privacy policy (name the processors: Supabase, the SMTP provider, the
-      host), and content rules. Link them from the About page and the sign-in page.
-- [ ] An abuse contact address, and a way for moderators to receive reports from outside
-      (email is enough).
-- [ ] If EU users: cookie notice isn't needed (only functional cookies), but the privacy policy
-      must cover the view counting (a keyed hash, no raw addresses stored) and how long
-      notifications are kept (30 days; moderators' notices a year).
+The pages exist (`/terms`, `/privacy`, `/rules`), linked from sign-in, About and the menu,
+written in plain English from what Quire actually does. They are drafts: every unknown is
+marked in yellow on the page, and a banner says they aren't in force.
+
+- [ ] Fill in `src/features/legal/operator.ts`: legal name, postal address, governing law, the
+      email provider, the date they take effect. Check the age (16) and contact addresses.
+- [ ] In the Privacy page, fill in where data is stored (pick EU regions in Supabase and the
+      host if readers are mostly in Europe) and the transfer safeguards.
+- [ ] Have a lawyer (or a vetted generator) review all three, then set `LEGAL_DRAFT = false`.
+- [ ] Set up the two mailboxes the pages name: `hello@` (questions, privacy requests,
+      appeals) and `abuse@` (reports from outside the app).
+- [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
+      moderators' notices a year, unconfirmed subscribers a week, backups 7 days on Supabase
+      Pro), cookies (session, `quire-locale`, `theme`, `quire-handle`), and the processors.
 
 ## 9. First week
 

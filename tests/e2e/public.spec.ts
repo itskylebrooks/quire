@@ -114,3 +114,24 @@ test('the theme is chosen in Settings and remembered', async ({ browser, people 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await context.close();
 });
+
+test('Terms, Privacy and Content rules: open to all, linked from sign-in and About', async ({
+  page,
+}) => {
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Terms' }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms' })).toBeVisible();
+  // Linked to each other, and marked as a draft until reviewed (features/legal/operator.ts).
+  const legal = page.getByRole('navigation', { name: 'Legal' });
+  await legal.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('Draft');
+  await legal.getByRole('link', { name: 'Content rules' }).click();
+  await expect(page.getByRole('heading', { name: 'Not allowed' })).toBeVisible();
+
+  await page.goto('/about');
+  await expect(
+    page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'Privacy' }),
+  ).toHaveAttribute('href', '/privacy');
+});

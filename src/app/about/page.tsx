@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const t = await getTranslations('About');
+  const [t, tLegal] = await Promise.all([getTranslations('About'), getTranslations('Legal')]);
   return (
     <main className="mx-auto max-w-[860px] px-4 py-20">
       <h1 className="display-heading text-center text-6xl leading-[1.05]">{t('title')}</h1>
@@ -29,6 +29,20 @@ export default async function AboutPage() {
           {t('start')}
         </Link>
       </p>
+      <nav
+        aria-label={tLegal('nav')}
+        className="mt-20 flex justify-center gap-6 text-sm text-muted"
+      >
+        <Link href="/terms" className="hover:text-ink">
+          {tLegal('terms')}
+        </Link>
+        <Link href="/privacy" className="hover:text-ink">
+          {tLegal('privacy')}
+        </Link>
+        <Link href="/rules" className="hover:text-ink">
+          {tLegal('rules')}
+        </Link>
+      </nav>
     </main>
   );
 }

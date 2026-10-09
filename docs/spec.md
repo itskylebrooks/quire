@@ -42,6 +42,9 @@ posts or promoted placements, on readers' pages or authors'.
     drafts; each card shows a pen or a camera). Posts has search within the blog and the posts
     (pinned ones first, newest first).
 - **Built** Blog menu: "All posts", sections, and up to 10 navigation links.
+- **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,
+  linked from sign-in ("By continuing, you accept…"), About and the menu. Drafts until
+  reviewed: the operator's details live in one file and blanks show on the page.
 - **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several. A section can
   be Friends-only (a lock in Settings and in the menu): it shows, and opens, only for the writer
   and their friends. It may hold public posts and Friends posts alike; a public post in it stays

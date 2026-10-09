@@ -1175,5 +1175,15 @@
     "badText": "It may be incomplete or out of date. You can subscribe again from the blog.",
     "toBlog": "Go to the blog",
     "count": "{count, plural, one {# email subscriber} other {# email subscribers}}"
+  },
+  "Legal": {
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "rules": "Content rules",
+    "nav": "Legal",
+    "effective": "In effect from",
+    "draft": "Draft: this text hasn’t been reviewed yet and isn’t in force.",
+    "englishOnly": "This page is available in English only.",
+    "agree": "By continuing, you accept the <terms>Terms</terms> and the <rules>Content rules</rules>. How Quire handles your data: <privacy>Privacy</privacy>."
   }
 }

@@ -1175,5 +1175,15 @@
     "badText": "Er ist vielleicht unvollständig oder veraltet. Du kannst dich auf der Blogseite erneut eintragen.",
     "toBlog": "Zum Blog",
     "count": "{count, plural, one {# E-Mail-Abonnent} other {# E-Mail-Abonnenten}}"
+  },
+  "Legal": {
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutz",
+    "rules": "Inhaltsregeln",
+    "nav": "Rechtliches",
+    "effective": "Gültig ab",
+    "draft": "Entwurf: Dieser Text ist noch nicht geprüft und gilt noch nicht.",
+    "englishOnly": "Diese Seite gibt es nur auf Englisch.",
+    "agree": "Wenn du fortfährst, akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <rules>Inhaltsregeln</rules>. Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>."
   }
 }

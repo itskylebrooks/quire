@@ -33,6 +33,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absoluteUrl('/'), changeFrequency: 'hourly' },
     { url: absoluteUrl('/about'), changeFrequency: 'monthly' },
+    ...['/terms', '/privacy', '/rules'].map((path) => ({
+      url: absoluteUrl(path),
+      changeFrequency: 'yearly' as const,
+    })),
     { url: absoluteUrl('/explore'), changeFrequency: 'daily' },
     ...(topics ?? []).map((topic) => ({
       url: absoluteUrl(topicPath(topic.slug)),

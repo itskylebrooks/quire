@@ -1175,5 +1175,15 @@
     "badText": "Il est peut-être incomplet ou périmé. Vous pouvez vous réabonner depuis la page du blog.",
     "toBlog": "Aller au blog",
     "count": "{count, plural, one {# abonné par e-mail} other {# abonnés par e-mail}}"
+  },
+  "Legal": {
+    "terms": "Conditions",
+    "privacy": "Confidentialité",
+    "rules": "Règles de contenu",
+    "nav": "Mentions légales",
+    "effective": "En vigueur depuis le",
+    "draft": "Brouillon : ce texte n’a pas encore été relu et n’est pas en vigueur.",
+    "englishOnly": "Cette page n’existe qu’en anglais.",
+    "agree": "En continuant, vous acceptez les <terms>Conditions</terms> et les <rules>Règles de contenu</rules>. Ce que Quire fait de vos données : <privacy>Confidentialité</privacy>."
   }
 }

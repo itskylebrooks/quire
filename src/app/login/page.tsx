@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
@@ -15,10 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = { searchParams: Promise<{ next?: string | string[]; error?: string | string[] }> };
 
 export default async function LoginPage({ searchParams }: Props) {
-  const [{ next, error }, providers, t, viewerId] = await Promise.all([
+  const [{ next, error }, providers, t, tLegal, viewerId] = await Promise.all([
     searchParams,
     getAuthProviders(),
     getTranslations('SignIn'),
+    getTranslations('Legal'),
     getViewerId(),
   ]);
   // Already signed in: carry on to where they were going.
@@ -34,6 +36,25 @@ export default async function LoginPage({ searchParams }: Props) {
           </p>
         )}
         <SignInForm next={safeNextPath(next)} providers={providers} />
+        <p className="mt-6 text-center text-xs leading-relaxed text-muted">
+          {tLegal.rich('agree', {
+            terms: (chunks) => (
+              <Link href="/terms" className="underline hover:text-ink">
+                {chunks}
+              </Link>
+            ),
+            rules: (chunks) => (
+              <Link href="/rules" className="underline hover:text-ink">
+                {chunks}
+              </Link>
+            ),
+            privacy: (chunks) => (
+              <Link href="/privacy" className="underline hover:text-ink">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
       </div>
     </main>
   );

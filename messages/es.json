@@ -598,7 +598,6 @@
     "blocked": "Bloqueaste este blog.",
     "followers": "{count, plural, one {<b>#</b> Seguidor} other {<b>#</b> Seguidores}}",
     "following": "<b>{count}</b> Siguiendo",
-    "friends": "{count, plural, one {<b>#</b> Amigo} other {<b>#</b> Amigos}}",
     "posts": "{count, plural, one {<b>#</b> Publicación} other {<b>#</b> Publicaciones}}",
     "blogNav": "Blog",
     "tabs": "Publicaciones y recomendaciones",

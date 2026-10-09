@@ -598,7 +598,6 @@
     "blocked": "Вы заблокировали этот блог.",
     "followers": "{count, plural, one {<b>#</b> Подписчик} few {<b>#</b> Подписчика} many {<b>#</b> Подписчиков} other {<b>#</b> Подписчика}}",
     "following": "<b>{count}</b> В подписках",
-    "friends": "{count, plural, one {<b>#</b> Друг} few {<b>#</b> Друга} many {<b>#</b> Друзей} other {<b>#</b> Друга}}",
     "posts": "{count, plural, one {<b>#</b> Пост} few {<b>#</b> Поста} many {<b>#</b> Постов} other {<b>#</b> Поста}}",
     "blogNav": "Блог",
     "tabs": "Посты и рекомендации",

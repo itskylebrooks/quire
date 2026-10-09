@@ -38,8 +38,7 @@ export function FollowLists({
   name: string;
   isOwner: boolean;
   viewerId: string | null;
-  /** Friends only on the writer's own blog (nobody else ever sees how many). */
-  counts: { followers: number; following: number; friends?: number };
+  counts: { followers: number; following: number };
   /** Opened by its address. */
   initial?: FollowTab | null;
 }) {
@@ -61,17 +60,12 @@ export function FollowLists({
     }
   };
 
-  const counter = 'text-left transition-colors hover:text-ink';
+  const counter = 'transition-colors hover:text-ink';
   return (
     <>
       <button type="button" onClick={() => show('followers')} className={counter}>
         {tBlog.rich('followers', { count: counts.followers, b: bold })}
       </button>
-      {isOwner && counts.friends !== undefined && (
-        <button type="button" onClick={() => show('friends')} className={counter}>
-          {tBlog.rich('friends', { count: counts.friends, b: bold })}
-        </button>
-      )}
       <button type="button" onClick={() => show('following')} className={counter}>
         {tBlog.rich('following', { count: counts.following, b: bold })}
       </button>

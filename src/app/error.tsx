@@ -7,7 +7,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   return (
     <main className="mx-auto flex min-h-[calc(100vh-50px)] max-w-[560px] flex-col items-center justify-center px-4 text-center">
       <h1 className="display-heading text-[48px]">{t('title')}</h1>
-      <p className="mt-3 text-lg text-muted">{t('text')}</p>
+      <p className="mt-5 text-lg text-muted">{t('text')}</p>
       <button
         type="button"
         onClick={reset}

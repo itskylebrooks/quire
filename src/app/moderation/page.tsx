@@ -3,7 +3,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
-import { getHidden, getLog, getQueue, getSuspensions } from '@features/moderation/queue';
+import {
+  getHidden,
+  getLog,
+  getQueue,
+  getRanking,
+  getSuspensions,
+} from '@features/moderation/queue';
+import { RankButton } from '@features/moderation/rank-button';
 import { RestoreButton } from '@features/moderation/restore-button';
 import { QueueItemCard } from '@features/moderation/queue-item';
 import { isModerator } from '@features/moderation/roles';
@@ -21,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Props = { searchParams: Promise<{ tab?: string }> };
 
-const TABS = ['queue', 'hidden', 'suspended', 'log'] as const;
+const TABS = ['queue', 'hidden', 'suspended', 'ranking', 'log'] as const;
 
 const ACTIONS = [
   'hide_post',
@@ -32,6 +39,8 @@ const ACTIONS = [
   'unsuspend',
   'dismiss',
   'auto_hide',
+  'unrank',
+  'rerank',
 ] as const;
 const isAction = (action: string): action is (typeof ACTIONS)[number] =>
   (ACTIONS as readonly string[]).includes(action);
@@ -52,11 +61,12 @@ export default async function ModerationPage({ searchParams }: Props) {
   // it. Without the key, previews show only what the moderator could see anyway.
   const content = getAdminClient() ?? supabase;
 
-  const [queue, hidden, suspensions, log] = await Promise.all([
+  const [queue, hidden, suspensions, log, ranking] = await Promise.all([
     tab === 'queue' ? getQueue(supabase, content) : [],
     tab === 'hidden' ? getHidden(content) : [],
     tab === 'suspended' ? getSuspensions(supabase) : [],
     tab === 'log' ? getLog(supabase) : [],
+    tab === 'ranking' ? getRanking(supabase) : [],
   ]);
 
   return (
@@ -140,6 +150,64 @@ export default async function ModerationPage({ searchParams }: Props) {
               </li>
             ))}
           </ul>
+        ))}
+
+      {/* How Trending sees the last 30 days: each score in its parts, so the formula can be watched
+          on real posts and a ring of accounts stands out; and the posts taken out of the ranked
+          feeds, kept at the end. */}
+      {tab === 'ranking' &&
+        (ranking.length === 0 ? (
+          <p className="py-12 text-center text-muted">{t('ranking.empty')}</p>
+        ) : (
+          <div className="-mx-4 mt-4 overflow-x-auto px-4">
+            <p className="mb-3 text-sm text-muted">{t('ranking.intro')}</p>
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="text-left text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">{t('ranking.post')}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{t('ranking.views')}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{t('ranking.reads')}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{t('ranking.reactions')}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{t('ranking.comments')}</th>
+                  <th className="py-2 pr-3 text-right font-medium">
+                    {t('ranking.recommendations')}
+                  </th>
+                  <th className="py-2 pr-3 text-right font-medium">{t('ranking.age')}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{t('ranking.score')}</th>
+                  <th className="py-2" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {ranking.map((row) => (
+                  <tr key={row.postId} className={row.ranked ? '' : 'text-muted'}>
+                    <td className="max-w-[260px] py-2 pr-3">
+                      <Link href={row.href} className="block truncate font-medium">
+                        {row.title || t('untitled')}
+                      </Link>
+                      {!row.ranked && (
+                        <span className="text-xs text-muted">{t('ranking.out')}</span>
+                      )}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{row.views}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{row.reads}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{row.reactors}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{row.commenters}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{row.reposters}</td>
+                    <td
+                      className="py-2 pr-3 text-right tabular-nums"
+                      title={t('ranking.slowness', { factor: row.slowness.toFixed(1) })}
+                    >
+                      {t('ranking.hours', { count: Math.round(row.ageHours) })}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{row.score.toFixed(3)}</td>
+                    <td className="py-2 text-right">
+                      <RankButton postId={row.postId} ranked={row.ranked} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ))}
 
       {tab === 'log' &&

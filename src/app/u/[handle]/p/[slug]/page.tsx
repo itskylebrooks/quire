@@ -19,6 +19,7 @@ import { isModerator } from '@features/moderation/roles';
 import { getTopicName } from '@features/topics/topic-names';
 import { topicPath } from '@features/topics/types';
 import { isBlocking } from '@features/moderation/queries';
+import { ReadTracker } from '@features/article/read-tracker';
 import { ViewTracker } from '@features/article/view-tracker';
 import { CommentsSection } from '@features/comments/comments-section';
 import { getComments } from '@features/comments/queries';
@@ -199,6 +200,7 @@ export default async function PostPage({ params }: Props) {
       ) : (
         <PostBody content={post.content} />
       )}
+      {!isOwner && <ReadTracker postId={post.id} words={post.wordCount} />}
       {post.topics.length > 0 && (
         <ul className="mt-10 flex flex-wrap gap-2" aria-label={t('topics')}>
           {post.topics.map((topic) => (

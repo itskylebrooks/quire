@@ -209,3 +209,39 @@ test('Settings on a phone: a list of sections, each on its own page', async ({
   await expect(page).toHaveURL(/\/settings\/notifications#email$/);
   await context.close();
 });
+
+test('reaching the end of a post counts as a read, once, and never for its writer', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('rd-writer');
+  const reader = await people.create('rd-reader');
+  const post = await createPost(writer, { title: 'A short one' });
+  const counts = async () =>
+    (await admin().from('posts').select('view_count, read_count').eq('id', post.id).single()).data;
+
+  const context = await browser.newContext({
+    locale: 'en-US',
+    viewport: { width: 1200, height: 500 },
+  });
+  await people.signIn(context, reader);
+  const page = await context.newPage();
+  await page.goto(`/@${writer.handle}/${post.slug}`);
+  // The view is at once; the read after about half the reading time (a few seconds here).
+  await expect.poll(counts).toEqual({ view_count: 1, read_count: 0 });
+  await page.getByRole('heading', { level: 1, name: 'A short one' }).scrollIntoViewIfNeeded();
+  await expect.poll(counts, { timeout: 15_000 }).toEqual({ view_count: 1, read_count: 1 });
+  await page.reload();
+  await page.waitForTimeout(6_000);
+  expect(await counts()).toEqual({ view_count: 1, read_count: 1 });
+  await context.close();
+
+  // The writer's own visits count for nothing.
+  const own = await browser.newContext({ locale: 'en-US' });
+  await people.signIn(own, writer);
+  const ownPage = await own.newPage();
+  await ownPage.goto(`/@${writer.handle}/${post.slug}`);
+  await ownPage.waitForTimeout(6_000);
+  expect(await counts()).toEqual({ view_count: 1, read_count: 1 });
+  await own.close();
+});

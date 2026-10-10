@@ -585,6 +585,7 @@
       "queue": "Meldungen",
       "hidden": "Ausgeblendet",
       "suspended": "Gesperrt",
+      "ranking": "Ranking",
       "log": "Protokoll"
     },
     "actions": {
@@ -595,7 +596,9 @@
       "suspend": "hat ein Konto gesperrt",
       "unsuspend": "hat eine Sperre aufgehoben",
       "dismiss": "hat Meldungen verworfen",
-      "auto_hide": "hat nach Meldungen etwas ausgeblendet"
+      "auto_hide": "hat nach Meldungen etwas ausgeblendet",
+      "unrank": "hat einen Beitrag aus Trending und Themen genommen",
+      "rerank": "hat einen Beitrag zurück in Trending und Themen gestellt"
     },
     "kinds": {
       "post": "Beitrag",
@@ -613,7 +616,28 @@
     "deletedAccount": "Gelöschtes Konto",
     "until": "bis {date}",
     "untilLifted": "bis zur Aufhebung",
-    "moderatorDeleted": "@{handle} (Konto gelöscht)"
+    "moderatorDeleted": "@{handle} (Konto gelöscht)",
+    "ranking": {
+      "intro": "Trending der letzten 30 Tage, jede Bewertung in ihren Teilen: Interesse (Aufrufe und Lesungen mit abnehmendem Gewicht, 2 je Reaktion, 4 je Kommentar, 5 je Empfehlung) gegen das Alter; lange Beiträge verblassen langsamer. Aus den Feeds genommene Beiträge stehen am Ende.",
+      "empty": "In den letzten 30 Tagen wurde nichts veröffentlicht.",
+      "post": "Beitrag",
+      "views": "Aufrufe",
+      "reads": "Gelesen",
+      "reactions": "Reaktionen",
+      "comments": "Kommentare",
+      "recommendations": "Empfehlungen",
+      "age": "Alter",
+      "hours": "{count} h",
+      "slowness": "Verblasst {factor}× langsamer als eine Notiz",
+      "score": "Bewertung",
+      "out": "Aus Trending und Themen genommen",
+      "takeOut": "Herausnehmen",
+      "putBack": "Zurückstellen",
+      "takeOutTitle": "Diesen Beitrag aus Trending und Themen nehmen?",
+      "takeOutText": "Er bleibt im Blog, im Folge-Feed, in der Suche und unter seiner Adresse. Die Person wird nicht benachrichtigt. Der Grund kommt ins Protokoll.",
+      "putBackTitle": "Diesen Beitrag zurück in Trending und Themen stellen?",
+      "putBackText": "Er wird wieder wie jeder andere eingeordnet. Der Grund kommt ins Protokoll."
+    }
   },
   "Blog": {
     "lists": {

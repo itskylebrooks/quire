@@ -725,14 +725,14 @@ isOneToOne: false
                   ]
                 },"post_view_events": {
                   Row: {
-                    "post_id": string,"source": string,"viewed_on": string,"viewer": string
+                    "post_id": string,"read": boolean,"source": string,"viewed_on": string,"viewer": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "post_id": string,"source"?: string,"viewed_on"?: string,"viewer": string
+                    "post_id": string,"read"?: boolean,"source"?: string,"viewed_on"?: string,"viewer": string
                   }
                   Update: {
-                    "post_id"?: string,"source"?: string,"viewed_on"?: string,"viewer"?: string
+                    "post_id"?: string,"read"?: boolean,"source"?: string,"viewed_on"?: string,"viewer"?: string
                   }
                   Relationships: [
                     {
@@ -769,14 +769,14 @@ isOneToOne: false
                   ]
                 },"posts": {
                   Row: {
-                    "announced_at": string | null,"audience": string,"author_id": string,"comments_enabled": boolean,"content": NonNullable<Json>,"created_at": string,"edited_at": string | null,"excerpt": string,"format": string,"id": string,"imported_from": string | null,"is_blank": boolean | null,"moderation": string,"moderation_reason": string,"pin_color": string | null,"pinned": boolean,"pinned_at": string | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"reactions_enabled": boolean,"scheduled_at": string | null,"search_vector": unknown,"slug": string,"social_description": string | null,"social_image_url": string | null,"social_title": string | null,"status": string,"title": string,"updated_at": string,"view_count": number,"word_count": number,"moderator_may_open": boolean | null,"post_is_listed": boolean | null,"post_is_live": boolean | null,"post_visible_to_me": boolean | null
+                    "announced_at": string | null,"audience": string,"author_id": string,"comments_enabled": boolean,"content": NonNullable<Json>,"created_at": string,"edited_at": string | null,"excerpt": string,"format": string,"id": string,"imported_from": string | null,"is_blank": boolean | null,"moderation": string,"moderation_reason": string,"pin_color": string | null,"pinned": boolean,"pinned_at": string | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"ranked": boolean,"reactions_enabled": boolean,"read_count": number,"scheduled_at": string | null,"search_vector": unknown,"slug": string,"social_description": string | null,"social_image_url": string | null,"social_title": string | null,"status": string,"title": string,"updated_at": string,"view_count": number,"word_count": number,"moderator_may_open": boolean | null,"post_is_listed": boolean | null,"post_is_live": boolean | null,"post_visible_to_me": boolean | null
                   }
                   ComputedFields: "moderator_may_open" | "post_is_listed" | "post_is_live" | "post_visible_to_me"
                   Insert: {
-                    "announced_at"?: string | null,"audience"?: string,"author_id": string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"reactions_enabled"?: boolean,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug": string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
+                    "announced_at"?: string | null,"audience"?: string,"author_id": string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean,"reactions_enabled"?: boolean,"read_count"?: number,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug": string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
                   }
                   Update: {
-                    "announced_at"?: string | null,"audience"?: string,"author_id"?: string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"reactions_enabled"?: boolean,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
+                    "announced_at"?: string | null,"audience"?: string,"author_id"?: string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean,"reactions_enabled"?: boolean,"read_count"?: number,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
                   }
                   Relationships: [
                     {
@@ -1190,14 +1190,14 @@ isOneToOne: false
                   ]
                 },"listed_posts": {
                   Row: {
-                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"scheduled_at": string | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
+                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"ranked": boolean | null,"read_count": number | null,"scheduled_at": string | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean | null,"read_count"?: number | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
                          }
                         Update: {
-                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean | null,"read_count"?: number | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
                          }
                         Relationships: [
                     {
@@ -1328,7 +1328,7 @@ isOneToOne: false
                   ]
                 },"trending_posts": {
                   Row: {
-                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"raw": number | null,"scheduled_at": string | null,"score": number | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
+                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"ranked": boolean | null,"raw": number | null,"read_count": number | null,"scheduled_at": string | null,"score": number | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1348,14 +1348,14 @@ isOneToOne: false
                   ]
                 },"visible_posts": {
                   Row: {
-                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"scheduled_at": string | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
+                    "author_id": string | null,"edited_at": string | null,"excerpt": string | null,"id": string | null,"live_at": string | null,"pin_color": string | null,"pinned": boolean | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"ranked": boolean | null,"read_count": number | null,"scheduled_at": string | null,"search_vector": unknown,"slug": string | null,"status": string | null,"title": string | null,"view_count": number | null,"word_count": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean | null,"read_count"?: number | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
                          }
                         Update: {
-                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
+                           "author_id"?: string | null,"edited_at"?: string | null,"excerpt"?: string | null,"id"?: string | null,"live_at"?: string | null,"pin_color"?: string | null,"pinned"?: boolean | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean | null,"read_count"?: number | null,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string | null,"status"?: string | null,"title"?: string | null,"view_count"?: number | null,"word_count"?: number | null
                          }
                         Relationships: [
                     {
@@ -1399,6 +1399,8 @@ isOneToOne: false
 "preview_description": string | null,
 "preview_image_url": string | null,
 "published_at": string | null,
+"ranked": boolean | null,
+"read_count": number | null,
 "scheduled_at": string | null,
 "search_vector": unknown,
 "slug": string | null,
@@ -1462,6 +1464,9 @@ isOneToOne: false
 "email_subscriber_count":
 { Args: { "p_author": string }; Returns: number
                            },
+"fade_slowness":
+{ Args: { "p_word_count": number }; Returns: number
+                           },
 "follow_counts":
 { Args: { "p_profile": string }; Returns: {
               "followers": number,"following": number
@@ -1505,7 +1510,9 @@ isOneToOne: false
 "preview_description": string | null,
 "preview_image_url": string | null,
 "published_at": string | null,
+"ranked": boolean,
 "reactions_enabled": boolean,
+"read_count": number,
 "scheduled_at": string | null,
 "search_vector": unknown,
 "slug": string,
@@ -1610,6 +1617,9 @@ isOneToOne: false
               "commenters": number,"reactors": number,"reposters": number
             }[]
                            },
+"post_interest":
+{ Args: { "p_commenters": number,"p_reactors": number,"p_reads": number,"p_reposters": number,"p_views": number }; Returns: number
+                           },
 "post_is_listed":
 { Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: boolean
                            },
@@ -1629,6 +1639,20 @@ isOneToOne: false
                            },
 "prepare_account_deletion":
 { Args: { "p_user": string }; Returns: undefined
+                           },
+"rank_post":
+{ Args: { "p_post": string,"p_ranked": boolean,"p_reason"?: string }; Returns: undefined
+                           },
+"ranking_age":
+{ Args: { "p_live_at": string,"p_word_count": number }; Returns: number
+                           },
+"ranking_breakdown":
+{ Args: { "p_limit"?: number }; Returns: {
+              "age_hours": number,"author_id": string,"commenters": number,"interest": number,"live_at": string,"post_id": string,"ranked": boolean,"reactors": number,"reads": number,"reposters": number,"score": number,"slowness": number,"slug": string,"title": string,"views": number,"word_count": number
+            }[]
+                           },
+"record_read":
+{ Args: { "p_post_id": string,"p_viewer": string }; Returns: boolean
                            },
 "record_view":
 { Args: { "p_post_id": string,"p_source"?: string,"p_viewer": string }; Returns: boolean
@@ -1673,6 +1697,8 @@ isOneToOne: false
 "preview_description": string | null,
 "preview_image_url": string | null,
 "published_at": string | null,
+"ranked": boolean | null,
+"read_count": number | null,
 "scheduled_at": string | null,
 "search_vector": unknown,
 "slug": string | null,

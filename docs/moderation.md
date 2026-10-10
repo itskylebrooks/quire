@@ -25,6 +25,10 @@ Everything is recorded in the moderation log (`moderation_actions`), including w
   in, read, export its data or delete itself. It can't publish, comment, react, follow, recommend,
   report or edit its profile. Its blog and posts are hidden, and its comments show without their
   text.
+- **Take a post out of Trending and Topics** (the Ranking tab, which shows Trending's top
+  thirty with each score in its parts: views, reads, reactions, comments, recommendations, age).
+  The post stays on the blog, in Following, in search and at its address, and the writer isn't
+  told; for rings of accounts and the like. It can be put back the same way.
 - **Dismiss reports** when they're unfounded. Anything that was hidden automatically because of
   those reports comes back.
 

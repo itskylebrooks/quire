@@ -156,6 +156,7 @@ export async function toSummaries(
         liveAt: row.published_at ?? row.scheduled_at,
         viewCount: row.author_id === viewerId ? row.view_count : null,
         readingMinutes: readingMinutes(row.word_count),
+        wordCount: row.word_count,
         editedAt: row.edited_at,
         commentCount: Number(count?.comments ?? 0),
         reactionCount: Number(count?.reactions ?? 0),

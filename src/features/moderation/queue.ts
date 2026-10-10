@@ -297,3 +297,62 @@ export async function getHidden(db: Db): Promise<HiddenEntry[]> {
     })),
   ];
 }
+
+export type RankingRow = {
+  postId: string;
+  title: string;
+  slug: string;
+  href: string;
+  liveAt: string;
+  views: number;
+  reads: number;
+  reactors: number;
+  commenters: number;
+  reposters: number;
+  interest: number;
+  ageHours: number;
+  slowness: number;
+  score: number;
+  ranked: boolean;
+};
+
+/** Trending's top, each score in its parts, and the posts taken out of the ranked feeds. */
+export async function getRanking(supabase: SupabaseClient<Database>): Promise<RankingRow[]> {
+  const { data } = await supabase.rpc('ranking_breakdown', { p_limit: 30 });
+  const rows = data ?? [];
+  const { data: authors } = rows.length
+    ? await supabase
+        .from('profiles')
+        .select('id, handle')
+        .in('id', [...new Set(rows.map((row) => row.author_id))])
+    : { data: [] };
+  const handles = new Map((authors ?? []).map((author) => [author.id, author.handle]));
+  return rows.flatMap((row) => {
+    const handle = handles.get(row.author_id);
+    if (!handle) return [];
+    return [rankingRow(row, postPath(handle, row.slug))];
+  });
+}
+
+function rankingRow(
+  row: Database['public']['Functions']['ranking_breakdown']['Returns'][number],
+  href: string,
+): RankingRow {
+  return {
+    postId: row.post_id,
+    title: row.title,
+    slug: row.slug,
+    href,
+    liveAt: row.live_at,
+    views: row.views,
+    reads: row.reads,
+    reactors: row.reactors,
+    commenters: row.commenters,
+    reposters: row.reposters,
+    interest: row.interest,
+    ageHours: row.age_hours,
+    slowness: row.slowness,
+    score: row.score,
+    ranked: row.ranked,
+  };
+}

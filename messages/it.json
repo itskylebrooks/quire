@@ -585,6 +585,7 @@
       "queue": "Segnalazioni",
       "hidden": "Nascosti",
       "suspended": "Sospesi",
+      "ranking": "Classifica",
       "log": "Registro"
     },
     "actions": {
@@ -595,7 +596,9 @@
       "suspend": "ha sospeso un account",
       "unsuspend": "ha revocato una sospensione",
       "dismiss": "ha archiviato segnalazioni",
-      "auto_hide": "ha nascosto un contenuto dopo segnalazioni"
+      "auto_hide": "ha nascosto un contenuto dopo segnalazioni",
+      "unrank": "ha tolto un post da Di tendenza e Argomenti",
+      "rerank": "ha rimesso un post in Di tendenza e Argomenti"
     },
     "kinds": {
       "post": "post",
@@ -613,7 +616,28 @@
     "deletedAccount": "Account eliminato",
     "until": "fino al {date}",
     "untilLifted": "fino alla revoca",
-    "moderatorDeleted": "@{handle} (account eliminato)"
+    "moderatorDeleted": "@{handle} (account eliminato)",
+    "ranking": {
+      "intro": "Di tendenza negli ultimi 30 giorni, ogni punteggio nelle sue parti: interesse (visualizzazioni e letture a rendimento decrescente, 2 per reazione, 4 per commento, 5 per consiglio) rispetto all’età; i post lunghi sbiadiscono più lentamente. I post tolti dai feed sono in fondo.",
+      "empty": "Niente di pubblicato negli ultimi 30 giorni.",
+      "post": "Post",
+      "views": "Visualizzazioni",
+      "reads": "Letture",
+      "reactions": "Reazioni",
+      "comments": "Commenti",
+      "recommendations": "Consigli",
+      "age": "Età",
+      "hours": "{count} h",
+      "slowness": "Sbiadisce {factor}× più lentamente di una nota",
+      "score": "Punteggio",
+      "out": "Tolto da Di tendenza e Argomenti",
+      "takeOut": "Togli",
+      "putBack": "Rimetti",
+      "takeOutTitle": "Togliere questo post da Di tendenza e Argomenti?",
+      "takeOutText": "Resta sul blog, in Seguiti, nella ricerca e al suo indirizzo. Chi scrive non viene avvisato. Il motivo va nel registro.",
+      "putBackTitle": "Rimettere questo post in Di tendenza e Argomenti?",
+      "putBackText": "Torna a essere classificato come gli altri. Il motivo va nel registro."
+    }
   },
   "Blog": {
     "lists": {

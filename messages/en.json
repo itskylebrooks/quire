@@ -585,6 +585,7 @@
       "queue": "Reports",
       "hidden": "Hidden",
       "suspended": "Suspended",
+      "ranking": "Ranking",
       "log": "Log"
     },
     "actions": {
@@ -595,7 +596,9 @@
       "suspend": "suspended an account",
       "unsuspend": "lifted a suspension",
       "dismiss": "dismissed reports",
-      "auto_hide": "hid something after reports"
+      "auto_hide": "hid something after reports",
+      "unrank": "took a post out of Trending and Topics",
+      "rerank": "put a post back in Trending and Topics"
     },
     "kinds": {
       "post": "post",
@@ -613,7 +616,28 @@
     "deletedAccount": "Deleted account",
     "until": "until {date}",
     "untilLifted": "until lifted",
-    "moderatorDeleted": "@{handle} (account deleted)"
+    "moderatorDeleted": "@{handle} (account deleted)",
+    "ranking": {
+      "intro": "Trending over the last 30 days, each score in its parts: interest (views and reads with diminishing returns, 2 per reaction, 4 per comment, 5 per recommendation) over age, long posts fading more slowly. Posts taken out of the ranked feeds are listed last.",
+      "empty": "Nothing published in the last 30 days.",
+      "post": "Post",
+      "views": "Views",
+      "reads": "Reads",
+      "reactions": "Reactions",
+      "comments": "Comments",
+      "recommendations": "Recommendations",
+      "age": "Age",
+      "hours": "{count}h",
+      "slowness": "Fades {factor}× slower than a note",
+      "score": "Score",
+      "out": "Out of Trending and Topics",
+      "takeOut": "Take out",
+      "putBack": "Put back",
+      "takeOutTitle": "Take this post out of Trending and Topics?",
+      "takeOutText": "It stays on the blog, in Following, in search and at its address. The writer isn’t told. The reason goes in the log.",
+      "putBackTitle": "Put this post back in Trending and Topics?",
+      "putBackText": "It ranks like any other again. The reason goes in the log."
+    }
   },
   "Blog": {
     "lists": {

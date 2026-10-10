@@ -94,6 +94,8 @@ export type PostSummary = {
   /** Only for the post's author; views are private to them. */
   viewCount: number | null;
   readingMinutes: number;
+  /** Words in the post's text, for how long a read takes. */
+  wordCount: number;
   /** Last change to the live title or text (set by the database); null if never edited. */
   editedAt: string | null;
   commentCount: number;

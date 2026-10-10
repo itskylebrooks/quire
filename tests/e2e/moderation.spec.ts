@@ -110,3 +110,44 @@ test("the moderation page doesn't exist for anyone else", async ({ browser, peop
   expect((await page.goto('/moderation'))?.status()).toBe(404);
   await context.close();
 });
+
+test('the Ranking tab: each score in its parts, and a post taken out of the ranked feeds', async ({
+  browser,
+  people,
+}) => {
+  const moderator = await people.create('rank-mod');
+  await admin().from('moderators').insert({ user_id: moderator.id, role: 'moderator' });
+  const writer = await people.create('rank-writer');
+  const post = await createPost(writer, { title: 'Suddenly everywhere' });
+  const reason = `A ring of accounts ${Date.now().toString(36)}`;
+  await admin().from('post_topics').insert({ post_id: post.id, topic: 'books' });
+
+  const context = await browser.newContext({ locale: 'en-US' });
+  await people.signIn(context, moderator);
+  const page = await context.newPage();
+  await page.goto('/?tab=trending');
+  await expect(page.getByRole('link', { name: 'Suddenly everywhere' })).toBeVisible();
+
+  await page.goto('/moderation?tab=ranking');
+  const row = page.getByRole('row', { name: /Suddenly everywhere/ });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole('columnheader')).toHaveCount(0);
+  await row.getByRole('button', { name: 'Take out' }).click();
+  await page.getByRole('alertdialog').getByRole('textbox').fill(reason);
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Take out' }).click();
+  await expect(row.getByText('Out of Trending and Topics')).toBeVisible();
+  await expect(row.getByRole('button', { name: 'Put back' })).toBeVisible();
+
+  // Gone from Trending, logged, still at its address; the writer hears nothing.
+  await page.goto('/?tab=trending');
+  await expect(page.getByRole('link', { name: 'Suddenly everywhere' })).toHaveCount(0);
+  await page.goto('/moderation?tab=log');
+  await expect(page.getByRole('listitem').filter({ hasText: reason })).toContainText(
+    'took a post out of Trending and Topics',
+  );
+  expect((await page.goto(`/@${writer.handle}/${post.slug}`))?.status()).toBe(200);
+  expect(
+    (await admin().from('notifications').select('id').eq('recipient_id', writer.id)).data,
+  ).toEqual([]);
+  await context.close();
+});

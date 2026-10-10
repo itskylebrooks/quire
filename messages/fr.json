@@ -585,6 +585,7 @@
       "queue": "Signalements",
       "hidden": "Masqués",
       "suspended": "Suspendus",
+      "ranking": "Classement",
       "log": "Journal"
     },
     "actions": {
@@ -595,7 +596,9 @@
       "suspend": "a suspendu un compte",
       "unsuspend": "a levé une suspension",
       "dismiss": "a classé des signalements",
-      "auto_hide": "a masqué un contenu après signalements"
+      "auto_hide": "a masqué un contenu après signalements",
+      "unrank": "a retiré un article des Tendances et des Thèmes",
+      "rerank": "a remis un article dans les Tendances et les Thèmes"
     },
     "kinds": {
       "post": "article",
@@ -613,7 +616,28 @@
     "deletedAccount": "Compte supprimé",
     "until": "jusqu’au {date}",
     "untilLifted": "jusqu’à levée",
-    "moderatorDeleted": "@{handle} (compte supprimé)"
+    "moderatorDeleted": "@{handle} (compte supprimé)",
+    "ranking": {
+      "intro": "Les Tendances des 30 derniers jours, chaque score décomposé : l’intérêt (vues et lectures à rendement décroissant, 2 par réaction, 4 par commentaire, 5 par recommandation) rapporté à l’âge, les longs articles s’effaçant plus lentement. Les articles retirés des fils sont en fin de liste.",
+      "empty": "Rien de publié ces 30 derniers jours.",
+      "post": "Article",
+      "views": "Vues",
+      "reads": "Lectures",
+      "reactions": "Réactions",
+      "comments": "Commentaires",
+      "recommendations": "Recommandations",
+      "age": "Âge",
+      "hours": "{count} h",
+      "slowness": "S’efface {factor}× plus lentement qu’une note",
+      "score": "Score",
+      "out": "Retiré des Tendances et des Thèmes",
+      "takeOut": "Retirer",
+      "putBack": "Remettre",
+      "takeOutTitle": "Retirer cet article des Tendances et des Thèmes ?",
+      "takeOutText": "Il reste sur le blog, dans Abonnements, dans la recherche et à son adresse. L’auteur n’est pas prévenu. La raison va dans le journal.",
+      "putBackTitle": "Remettre cet article dans les Tendances et les Thèmes ?",
+      "putBackText": "Il est classé comme les autres à nouveau. La raison va dans le journal."
+    }
   },
   "Blog": {
     "lists": {

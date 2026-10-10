@@ -585,6 +585,7 @@
       "queue": "Denuncias",
       "hidden": "Ocultos",
       "suspended": "Suspendidos",
+      "ranking": "Ranking",
       "log": "Registro"
     },
     "actions": {
@@ -595,7 +596,9 @@
       "suspend": "suspendió una cuenta",
       "unsuspend": "levantó una suspensión",
       "dismiss": "descartó denuncias",
-      "auto_hide": "ocultó algo tras denuncias"
+      "auto_hide": "ocultó algo tras denuncias",
+      "unrank": "sacó una publicación de Tendencias y Temas",
+      "rerank": "volvió a poner una publicación en Tendencias y Temas"
     },
     "kinds": {
       "post": "publicación",
@@ -613,7 +616,28 @@
     "deletedAccount": "Cuenta eliminada",
     "until": "hasta el {date}",
     "untilLifted": "hasta que se levante",
-    "moderatorDeleted": "@{handle} (cuenta eliminada)"
+    "moderatorDeleted": "@{handle} (cuenta eliminada)",
+    "ranking": {
+      "intro": "Tendencias de los últimos 30 días, cada puntuación por partes: interés (vistas y lecturas con rendimiento decreciente, 2 por reacción, 4 por comentario, 5 por recomendación) frente a la edad; las publicaciones largas se desvanecen más despacio. Las sacadas de los feeds van al final.",
+      "empty": "Nada publicado en los últimos 30 días.",
+      "post": "Publicación",
+      "views": "Vistas",
+      "reads": "Lecturas",
+      "reactions": "Reacciones",
+      "comments": "Comentarios",
+      "recommendations": "Recomendaciones",
+      "age": "Edad",
+      "hours": "{count} h",
+      "slowness": "Se desvanece {factor}× más despacio que una nota",
+      "score": "Puntuación",
+      "out": "Fuera de Tendencias y Temas",
+      "takeOut": "Sacar",
+      "putBack": "Volver a poner",
+      "takeOutTitle": "¿Sacar esta publicación de Tendencias y Temas?",
+      "takeOutText": "Sigue en el blog, en Siguiendo, en la búsqueda y en su dirección. No se avisa a quien escribe. El motivo queda en el registro.",
+      "putBackTitle": "¿Volver a poner esta publicación en Tendencias y Temas?",
+      "putBackText": "Vuelve a clasificarse como cualquier otra. El motivo queda en el registro."
+    }
   },
   "Blog": {
     "lists": {

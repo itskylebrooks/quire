@@ -160,7 +160,9 @@ posts or promoted placements, on readers' pages or authors'.
   @mentions, report and block, and a link anchor per comment (`#c_<id>`).
 - **Built** "Read next": related posts.
 - **Built** Views: one per reader per post per day (signed-out readers counted by a keyed
-  hash, never stored in clear).
+  hash, never stored in clear). A view that reached the end of the post, after about half the
+  time it takes to read, also counts as a read (same row, same privacy); reads weigh more than
+  views in the ranked feeds.
 
 ## 5. Editor
 
@@ -224,7 +226,12 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Home feed with three tabs: **Following** (posts from blogs you follow, newest
   first), **Topics** (one feed of every topic you follow, ranked by engagement and freshness,
-  each card naming its topic), and **Trending** (the algorithm alone). Signed out, Trending
+  each card naming its topic), and **Trending** (the formula alone, the same for everyone:
+  interest over age, where interest is views and reads with diminishing returns plus 2 per
+  person reacting, 4 per person commenting, 5 per person recommending; a ten-minute essay fades
+  half as fast as a note; a writer's second post counts half, the third a quarter).
+  Moderators see each score in its parts and can take a post out of Trending and Topics
+  quietly, logged, the post staying everywhere else. Signed out, Trending
   leads and the other two ask to sign in.
 - **Built** Home: the feed in the middle, centered at every width. Beside it on wide screens,
   signed in, only what the reader chose: **Read later**, the five posts that have waited there

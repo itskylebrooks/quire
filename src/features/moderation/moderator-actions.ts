@@ -137,3 +137,22 @@ export async function dismissReports(
     }),
   );
 }
+
+/** Take a post out of Trending and Topics (quietly; it stays everywhere else), or put it back. */
+export async function rankPost(
+  postId: string,
+  ranked: boolean,
+  reason = '',
+): Promise<ActionResult> {
+  const args = z
+    .object({ postId: Uuid, ranked: z.boolean(), reason: Reason })
+    .safeParse({ postId, ranked, reason });
+  if (!args.success) return await failIssue(args.error.issues);
+  return run((supabase) =>
+    supabase.rpc('rank_post', {
+      p_post: args.data.postId,
+      p_ranked: args.data.ranked,
+      p_reason: args.data.reason,
+    }),
+  );
+}

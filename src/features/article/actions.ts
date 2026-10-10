@@ -49,3 +49,28 @@ export async function recordView(
     p_source: viewSource(typeof referrer === 'string' ? referrer : '', from),
   });
 }
+
+/**
+ * Count a read (the reader reached the end): the same keyed reader as the view, so it attaches
+ * to today's view and counts once; the database ignores it without that view. Never the author's
+ * own, never a bot.
+ */
+export async function recordRead(postId: unknown): Promise<void> {
+  const id = z.string().uuid().safeParse(postId);
+  const admin = getAdminClient();
+  const secret = process.env.VIEW_HASH_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!id.success || !admin || !secret) return;
+
+  const requestHeaders = await headers();
+  const userAgent = requestHeaders.get('user-agent') ?? '';
+  if (isBot(userAgent)) return;
+  const ip =
+    requestHeaders.get('x-real-ip') ??
+    requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'unknown';
+  const { userId } = await signedInClient();
+  await admin.rpc('record_read', {
+    p_post_id: id.data,
+    p_viewer: viewerKey({ userId, ip, userAgent, secret }),
+  });
+}

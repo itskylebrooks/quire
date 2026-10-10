@@ -284,35 +284,64 @@
   },
   "About": {
     "metaTitle": "À propos",
-    "title": "Écrire. Publier. Être lu.",
-    "lead": "Quire est un endroit calme pour écrire des textes longs et faire grandir un blog que l’on suit.",
-    "start": "Commencer à écrire",
-    "features": {
-      "editor": {
-        "title": "Un éditeur serein",
-        "text": "Des blocs, un menu « / », des encadrés et une typographie soignée. Sans code."
+    "title": "Un endroit calme pour ce que vous voulez dire.",
+    "lead": "Quire accueille vos textes et vos photos. Des essais pour qui veut les lire, de petits moments pour les gens que vous connaissez.",
+    "sides": {
+      "title": "Deux facettes de vous",
+      "everyone": {
+        "title": "Pour tout le monde.",
+        "text": "Essais, nouvelles, poèmes, critiques. Tout le monde peut les lire, vous suivre et recevoir vos nouveaux articles par e-mail."
       },
-      "blog": {
-        "title": "Votre propre blog",
-        "text": "Une page de profil avec rubriques, liens, article épinglé et flux RSS."
+      "friends": {
+        "title": "Pour vos amis.",
+        "text": "Une photo d’une promenade de nuit, un dimanche en famille, une pensée du jour. Seuls vos amis les voient, et elles restent sur votre page aussi longtemps que vous le voulez."
+      },
+      "note": "Un geste suffit pour choisir."
+    },
+    "promises": {
+      "title": "Ce que nous promettons",
+      "ads": {
+        "title": "Pas de publicité.",
+        "text": "Rien n’est à vendre sur Quire, pas même votre attention."
+      },
+      "videos": {
+        "title": "Pas de vidéos.",
+        "text": "Des mots et des images, et chaque image vient avec des mots."
+      },
+      "ai": {
+        "title": "Pas d’IA.",
+        "text": "Quire n’a aucune fonction d’IA, et les robots d’IA n’ont pas accès à vos articles."
+      },
+      "feeds": {
+        "title": "Des fils que vous avez choisis.",
+        "text": "Les personnes que vous suivez, les thèmes que vous avez choisis et une page Tendances. Tout dans l’ordre, rien de glissé entre les deux."
+      },
+      "yours": {
+        "title": "Vos textes restent à vous.",
+        "text": "Importez vos articles d’autres plateformes, exportez tout en un clic et supprimez votre compte pour de bon quand vous le voulez."
+      }
+    },
+    "features": {
+      "title": "Fait pour écrire et lire",
+      "editor": {
+        "title": "Un éditeur calme.",
+        "text": "Il commence comme une note. Titres, citations et encadrés sont là quand vous en avez besoin."
       },
       "reading": {
-        "title": "Pensé pour la lecture",
-        "text": "Une colonne étroite, une typographie généreuse, des thèmes clair et sombre, et six langues."
-      },
-      "readers": {
-        "title": "Des lecteurs qui suivent",
-        "text": "Un fil des blogs que vous suivez, des thèmes, des tendances et des suggestions."
+        "title": "Des pages faites pour la lecture.",
+        "text": "Une colonne étroite, des caractères généreux, des thèmes clair et sombre, six langues."
       },
       "email": {
-        "title": "Les nouveaux articles par e-mail",
-        "text": "Les abonnés reçoivent chaque nouvel article par e-mail, ou un résumé hebdomadaire."
+        "title": "Les nouveaux articles par e-mail.",
+        "text": "Chaque article ou un résumé hebdomadaire, pour les lecteurs avec ou sans compte."
       },
       "stats": {
-        "title": "Des statistiques pour les auteurs",
-        "text": "Voyez ce qui est lu : vues, abonnés et réactions, article par article."
+        "title": "Des statistiques pour vous seul.",
+        "text": "Comment vont vos articles, sans que personne d’autre ne regarde les chiffres."
       }
-    }
+    },
+    "madeIn": "Quire est fait à Hambourg par une personne qui voulait que cet endroit existe.",
+    "start": "Commencer à écrire"
   },
   "ErrorPage": {
     "title": "Un problème est survenu",

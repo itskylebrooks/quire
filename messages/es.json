@@ -284,35 +284,64 @@
   },
   "About": {
     "metaTitle": "Acerca de",
-    "title": "Escribe. Publica. Que te lean.",
-    "lead": "Quire es un lugar tranquilo para escribir textos largos y hacer crecer un blog que la gente sigue.",
-    "start": "Empezar a escribir",
-    "features": {
-      "editor": {
-        "title": "Un editor tranquilo",
-        "text": "Bloques, un menú con /, recuadros y limpieza tipográfica. Sin código."
+    "title": "Un lugar tranquilo para lo que quieres decir.",
+    "lead": "Quire es un hogar para tus textos y tus fotos. Ensayos para quien quiera leerlos, pequeños momentos para la gente que conoces.",
+    "sides": {
+      "title": "Dos lados de ti",
+      "everyone": {
+        "title": "Para todos.",
+        "text": "Ensayos, relatos, poemas, reseñas. Cualquiera puede leerlos, seguirte y recibir tus nuevas publicaciones por correo."
       },
-      "blog": {
-        "title": "Tu propio blog",
-        "text": "Una página de perfil con secciones, enlaces, una publicación fijada y un feed RSS."
+      "friends": {
+        "title": "Para tus amigos.",
+        "text": "Una foto de un paseo nocturno, un domingo en familia, una idea de hoy. Solo tus amigos las ven, y se quedan en tu página el tiempo que quieras."
+      },
+      "note": "Un toque decide qué es cada cosa."
+    },
+    "promises": {
+      "title": "Lo que prometemos",
+      "ads": {
+        "title": "Sin anuncios.",
+        "text": "En Quire nada está a la venta, tampoco tu atención."
+      },
+      "videos": {
+        "title": "Sin vídeos.",
+        "text": "Palabras e imágenes, y cada imagen viene con palabras."
+      },
+      "ai": {
+        "title": "Sin IA.",
+        "text": "Quire no tiene funciones de IA, y los rastreadores de IA no pueden acceder a tus publicaciones."
+      },
+      "feeds": {
+        "title": "Feeds que elegiste.",
+        "text": "Las personas que sigues, los temas que elegiste y una página de Tendencias. Todo en orden, nada colado en medio."
+      },
+      "yours": {
+        "title": "Tus textos siguen siendo tuyos.",
+        "text": "Trae tus publicaciones de otras plataformas, exporta todo con un clic y borra tu cuenta para siempre cuando quieras."
+      }
+    },
+    "features": {
+      "title": "Hecho para escribir y leer",
+      "editor": {
+        "title": "Un editor tranquilo.",
+        "text": "Empieza como una nota. Títulos, citas y recuadros están ahí cuando los necesitas."
       },
       "reading": {
-        "title": "Pensado para leer",
-        "text": "Una columna estrecha, tipografía generosa, temas claro y oscuro y seis idiomas."
-      },
-      "readers": {
-        "title": "Lectores que te siguen",
-        "text": "Un feed de los blogs que sigues, temas, tendencias y sugerencias."
+        "title": "Páginas hechas para leer.",
+        "text": "Una columna estrecha, letra generosa, temas claro y oscuro, seis idiomas."
       },
       "email": {
-        "title": "Publicaciones nuevas por correo",
-        "text": "Tus seguidores reciben cada publicación nueva por correo, o un resumen semanal."
+        "title": "Nuevas publicaciones por correo.",
+        "text": "Cada publicación o un resumen semanal, para lectores con o sin cuenta."
       },
       "stats": {
-        "title": "Estadísticas para quien escribe",
-        "text": "Mira qué se lee: visitas, seguidores y respuestas, publicación por publicación."
+        "title": "Estadísticas solo para ti.",
+        "text": "Cómo van tus publicaciones, sin que nadie más mire las cifras."
       }
-    }
+    },
+    "madeIn": "Quire lo hace en Hamburgo una persona que quería que este lugar existiera.",
+    "start": "Empezar a escribir"
   },
   "ErrorPage": {
     "title": "Algo salió mal",

@@ -283,36 +283,65 @@
     "newCount": "{count} neu"
   },
   "About": {
-    "metaTitle": "Über",
-    "title": "Schreiben. Veröffentlichen. Gelesen werden.",
-    "lead": "Quire ist ein ruhiger Ort für lange Texte und einen Blog, dem Menschen folgen.",
-    "start": "Losschreiben",
-    "features": {
-      "editor": {
-        "title": "Ein ruhiger Editor",
-        "text": "Blöcke, ein Slash-Menü, Hinweisboxen und Typografie-Korrektur. Ganz ohne Code."
+    "metaTitle": "Über Quire",
+    "title": "Ein ruhiger Ort für das, was du sagen willst.",
+    "lead": "Quire ist ein Zuhause für deine Texte und deine Fotos. Essays für alle, die sie lesen wollen, kleine Momente für die Menschen, die du kennst.",
+    "sides": {
+      "title": "Zwei Seiten von dir",
+      "everyone": {
+        "title": "Für alle.",
+        "text": "Essays, Geschichten, Gedichte, Rezensionen. Alle können sie lesen, dir folgen und deine neuen Beiträge per E-Mail bekommen."
       },
-      "blog": {
-        "title": "Dein eigener Blog",
-        "text": "Eine Profilseite mit Rubriken, Links, einem angehefteten Beitrag und RSS-Feed."
+      "friends": {
+        "title": "Für deine Freunde.",
+        "text": "Ein Foto vom Nachtspaziergang, ein Sonntag mit der Familie, ein Gedanke von heute. Nur deine Freunde sehen das, und es bleibt auf deiner Seite, so lange du willst."
+      },
+      "note": "Ein Tippen entscheidet, was wofür ist."
+    },
+    "promises": {
+      "title": "Was wir versprechen",
+      "ads": {
+        "title": "Keine Werbung.",
+        "text": "Auf Quire ist nichts zu verkaufen, auch nicht deine Aufmerksamkeit."
+      },
+      "videos": {
+        "title": "Keine Videos.",
+        "text": "Worte und Bilder, und zu jedem Bild gehören Worte."
+      },
+      "ai": {
+        "title": "Keine KI.",
+        "text": "Quire hat keine KI-Funktionen, und KI-Crawler sind von deinen Beiträgen ausgesperrt."
+      },
+      "feeds": {
+        "title": "Feeds, die du gewählt hast.",
+        "text": "Menschen, denen du folgst, Themen, die du ausgesucht hast, und eine Trending-Seite. Alles in Reihenfolge, nichts dazwischengeschoben."
+      },
+      "yours": {
+        "title": "Deine Texte bleiben deine.",
+        "text": "Bring deine Beiträge von anderen Plattformen mit, exportiere alles mit einem Klick und lösche dein Konto endgültig, wann immer du willst."
+      }
+    },
+    "features": {
+      "title": "Gemacht zum Schreiben und Lesen",
+      "editor": {
+        "title": "Ein ruhiger Editor.",
+        "text": "Er beginnt wie eine Notiz. Überschriften, Zitate und Hinweisboxen sind da, wenn du sie brauchst."
       },
       "reading": {
-        "title": "Zum Lesen gemacht",
-        "text": "Eine schmale Spalte, großzügige Schrift, helles und dunkles Design und sechs Sprachen."
-      },
-      "readers": {
-        "title": "Lesende, die folgen",
-        "text": "Ein Feed der Blogs, denen du folgst, Themen, Trends und Empfehlungen."
+        "title": "Seiten zum Lesen.",
+        "text": "Eine schmale Spalte, großzügige Schrift, helles und dunkles Design, sechs Sprachen."
       },
       "email": {
-        "title": "Neue Beiträge per E-Mail",
-        "text": "Follower bekommen jeden neuen Beitrag per E-Mail oder stattdessen eine Wochenübersicht."
+        "title": "Neue Beiträge per E-Mail.",
+        "text": "Jeder Beitrag oder ein wöchentlicher Überblick, für Lesende mit oder ohne Konto."
       },
       "stats": {
-        "title": "Statistik für Schreibende",
-        "text": "Sieh, was gelesen wird: Aufrufe, Follower und Reaktionen, Beitrag für Beitrag."
+        "title": "Statistiken nur für dich.",
+        "text": "Wie es deinen Beiträgen geht, ohne dass jemand anderes auf die Zahlen schaut."
       }
-    }
+    },
+    "madeIn": "Quire wird in Hamburg von einer Person gemacht, die wollte, dass es diesen Ort gibt.",
+    "start": "Schreiben beginnen"
   },
   "ErrorPage": {
     "title": "Etwas ist schiefgelaufen",

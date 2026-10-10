@@ -284,35 +284,64 @@
   },
   "About": {
     "metaTitle": "Chi siamo",
-    "title": "Scrivi. Pubblica. Fatti leggere.",
-    "lead": "Quire è un posto tranquillo per scrivere testi lunghi e far crescere un blog che le persone seguono.",
-    "start": "Inizia a scrivere",
-    "features": {
-      "editor": {
-        "title": "Un editor tranquillo",
-        "text": "Blocchi, un menu con /, riquadri e pulizia tipografica. Senza codice."
+    "title": "Un posto tranquillo per ciò che vuoi dire.",
+    "lead": "Quire è una casa per i tuoi testi e le tue foto. Saggi per chiunque voglia leggerli, piccoli momenti per le persone che conosci.",
+    "sides": {
+      "title": "Due lati di te",
+      "everyone": {
+        "title": "Per tutti.",
+        "text": "Saggi, racconti, poesie, recensioni. Chiunque può leggerli, seguirti e ricevere i tuoi nuovi post via email."
       },
-      "blog": {
-        "title": "Il tuo blog",
-        "text": "Una pagina profilo con sezioni, link, un post in evidenza e un feed RSS."
+      "friends": {
+        "title": "Per i tuoi amici.",
+        "text": "Una foto di una passeggiata notturna, una domenica in famiglia, un pensiero di oggi. Li vedono solo i tuoi amici, e restano sulla tua pagina finché vuoi."
+      },
+      "note": "Basta un tocco per scegliere."
+    },
+    "promises": {
+      "title": "Cosa promettiamo",
+      "ads": {
+        "title": "Niente pubblicità.",
+        "text": "Su Quire non c’è nulla in vendita, nemmeno la tua attenzione."
+      },
+      "videos": {
+        "title": "Niente video.",
+        "text": "Parole e immagini, e ogni immagine ha le sue parole."
+      },
+      "ai": {
+        "title": "Niente IA.",
+        "text": "Quire non ha funzioni di IA, e i crawler di IA non possono accedere ai tuoi post."
+      },
+      "feeds": {
+        "title": "Feed scelti da te.",
+        "text": "Le persone che segui, gli argomenti che hai scelto e una pagina Di tendenza. Tutto in ordine, niente infilato in mezzo."
+      },
+      "yours": {
+        "title": "I tuoi testi restano tuoi.",
+        "text": "Porta i tuoi post da altre piattaforme, esporta tutto con un clic ed elimina il tuo account per sempre quando vuoi."
+      }
+    },
+    "features": {
+      "title": "Fatto per scrivere e leggere",
+      "editor": {
+        "title": "Un editor tranquillo.",
+        "text": "Inizia come una nota. Titoli, citazioni e riquadri ci sono quando ti servono."
       },
       "reading": {
-        "title": "Fatto per leggere",
-        "text": "Una colonna stretta, caratteri generosi, tema chiaro e scuro e sei lingue."
-      },
-      "readers": {
-        "title": "Lettori che seguono",
-        "text": "Un feed dei blog che segui, argomenti, tendenze e suggerimenti."
+        "title": "Pagine fatte per leggere.",
+        "text": "Una colonna stretta, caratteri generosi, temi chiaro e scuro, sei lingue."
       },
       "email": {
-        "title": "Nuovi post via email",
-        "text": "Chi ti segue riceve ogni nuovo post via email, oppure un riepilogo settimanale."
+        "title": "Nuovi post via email.",
+        "text": "Ogni post o un riepilogo settimanale, per chi legge con o senza account."
       },
       "stats": {
-        "title": "Statistiche per chi scrive",
-        "text": "Scopri cosa viene letto: visualizzazioni, follower e risposte, post per post."
+        "title": "Statistiche solo per te.",
+        "text": "Come vanno i tuoi post, senza che nessun altro guardi i numeri."
       }
-    }
+    },
+    "madeIn": "Quire è fatto ad Amburgo da una persona che voleva che questo posto esistesse.",
+    "start": "Inizia a scrivere"
   },
   "ErrorPage": {
     "title": "Qualcosa è andato storto",

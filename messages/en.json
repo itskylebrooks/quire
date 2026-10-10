@@ -284,35 +284,64 @@
   },
   "About": {
     "metaTitle": "About",
-    "title": "Write. Publish. Be read.",
-    "lead": "Quire is a quiet place to write long-form posts and grow a blog people follow.",
-    "start": "Start writing",
-    "features": {
-      "editor": {
-        "title": "A calm editor",
-        "text": "Blocks, a slash menu, callouts and typography cleanup. No code needed."
+    "title": "A quiet place for what you want to say.",
+    "lead": "Quire is a home for your writing and your photos. Essays for anyone who wants to read them, small moments for the people you know.",
+    "sides": {
+      "title": "Two sides of you",
+      "everyone": {
+        "title": "For everyone.",
+        "text": "Essays, stories, poems, reviews. Anyone can read them, follow you, and get your new posts by email."
       },
-      "blog": {
-        "title": "Your own blog",
-        "text": "A profile page with sections, links, a pinned post and an RSS feed."
+      "friends": {
+        "title": "For your friends.",
+        "text": "A photo from a night walk, a Sunday with family, a thought from today. Only your friends see these, and they stay on your page for as long as you want."
+      },
+      "note": "One tap decides which is which."
+    },
+    "promises": {
+      "title": "What we promise",
+      "ads": {
+        "title": "No ads.",
+        "text": "Nothing on Quire is for sale, including your attention."
+      },
+      "videos": {
+        "title": "No videos.",
+        "text": "Words and pictures, and every picture comes with words."
+      },
+      "ai": {
+        "title": "No AI.",
+        "text": "Quire has no AI features, and AI crawlers are blocked from your posts."
+      },
+      "feeds": {
+        "title": "Feeds you chose.",
+        "text": "People you follow, topics you picked, and one Trending page. Everything in order, nothing slipped in between."
+      },
+      "yours": {
+        "title": "Your writing stays yours.",
+        "text": "Bring your posts from other platforms, export everything in one click, and delete your account for good whenever you want."
+      }
+    },
+    "features": {
+      "title": "Made for writing and reading",
+      "editor": {
+        "title": "A calm editor.",
+        "text": "It starts like a note. Headings, quotes and callouts are there when you need them."
       },
       "reading": {
-        "title": "Made for reading",
-        "text": "A narrow column, generous type, light and dark themes, and six interface languages."
-      },
-      "readers": {
-        "title": "Readers who follow",
-        "text": "A feed of the blogs you follow, topics, trending posts and suggestions."
+        "title": "Pages made for reading.",
+        "text": "A narrow column, generous type, light and dark themes, six languages."
       },
       "email": {
-        "title": "New posts by email",
-        "text": "Followers can get each new post by email, or a weekly digest instead."
+        "title": "New posts by email.",
+        "text": "Each post or a weekly digest, for readers with or without an account."
       },
       "stats": {
-        "title": "Stats for writers",
-        "text": "See who reads what: views, followers and responses, post by post."
+        "title": "Stats only you see.",
+        "text": "How your posts are doing, without anyone else watching the numbers."
       }
-    }
+    },
+    "madeIn": "Quire is made in Hamburg by one person who wanted this place to exist.",
+    "start": "Start writing"
   },
   "ErrorPage": {
     "title": "Something went wrong",

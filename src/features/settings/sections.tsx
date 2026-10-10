@@ -73,12 +73,14 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
       {/* Importing has a page of its own, step by step. */}
       <SettingsPart title={t('sections.import')}>
         <p className="text-sm text-muted">{tImport('settingsIntro')}</p>
-        <Link
-          href="/import"
-          className="mt-3 inline-block rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70"
-        >
-          {tImport('open')}
-        </Link>
+        <div className="mt-3 flex justify-end">
+          <Link
+            href="/import"
+            className="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70"
+          >
+            {tImport('open')}
+          </Link>
+        </div>
       </SettingsPart>
     </SettingsPage>
   );

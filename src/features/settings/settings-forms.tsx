@@ -166,20 +166,23 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
           className={inputClass}
         />
       </Field>
-      <div className="flex items-center gap-4">
+      {/* The form's one action sits at the right, what came of it just before. */}
+      <div className="flex items-center justify-end gap-4">
+        {notice && !pending && (
+          <span
+            className={`motion-reveal text-right text-sm ${notice.ok ? 'text-muted' : 'text-red-500'}`}
+          >
+            {notice.text}
+          </span>
+        )}
         <button
           type="button"
           onClick={submit}
           disabled={pending}
-          className="rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white disabled:opacity-60"
+          className="shrink-0 rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white disabled:opacity-60"
         >
           {pending ? t('saving') : t('save')}
         </button>
-        {notice && (
-          <span className={`motion-reveal text-sm ${notice.ok ? 'text-muted' : 'text-red-500'}`}>
-            {notice.text}
-          </span>
-        )}
       </div>
     </div>
   );

@@ -784,6 +784,7 @@
     "sectionsFriendsHint": "Einen Nur-Freunde-Bereich sehen nur deine Freunde. Seine Beiträge können öffentlich oder nur für Freunde sein; ein öffentlicher Beitrag bleibt überall sonst öffentlich.",
     "remove": "{name} entfernen",
     "newSection": "Neue Rubrik",
+    "newLink": "Neuer Link",
     "add": "Hinzufügen",
     "title": "Einstellungen",
     "languageText": "Die Sprache von Quires Knöpfen, Menüs und E-Mails. Beiträge bleiben in der Sprache, in der sie geschrieben wurden.",
@@ -816,10 +817,7 @@
     "showFollowsNote": "Aus: Andere sehen nur die Zahlen, nicht die Leute. Wer dir folgt, kann das trotzdem in der eigenen Liste zeigen.",
     "searchableNote": "Suchmaschinen wie Google können deine öffentlichen Beiträge anzeigen. Quire sperrt KI-Crawler überall, doch alles Öffentliche im Netz kann trotzdem von Bots kopiert werden, die sich nicht an Regeln halten.",
     "showRecommendations": "Beiträge zeigen, die Menschen empfehlen, denen ich folge",
-    "linksIntro": "Wo man dich sonst findet: deine Website, Instagram, Telegram… Bis zu 5.",
-    "linkLabel": "Link {number}",
-    "addLink": "Link hinzufügen",
-    "removeLink": "Link {number} entfernen"
+    "linksIntro": "Stehen unter „Über dich“: deine Website, Instagram, Telegram… Bis zu 5."
   },
   "Friends": {
     "add": "Freund hinzufügen",

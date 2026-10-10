@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { Blog } from '@features/posts/types';
 import { profileName } from '@features/profiles/types';
 import { blogPath, sectionPath } from '@shared/lib/paths';
+import { shortAddress } from '@shared/lib/short-address';
 import { Avatar } from '@features/profiles/avatar';
 import { OfficialMark } from '@features/profiles/official-mark';
 import { ModerationMenu } from '@features/moderation/moderation-menu';
@@ -33,13 +34,6 @@ type Props = {
   /** The followers / following dialog, opened by its address. */
   openList?: FollowList;
 };
-
-/** `https://www.instagram.com/mira/` reads as `instagram.com/mira`. */
-const shortAddress = (url: string) =>
-  url
-    .replace(/^https?:\/\/(www\.)?/, '')
-    .replace(/[?#].*$/, '')
-    .replace(/\/$/, '');
 
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">{chunks}</b>;
 

@@ -784,6 +784,7 @@
     "sectionsFriendsHint": "A Friends-only section shows only to your friends. Its posts can be public or Friends-only; a public post stays public everywhere else.",
     "remove": "Remove {name}",
     "newSection": "New section",
+    "newLink": "New link",
     "add": "Add",
     "title": "Settings",
     "languageText": "The language of Quire’s buttons, menus and emails. Posts stay in the language they were written in.",
@@ -816,10 +817,7 @@
     "showFollowsNote": "Off, others see how many, but not who. Someone who follows you can still show that on their own list.",
     "searchableNote": "Search engines like Google can list your public posts. Quire blocks AI crawlers everywhere, but anything public on the web can still be copied by bots that ignore the rules.",
     "showRecommendations": "Show posts recommended by people I follow",
-    "linksIntro": "Where else to find you: your site, Instagram, Telegram… Up to 5.",
-    "linkLabel": "Link {number}",
-    "addLink": "Add a link",
-    "removeLink": "Remove link {number}"
+    "linksIntro": "Shown under your About text: your site, Instagram, Telegram… Up to 5."
   },
   "Friends": {
     "add": "Add friend",

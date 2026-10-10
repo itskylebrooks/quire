@@ -36,20 +36,24 @@ test('links under the bio: where else to find you, up to five', async ({ browser
   await people.signIn(context, person);
   const page = await context.newPage();
 
-  await page.goto('/settings/profile');
-  // Typed without its start, and with a share link's tail: both tidied.
-  await page.getByRole('textbox', { name: 'Link 1' }).fill('instagram.com/linker.walks');
-  await page.getByRole('button', { name: 'Add a link' }).click();
-  await page.getByRole('textbox', { name: 'Link 2' }).fill('https://www.linker.example/?ref=quire');
-  await page.getByRole('button', { name: 'Add a link' }).click();
-  await page.getByRole('textbox', { name: 'Link 3' }).fill('not a link');
-  await page.getByRole('button', { name: 'Save' }).first().click();
+  // Managed like sections: each one saved as it's added or removed.
+  await page.goto('/settings/blog');
+  const links = page.locator('section').filter({ hasText: 'Shown under your About text' });
+  const field = links.getByRole('textbox', { name: 'New link' });
+  const add = links.getByRole('button', { name: 'Add', exact: true });
+  await field.fill('not a link');
+  await add.click();
   await expect(page.getByText("That doesn't look like a web address.")).toBeVisible();
-  await page.getByRole('button', { name: 'Remove link 3' }).click();
-  await page.getByRole('button', { name: 'Save' }).first().click();
-  await expect(page.getByText('Saved.')).toBeVisible();
-  for (let row = 3; row <= 5; row++) await page.getByRole('button', { name: 'Add a link' }).click();
-  await expect(page.getByRole('button', { name: 'Add a link' })).toHaveCount(0);
+  // Typed without its start, and with a share link's tail: both tidied.
+  await field.fill('instagram.com/linker.walks');
+  await add.click();
+  await expect(
+    links.getByRole('listitem').filter({ hasText: 'instagram.com/linker.walks' }),
+  ).toBeVisible();
+  await expect(field).toHaveValue('');
+  await field.fill('https://www.linker.example/?ref=quire');
+  await add.click();
+  await expect(links.getByRole('listitem').filter({ hasText: /^linker\.example$/ })).toBeVisible();
 
   const visitor = await browser.newPage();
   await visitor.goto(`/@${person.handle}`);
@@ -60,6 +64,17 @@ test('links under the bio: where else to find you, up to five', async ({ browser
     'href',
     'https://www.linker.example/?ref=quire',
   );
+
+  await links.getByRole('button', { name: 'Remove linker.example' }).click();
+  await expect(links.getByRole('listitem').filter({ hasText: /^linker\.example$/ })).toHaveCount(0);
+  for (const n of [1, 2, 3, 4]) {
+    await field.fill(`https://site${n}.example`);
+    await add.click();
+    await expect(field).toHaveValue('');
+  }
+  // Five: no room for more.
+  await expect(field).toHaveCount(0);
+  await page.screenshot({ path: process.env.SHOT ?? 'test-results/links.png', fullPage: true });
 
   await context.close();
   await visitor.close();

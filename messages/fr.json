@@ -784,6 +784,7 @@
     "sectionsFriendsHint": "Une rubrique « amis seulement » n’est visible que par vos amis. Ses articles peuvent être publics ou réservés aux amis ; un article public le reste partout ailleurs.",
     "remove": "Supprimer {name}",
     "newSection": "Nouvelle rubrique",
+    "newLink": "Nouveau lien",
     "add": "Ajouter",
     "title": "Réglages",
     "languageText": "La langue des boutons, menus et e-mails de Quire. Les articles restent dans la langue où ils ont été écrits.",
@@ -816,10 +817,7 @@
     "showFollowsNote": "Désactivé, les autres voient combien, mais pas qui. Quelqu’un qui vous suit peut toujours le montrer dans sa propre liste.",
     "searchableNote": "Les moteurs de recherche comme Google peuvent référencer vos articles publics. Quire bloque partout les robots d’IA, mais tout ce qui est public sur le web peut quand même être copié par des robots qui ignorent les règles.",
     "showRecommendations": "Afficher les articles recommandés par les personnes que je suis",
-    "linksIntro": "Où vous trouver ailleurs : votre site, Instagram, Telegram… Jusqu’à 5.",
-    "linkLabel": "Lien {number}",
-    "addLink": "Ajouter un lien",
-    "removeLink": "Retirer le lien {number}"
+    "linksIntro": "Affichés sous « À propos » : votre site, Instagram, Telegram… Jusqu’à 5."
   },
   "Friends": {
     "add": "Ajouter en ami",

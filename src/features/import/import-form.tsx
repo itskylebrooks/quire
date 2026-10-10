@@ -53,7 +53,7 @@ export function ImportForm({ draftsHref }: { draftsHref: string }) {
         <button
           type="submit"
           disabled={pending || !text.trim()}
-          className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
+          className="rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white disabled:opacity-60"
         >
           {pending ? t('importing') : t('submit')}
         </button>

@@ -784,6 +784,7 @@
     "sectionsFriendsHint": "Una sezione solo per amici è visibile solo ai tuoi amici. I suoi post possono essere pubblici o solo per amici; un post pubblico resta pubblico ovunque.",
     "remove": "Rimuovi {name}",
     "newSection": "Nuova sezione",
+    "newLink": "Nuovo link",
     "add": "Aggiungi",
     "title": "Impostazioni",
     "languageText": "La lingua di pulsanti, menu ed email di Quire. I post restano nella lingua in cui sono stati scritti.",
@@ -816,10 +817,7 @@
     "showFollowsNote": "Se disattivato, gli altri vedono quanti, ma non chi. Chi ti segue può comunque mostrarlo nel proprio elenco.",
     "searchableNote": "I motori di ricerca come Google possono mostrare i tuoi post pubblici. Quire blocca ovunque i crawler di IA, ma tutto ciò che è pubblico sul web può comunque essere copiato da bot che ignorano le regole.",
     "showRecommendations": "Mostra i post consigliati dalle persone che seguo",
-    "linksIntro": "Dove trovarti altrove: il tuo sito, Instagram, Telegram… Fino a 5.",
-    "linkLabel": "Link {number}",
-    "addLink": "Aggiungi un link",
-    "removeLink": "Rimuovi il link {number}"
+    "linksIntro": "Compaiono sotto «Su di te»: il tuo sito, Instagram, Telegram… Fino a 5."
   },
   "Friends": {
     "add": "Aggiungi amico",

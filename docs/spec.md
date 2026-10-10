@@ -20,7 +20,7 @@ posts or promoted placements, on readers' pages or authors'.
   it's done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
-- **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links. Changing
+- **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links (set in Settings → Blog). Changing
   the handle keeps old links working (they redirect); a released handle is held for a while
   before anyone else can take it, and handles can't be changed too often.
 - **Built** Interface language, per browser and per account (see §9).
@@ -45,7 +45,8 @@ posts or promoted placements, on readers' pages or authors'.
     drafts; each card shows a pen or a camera). Posts has search within the blog and the posts
     (pinned ones first, newest first).
 - **Built** Blog menu: "All posts" and the sections (up to 10). Links elsewhere sit under the
-  bio, not in the menu.
+  bio, not in the menu. Settings → Blog manages both the same way: a row each with ×, a field
+  and Add below, every change saved at once.
 - **Built** Quire's own account (@quire, with an Official mark): every account follows it from
   the moment it picks a handle, and may unfollow. Its posts reach the feed and the bell, never
   email or browser notifications. It can't be befriended and is never suggested; handles that

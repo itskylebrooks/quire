@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { fail, failHandle, failIssue } from '@i18n/fail';
+import { fail, failDb, failHandle, failIssue } from '@i18n/fail';
 
 import { HandleSchema } from '@features/profiles/handle';
 import type { ActionResult } from '@shared/lib/action-result';
@@ -25,28 +25,6 @@ const ProfileInput = z.object({
   handle: HandleSchema,
   displayName: z.string().trim().max(80),
   bio: z.string().trim().max(300),
-  // Where else to find the writer. Blank rows are dropped, repeats kept once, and an address
-  // typed without its start (`instagram.com/mira`) gets https:// in front.
-  links: z
-    .array(z.string())
-    .transform((links) => [
-      ...new Set(
-        links
-          .map((link) => link.trim())
-          .filter(Boolean)
-          .map((link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`)),
-      ),
-    ])
-    .pipe(
-      z
-        .array(
-          z
-            .string()
-            .max(300, 'linkHttp')
-            .regex(/^https?:\/\/[^\s/.]+\.\S+$/i, 'linkHttp'),
-        )
-        .max(5, 'linksMax'),
-    ),
   avatarUrl: z
     .string()
     .trim()
@@ -70,7 +48,6 @@ export async function updateProfile(
       handle: p.handle,
       display_name: p.displayName,
       bio: p.bio,
-      links: p.links,
       avatar_url: p.avatarUrl,
     })
     .eq('id', userId);
@@ -191,4 +168,49 @@ export async function removeSection(id: string): Promise<ActionResult> {
     .eq('id', id)
     .eq('owner_id', userId);
   return count ? { ok: true } : await fail('sectionRemoveFailed');
+}
+
+// Where else to find the writer, under the bio: up to five web addresses, each saved the moment
+// it's added or removed, like sections. An address typed without its start (`instagram.com/mira`)
+// gets https:// in front.
+const LinkInput = z
+  .string()
+  .trim()
+  .transform((link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`))
+  .pipe(
+    z
+      .string()
+      .max(300, 'linkHttp')
+      .regex(/^https?:\/\/[^\s/.]+\.\S+$/i, 'linkHttp'),
+  );
+
+async function ownLinks(supabase: Supabase, userId: string) {
+  const { data } = await supabase.from('profiles').select('links').eq('id', userId).single();
+  return data?.links ?? [];
+}
+
+export async function addLink(url: string): Promise<ActionResult> {
+  const parsed = LinkInput.safeParse(url);
+  if (!parsed.success) return await failIssue(parsed.error.issues);
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return fail('signIn');
+  const links = await ownLinks(supabase, userId);
+  if (links.includes(parsed.data)) return { ok: true };
+  if (links.length >= 5) return fail('linksMax');
+  const { error } = await supabase
+    .from('profiles')
+    .update({ links: [...links, parsed.data] })
+    .eq('id', userId);
+  return error ? failDb(error, 'saveFailed') : { ok: true };
+}
+
+export async function removeLink(url: string): Promise<ActionResult> {
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return fail('signIn');
+  const links = await ownLinks(supabase, userId);
+  const { error } = await supabase
+    .from('profiles')
+    .update({ links: links.filter((link) => link !== url) })
+    .eq('id', userId);
+  return error ? failDb(error, 'saveFailed') : { ok: true };
 }

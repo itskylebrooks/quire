@@ -784,6 +784,7 @@
     "sectionsFriendsHint": "Una sección solo para amigos la ven únicamente tus amigos. Sus publicaciones pueden ser públicas o solo para amigos; una publicación pública sigue siendo pública en el resto.",
     "remove": "Quitar {name}",
     "newSection": "Nueva sección",
+    "newLink": "Nuevo enlace",
     "add": "Añadir",
     "title": "Ajustes",
     "languageText": "El idioma de los botones, menús y correos de Quire. Las publicaciones se quedan en el idioma en que se escribieron.",
@@ -816,10 +817,7 @@
     "showFollowsNote": "Si lo desactivas, los demás ven cuántos, pero no quiénes. Quien te sigue puede seguir mostrándolo en su propia lista.",
     "searchableNote": "Los buscadores como Google pueden mostrar tus publicaciones públicas. Quire bloquea en todas partes los rastreadores de IA, pero todo lo público en la web puede ser copiado por bots que ignoran las normas.",
     "showRecommendations": "Mostrar publicaciones recomendadas por las personas que sigo",
-    "linksIntro": "Dónde más encontrarte: tu web, Instagram, Telegram… Hasta 5.",
-    "linkLabel": "Enlace {number}",
-    "addLink": "Añadir un enlace",
-    "removeLink": "Quitar el enlace {number}"
+    "linksIntro": "Aparecen bajo «Sobre ti»: tu web, Instagram, Telegram… Hasta 5."
   },
   "Friends": {
     "add": "Añadir amigo",

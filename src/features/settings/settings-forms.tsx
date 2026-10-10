@@ -1,18 +1,21 @@
 'use client';
 
-import { ImageUp, Lock, Plus, X } from 'lucide-react';
+import { ImageUp, Lock, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useState, useTransition } from 'react';
 
 import type { Section } from '@features/posts/types';
+import { shortAddress } from '@shared/lib/short-address';
 import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
 import { OnOff } from '@shared/ui/on-off';
 
 import {
   type ProfileInput,
   type ProfileOption,
+  addLink,
   addSection,
+  removeLink,
   removeSection,
   setSectionAudience,
   updateOption,
@@ -163,60 +166,12 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
           className={inputClass}
         />
       </Field>
-      {/* A row per link, saved with the rest; blank rows are dropped on saving. */}
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">{t('links')}</legend>
-        <p className="text-sm text-muted">{t('linksIntro')}</p>
-        {form.links.map((link, index) => (
-          <div key={index} className="flex items-center gap-2">
-            <input
-              value={link}
-              onChange={(e) =>
-                set(
-                  'links',
-                  form.links.map((value, at) => (at === index ? e.target.value : value)),
-                )
-              }
-              aria-label={t('linkLabel', { number: index + 1 })}
-              placeholder="https://"
-              inputMode="url"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              maxLength={300}
-              className={inputClass}
-            />
-            <button
-              type="button"
-              aria-label={t('removeLink', { number: index + 1 })}
-              onClick={() =>
-                set(
-                  'links',
-                  form.links.filter((_, at) => at !== index),
-                )
-              }
-              className="text-muted hover:text-ink"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        ))}
-        {form.links.length < 5 && (
-          <button
-            type="button"
-            onClick={() => set('links', [...form.links, ''])}
-            className="inline-flex items-center gap-1 text-sm text-accent"
-          >
-            <Plus size={15} aria-hidden /> {t('addLink')}
-          </button>
-        )}
-      </fieldset>
       <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={submit}
           disabled={pending}
-          className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white disabled:opacity-60"
         >
           {pending ? t('saving') : t('save')}
         </button>
@@ -307,6 +262,79 @@ export function SectionsForm({ sections }: { sections: Section[] }) {
               run(async () => {
                 const result = await addSection(title);
                 if (result.ok) setTitle('');
+                return result;
+              })
+            }
+            className="rounded-lg border border-line px-4 text-sm disabled:opacity-40"
+          >
+            {t('add')}
+          </button>
+        </div>
+      )}
+      {error && <p className="text-sm text-red-500">{error}</p>}
+    </div>
+  );
+}
+
+/** Where else to find you, under the bio: managed like sections, each change saved at once. */
+export function LinksForm({ links }: { links: string[] }) {
+  const t = useTranslations('Settings');
+  const router = useRouter();
+  const [url, setUrl] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const run = (action: () => Promise<{ ok: boolean; error?: string }>) =>
+    startTransition(async () => {
+      setError(null);
+      const result = await action();
+      if (!result.ok) setError(result.error ?? t('somethingWrong'));
+      else router.refresh();
+    });
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t('linksIntro')}</p>
+      <ul className="space-y-1">
+        {links.map((link) => (
+          <li
+            key={link}
+            className="flex items-center gap-3 rounded-lg border border-line px-3 py-2 text-sm"
+          >
+            <span className="min-w-0 flex-1 truncate">{shortAddress(link)}</span>
+            <button
+              type="button"
+              aria-label={t('remove', { name: shortAddress(link) })}
+              disabled={pending}
+              onClick={() => run(() => removeLink(link))}
+              className="text-muted hover:text-ink"
+            >
+              <X size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {links.length < 5 && (
+        <div className="flex gap-2">
+          <input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            aria-label={t('newLink')}
+            placeholder={t('newLink')}
+            inputMode="url"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={300}
+            className={inputClass}
+          />
+          <button
+            type="button"
+            disabled={pending || !url.trim()}
+            onClick={() =>
+              run(async () => {
+                const result = await addLink(url);
+                if (result.ok) setUrl('');
                 return result;
               })
             }

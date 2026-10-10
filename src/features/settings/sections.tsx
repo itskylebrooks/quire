@@ -16,7 +16,7 @@ import { ownerListPath } from '@shared/lib/paths';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
 import { NotificationPrefs } from './notification-prefs';
-import { OptionSwitch, ProfileForm, SectionsForm } from './settings-forms';
+import { LinksForm, OptionSwitch, ProfileForm, SectionsForm } from './settings-forms';
 import { SettingsCard, SettingsPage, SettingsPart } from './settings-page';
 
 // The six settings sections. Each loads only what it shows.
@@ -36,8 +36,6 @@ export async function ProfileSettings({ viewer }: { viewer: Profile }) {
           handle: blog.profile.handle,
           displayName: blog.profile.displayName,
           bio: blog.profile.bio,
-          // An empty row to start with, so the field reads as one to fill in.
-          links: blog.settings.links.length ? blog.settings.links : [''],
           avatarUrl: blog.profile.avatarUrl ?? '',
         }}
       />
@@ -65,6 +63,9 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
       </SettingsPart>
       <SettingsPart title={t('sections.sections')}>
         <SectionsForm sections={blog.sections} />
+      </SettingsPart>
+      <SettingsPart title={t('links')}>
+        <LinksForm links={blog.settings.links} />
       </SettingsPart>
       <SettingsPart title={t('sections.import')}>
         <ImportForm draftsHref={ownerListPath(blog.profile.handle, 'drafts')} />

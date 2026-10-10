@@ -65,11 +65,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div
-        className="fixed bottom-4 left-1/2 z-40 w-max -translate-x-1/2 select-none pb-[env(safe-area-inset-bottom)] min-[1025px]:hidden"
-        // Its own layer in page transitions, drawn above the changing page (globals.css).
-        style={{ viewTransitionName: 'mobile-nav' }}
-      >
+      <div className="fixed bottom-4 left-1/2 z-40 w-max -translate-x-1/2 select-none pb-[env(safe-area-inset-bottom)] min-[1025px]:hidden">
         <m.nav
           aria-label={t('yourQuire')}
           initial={false}
@@ -78,10 +74,13 @@ export function MobileNav({ profile }: { profile: Profile }) {
         >
           <m.div
             className="relative inline-flex items-center overflow-hidden rounded-full border backdrop-blur-md"
-            // The glass is inline, so a stylesheet the browser holds on to can't leave it out.
+            // The glass is inline, so a stylesheet the browser holds on to can't leave it out. It
+            // carries the page-transition name itself (drawn above the changing page, see
+            // globals.css): a named ancestor would wall the blur off from the page behind it.
             style={{
+              viewTransitionName: 'mobile-nav',
               backgroundColor:
-                'color-mix(in srgb, rgb(var(--color-ink)) 5%, rgb(var(--color-canvas) / 0.72))',
+                'color-mix(in srgb, rgb(var(--color-ink)) 5%, rgb(var(--color-canvas) / 0.82))',
               borderColor: 'rgb(var(--color-line) / 0.6)',
               boxShadow: '0 10px 30px rgb(0 0 0 / 0.14)',
               WebkitBackdropFilter: 'blur(12px)',

@@ -1,8 +1,8 @@
 'use client';
 
-import { ChartColumn, LogOut, Settings, Shield } from 'lucide-react';
+import { ChartColumn, LogOut, MessageSquare, Settings, Shield } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId } from 'react';
 
@@ -11,8 +11,31 @@ import { signOut } from '@features/auth/actions';
 import { blogPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
 import { HeaderPanel } from '@shared/ui/header-panel';
+import { feedbackAvailable } from '@shared/lib/feedback';
+
+import { type FeedbackWords, openFeedback } from './feedback';
 
 import { useShell } from './shell-context';
+
+const FEEDBACK_WORDS: Array<keyof FeedbackWords> = [
+  'formTitle',
+  'messageLabel',
+  'messagePlaceholder',
+  'isRequiredLabel',
+  'submitButtonLabel',
+  'cancelButtonLabel',
+  'successMessageText',
+  'addScreenshotButtonLabel',
+  'removeScreenshotButtonLabel',
+  'highlightToolText',
+  'hideToolText',
+  'removeHighlightText',
+  'errorEmptyMessageText',
+  'errorGenericText',
+  'errorTimeoutText',
+  'errorForbiddenText',
+  'errorNoClientText',
+];
 
 export function AccountPanel({
   profile,
@@ -22,6 +45,8 @@ export function AccountPanel({
   moderation: { openReports: number } | null;
 }) {
   const t = useTranslations('Shell');
+  const tFeedback = useTranslations('Feedback');
+  const locale = useLocale();
   const router = useRouter();
   const { panel, closePanel } = useShell();
   const titleId = useId();
@@ -61,6 +86,22 @@ export function AccountPanel({
               </span>
             )}
           </Link>
+        )}
+        {/* Sentry's form, in Quire's words and colors; only where Sentry is set up. */}
+        {feedbackAvailable() && (
+          <button
+            type="button"
+            className={`${item} w-full text-left`}
+            onClick={() => {
+              closePanel();
+              const words = Object.fromEntries(
+                FEEDBACK_WORDS.map((key) => [key, tFeedback(key)]),
+              ) as FeedbackWords;
+              void openFeedback(words, { userId: profile.id, locale });
+            }}
+          >
+            <MessageSquare size={18} aria-hidden /> {t('sendFeedback')}
+          </button>
         )}
         <button
           type="button"

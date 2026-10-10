@@ -22,6 +22,7 @@
     "settings": "Ajustes",
     "stats": "Estadísticas",
     "moderation": "Moderación",
+    "sendFeedback": "Enviar comentarios",
     "signOut": "Cerrar sesión",
     "language": "Idioma",
     "official": "Cuenta oficial de Quire"
@@ -1250,5 +1251,24 @@
     "draft": "Borrador: este texto aún no se ha revisado y no está en vigor.",
     "englishOnly": "Esta página solo está disponible en inglés.",
     "agree": "Al continuar, aceptas los <terms>Términos</terms> y las <rules>Normas de contenido</rules>. Cómo trata Quire tus datos: <privacy>Privacidad</privacy>."
+  },
+  "Feedback": {
+    "formTitle": "Enviar comentarios",
+    "messageLabel": "¿Qué quieres contarnos?",
+    "messagePlaceholder": "Algo que falla, que echas en falta o que te gusta.",
+    "isRequiredLabel": "(obligatorio)",
+    "submitButtonLabel": "Enviar",
+    "cancelButtonLabel": "Cancelar",
+    "successMessageText": "Gracias. Leemos cada uno.",
+    "addScreenshotButtonLabel": "Añadir una captura de pantalla",
+    "removeScreenshotButtonLabel": "Quitar la captura de pantalla",
+    "highlightToolText": "Resaltar",
+    "hideToolText": "Ocultar",
+    "removeHighlightText": "Quitar",
+    "errorEmptyMessageText": "Escribe primero unas palabras.",
+    "errorGenericText": "No se pudo enviar. Inténtalo de nuevo en un momento.",
+    "errorTimeoutText": "Tardó demasiado. Comprueba tu conexión e inténtalo de nuevo.",
+    "errorForbiddenText": "Ahora mismo no se pueden enviar comentarios desde aquí.",
+    "errorNoClientText": "Los comentarios no están disponibles ahora."
   }
 }

@@ -22,6 +22,7 @@
     "settings": "Réglages",
     "stats": "Statistiques",
     "moderation": "Modération",
+    "sendFeedback": "Envoyer un avis",
     "signOut": "Se déconnecter",
     "language": "Langue",
     "official": "Compte officiel de Quire"
@@ -1250,5 +1251,24 @@
     "draft": "Brouillon : ce texte n’a pas encore été relu et n’est pas en vigueur.",
     "englishOnly": "Cette page n’existe qu’en anglais.",
     "agree": "En continuant, vous acceptez les <terms>Conditions</terms> et les <rules>Règles de contenu</rules>. Ce que Quire fait de vos données : <privacy>Confidentialité</privacy>."
+  },
+  "Feedback": {
+    "formTitle": "Envoyer un avis",
+    "messageLabel": "Qu’avez-vous à nous dire ?",
+    "messagePlaceholder": "Quelque chose qui ne marche pas, qui vous manque, qui vous plaît.",
+    "isRequiredLabel": "(obligatoire)",
+    "submitButtonLabel": "Envoyer",
+    "cancelButtonLabel": "Annuler",
+    "successMessageText": "Merci. Nous lisons chaque message.",
+    "addScreenshotButtonLabel": "Ajouter une capture d’écran",
+    "removeScreenshotButtonLabel": "Retirer la capture d’écran",
+    "highlightToolText": "Surligner",
+    "hideToolText": "Masquer",
+    "removeHighlightText": "Retirer",
+    "errorEmptyMessageText": "Écrivez d’abord quelques mots.",
+    "errorGenericText": "L’envoi a échoué. Réessayez dans un instant.",
+    "errorTimeoutText": "C’était trop long. Vérifiez votre connexion et réessayez.",
+    "errorForbiddenText": "Impossible d’envoyer un avis d’ici pour le moment.",
+    "errorNoClientText": "Les avis ne sont pas disponibles pour le moment."
   }
 }

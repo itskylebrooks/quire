@@ -22,6 +22,7 @@
     "settings": "Настройки",
     "stats": "Статистика",
     "moderation": "Модерация",
+    "sendFeedback": "Отправить отзыв",
     "signOut": "Выйти",
     "language": "Язык",
     "official": "Официальный аккаунт Quire"
@@ -1250,5 +1251,24 @@
     "draft": "Черновик: текст ещё не проверен и не действует.",
     "englishOnly": "Эта страница доступна только на английском.",
     "agree": "Продолжая, вы принимаете <terms>Условия</terms> и <rules>Правила</rules>. Как Quire обращается с данными: <privacy>Конфиденциальность</privacy>."
+  },
+  "Feedback": {
+    "formTitle": "Отзыв о Quire",
+    "messageLabel": "Что вы хотите рассказать?",
+    "messagePlaceholder": "Что сломалось, чего не хватает, что нравится.",
+    "isRequiredLabel": "(обязательно)",
+    "submitButtonLabel": "Отправить",
+    "cancelButtonLabel": "Отмена",
+    "successMessageText": "Спасибо. Мы читаем каждый отзыв.",
+    "addScreenshotButtonLabel": "Добавить снимок экрана",
+    "removeScreenshotButtonLabel": "Убрать снимок экрана",
+    "highlightToolText": "Выделить",
+    "hideToolText": "Скрыть",
+    "removeHighlightText": "Убрать",
+    "errorEmptyMessageText": "Сначала напишите пару слов.",
+    "errorGenericText": "Не получилось отправить. Попробуйте чуть позже.",
+    "errorTimeoutText": "Слишком долго. Проверьте подключение и попробуйте снова.",
+    "errorForbiddenText": "Сейчас отсюда нельзя отправить отзыв.",
+    "errorNoClientText": "Отзывы сейчас недоступны."
   }
 }

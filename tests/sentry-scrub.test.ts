@@ -66,3 +66,20 @@ describe('scrubEvent', () => {
     });
   });
 });
+
+describe('feedback people send', () => {
+  it('keeps their words and cleans the page address', () => {
+    const event = scrubEvent({
+      contexts: {
+        feedback: {
+          message: 'The map on my post is broken, write me at me@example.com',
+          url: 'https://quire.blog/email/unsubscribe?u=1b2c&s=posts&t=secret-token',
+        },
+      },
+    });
+    expect(event.contexts?.feedback?.message).toBe(
+      'The map on my post is broken, write me at me@example.com',
+    );
+    expect(event.contexts?.feedback?.url).not.toContain('secret-token');
+  });
+});

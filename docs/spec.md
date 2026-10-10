@@ -333,7 +333,10 @@ posts or promoted placements, on readers' pages or authors'.
   "reduce motion"). It keeps its place during page transitions. Not while writing, nor on the
   welcome step. (From Ritus.)
 - **Built** Account pop-up: the person (a link to their blog), Stats (phones only; desktop has
-  it in the sidebar), Settings, Moderation for moderators, Sign out.
+  it in the sidebar), Settings, Moderation for moderators, Send feedback, Sign out. Send feedback
+  opens Sentry's feedback form in Quire's colors and language: a message and an optional
+  screenshot (no name or email fields; the account ID and language go with it). Only there once
+  Sentry has a key.
 - **Built** Settings in sections, each at its own address: Profile, Blog, Notifications,
   Privacy, Appearance, Account (`/settings/<section>`). A side menu on desktop; on phones,
   `/settings` is the list. Every on/off setting is a row, what it is and what it means on the

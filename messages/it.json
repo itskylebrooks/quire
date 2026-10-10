@@ -22,6 +22,7 @@
     "settings": "Impostazioni",
     "stats": "Statistiche",
     "moderation": "Moderazione",
+    "sendFeedback": "Invia un feedback",
     "signOut": "Esci",
     "language": "Lingua",
     "official": "Account ufficiale di Quire"
@@ -1250,5 +1251,24 @@
     "draft": "Bozza: questo testo non è ancora stato verificato e non è in vigore.",
     "englishOnly": "Questa pagina è disponibile solo in inglese.",
     "agree": "Continuando, accetti i <terms>Termini</terms> e le <rules>Regole sui contenuti</rules>. Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>."
+  },
+  "Feedback": {
+    "formTitle": "Invia un feedback",
+    "messageLabel": "Cosa vuoi dirci?",
+    "messagePlaceholder": "Qualcosa che non va, che ti manca, che ti piace.",
+    "isRequiredLabel": "(obbligatorio)",
+    "submitButtonLabel": "Invia",
+    "cancelButtonLabel": "Annulla",
+    "successMessageText": "Grazie. Li leggiamo tutti.",
+    "addScreenshotButtonLabel": "Aggiungi uno screenshot",
+    "removeScreenshotButtonLabel": "Rimuovi lo screenshot",
+    "highlightToolText": "Evidenzia",
+    "hideToolText": "Nascondi",
+    "removeHighlightText": "Rimuovi",
+    "errorEmptyMessageText": "Scrivi prima qualche parola.",
+    "errorGenericText": "Non è andato a buon fine. Riprova tra poco.",
+    "errorTimeoutText": "Ci ha messo troppo. Controlla la connessione e riprova.",
+    "errorForbiddenText": "Al momento non è possibile inviare feedback da qui.",
+    "errorNoClientText": "Il feedback non è disponibile al momento."
   }
 }

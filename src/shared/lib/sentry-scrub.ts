@@ -60,6 +60,8 @@ export type ScrubbableEvent = {
   };
   exception?: { values?: Exception[] };
   breadcrumbs?: Breadcrumb[];
+  /** Feedback people send: the message is theirs to give; the page address is scrubbed. */
+  contexts?: { feedback?: { url?: string } & Record<string, unknown> } & Record<string, unknown>;
   extra?: Record<string, unknown>;
   transaction?: string;
 };
@@ -96,6 +98,8 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
       if (frame.post_context) frame.post_context = frame.post_context.map(scrubText);
     }
   }
+  const feedback = event.contexts?.feedback;
+  if (feedback?.url) feedback.url = scrubUrl(feedback.url);
   if (event.breadcrumbs) event.breadcrumbs = event.breadcrumbs.map(scrubBreadcrumb);
   if (event.extra) {
     event.extra = Object.fromEntries(

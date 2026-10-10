@@ -22,6 +22,7 @@
     "settings": "Einstellungen",
     "stats": "Statistik",
     "moderation": "Moderation",
+    "sendFeedback": "Feedback senden",
     "signOut": "Abmelden",
     "language": "Sprache",
     "official": "Offizielles Quire-Konto"
@@ -1250,5 +1251,24 @@
     "draft": "Entwurf: Dieser Text ist noch nicht geprüft und gilt noch nicht.",
     "englishOnly": "Diese Seite gibt es nur auf Englisch.",
     "agree": "Wenn du fortfährst, akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <rules>Inhaltsregeln</rules>. Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>."
+  },
+  "Feedback": {
+    "formTitle": "Feedback senden",
+    "messageLabel": "Was möchtest du uns sagen?",
+    "messagePlaceholder": "Etwas, das kaputt ist, das dir fehlt oder das dir gefällt.",
+    "isRequiredLabel": "(Pflichtfeld)",
+    "submitButtonLabel": "Senden",
+    "cancelButtonLabel": "Abbrechen",
+    "successMessageText": "Danke. Wir lesen jede Nachricht.",
+    "addScreenshotButtonLabel": "Bildschirmfoto hinzufügen",
+    "removeScreenshotButtonLabel": "Bildschirmfoto entfernen",
+    "highlightToolText": "Hervorheben",
+    "hideToolText": "Verbergen",
+    "removeHighlightText": "Entfernen",
+    "errorEmptyMessageText": "Schreib zuerst ein paar Worte.",
+    "errorGenericText": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+    "errorTimeoutText": "Das hat zu lange gedauert. Prüfe deine Verbindung und versuche es noch einmal.",
+    "errorForbiddenText": "Feedback kann gerade nicht von hier gesendet werden.",
+    "errorNoClientText": "Feedback ist gerade nicht verfügbar."
   }
 }

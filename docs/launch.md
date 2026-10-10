@@ -129,6 +129,10 @@ Session replay is off.
   - [ ] More than 10 events in 5 minutes → email (something broke for everyone).
   - [ ] Crons: `email-dispatch` and `push-dispatch` appear under Crons after their first run;
         turn on alerts for missed and failed check-ins.
+- [ ] Feedback: Send feedback in the account menu appears once the DSN is set. What people send
+      lands in Sentry → User Feedback, tagged with their account ID and language (look the
+      account up in Supabase to reply). Turn on an alert for new feedback. Sentry keeps it 30 days
+      on the free plan, 90 on paid ones; the Privacy page promises no more than 90.
 - [ ] Deploy, then check it works: trigger one error (e.g. temporarily call a server action
       with bad input that throws) and see it arrive with no personal data in it.
 - [ ] Also add the host's log drain (Vercel → Log Drains) so the JSON error lines are

@@ -59,6 +59,11 @@ export default function PrivacyPage() {
             only numbers.
           </li>
           <li>
+            <strong>Feedback you send</strong> (from the account menu): your words, a screenshot if
+            you add one, the page you were on, your account ID and language, so we can follow up.
+            Our error tracker keeps it for 90 days at most.
+          </li>
+          <li>
             <strong>Moderation:</strong> reports and what moderators did about them, with reasons,
             kept to handle appeals and repeat abuse.
           </li>

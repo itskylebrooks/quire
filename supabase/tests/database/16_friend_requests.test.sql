@@ -22,6 +22,8 @@ reset role;
 select tests.as_nobody();
 select is((select count(*) from public.notifications where recipient_id = :'ben' and actor_id = :'ana'
   and kind = 'friend_request'), 1::bigint, 'Ben is asked');
+select is((select count(*) from public.notifications where recipient_id = :'ben' and actor_id = :'ana'
+  and kind = 'follow'), 0::bigint, 'one entry, not two: the follow that comes with asking has none of its own');
 
 -- Cal can't see it; Ben can.
 select tests.as_user(:'cal');
@@ -48,6 +50,8 @@ select is((select count(*) from public.notifications where recipient_id = :'ben'
   0::bigint, 'its notification goes');
 select is((select count(*) from public.notifications where recipient_id = :'ana' and actor_id = :'ben'
   and kind = 'friend_accepted'), 1::bigint, 'Ana hears it was accepted');
+select is((select count(*) from public.notifications where recipient_id = :'ana' and actor_id = :'ben'
+  and kind = 'follow'), 0::bigint, 'and not also that Ben followed back');
 select tests.as_user(:'ana');
 select is(public.send_friend_request(:'ben'), 'friends', 'asking a friend again changes nothing');
 reset role;

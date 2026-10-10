@@ -11,19 +11,33 @@ type Props = {
   profileId: string;
   initiallyFollowing: boolean;
   signedIn: boolean;
-  size?: 'sm' | 'md';
+  /** `row`: sized to its label beside other buttons (it never breaks inside the label). */
+  size?: 'sm' | 'md' | 'row';
+  /** Placement (e.g. flex-1 in a row of buttons). */
+  className?: string;
 };
 
-export function FollowButton({ profileId, initiallyFollowing, signedIn, size = 'md' }: Props) {
+export function FollowButton({
+  profileId,
+  initiallyFollowing,
+  signedIn,
+  size = 'md',
+  className: extra = '',
+}: Props) {
   const t = useTranslations('Follow');
   const [following, setFollowing] = useState(initiallyFollowing);
   const loginHref = useLoginHref();
   const [pending, startTransition] = useTransition();
-  const sizing = size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-6 py-2 text-sm';
+  const sizing =
+    size === 'sm'
+      ? 'px-3 py-1.5 text-[13px]'
+      : size === 'row'
+        ? 'whitespace-nowrap px-3 py-2 text-sm'
+        : 'px-6 py-2 text-sm';
   const look = following
     ? 'border-line text-muted hover:border-ink/70 hover:text-ink'
     : 'border-ink/70 hover:bg-ink hover:text-canvas';
-  const className = `rounded-lg border font-medium transition disabled:opacity-60 ${sizing} ${look}`;
+  const className = `rounded-lg border text-center font-medium transition disabled:opacity-60 ${sizing} ${look} ${extra}`;
 
   if (!signedIn) {
     return (

@@ -54,11 +54,6 @@ export type AppNotification = {
   emoji: string | null;
   /** For moderation notices: the moderator's reason. */
   reason: string | null;
-  /**
-   * A follow from someone the recipient follows back, with no friendship or request between
-   * them yet: offer "Send a friend request?". Never automatic.
-   */
-  suggestFriend: boolean;
 };
 
 /** Notices from Quire's moderators (no person is shown as the sender). */

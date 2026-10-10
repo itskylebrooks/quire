@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { friendIdsAmong, requestsAmong } from '@features/friends/queries';
 import { toProfile } from '@features/profiles/to-profile';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
@@ -65,25 +64,6 @@ export async function getNotifications(
     : { data: [] as string[] };
   const silenced = new Set(suspended ?? []);
 
-  // Follows from people the recipient follows back but hasn't put on their friends list.
-  const followers = (data ?? []).flatMap((row) =>
-    row.kind === 'follow' && row.actor ? [row.actor.id] : [],
-  );
-  const { data: auth } = await supabase.auth.getUser();
-  const me = auth.user?.id ?? null;
-  const [{ data: followedBack }, friends, requests] = await Promise.all([
-    followers.length && me
-      ? supabase
-          .from('follows')
-          .select('followee_id')
-          .eq('follower_id', me)
-          .in('followee_id', followers)
-      : Promise.resolve({ data: [] as Array<{ followee_id: string }> }),
-    friendIdsAmong(supabase, me, followers),
-    requestsAmong(supabase, me, followers),
-  ]);
-  const mutual = new Set((followedBack ?? []).map((row) => row.followee_id));
-
   return groups.flatMap((group) => {
     const row = rowById.get(group.latest_id);
     if (!row || !isKnownKind(row.kind) || !row.actor) return [];
@@ -109,13 +89,6 @@ export async function getNotifications(
             : null,
         emoji: row.emoji,
         reason: reasonOf(row.data),
-        suggestFriend:
-          row.kind === 'follow' &&
-          group.actor_count === 1 &&
-          mutual.has(row.actor.id) &&
-          !friends.has(row.actor.id) &&
-          !requests.sent.has(row.actor.id) &&
-          !requests.received.has(row.actor.id),
       },
     ];
   });

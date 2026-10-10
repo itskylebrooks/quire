@@ -311,8 +311,12 @@ posts or promoted placements, on readers' pages or authors'.
   account button. No search button: search is on Explore.
 - **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later, Stats,
   with About at the bottom. What you use while reading; nothing the header already has.
-- **Built** On phones, a bar along the bottom with what's used most: Home, Explore, Read later,
-  My blog (Drafts is a tab of it). Not while writing.
+- **Built** On phones and tablets (below 1025px), a floating glass pill at the bottom with
+  what's used most: Home, Explore, Read later, My blog (Drafts is a tab of it). The current place
+  sits on a blue capsule; My blog stays lit on any page of your blog. Scrolling down shrinks it to
+  its icons, scrolling up or changing page brings the labels back, all on springs (instant under
+  "reduce motion"). It keeps its place during page transitions. Not while writing, nor on the
+  welcome step. (From Ritus.)
 - **Built** Account pop-up: the person (a link to their blog), Stats (phones only; desktop has
   it in the sidebar), Settings, Moderation for moderators, Sign out.
 - **Built** Settings in sections, each at its own address: Profile, Blog, Notifications,

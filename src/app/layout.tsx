@@ -59,7 +59,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="" />
         ))}
       </head>
-      <body className={`font-sans text-base ${settled ? 'pb-16 min-[1025px]:pb-0' : ''}`}>
+      <body
+        className={`font-sans text-base ${settled ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] min-[1025px]:pb-0' : ''}`}
+      >
         <NextIntlClientProvider>
           <ShellProvider signedIn={!!viewer} initialUnread={unread}>
             <ServiceWorker />

@@ -89,7 +89,11 @@ test('on a phone the menu sits along the bottom, except while writing', async ({
   await expect(nav.getByRole('link', { name: 'Explore' })).toHaveAttribute('aria-current', 'page');
   // The bar holds what's used most: Home, Explore, Read later, My blog. Stats is in the account
   // pop-up on phones.
-  await expect(nav.getByRole('link')).toHaveText(['Home', 'Explore', 'Read later', 'My blog']);
+  // (Each label is drawn twice, crossfading with the blue capsule; the names are what count.)
+  for (const name of ['Home', 'Explore', 'Read later', 'My blog']) {
+    await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+  }
+  await expect(nav.getByRole('link')).toHaveCount(4);
   await nav.getByRole('link', { name: 'Read later' }).click();
   await expect(page).toHaveURL(/\/saved$/);
   await page.getByRole('button', { name: /^Account:/ }).click();

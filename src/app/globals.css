@@ -346,6 +346,14 @@ html:has([data-scroll-lock]) {
 ::view-transition-group(.steady) {
   animation: none;
 }
+/* The bottom bar on phones stays put and on top while pages change under it. */
+::view-transition-group(mobile-nav),
+::view-transition-new(mobile-nav) {
+  animation: none;
+}
+::view-transition-old(mobile-nav) {
+  display: none;
+}
 ::view-transition-old(.steady) {
   display: none;
 }

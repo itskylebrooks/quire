@@ -109,7 +109,6 @@
     "unknownItem": "Élément inconnu.",
     "confirmHandle": "Saisissez exactement votre identifiant pour confirmer.",
     "pushNotOn": "Activez d’abord les notifications sur cet appareil.",
-    "tooMuchText": "Trop de texte.",
     "postConflict": "Cet article a été modifié ailleurs. Rechargez pour obtenir la dernière version.",
     "postUnreadable": "Impossible de lire cet article.",
     "pushUnsupported": "Les notifications de ce navigateur ne sont pas prises en charge.",
@@ -125,7 +124,6 @@
     "topicsNotSaved": "Publié, mais les thèmes n’ont pas pu être enregistrés.",
     "sectionsNotSaved": "Publié, mais les rubriques n’ont pas pu être enregistrées.",
     "futureTime": "Choisissez une heure dans le futur.",
-    "pasteLink": "Collez au moins un lien.",
     "moderatorsOnly": "Seule la modération peut faire cela.",
     "adminsOnly": "Seuls les administrateurs peuvent suspendre des modérateurs.",
     "notEmoji": "Ce n’est pas un emoji.",
@@ -185,7 +183,6 @@
     "handleRate": "Vous avez souvent changé d’identifiant ce mois-ci. Réessayez plus tard.",
     "handleNeeded": "Choisissez d’abord votre identifiant.",
     "notYourself": "Vous ne pouvez pas faire cela à vous-même.",
-    "importMaxLinks": "{count} liens au maximum à la fois.",
     "importDailyLimit": "Vous pouvez importer jusqu’à {count} articles par jour. Réessayez demain.",
     "imageType": "Utilisez une image PNG, JPEG, WebP, GIF ou HEIC.",
     "imageSize": "Les images font au plus 10 Mo.",
@@ -858,13 +855,76 @@
     "deleting": "Suppression…"
   },
   "Import": {
-    "intro": "Collez les liens de vos pages Telegraph ou articles Teletype, un par ligne (jusqu’à 20 à la fois). Ils arrivent en brouillons avec leurs images, pour que vous puissiez les relire avant de publier. Quire n’est pas affilié à Telegraph ni à Teletype ; n’importez que des articles que vous avez écrits.",
-    "label": "Liens à importer",
-    "importing": "Importation…",
-    "submit": "Importer en brouillons",
-    "slow": "Cela peut prendre une minute.",
-    "imported": "{count, plural, one {# article importé.} other {# articles importés.}}",
-    "seeDrafts": "Voir vos brouillons",
+    "title": "Importer des articles",
+    "intro": "Rapatriez sur Quire ce que vous avez écrit ailleurs.",
+    "settingsIntro": "Rapatriez vos articles depuis Substack, Medium, Telegraph ou Teletype, en brouillons à relire avant de publier.",
+    "open": "Importer des articles",
+    "stepOf": "Étape {number} sur 4",
+    "steps": {
+      "platform": "Plateforme",
+      "source": "Vos articles",
+      "choose": "Choix",
+      "import": "Import"
+    },
+    "back": "Retour",
+    "continue": "Continuer",
+    "platform": {
+      "heading": "Où sont vos articles aujourd’hui ?",
+      "hints": {
+        "substack": "Depuis le fichier d’export de votre publication, brouillons et articles payants compris.",
+        "medium": "Depuis l’archive que Medium vous envoie. Les réponses sont laissées de côté.",
+        "telegraph": "Par des liens vers vos pages.",
+        "teletype": "Par des liens vers vos articles."
+      }
+    },
+    "promises": {
+      "drafts": "Tout arrive en brouillon. Rien n’est publié ni envoyé tant que vous ne le publiez pas vous-même.",
+      "images": "Les images sont copiées sur Quire : elles restent même si vous quittez l’autre site.",
+      "yours": "N’importez que ce que vous avez écrit. Quire n’est affilié à aucun de ces services."
+    },
+    "source": {
+      "exportHeading": "Téléchargez vos articles depuis {platform}",
+      "substack": {
+        "1": "Sur Substack, ouvrez le tableau de bord de votre publication, puis Settings.",
+        "2": "Dans Import / Export, choisissez New export.",
+        "3": "Quand il est prêt, téléchargez le fichier .zip."
+      },
+      "medium": {
+        "1": "Sur Medium, ouvrez Settings, puis Security and apps.",
+        "2": "Choisissez Download your information. Medium vous envoie un lien par e-mail.",
+        "3": "Téléchargez le fichier .zip depuis cet e-mail."
+      },
+      "chooseFile": "Choisir le fichier .zip",
+      "reading": "Lecture…",
+      "local": "Le fichier est lu sur cet appareil. Seuls les articles que vous choisirez ensuite sont envoyés à Quire.",
+      "notExport": "Cela ne ressemble pas à un export {platform}. Il faut un fichier .zip contenant un dossier posts.",
+      "empty": "Ce fichier ne contient aucun article.",
+      "linksHeading": "Collez les liens de vos articles {platform}",
+      "linksHint": "Un par ligne, jusqu’à {count} à la fois.",
+      "linksLabel": "Liens à importer",
+      "tooMany": "Jusqu’à {count} liens à la fois."
+    },
+    "choose": {
+      "heading": "Choisissez ce que vous rapatriez",
+      "found": "{count, plural, one {# article trouvé} other {# articles trouvés}}{drafts, plural, =0 {.} one {, dont # brouillon.} other {, dont # brouillons.}}",
+      "all": "Tout sélectionner",
+      "none": "Tout désélectionner",
+      "draft": "Brouillon",
+      "imported": "Déjà importé",
+      "notLink": "Pas un lien {platform}",
+      "submit": "{count, plural, =0 {Choisissez des articles à importer} one {Importer # article en brouillon} other {Importer # articles en brouillons}}",
+      "limit": "Vous pouvez encore en importer {count} aujourd’hui. Choisissez-en moins, ou revenez demain pour le reste."
+    },
+    "progress": {
+      "heading": "Import en cours…",
+      "done": "Terminé",
+      "count": "{done} sur {total}",
+      "stop": "Arrêter",
+      "stay": "Gardez cette page ouverte jusqu’à la fin.",
+      "summary": "{count, plural, =0 {Rien n’a été importé.} one {# brouillon est prêt.} other {# brouillons sont prêts.}} Rien n’a été publié.",
+      "openDrafts": "Ouvrir les brouillons",
+      "more": "Importer d’autres articles"
+    },
     "untitled": "Sans titre",
     "imagesSkipped": "{count, plural, one {(# image n’a pas pu être copiée)} other {(# images n’ont pas pu être copiées)}}",
     "ok": "Importé : ",

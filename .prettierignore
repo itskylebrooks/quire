@@ -7,3 +7,5 @@ coverage
 .next
 pnpm-lock.yaml
 src/shared/lib/supabase/database.types.ts
+# Exports from other services, kept exactly as they arrive.
+tests/fixtures/

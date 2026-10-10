@@ -109,7 +109,6 @@
     "unknownItem": "Unbekanntes Element.",
     "confirmHandle": "Gib zur Bestätigung genau deinen Nutzernamen ein.",
     "pushNotOn": "Schalte zuerst die Benachrichtigungen auf diesem Gerät ein.",
-    "tooMuchText": "Zu viel Text.",
     "postConflict": "Dieser Beitrag wurde woanders geändert. Lade neu, um die aktuelle Version zu sehen.",
     "postUnreadable": "Dieser Beitrag konnte nicht gelesen werden.",
     "pushUnsupported": "Die Benachrichtigungen dieses Browsers werden nicht unterstützt.",
@@ -125,7 +124,6 @@
     "topicsNotSaved": "Veröffentlicht, aber die Themen konnten nicht gespeichert werden.",
     "sectionsNotSaved": "Veröffentlicht, aber die Rubriken konnten nicht gespeichert werden.",
     "futureTime": "Wähle einen Zeitpunkt in der Zukunft.",
-    "pasteLink": "Füge mindestens einen Link ein.",
     "moderatorsOnly": "Das können nur Moderatorinnen und Moderatoren.",
     "adminsOnly": "Nur Admins können Moderatoren sperren.",
     "notEmoji": "Das ist kein Emoji.",
@@ -185,7 +183,6 @@
     "handleRate": "Du hast deinen Nutzernamen diesen Monat oft geändert. Versuch es später.",
     "handleNeeded": "Wähle zuerst deinen Nutzernamen.",
     "notYourself": "Das kannst du nicht mit dir selbst machen.",
-    "importMaxLinks": "Höchstens {count} Links auf einmal.",
     "importDailyLimit": "Du kannst bis zu {count} Beiträge am Tag importieren. Versuch es morgen wieder.",
     "imageType": "Verwende ein PNG-, JPEG-, WebP-, GIF- oder HEIC-Bild.",
     "imageSize": "Bilder dürfen bis zu 10 MB groß sein.",
@@ -858,13 +855,76 @@
     "deleting": "Wird gelöscht …"
   },
   "Import": {
-    "intro": "Füge Links zu deinen Telegraph-Seiten oder Teletype-Artikeln ein, einen pro Zeile (bis zu 20 auf einmal). Sie kommen als Entwürfe mitsamt ihren Bildern an, damit du sie vor dem Veröffentlichen prüfen kannst. Quire steht in keiner Verbindung zu Telegraph oder Teletype; importiere nur Beiträge, die du selbst geschrieben hast.",
-    "label": "Links zum Importieren",
-    "importing": "Wird importiert …",
-    "submit": "Als Entwürfe importieren",
-    "slow": "Das kann eine Minute dauern.",
-    "imported": "{count, plural, one {# Beitrag importiert.} other {# Beiträge importiert.}}",
-    "seeDrafts": "Zu deinen Entwürfen",
+    "title": "Beiträge importieren",
+    "intro": "Hol zu Quire, was du anderswo geschrieben hast.",
+    "settingsIntro": "Hol Beiträge von Substack, Medium, Telegraph oder Teletype herüber, als Entwürfe, die du vor dem Veröffentlichen durchsiehst.",
+    "open": "Beiträge importieren",
+    "stepOf": "Schritt {number} von 4",
+    "steps": {
+      "platform": "Plattform",
+      "source": "Deine Beiträge",
+      "choose": "Auswahl",
+      "import": "Import"
+    },
+    "back": "Zurück",
+    "continue": "Weiter",
+    "platform": {
+      "heading": "Wo sind deine Beiträge jetzt?",
+      "hints": {
+        "substack": "Aus der Exportdatei deiner Publikation, mit Entwürfen und bezahlten Beiträgen.",
+        "medium": "Aus dem Archiv, das Medium dir schickt. Antworten bleiben außen vor.",
+        "telegraph": "Über Links zu deinen Seiten.",
+        "teletype": "Über Links zu deinen Artikeln."
+      }
+    },
+    "promises": {
+      "drafts": "Alles kommt als Entwurf an. Nichts wird veröffentlicht oder verschickt, bis du es selbst veröffentlichst.",
+      "images": "Bilder werden zu Quire kopiert und bleiben, auch wenn du die andere Seite verlässt.",
+      "yours": "Importiere nur, was du selbst geschrieben hast. Quire gehört zu keinem dieser Dienste."
+    },
+    "source": {
+      "exportHeading": "Lade deine Beiträge von {platform} herunter",
+      "substack": {
+        "1": "Öffne auf Substack das Dashboard deiner Publikation, dann Settings.",
+        "2": "Wähle unter Import / Export New export.",
+        "3": "Sobald er fertig ist, lade die .zip-Datei herunter."
+      },
+      "medium": {
+        "1": "Öffne auf Medium die Settings, dann Security and apps.",
+        "2": "Wähle Download your information. Medium schickt dir einen Link per E-Mail.",
+        "3": "Lade die .zip-Datei aus dieser E-Mail herunter."
+      },
+      "chooseFile": ".zip-Datei auswählen",
+      "reading": "Wird gelesen…",
+      "local": "Die Datei wird auf diesem Gerät gelesen. Nur die Beiträge, die du als Nächstes auswählst, gehen an Quire.",
+      "notExport": "Das sieht nicht nach einem Export von {platform} aus. Es sollte eine .zip-Datei mit einem Ordner posts sein.",
+      "empty": "In dieser Datei sind keine Beiträge.",
+      "linksHeading": "Füge Links zu deinen Beiträgen auf {platform} ein",
+      "linksHint": "Einer pro Zeile, bis zu {count} auf einmal.",
+      "linksLabel": "Links zum Importieren",
+      "tooMany": "Bis zu {count} Links auf einmal."
+    },
+    "choose": {
+      "heading": "Wähle aus, was mitkommt",
+      "found": "{count, plural, one {# Beitrag gefunden} other {# Beiträge gefunden}}{drafts, plural, =0 {.} one {, davon # Entwurf.} other {, davon # Entwürfe.}}",
+      "all": "Alle auswählen",
+      "none": "Keine auswählen",
+      "draft": "Entwurf",
+      "imported": "Schon importiert",
+      "notLink": "Kein Link zu {platform}",
+      "submit": "{count, plural, =0 {Beiträge zum Importieren auswählen} one {# Beitrag als Entwurf importieren} other {# Beiträge als Entwürfe importieren}}",
+      "limit": "Heute kannst du noch {count} importieren. Wähle weniger aus oder hol den Rest morgen."
+    },
+    "progress": {
+      "heading": "Wird importiert…",
+      "done": "Fertig",
+      "count": "{done} von {total}",
+      "stop": "Anhalten",
+      "stay": "Lass diese Seite offen, bis alles fertig ist.",
+      "summary": "{count, plural, =0 {Nichts wurde importiert.} one {# Entwurf ist bereit.} other {# Entwürfe sind bereit.}} Nichts wurde veröffentlicht.",
+      "openDrafts": "Entwürfe öffnen",
+      "more": "Mehr importieren"
+    },
     "untitled": "Ohne Titel",
     "imagesSkipped": "{count, plural, one {(# Bild konnte nicht kopiert werden)} other {(# Bilder konnten nicht kopiert werden)}}",
     "ok": "Importiert: ",

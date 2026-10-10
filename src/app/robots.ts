@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           '/settings',
           '/notifications',
           '/saved',
+          '/import',
           '/login',
           '/search',
           '/welcome',

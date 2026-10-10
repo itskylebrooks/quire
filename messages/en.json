@@ -109,7 +109,6 @@
     "unknownItem": "Unknown item.",
     "confirmHandle": "Type your handle exactly to confirm.",
     "pushNotOn": "Turn on notifications on this device first.",
-    "tooMuchText": "Too much text.",
     "postConflict": "This post was changed somewhere else. Reload to get the latest version.",
     "postUnreadable": "This post could not be read.",
     "pushUnsupported": "This browser’s notifications aren’t supported.",
@@ -125,7 +124,6 @@
     "topicsNotSaved": "Published, but the topics could not be saved.",
     "sectionsNotSaved": "Published, but the sections could not be saved.",
     "futureTime": "Pick a time in the future.",
-    "pasteLink": "Paste at least one link.",
     "moderatorsOnly": "Only moderators can do that.",
     "adminsOnly": "Only admins can suspend moderators.",
     "notEmoji": "Not an emoji.",
@@ -185,7 +183,6 @@
     "handleRate": "You have changed your handle often this month. Try again later.",
     "handleNeeded": "Pick your handle first.",
     "notYourself": "You can’t do that to yourself.",
-    "importMaxLinks": "Up to {count} links at a time.",
     "importDailyLimit": "You can import up to {count} posts a day. Try again tomorrow.",
     "imageType": "Use a PNG, JPEG, WebP, GIF or HEIC image.",
     "imageSize": "Images can be up to 10 MB.",
@@ -858,13 +855,76 @@
     "deleting": "Deleting…"
   },
   "Import": {
-    "intro": "Paste links to your Telegraph pages or Teletype articles, one per line (up to 20 at a time). They arrive as drafts with their images copied over, so you can check them before publishing. Quire isn’t affiliated with Telegraph or Teletype; import only posts you wrote.",
-    "label": "Links to import",
-    "importing": "Importing…",
-    "submit": "Import as drafts",
-    "slow": "This can take a minute.",
-    "imported": "{count, plural, one {Imported # post.} other {Imported # posts.}}",
-    "seeDrafts": "See your drafts",
+    "title": "Import posts",
+    "intro": "Bring what you’ve written elsewhere to Quire.",
+    "settingsIntro": "Bring posts over from Substack, Medium, Telegraph or Teletype, as drafts to look over before publishing.",
+    "open": "Import posts",
+    "stepOf": "Step {number} of 4",
+    "steps": {
+      "platform": "Platform",
+      "source": "Your posts",
+      "choose": "Choose",
+      "import": "Import"
+    },
+    "back": "Back",
+    "continue": "Continue",
+    "platform": {
+      "heading": "Where are your posts now?",
+      "hints": {
+        "substack": "From your publication’s export file, drafts and paid posts included.",
+        "medium": "From the archive Medium sends you. Replies are left out.",
+        "telegraph": "By links to your pages.",
+        "teletype": "By links to your articles."
+      }
+    },
+    "promises": {
+      "drafts": "Everything arrives as a draft. Nothing is published or emailed until you publish it yourself.",
+      "images": "Images are copied to Quire, so they stay even if you leave the other site.",
+      "yours": "Import only what you wrote. Quire isn’t affiliated with these services."
+    },
+    "source": {
+      "exportHeading": "Download your posts from {platform}",
+      "substack": {
+        "1": "On Substack, open your publication’s dashboard, then Settings.",
+        "2": "Under Import / Export, choose New export.",
+        "3": "When it’s ready, download the .zip file."
+      },
+      "medium": {
+        "1": "On Medium, open Settings, then Security and apps.",
+        "2": "Choose Download your information. Medium emails you a link.",
+        "3": "Download the .zip file from that email."
+      },
+      "chooseFile": "Choose the .zip file",
+      "reading": "Reading…",
+      "local": "The file is read on this device. Only the posts you choose next are sent to Quire.",
+      "notExport": "This doesn’t look like a {platform} export. It should be a .zip file with a posts folder inside.",
+      "empty": "There are no posts in this file.",
+      "linksHeading": "Paste links to your {platform} posts",
+      "linksHint": "One per line, up to {count} at a time.",
+      "linksLabel": "Links to import",
+      "tooMany": "Up to {count} links at a time."
+    },
+    "choose": {
+      "heading": "Choose what to bring over",
+      "found": "{count, plural, one {Found # post} other {Found # posts}}{drafts, plural, =0 {.} one {, # of them a draft.} other {, # of them drafts.}}",
+      "all": "Select all",
+      "none": "Select none",
+      "draft": "Draft",
+      "imported": "Already imported",
+      "notLink": "Not a {platform} link",
+      "submit": "{count, plural, =0 {Choose posts to import} one {Import # post as a draft} other {Import # posts as drafts}}",
+      "limit": "You can import {count} more today. Choose fewer, or come back tomorrow for the rest."
+    },
+    "progress": {
+      "heading": "Importing…",
+      "done": "Done",
+      "count": "{done} of {total}",
+      "stop": "Stop",
+      "stay": "Keep this page open until it’s done.",
+      "summary": "{count, plural, =0 {Nothing was imported.} one {# draft is ready.} other {# drafts are ready.}} Nothing was published.",
+      "openDrafts": "Open drafts",
+      "more": "Import more"
+    },
     "untitled": "Untitled",
     "imagesSkipped": "{count, plural, one {(# image could not be copied)} other {(# images could not be copied)}}",
     "ok": "Imported: ",

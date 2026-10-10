@@ -1,9 +1,9 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { YourData } from '@features/account/your-data';
 import { getEmailSettings } from '@features/email/queries';
-import { ImportForm } from '@features/import/import-form';
 import { BlockedList } from '@features/moderation/blocked-list';
 import { getBlockedProfiles } from '@features/moderation/queries';
 import { getBlog } from '@features/posts/queries';
@@ -12,7 +12,6 @@ import { InstallApp } from '@features/push/device-settings';
 import type { PushKind } from '@features/push/kinds';
 import { ThemeSwitch } from '@features/shell/theme-switch';
 import { LanguagePicker } from '@i18n/language-picker';
-import { ownerListPath } from '@shared/lib/paths';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
 import { NotificationPrefs } from './notification-prefs';
@@ -44,7 +43,11 @@ export async function ProfileSettings({ viewer }: { viewer: Profile }) {
 }
 
 export async function BlogSettings({ viewer }: { viewer: Profile }) {
-  const [blog, t] = await Promise.all([blogOf(viewer), getTranslations('Settings')]);
+  const [blog, t, tImport] = await Promise.all([
+    blogOf(viewer),
+    getTranslations('Settings'),
+    getTranslations('Import'),
+  ]);
   return (
     <SettingsPage section="blog">
       <SettingsPart title={t('sections.display')}>
@@ -67,8 +70,15 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
       <SettingsPart title={t('links')}>
         <LinksForm links={blog.settings.links} />
       </SettingsPart>
+      {/* Importing has a page of its own, step by step. */}
       <SettingsPart title={t('sections.import')}>
-        <ImportForm draftsHref={ownerListPath(blog.profile.handle, 'drafts')} />
+        <p className="text-sm text-muted">{tImport('settingsIntro')}</p>
+        <Link
+          href="/import"
+          className="mt-3 inline-block rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70"
+        >
+          {tImport('open')}
+        </Link>
       </SettingsPart>
     </SettingsPage>
   );

@@ -109,7 +109,6 @@
     "unknownItem": "Elemento sconosciuto.",
     "confirmHandle": "Scrivi esattamente il tuo nome utente per confermare.",
     "pushNotOn": "Prima attiva le notifiche su questo dispositivo.",
-    "tooMuchText": "Troppo testo.",
     "postConflict": "Questo post è stato modificato altrove. Ricarica per avere l’ultima versione.",
     "postUnreadable": "Impossibile leggere questo post.",
     "pushUnsupported": "Le notifiche di questo browser non sono supportate.",
@@ -125,7 +124,6 @@
     "topicsNotSaved": "Pubblicato, ma non è stato possibile salvare gli argomenti.",
     "sectionsNotSaved": "Pubblicato, ma non è stato possibile salvare le sezioni.",
     "futureTime": "Scegli un orario nel futuro.",
-    "pasteLink": "Incolla almeno un link.",
     "moderatorsOnly": "Solo i moderatori possono farlo.",
     "adminsOnly": "Solo gli amministratori possono sospendere i moderatori.",
     "notEmoji": "Non è un’emoji.",
@@ -185,7 +183,6 @@
     "handleRate": "Questo mese hai cambiato spesso nome utente. Riprova più tardi.",
     "handleNeeded": "Scegli prima il tuo nome utente.",
     "notYourself": "Non puoi farlo a te stesso.",
-    "importMaxLinks": "Al massimo {count} link alla volta.",
     "importDailyLimit": "Puoi importare fino a {count} post al giorno. Riprova domani.",
     "imageType": "Usa un’immagine PNG, JPEG, WebP, GIF o HEIC.",
     "imageSize": "Le immagini possono pesare fino a 10 MB.",
@@ -858,13 +855,76 @@
     "deleting": "Eliminazione…"
   },
   "Import": {
-    "intro": "Incolla i link alle tue pagine Telegraph o agli articoli Teletype, uno per riga (fino a 20 alla volta). Arrivano come bozze con le immagini copiate, così puoi controllarli prima di pubblicare. Quire non è affiliato a Telegraph né a Teletype; importa solo post scritti da te.",
-    "label": "Link da importare",
-    "importing": "Importazione…",
-    "submit": "Importa come bozze",
-    "slow": "Può richiedere un minuto.",
-    "imported": "{count, plural, one {# post importato.} other {# post importati.}}",
-    "seeDrafts": "Vai alle bozze",
+    "title": "Importa post",
+    "intro": "Porta su Quire quello che hai scritto altrove.",
+    "settingsIntro": "Porta qui i post da Substack, Medium, Telegraph o Teletype, come bozze da rivedere prima di pubblicarle.",
+    "open": "Importa post",
+    "stepOf": "Passo {number} di 4",
+    "steps": {
+      "platform": "Piattaforma",
+      "source": "I tuoi post",
+      "choose": "Scelta",
+      "import": "Importa"
+    },
+    "back": "Indietro",
+    "continue": "Continua",
+    "platform": {
+      "heading": "Dove sono ora i tuoi post?",
+      "hints": {
+        "substack": "Dal file di esportazione della tua pubblicazione, bozze e post a pagamento compresi.",
+        "medium": "Dall’archivio che Medium ti manda. Le risposte restano fuori.",
+        "telegraph": "Tramite i link alle tue pagine.",
+        "teletype": "Tramite i link ai tuoi articoli."
+      }
+    },
+    "promises": {
+      "drafts": "Tutto arriva come bozza. Niente viene pubblicato o inviato finché non lo pubblichi tu.",
+      "images": "Le immagini vengono copiate su Quire, così restano anche se lasci l’altro sito.",
+      "yours": "Importa solo ciò che hai scritto tu. Quire non è affiliato a questi servizi."
+    },
+    "source": {
+      "exportHeading": "Scarica i tuoi post da {platform}",
+      "substack": {
+        "1": "Su Substack, apri la dashboard della tua pubblicazione, poi Settings.",
+        "2": "In Import / Export, scegli New export.",
+        "3": "Quando è pronto, scarica il file .zip."
+      },
+      "medium": {
+        "1": "Su Medium, apri Settings, poi Security and apps.",
+        "2": "Scegli Download your information. Medium ti manda un link via email.",
+        "3": "Scarica il file .zip da quell’email."
+      },
+      "chooseFile": "Scegli il file .zip",
+      "reading": "Lettura…",
+      "local": "Il file viene letto su questo dispositivo. A Quire arrivano solo i post che scegli dopo.",
+      "notExport": "Non sembra un’esportazione di {platform}. Dovrebbe essere un file .zip con dentro una cartella posts.",
+      "empty": "In questo file non ci sono post.",
+      "linksHeading": "Incolla i link ai tuoi post su {platform}",
+      "linksHint": "Uno per riga, fino a {count} alla volta.",
+      "linksLabel": "Link da importare",
+      "tooMany": "Al massimo {count} link alla volta."
+    },
+    "choose": {
+      "heading": "Scegli cosa portare",
+      "found": "{count, plural, one {Trovato # post} other {Trovati # post}}{drafts, plural, =0 {.} one {, di cui # bozza.} other {, di cui # bozze.}}",
+      "all": "Seleziona tutti",
+      "none": "Deseleziona tutti",
+      "draft": "Bozza",
+      "imported": "Già importato",
+      "notLink": "Non è un link di {platform}",
+      "submit": "{count, plural, =0 {Scegli i post da importare} one {Importa # post come bozza} other {Importa # post come bozze}}",
+      "limit": "Oggi puoi importarne ancora {count}. Scegline meno, o torna domani per il resto."
+    },
+    "progress": {
+      "heading": "Importazione…",
+      "done": "Fatto",
+      "count": "{done} di {total}",
+      "stop": "Interrompi",
+      "stay": "Tieni aperta questa pagina finché non ha finito.",
+      "summary": "{count, plural, =0 {Non è stato importato niente.} one {# bozza è pronta.} other {# bozze sono pronte.}} Non è stato pubblicato niente.",
+      "openDrafts": "Apri le bozze",
+      "more": "Importa altro"
+    },
     "untitled": "Senza titolo",
     "imagesSkipped": "{count, plural, one {(non è stato possibile copiare # immagine)} other {(non è stato possibile copiare # immagini)}}",
     "ok": "Importato: ",

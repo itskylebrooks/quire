@@ -87,7 +87,13 @@ posts or promoted placements, on readers' pages or authors'.
   it (the follows themselves too). It hides your own lists only: someone who follows you and
   keeps theirs open still shows it on theirs.
 - **Built** An RSS feed (`/@handle/rss`).
-- **Built** Import from Telegraph and Teletype (as drafts, images copied over).
+- **Built** Import, on its own page (`/import`, linked from Settings → Blog), in four steps:
+  the platform; getting the posts (Substack's and Medium's export .zip, read in the browser, so
+  only the chosen posts are sent; links for Telegraph and Teletype, up to 20); choosing which
+  (published ones chosen to start with, drafts to add, ones already imported can't be chosen);
+  then importing one by one with progress, a result per post, and a way to stop. Everything
+  arrives as a draft with its images copied over; up to 200 a day. Medium replies are left
+  out.
 - **Later** Custom domains, then analytics IDs for them.
 
 ## 3. Posts

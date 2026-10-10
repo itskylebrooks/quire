@@ -9,23 +9,35 @@ import { randomSlug } from '@shared/lib/random-slug';
 import { type ServerSupabase, signedInClient } from '@shared/lib/supabase/server';
 
 import { ImportFetchError, fetchAllowed } from './fetch';
-import { extractTeletypeArticle } from './html';
+import { extractMediumArticle, extractTeletypeArticle, substackNodes } from './html';
 import { sniffImage } from './image-type';
-import { type ImportSource, classifyImportUrl, isImportImageHost, isTeletypeHost } from './sources';
+import {
+  type ExportPlatform,
+  type ImportSource,
+  classifyImportUrl,
+  isImportImageHost,
+  isTeletypeHost,
+} from './sources';
 import { type SourceNode, replaceImages, sourceToDoc } from './to-doc';
 
-export type ImportResult = { url: string } & (
+/** One post's outcome, by its key (the link, or its place in an export). */
+export type ImportResult = { key: string } & (
   { ok: true; title: string; postId: string; imagesSkipped: number } | { ok: false; error: string }
 );
 
-const MAX_LINKS = 20;
 const MAX_PER_DAY = 200;
+const MAX_KEYS = 2000;
+/** A post's HTML from an export, as sent from the browser (server actions take up to 1 MB). */
+const MAX_HTML = 900_000;
 const MAX_IMAGES = 40;
 const PAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_BYTES = 10 * 1024 * 1024;
 
 class ImportError extends Error {
-  constructor(readonly key: ErrorKey) {
+  constructor(
+    readonly key: ErrorKey,
+    readonly values?: Record<string, number>,
+  ) {
     super(key);
   }
 }
@@ -84,34 +96,39 @@ async function copyImages(
   return copied;
 }
 
-async function importOne(
-  supabase: ServerSupabase,
-  userId: string,
-  source: ImportSource,
-): Promise<Omit<Extract<ImportResult, { ok: true }>, 'url'>> {
+type Draft = {
+  /** What it's remembered by, so it's never imported twice. */
+  key: string;
+  title: string;
+  nodes: SourceNode[];
+  base: string;
+  /** Which source headings become Quire's large (2) and small (3) headings. */
+  headings: Record<string, 2 | 3>;
+};
+
+async function alreadyImported(supabase: ServerSupabase, userId: string, key: string) {
   const { count } = await supabase
     .from('posts')
     .select('*', { count: 'exact', head: true })
     .eq('author_id', userId)
-    .eq('imported_from', source.canonical);
-  if (count) throw new ImportError('alreadyImported');
+    .eq('imported_from', key);
+  return !!count;
+}
 
-  const { title, nodes } = await loadSource(source);
+async function saveDraft(
+  supabase: ServerSupabase,
+  userId: string,
+  draft: Draft,
+): Promise<Omit<Extract<ImportResult, { ok: true }>, 'key'>> {
   let converted: { doc: JSONContent; images: string[] };
   try {
-    converted = sourceToDoc(nodes, {
-      base: source.canonical,
-      headings:
-        source.kind === 'telegraph'
-          ? { h1: 2, h2: 2, h3: 2, h4: 3, h5: 3, h6: 3 }
-          : { h1: 2, h2: 2, h3: 3, h4: 3, h5: 3, h6: 3 },
-    });
+    converted = sourceToDoc(draft.nodes, { base: draft.base, headings: draft.headings });
   } catch {
     throw new ImportError('importTooLong');
   }
   const copied = await copyImages(supabase, userId, converted.images);
   const content = ensureAnchors(replaceImages(converted.doc, copied));
-  const cleanTitle = title.replace(/\s+/g, ' ').trim().slice(0, 300);
+  const cleanTitle = draft.title.replace(/\s+/g, ' ').trim().slice(0, 300);
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data, error } = await supabase
@@ -121,7 +138,7 @@ async function importOne(
         slug: randomSlug(),
         title: cleanTitle,
         content,
-        imported_from: source.canonical,
+        imported_from: draft.key,
       })
       .select('id')
       .single();
@@ -139,60 +156,133 @@ async function importOne(
   throw new ImportError('draftSaveFailed');
 }
 
-/** Import Telegraph pages and Teletype articles as drafts, one link per line. */
-export async function importPosts(
-  text: string,
-): Promise<ActionResult<{ results: ImportResult[] }>> {
-  const { supabase, userId } = await signedInClient();
-  if (!userId) return await fail('signIn');
-  if (typeof text !== 'string' || text.length > 20_000) return fail('tooMuchText');
-
-  const links = [...new Set(text.split(/\s+/).filter(Boolean))];
-  if (links.length === 0) return await fail('pasteLink');
-  if (links.length > MAX_LINKS) {
-    return fail('importMaxLinks', { count: MAX_LINKS });
-  }
-
+/** How many more posts can be imported in the next day. */
+async function remainingToday(supabase: ServerSupabase, userId: string) {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count: recent } = await supabase
+  const { count } = await supabase
     .from('posts')
     .select('*', { count: 'exact', head: true })
     .eq('author_id', userId)
     .not('imported_from', 'is', null)
     .gte('created_at', since);
-  if ((recent ?? 0) + links.length > MAX_PER_DAY) {
-    return fail('importDailyLimit', { count: MAX_PER_DAY });
-  }
+  return Math.max(0, MAX_PER_DAY - (count ?? 0));
+}
 
-  const results: ImportResult[] = [];
-  for (const url of links) {
-    const source = classifyImportUrl(url);
-    if (!source) {
-      results.push({
-        url,
-        ok: false,
-        error: await errorText('importUnsupported'),
-      });
-      continue;
-    }
-    try {
-      results.push({ url, ...(await importOne(supabase, userId, source)) });
-    } catch (error) {
-      results.push({
-        url,
-        ok: false,
-        error: await errorText(
-          error instanceof ImportError
-            ? error.key
-            : error instanceof ImportFetchError ||
-                error instanceof SyntaxError ||
-                error instanceof TypeError || // Network failure.
-                (error instanceof Error && error.name === 'TimeoutError')
-              ? 'importUnreadable'
-              : 'importFailed',
-        ),
-      });
-    }
+/** Runs one import, turning what went wrong into words for the person. */
+async function attempt(key: string, run: () => Promise<Omit<ImportResult, 'key'>>) {
+  try {
+    return { key, ...(await run()) } as ImportResult;
+  } catch (error) {
+    return {
+      key,
+      ok: false,
+      error: await errorText(
+        error instanceof ImportError
+          ? error.key
+          : error instanceof ImportFetchError ||
+              error instanceof SyntaxError ||
+              error instanceof TypeError || // Network failure.
+              (error instanceof Error && error.name === 'TimeoutError')
+            ? 'importUnreadable'
+            : 'importFailed',
+        error instanceof ImportError ? error.values : undefined,
+      ),
+    } as ImportResult;
   }
-  return { ok: true, results };
+}
+
+async function signedInWithRoom() {
+  const { supabase, userId } = await signedInClient();
+  if (!userId) throw new ImportError('signIn');
+  if ((await remainingToday(supabase, userId)) === 0)
+    throw new ImportError('importDailyLimit', { count: MAX_PER_DAY });
+  return { supabase, userId };
+}
+
+/** Before choosing: which of these were imported already, and how many more fit today. */
+export async function importStatus(
+  keys: string[],
+): Promise<ActionResult<{ imported: string[]; remainingToday: number }>> {
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return await fail('signIn');
+  if (!Array.isArray(keys) || keys.length > MAX_KEYS) return await fail('invalid');
+  const wanted = keys.filter((key) => typeof key === 'string' && key.length <= 500);
+  const imported: string[] = [];
+  for (let at = 0; at < wanted.length; at += 200) {
+    const { data } = await supabase
+      .from('posts')
+      .select('imported_from')
+      .eq('author_id', userId)
+      .in('imported_from', wanted.slice(at, at + 200));
+    for (const row of data ?? []) if (row.imported_from) imported.push(row.imported_from);
+  }
+  return { ok: true, imported, remainingToday: await remainingToday(supabase, userId) };
+}
+
+/** A Telegraph page or a Teletype article, by its link, as a draft. */
+export async function importLink(url: string): Promise<ImportResult> {
+  return attempt(String(url), async () => {
+    const source = classifyImportUrl(String(url));
+    if (!source) throw new ImportError('importUnsupported');
+    const { supabase, userId } = await signedInWithRoom();
+    if (await alreadyImported(supabase, userId, source.canonical)) {
+      throw new ImportError('alreadyImported');
+    }
+    const { title, nodes } = await loadSource(source);
+    return saveDraft(supabase, userId, {
+      key: source.canonical,
+      title,
+      nodes,
+      base: source.canonical,
+      headings:
+        source.kind === 'telegraph'
+          ? { h1: 2, h2: 2, h3: 2, h4: 3, h5: 3, h6: 3 }
+          : { h1: 2, h2: 2, h3: 3, h4: 3, h5: 3, h6: 3 },
+    });
+  });
+}
+
+/**
+ * One post from a Substack or Medium export, as a draft. The browser reads the export and sends
+ * a post's HTML; it's parsed and converted here like any page from the web.
+ */
+export async function importExported(
+  platform: ExportPlatform,
+  post: { key: string; title: string; html: string },
+): Promise<ImportResult> {
+  const key = String(post?.key ?? '');
+  return attempt(key, async () => {
+    const prefix = platform === 'substack' ? 'substack:' : 'medium:';
+    if (
+      (platform !== 'substack' && platform !== 'medium') ||
+      key.length > 500 ||
+      !(key.startsWith(prefix) || (platform === 'medium' && /^https:\/\/\S+$/.test(key)))
+    ) {
+      throw new ImportError('invalid');
+    }
+    if (typeof post.html !== 'string' || post.html.length > MAX_HTML) {
+      throw new ImportError('importTooLong');
+    }
+    const { supabase, userId } = await signedInWithRoom();
+    if (await alreadyImported(supabase, userId, key)) throw new ImportError('alreadyImported');
+    const given = typeof post.title === 'string' ? post.title : '';
+    if (platform === 'substack') {
+      return saveDraft(supabase, userId, {
+        key,
+        title: given,
+        nodes: substackNodes(post.html),
+        base: 'https://substack.com/',
+        headings: { h1: 2, h2: 2, h3: 3, h4: 3, h5: 3, h6: 3 },
+      });
+    }
+    const article = extractMediumArticle(post.html);
+    if (!article) throw new ImportError('importUnreadable');
+    return saveDraft(supabase, userId, {
+      key,
+      title: article.title || given,
+      nodes: article.nodes,
+      base: key.startsWith('https://') ? key : 'https://medium.com/',
+      headings: { h1: 2, h2: 2, h3: 2, h4: 3, h5: 3, h6: 3 },
+    });
+  });
 }

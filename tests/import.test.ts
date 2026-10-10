@@ -1,8 +1,17 @@
+import { readFileSync } from 'node:fs';
+
+import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 
-import { extractTeletypeArticle, htmlToNodes } from '@features/import/html';
+import { parseCsv, readExport } from '@features/import/exports';
+import {
+  extractMediumArticle,
+  extractTeletypeArticle,
+  htmlToNodes,
+  substackNodes,
+} from '@features/import/html';
 import { sniffImage } from '@features/import/image-type';
-import { classifyImportUrl } from '@features/import/sources';
+import { classifyImportUrl, isImportImageHost } from '@features/import/sources';
 import { replaceImages, sourceToDoc, type SourceNode } from '@features/import/to-doc';
 
 const TELEGRAPH = { base: 'https://telegra.ph/Page-10-07', headings: { h3: 2, h4: 3 } } as const;
@@ -220,5 +229,140 @@ describe('sniffImage', () => {
         ?.type,
     ).toBe('image/webp');
     expect(sniffImage(new TextEncoder().encode('<svg onload=alert(1)>'))).toBeNull();
+  });
+});
+
+describe('Substack and Medium exports', () => {
+  const fixture = (name: string) =>
+    readFileSync(new URL(`./fixtures/import/${name}`, import.meta.url), 'utf8');
+  const zip = (files: Record<string, string>) =>
+    zipSync(
+      Object.fromEntries(
+        Object.entries(files).map(([path, text]) => [path, new TextEncoder().encode(text)]),
+      ),
+    );
+
+  it('reads a Substack export: titles from posts.csv, drafts, and posts without text left out', () => {
+    const csv = [
+      'post_id,post_date,is_published,email_sent_at,inbox_sent_at,type,audience,title,subtitle,podcast_url',
+      '101.first-post,2023-04-12T14:03:22.123Z,true,,,newsletter,everyone,"First post, with a comma",,',
+      '102.a-draft,,false,,,newsletter,everyone,"A ""quoted"" draft",,',
+      '104.newer,2024-01-02T09:00:00.000Z,true,,,newsletter,only_paid,Newer,,',
+      '103.a-thread,2023-05-01T00:00:00.000Z,true,,,thread,everyone,A thread,,',
+    ].join('\r\n');
+    const read = readExport(
+      'substack',
+      zip({
+        'export/posts.csv': csv,
+        'export/posts/101.first-post.html': '<p>One</p>',
+        'export/posts/102.a-draft.html': '<p>Two</p>',
+        'export/posts/104.newer.html': '<p>Three</p>',
+      }),
+    );
+    expect(read?.posts).toEqual([
+      expect.objectContaining({ key: 'substack:104.newer', title: 'Newer', draft: false }),
+      expect.objectContaining({
+        key: 'substack:101.first-post',
+        title: 'First post, with a comma',
+        date: '2023-04-12T14:03:22.123Z',
+      }),
+      expect.objectContaining({
+        key: 'substack:102.a-draft',
+        title: 'A "quoted" draft',
+        draft: true,
+        date: null,
+      }),
+    ]);
+    expect(read?.html.get('substack:101.first-post')).toBe('<p>One</p>');
+  });
+
+  it('reads a Medium export: posts and drafts, not replies', () => {
+    const reply = fixture('medium-post.html').replace(
+      'https://medium.com/@mira/walking-the-old-walls-0123abcd4567',
+      'https://medium.com/@mira/89abcdef0123',
+    );
+    const draft = fixture('medium-post.html')
+      .replace(/<time[^>]*>[^<]*<\/time>/, '')
+      .replace(/<a href="[^"]+" class="p-canonical">[^<]*<\/a>/, '');
+    const read = readExport(
+      'medium',
+      zip({
+        'posts/2021-05-03_Walking-the-old-walls-0123abcd4567.html': fixture('medium-post.html'),
+        'posts/2021-06-01_89abcdef0123.html': reply,
+        'posts/draft_Unfinished-456789abcdef.html': draft,
+        'profile/profile.html': '<p>Not a post</p>',
+      }),
+    );
+    expect(read?.posts).toEqual([
+      {
+        key: 'https://medium.com/@mira/walking-the-old-walls-0123abcd4567',
+        title: 'Walking the old walls & gates',
+        date: '2021-05-03T08:00:00.000Z',
+        draft: false,
+        file: 'posts/2021-05-03_Walking-the-old-walls-0123abcd4567.html',
+      },
+      expect.objectContaining({
+        key: 'medium:draft_Unfinished-456789abcdef.html',
+        draft: true,
+        date: null,
+      }),
+    ]);
+  });
+
+  it('says so when the file is something else', () => {
+    expect(readExport('substack', new TextEncoder().encode('not a zip'))).toBeNull();
+    expect(readExport('medium', zip({ 'notes.txt': 'hi' }))).toBeNull();
+    expect(readExport('substack', zip({ 'posts/1.html': '<p>no list</p>' }))).toBeNull();
+  });
+
+  it('parses quoted CSV fields across lines', () => {
+    expect(parseCsv('a,b\n"one\ntwo","say ""hi"""\n')).toEqual([
+      ['a', 'b'],
+      ['one\ntwo', 'say "hi"'],
+    ]);
+  });
+
+  it('turns a Medium post into Quire blocks without the repeated title or section furniture', () => {
+    const article = extractMediumArticle(fixture('medium-post.html'))!;
+    expect(article.title).toBe('Walking the old walls & gates');
+    const { doc, images } = sourceToDoc(article.nodes, {
+      base: 'https://medium.com/',
+      headings: { h3: 2, h4: 3 },
+    });
+    expect(doc.content!.map((block) => [block.type, block.attrs?.level])).toEqual([
+      ['paragraph', undefined],
+      ['heading', 2],
+      ['heading', 3],
+      ['image', undefined],
+      ['horizontalRule', undefined],
+      ['paragraph', undefined],
+    ]);
+    expect(doc.content![3].attrs).toMatchObject({ title: 'The gate at dawn' });
+    expect(images).toEqual(['https://cdn-images-1.medium.com/max/800/1*abc.png']);
+  });
+
+  it('turns a Substack post into Quire blocks without subscribe buttons', () => {
+    const { doc, images } = sourceToDoc(substackNodes(fixture('substack-post.html')), {
+      base: 'https://substack.com/',
+      headings: { h1: 2, h2: 2, h3: 3 },
+    });
+    expect(doc.content!.map((block) => block.type)).toEqual([
+      'paragraph',
+      'image',
+      'heading',
+      'paragraph',
+    ]);
+    expect(doc.content![1].attrs).toMatchObject({ alt: 'An old map', title: 'The map from 1820' });
+    expect(JSON.stringify(doc)).not.toMatch(/Subscribe/);
+    expect(images).toEqual(['https://substackcdn.com/image/fetch/w_1456/map.jpeg']);
+  });
+
+  it('copies images only from the services’ own hosts', () => {
+    expect(isImportImageHost('substackcdn.com')).toBe(true);
+    expect(isImportImageHost('substack-post-media.s3.amazonaws.com')).toBe(true);
+    expect(isImportImageHost('cdn-images-1.medium.com')).toBe(true);
+    expect(isImportImageHost('miro.medium.com')).toBe(true);
+    expect(isImportImageHost('evil.s3.amazonaws.com')).toBe(false);
+    expect(isImportImageHost('medium.com.evil.example')).toBe(false);
   });
 });

@@ -8,8 +8,27 @@ export const isTelegraphHost = (host: string) => host === 'telegra.ph' || host =
 export const isTeletypeHost = (host: string) =>
   host === 'teletype.in' || /^[a-z0-9-]{1,63}\.teletype\.in$/.test(host);
 
-/** Images are copied only from the two services' own file hosts. */
-export const isImportImageHost = (host: string) => isTelegraphHost(host) || isTeletypeHost(host);
+/** Where Substack and Medium keep the images in their posts. */
+const isSubstackImageHost = (host: string) =>
+  host === 'substackcdn.com' ||
+  host === 'substack-post-media.s3.amazonaws.com' ||
+  /^bucketeer-[a-z0-9-]{1,80}\.s3\.amazonaws\.com$/.test(host);
+const isMediumImageHost = (host: string) =>
+  host === 'cdn-images-1.medium.com' || host === 'miro.medium.com';
+
+/** Images are copied only from the services' own file hosts. */
+export const isImportImageHost = (host: string) =>
+  isTelegraphHost(host) ||
+  isTeletypeHost(host) ||
+  isSubstackImageHost(host) ||
+  isMediumImageHost(host);
+
+/** Where posts can come from: two by their export file, two by links. */
+export const IMPORT_PLATFORMS = ['substack', 'medium', 'telegraph', 'teletype'] as const;
+export type ImportPlatform = (typeof IMPORT_PLATFORMS)[number];
+export type ExportPlatform = Extract<ImportPlatform, 'substack' | 'medium'>;
+export const isExportPlatform = (platform: ImportPlatform): platform is ExportPlatform =>
+  platform === 'substack' || platform === 'medium';
 
 /**
  * A Telegraph page (telegra.ph/Title-10-07) or a Teletype article (teletype.in/@blog/post, or

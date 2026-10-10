@@ -109,7 +109,6 @@
     "unknownItem": "Elemento desconocido.",
     "confirmHandle": "Escribe exactamente tu nombre de usuario para confirmar.",
     "pushNotOn": "Primero activa las notificaciones en este dispositivo.",
-    "tooMuchText": "Demasiado texto.",
     "postConflict": "Esta publicación se cambió en otro sitio. Recarga para ver la última versión.",
     "postUnreadable": "No se pudo leer esta publicación.",
     "pushUnsupported": "Las notificaciones de este navegador no son compatibles.",
@@ -125,7 +124,6 @@
     "topicsNotSaved": "Publicado, pero no se pudieron guardar los temas.",
     "sectionsNotSaved": "Publicado, pero no se pudieron guardar las secciones.",
     "futureTime": "Elige una hora en el futuro.",
-    "pasteLink": "Pega al menos un enlace.",
     "moderatorsOnly": "Solo la moderación puede hacer eso.",
     "adminsOnly": "Solo los administradores pueden suspender a moderadores.",
     "notEmoji": "No es un emoji.",
@@ -185,7 +183,6 @@
     "handleRate": "Este mes has cambiado de nombre de usuario muchas veces. Inténtalo más tarde.",
     "handleNeeded": "Elige primero tu nombre de usuario.",
     "notYourself": "No puedes hacerte eso a ti mismo.",
-    "importMaxLinks": "Hasta {count} enlaces a la vez.",
     "importDailyLimit": "Puedes importar hasta {count} publicaciones al día. Vuelve a intentarlo mañana.",
     "imageType": "Usa una imagen PNG, JPEG, WebP, GIF o HEIC.",
     "imageSize": "Las imágenes pueden ocupar hasta 10 MB.",
@@ -858,13 +855,76 @@
     "deleting": "Eliminando…"
   },
   "Import": {
-    "intro": "Pega enlaces a tus páginas de Telegraph o artículos de Teletype, uno por línea (hasta 20 a la vez). Llegan como borradores con sus imágenes copiadas, para que los revises antes de publicar. Quire no está afiliado a Telegraph ni a Teletype; importa solo publicaciones que hayas escrito tú.",
-    "label": "Enlaces para importar",
-    "importing": "Importando…",
-    "submit": "Importar como borradores",
-    "slow": "Puede tardar un minuto.",
-    "imported": "{count, plural, one {Se importó # publicación.} other {Se importaron # publicaciones.}}",
-    "seeDrafts": "Ver tus borradores",
+    "title": "Importar entradas",
+    "intro": "Trae a Quire lo que has escrito en otros sitios.",
+    "settingsIntro": "Trae tus entradas de Substack, Medium, Telegraph o Teletype, como borradores para revisar antes de publicar.",
+    "open": "Importar entradas",
+    "stepOf": "Paso {number} de 4",
+    "steps": {
+      "platform": "Plataforma",
+      "source": "Tus entradas",
+      "choose": "Elegir",
+      "import": "Importar"
+    },
+    "back": "Atrás",
+    "continue": "Continuar",
+    "platform": {
+      "heading": "¿Dónde están ahora tus entradas?",
+      "hints": {
+        "substack": "Desde el archivo de exportación de tu publicación, con borradores y entradas de pago.",
+        "medium": "Desde el archivo que te envía Medium. Las respuestas se quedan fuera.",
+        "telegraph": "Con enlaces a tus páginas.",
+        "teletype": "Con enlaces a tus artículos."
+      }
+    },
+    "promises": {
+      "drafts": "Todo llega como borrador. No se publica ni se envía nada hasta que lo publiques tú.",
+      "images": "Las imágenes se copian a Quire, así que se quedan aunque dejes el otro sitio.",
+      "yours": "Importa solo lo que hayas escrito tú. Quire no está afiliado a estos servicios."
+    },
+    "source": {
+      "exportHeading": "Descarga tus entradas de {platform}",
+      "substack": {
+        "1": "En Substack, abre el panel de tu publicación y luego Settings.",
+        "2": "En Import / Export, elige New export.",
+        "3": "Cuando esté lista, descarga el archivo .zip."
+      },
+      "medium": {
+        "1": "En Medium, abre Settings y luego Security and apps.",
+        "2": "Elige Download your information. Medium te envía un enlace por correo.",
+        "3": "Descarga el archivo .zip desde ese correo."
+      },
+      "chooseFile": "Elegir el archivo .zip",
+      "reading": "Leyendo…",
+      "local": "El archivo se lee en este dispositivo. A Quire solo llegan las entradas que elijas a continuación.",
+      "notExport": "Esto no parece una exportación de {platform}. Debería ser un archivo .zip con una carpeta posts dentro.",
+      "empty": "Este archivo no tiene entradas.",
+      "linksHeading": "Pega los enlaces a tus entradas de {platform}",
+      "linksHint": "Uno por línea, hasta {count} a la vez.",
+      "linksLabel": "Enlaces para importar",
+      "tooMany": "Hasta {count} enlaces a la vez."
+    },
+    "choose": {
+      "heading": "Elige qué traer",
+      "found": "{count, plural, one {Encontrada # entrada} other {Encontradas # entradas}}{drafts, plural, =0 {.} one {, # de ellas borrador.} other {, # de ellas borradores.}}",
+      "all": "Seleccionar todas",
+      "none": "No seleccionar ninguna",
+      "draft": "Borrador",
+      "imported": "Ya importada",
+      "notLink": "No es un enlace de {platform}",
+      "submit": "{count, plural, =0 {Elige entradas para importar} one {Importar # entrada como borrador} other {Importar # entradas como borradores}}",
+      "limit": "Hoy puedes importar {count} más. Elige menos, o vuelve mañana por el resto."
+    },
+    "progress": {
+      "heading": "Importando…",
+      "done": "Listo",
+      "count": "{done} de {total}",
+      "stop": "Detener",
+      "stay": "Deja esta página abierta hasta que termine.",
+      "summary": "{count, plural, =0 {No se importó nada.} one {# borrador está listo.} other {# borradores están listos.}} No se publicó nada.",
+      "openDrafts": "Abrir borradores",
+      "more": "Importar más"
+    },
     "untitled": "Sin título",
     "imagesSkipped": "{count, plural, one {(no se pudo copiar # imagen)} other {(no se pudieron copiar # imágenes)}}",
     "ok": "Importado: ",

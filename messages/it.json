@@ -296,7 +296,9 @@
         "title": "Per i tuoi amici.",
         "text": "Una foto di una passeggiata notturna, una domenica in famiglia, un pensiero di oggi. Li vedono solo i tuoi amici, e restano sulla tua pagina finché vuoi."
       },
-      "note": "Basta un tocco per scegliere."
+      "note": "Basta un tocco per scegliere.",
+      "spread": "Separa i due post",
+      "stack": "Rimetti insieme i due post"
     },
     "promises": {
       "title": "Cosa promettiamo",

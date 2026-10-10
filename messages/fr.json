@@ -296,7 +296,9 @@
         "title": "Pour vos amis.",
         "text": "Une photo d’une promenade de nuit, un dimanche en famille, une pensée du jour. Seuls vos amis les voient, et elles restent sur votre page aussi longtemps que vous le voulez."
       },
-      "note": "Un geste suffit pour choisir."
+      "note": "Un geste suffit pour choisir.",
+      "spread": "Étaler les deux articles",
+      "stack": "Empiler à nouveau les articles"
     },
     "promises": {
       "title": "Ce que nous promettons",

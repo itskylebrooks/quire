@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
+import { TwoSides } from '@features/about/two-sides';
+
 const PROMISES = ['ads', 'videos', 'ai', 'feeds', 'yours'] as const;
 const FEATURES = ['editor', 'reading', 'email', 'stats'] as const;
 
@@ -34,14 +36,7 @@ export default async function AboutPage() {
 
       <section className="mt-20">
         <h2 className="display-heading text-center text-3xl">{t('sides.title')}</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {(['everyone', 'friends'] as const).map((side) => (
-            <div key={side} className="rounded-2xl border border-line p-6">
-              <h3 className="text-lg font-bold">{t(`sides.${side}.title`)}</h3>
-              <p className="mt-2 leading-relaxed text-muted">{t(`sides.${side}.text`)}</p>
-            </div>
-          ))}
-        </div>
+        <TwoSides />
         <p className="mt-6 text-center font-medium">{t('sides.note')}</p>
       </section>
 

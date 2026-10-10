@@ -296,7 +296,9 @@
         "title": "Para tus amigos.",
         "text": "Una foto de un paseo nocturno, un domingo en familia, una idea de hoy. Solo tus amigos las ven, y se quedan en tu página el tiempo que quieras."
       },
-      "note": "Un toque decide qué es cada cosa."
+      "note": "Un toque decide qué es cada cosa.",
+      "spread": "Separar las dos publicaciones",
+      "stack": "Volver a apilar las publicaciones"
     },
     "promises": {
       "title": "Lo que prometemos",

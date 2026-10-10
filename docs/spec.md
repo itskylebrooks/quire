@@ -54,7 +54,9 @@ posts or promoted placements, on readers' pages or authors'.
   "Today" and "Yesterday", times under posts, a scheduled post's time, same-day notification
   groups and the Stats periods all follow it. Views stay counted by UTC day.
 - **Built** About (`/about`, linked from the header signed out and the menu signed in): what
-  Quire is (writing and photos; for everyone or for friends), what it promises (no ads, no
+  Quire is (writing and photos; for everyone or for friends: two posts stacked askew that fan
+  apart when tapped, nudging now and then until they are, so they read as something to touch),
+  what it promises (no ads, no
   videos, no AI, feeds you chose, your writing stays yours), what it's made for, who makes it,
   and Start writing. In all six languages.
 - **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,

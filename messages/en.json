@@ -296,7 +296,9 @@
         "title": "For your friends.",
         "text": "A photo from a night walk, a Sunday with family, a thought from today. Only your friends see these, and they stay on your page for as long as you want."
       },
-      "note": "One tap decides which is which."
+      "note": "One tap decides which is which.",
+      "spread": "Spread the two posts out",
+      "stack": "Stack the two posts again"
     },
     "promises": {
       "title": "What we promise",

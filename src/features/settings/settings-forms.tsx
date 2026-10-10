@@ -111,16 +111,25 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-4">
-        {form.avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={form.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" />
-        ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-line text-muted">
+        {/* The circle is the button: tap it to pick a photo, or a new one. */}
+        <button
+          type="button"
+          onClick={uploadAvatar}
+          aria-label={t('uploadPhoto')}
+          title={t('uploadPhoto')}
+          className="group relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-line text-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {form.avatarUrl ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={form.avatarUrl} alt="" className="h-full w-full object-cover" />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <ImageUp size={20} aria-hidden />
+              </span>
+            </>
+          ) : (
             <ImageUp size={20} aria-hidden />
-          </span>
-        )}
-        <button type="button" onClick={uploadAvatar} className="text-sm text-accent">
-          {t('uploadPhoto')}
+          )}
         </button>
         {form.avatarUrl && (
           <button

@@ -22,8 +22,8 @@ type Pose = { x: number; y: number; rotate: number };
 /**
  * Beside the About page's headline: a post for everyone lying on top of one for friends, slightly
  * askew, each a small preview and its title (the words are in "Two sides of you" below, so this
- * is a picture to play with; screen readers skip it). Tapping fans them apart (side by side, or
- * one above the other where there's no room);
+ * is a picture to play with; screen readers skip it). Tapping fans them apart, left and right
+ * (overlapping a little where it's narrow), never pushing the page;
  * tapping again stacks them. So it reads as something to touch, the stack peeks apart when it
  * scrolls into view and then, every few seconds, the top card nudges aside and settles back,
  * until the first tap. Under "reduce motion" it starts fanned and stays still.
@@ -35,16 +35,23 @@ export function TwoSides() {
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const [open, setOpen] = useState(false);
   const [touched, setTouched] = useState(false);
-  const [narrow, setNarrow] = useState(false);
+  const [spread, setSpread] = useState(SPREAD);
+  const [card, setCard] = useState(CARD);
   const [height, setHeight] = useState(240);
   const front = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLDivElement>(null);
 
-  // Side by side needs room for both cards and the gap; otherwise one above the other.
+  // Always left and right: as far apart as the room allows, overlapping a little where it's
+  // narrow (a phone). The page around never moves.
   useEffect(() => {
     const box = ref.current;
     if (!box) return;
-    const update = () => setNarrow(box.offsetWidth < CARD + 2 * SPREAD + 16);
+    const update = () => {
+      // Narrower cards where it's tight, so they only just overlap.
+      const width = Math.min(CARD, Math.floor(box.offsetWidth / 2 + 4));
+      setCard(width);
+      setSpread(Math.max(48, Math.min(SPREAD, (box.offsetWidth - width) / 2 - 4)));
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(box);
@@ -61,16 +68,14 @@ export function TwoSides() {
   }, []);
 
   const fanned = open || !!still;
-  // On a phone they fan one above the other, each moving half a card (and a little) away.
-  const lift = Math.round(height / 2 + 12);
   const poses: Record<'front' | 'back', { closed: Pose; open: Pose }> = {
     front: {
       closed: { x: 6, y: 6, rotate: 2 },
-      open: narrow ? { x: 8, y: lift, rotate: 2 } : { x: SPREAD, y: 10, rotate: 5 },
+      open: { x: spread, y: 10, rotate: 5 },
     },
     back: {
       closed: { x: -6, y: -4, rotate: -3 },
-      open: narrow ? { x: -8, y: -lift, rotate: -3 } : { x: -SPREAD, y: -6, rotate: -6 },
+      open: { x: -spread, y: -6, rotate: -6 },
     },
   };
   // Until the first tap: a peek when it comes into view, then a nudge now and then.
@@ -101,8 +106,8 @@ export function TwoSides() {
 
   const cardClass =
     'absolute left-1/2 top-1/2 rounded-2xl border border-line bg-canvas p-5 shadow-[0_8px_30px_rgb(0_0_0/0.12)]';
-  const place = { width: CARD, marginLeft: -CARD / 2, marginTop: -height / 2 };
-  const boxHeight = height + 40 + (fanned && narrow ? lift * 2 : 0);
+  const place = { width: card, marginLeft: -card / 2, marginTop: -height / 2 };
+  const boxHeight = height + 40;
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -132,7 +137,7 @@ export function TwoSides() {
               <ImageIcon size={22} aria-hidden />
               <Lock size={14} className="absolute right-2 top-2" aria-hidden />
             </div>
-            <p className="mt-3 font-bold">{t('sides.friends.title')}</p>
+            <p className="mt-3 text-[15px] font-bold">{t('sides.friends.title')}</p>
           </m.div>
         </m.div>
         {/* Everyone: on top. */}
@@ -153,7 +158,7 @@ export function TwoSides() {
             <div className="h-1.5 w-11/12 rounded-full bg-line" />
             <div className="h-1.5 w-3/5 rounded-full bg-line" />
           </div>
-          <p className="mt-3 font-bold">{t('sides.everyone.title')}</p>
+          <p className="mt-3 text-[15px] font-bold">{t('sides.everyone.title')}</p>
         </m.div>
         {/* The whole stack is the control. */}
         <button

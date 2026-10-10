@@ -55,8 +55,10 @@ posts or promoted placements, on readers' pages or authors'.
   groups and the Stats periods all follow it. Views stay counted by UTC day.
 - **Built** About (`/about`, linked from the header signed out and the menu signed in): the
   headline, lead and Start writing beside two posts stacked askew (for everyone on top, for
-  friends beneath) that fan apart when tapped, nudging now and then until they are. Then each
-  part as a row, its title on the left and its words on the right (one column on phones): Two
+  friends beneath) that fan apart left and right when tapped (never pushing the page), nudging now
+  and then until they are. Then each
+  part as a row, its title on the left and its words on the right, space alone between them (one
+  column on phones): Two
   sides of you, What we promise (no ads, no videos, no AI, feeds you chose, your writing stays
   yours), Made for writing and reading, Who makes it. In all six languages.
 - **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,

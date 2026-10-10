@@ -22,10 +22,11 @@ function Point({ title, text }: { title: string; text: string }) {
   );
 }
 
-/** A section: its title in the left column, what it says on the right (one column on phones). */
+/** A section: its title in the left column, what it says on the right (one column on phones).
+ * Space alone separates them. */
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-4 border-t border-line py-12 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12">
+    <section className="grid gap-4 py-12 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12">
       <h2 className="display-heading text-[28px] leading-tight">{title}</h2>
       <div>{children}</div>
     </section>
@@ -94,10 +95,7 @@ export default async function AboutPage() {
         <p className="leading-relaxed text-muted">{t('madeIn')}</p>
       </Row>
 
-      <nav
-        aria-label={tLegal('nav')}
-        className="flex gap-6 border-t border-line pt-8 text-sm text-muted"
-      >
+      <nav aria-label={tLegal('nav')} className="flex gap-6 pt-8 text-sm text-muted">
         <Link href="/terms" className="hover:text-ink">
           {tLegal('terms')}
         </Link>

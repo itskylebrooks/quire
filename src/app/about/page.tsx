@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
 
 import { TwoSides } from '@features/about/two-sides';
 
@@ -21,28 +22,52 @@ function Point({ title, text }: { title: string; text: string }) {
   );
 }
 
+/** A section: its title in the left column, what it says on the right (one column on phones). */
+function Row({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-4 border-t border-line py-12 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12">
+      <h2 className="display-heading text-[28px] leading-tight">{title}</h2>
+      <div>{children}</div>
+    </section>
+  );
+}
+
 /**
- * What Quire is, for someone who hasn't signed up: the two kinds of post, what it promises, what
- * it's made for, and who makes it. Then a way to start.
+ * What Quire is, for someone who hasn't signed up. The headline beside the two kinds of post (a
+ * stack to fan open), then each part as a row: its title on the left, its words on the right, so
+ * the page uses its width and the titles read as its contents.
  */
 export default async function AboutPage() {
   const [t, tLegal] = await Promise.all([getTranslations('About'), getTranslations('Legal')]);
   return (
-    <main className="mx-auto max-w-[760px] px-6 py-20">
-      <h1 className="display-heading text-center text-5xl leading-[1.08] sm:text-6xl">
-        {t('title')}
-      </h1>
-      <p className="mx-auto mt-6 max-w-[560px] text-center text-lg text-muted">{t('lead')}</p>
-
-      <section className="mt-20">
-        <h2 className="display-heading text-center text-3xl">{t('sides.title')}</h2>
+    <main className="mx-auto max-w-[1040px] px-6 pb-16 pt-12 md:pt-20">
+      <div className="grid items-center gap-10 pb-16 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-12">
+        <div>
+          <h1 className="display-heading text-5xl leading-[1.06] lg:text-6xl">{t('title')}</h1>
+          <p className="mt-6 max-w-[520px] text-lg text-muted">{t('lead')}</p>
+          <p className="mt-8">
+            {/* Signed out, /write asks to sign in first and comes back here. */}
+            <Link
+              href="/write"
+              className="inline-block rounded-lg bg-accent px-6 py-3 font-medium text-white"
+            >
+              {t('start')}
+            </Link>
+          </p>
+        </div>
         <TwoSides />
-        <p className="mt-6 text-center font-medium">{t('sides.note')}</p>
-      </section>
+      </div>
 
-      <section className="mx-auto mt-20 max-w-[600px]">
-        <h2 className="display-heading text-center text-3xl">{t('promises.title')}</h2>
-        <div className="mt-8 space-y-4">
+      <Row title={t('sides.title')}>
+        <div className="space-y-4">
+          <Point title={t('sides.everyone.title')} text={t('sides.everyone.text')} />
+          <Point title={t('sides.friends.title')} text={t('sides.friends.text')} />
+          <p className="font-medium">{t('sides.note')}</p>
+        </div>
+      </Row>
+
+      <Row title={t('promises.title')}>
+        <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
           {PROMISES.map((promise) => (
             <Point
               key={promise}
@@ -51,11 +76,10 @@ export default async function AboutPage() {
             />
           ))}
         </div>
-      </section>
+      </Row>
 
-      <section className="mt-20">
-        <h2 className="display-heading text-center text-3xl">{t('features.title')}</h2>
-        <div className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+      <Row title={t('features.title')}>
+        <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
           {FEATURES.map((feature) => (
             <Point
               key={feature}
@@ -64,19 +88,15 @@ export default async function AboutPage() {
             />
           ))}
         </div>
-      </section>
+      </Row>
 
-      <p className="mx-auto mt-20 max-w-[480px] text-center text-muted">{t('madeIn')}</p>
-      <p className="mt-8 text-center">
-        {/* Signed out, /write asks to sign in first and comes back here. */}
-        <Link href="/write" className="rounded-lg bg-accent px-6 py-3 font-medium text-white">
-          {t('start')}
-        </Link>
-      </p>
+      <Row title={t('who')}>
+        <p className="leading-relaxed text-muted">{t('madeIn')}</p>
+      </Row>
 
       <nav
         aria-label={tLegal('nav')}
-        className="mt-20 flex justify-center gap-6 text-sm text-muted"
+        className="flex gap-6 border-t border-line pt-8 text-sm text-muted"
       >
         <Link href="/terms" className="hover:text-ink">
           {tLegal('terms')}

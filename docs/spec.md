@@ -53,12 +53,12 @@ posts or promoted placements, on readers' pages or authors'.
   the first page of a first visit uses the host's guess from where the request came from).
   "Today" and "Yesterday", times under posts, a scheduled post's time, same-day notification
   groups and the Stats periods all follow it. Views stay counted by UTC day.
-- **Built** About (`/about`, linked from the header signed out and the menu signed in): what
-  Quire is (writing and photos; for everyone or for friends: two posts stacked askew that fan
-  apart when tapped, nudging now and then until they are, so they read as something to touch),
-  what it promises (no ads, no
-  videos, no AI, feeds you chose, your writing stays yours), what it's made for, who makes it,
-  and Start writing. In all six languages.
+- **Built** About (`/about`, linked from the header signed out and the menu signed in): the
+  headline, lead and Start writing beside two posts stacked askew (for everyone on top, for
+  friends beneath) that fan apart when tapped, nudging now and then until they are. Then each
+  part as a row, its title on the left and its words on the right (one column on phones): Two
+  sides of you, What we promise (no ads, no videos, no AI, feeds you chose, your writing stays
+  yours), Made for writing and reading, Who makes it. In all six languages.
 - **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,
   linked from sign-in ("By continuing, you accept…"), About and the menu. Drafts until
   reviewed: the operator's details live in one file and blanks show on the page.

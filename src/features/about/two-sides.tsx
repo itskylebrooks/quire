@@ -13,15 +13,17 @@ import {
 import { useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-const CARD = 264; // Card width, px.
-const SPREAD = 150; // How far each card moves out when fanned, side by side.
+const CARD = 200; // Card width, px.
+const SPREAD = 100; // How far each card moves out when fanned, side by side.
 const SPRING: Transition = { type: 'spring', damping: 20, stiffness: 220, mass: 0.9 };
 
 type Pose = { x: number; y: number; rotate: number };
 
 /**
- * "Two sides of you" on the About page: a post for everyone lying on top of one for friends,
- * slightly askew. Tapping fans them apart (side by side, or one above the other on a phone);
+ * Beside the About page's headline: a post for everyone lying on top of one for friends, slightly
+ * askew, each a small preview and its title (the words are in "Two sides of you" below, so this
+ * is a picture to play with; screen readers skip it). Tapping fans them apart (side by side, or
+ * one above the other where there's no room);
  * tapping again stacks them. So it reads as something to touch, the stack peeks apart when it
  * scrolls into view and then, every few seconds, the top card nudges aside and settles back,
  * until the first tap. Under "reduce motion" it starts fanned and stays still.
@@ -38,12 +40,15 @@ export function TwoSides() {
   const front = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLDivElement>(null);
 
+  // Side by side needs room for both cards and the gap; otherwise one above the other.
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 639px)');
-    const update = () => setNarrow(query.matches);
+    const box = ref.current;
+    if (!box) return;
+    const update = () => setNarrow(box.offsetWidth < CARD + 2 * SPREAD + 16);
     update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    const observer = new ResizeObserver(update);
+    observer.observe(box);
+    return () => observer.disconnect();
   }, []);
   // Room for the taller card (the text runs longer in some languages).
   useLayoutEffect(() => {
@@ -103,7 +108,7 @@ export function TwoSides() {
     <LazyMotion features={domAnimation} strict>
       <m.div
         ref={ref}
-        className="relative mx-auto mt-8 max-w-[600px]"
+        className="relative w-full"
         initial={false}
         animate={{ height: boxHeight }}
         transition={still ? { duration: 0 } : SPRING}
@@ -111,6 +116,7 @@ export function TwoSides() {
         {/* Friends: underneath, as private things are. */}
         <m.div
           ref={back}
+          aria-hidden
           className={cardClass}
           style={place}
           initial={poses.back.closed}
@@ -126,15 +132,13 @@ export function TwoSides() {
               <ImageIcon size={22} aria-hidden />
               <Lock size={14} className="absolute right-2 top-2" aria-hidden />
             </div>
-            <h3 className="mt-4 text-lg font-bold">{t('sides.friends.title')}</h3>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
-              {t('sides.friends.text')}
-            </p>
+            <p className="mt-3 font-bold">{t('sides.friends.title')}</p>
           </m.div>
         </m.div>
         {/* Everyone: on top. */}
         <m.div
           ref={front}
+          aria-hidden
           className={cardClass}
           style={place}
           initial={poses.front.closed}
@@ -149,12 +153,9 @@ export function TwoSides() {
             <div className="h-1.5 w-11/12 rounded-full bg-line" />
             <div className="h-1.5 w-3/5 rounded-full bg-line" />
           </div>
-          <h3 className="mt-4 text-lg font-bold">{t('sides.everyone.title')}</h3>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
-            {t('sides.everyone.text')}
-          </p>
+          <p className="mt-3 font-bold">{t('sides.everyone.title')}</p>
         </m.div>
-        {/* The whole stack is the control; the cards above stay plain text for screen readers. */}
+        {/* The whole stack is the control. */}
         <button
           type="button"
           onClick={toggle}

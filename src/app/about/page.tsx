@@ -46,7 +46,7 @@ export default async function AboutPage() {
         <div>
           <h1 className="display-heading text-5xl leading-[1.06] lg:text-6xl">{t('title')}</h1>
           <p className="mt-6 max-w-[520px] text-lg text-muted">{t('lead')}</p>
-          <p className="mt-8">
+          <p className="mt-8 text-center md:text-left">
             {/* Signed out, /write asks to sign in first and comes back here. */}
             <Link
               href="/write"

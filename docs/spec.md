@@ -222,8 +222,8 @@ posts or promoted placements, on readers' pages or authors'.
   signed in, only what the reader chose: **Read later**, the five posts that have waited there
   longest (each in its own frame: writer, date, minutes to read), and **Continue writing**, the
   writer's three latest drafts, one row each (a pen or a camera for the type, and the title).
-  Each only when there is something. Signed out, Writers you might like and the busiest eight
-  topics, two to a row, each saying how many posts it had this week.
+  Each only when there is something. Signed out, Writers you might like on the right, and in the left column (where the menu is once
+  signed in) the busiest eight topics as a list, each with how many posts it had this week.
 - **Built** Explore (`/explore`): search at the top (posts by their words, blogs by name;
   results follow the words as they're typed, Posts and Blogs as tabs), and until something is
   typed, "Writers you might like" and then every topic (with Follow). ⌘K opens it from anywhere (or focuses its

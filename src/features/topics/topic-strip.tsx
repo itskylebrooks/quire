@@ -6,9 +6,9 @@ import type { TopicWithStats } from './queries';
 import { sortTopics, topicPath, useTopicName } from './types';
 
 /**
- * Topics beside the feed for someone signed out: the busiest eight, two to a row, each in a frame
- * that says how lively it was this week, and a way to all of them. In alphabetical order.
- * (Signed in, home shows only what the reader chose.)
+ * Topics in the left column for someone signed out (where the menu is once signed in): the
+ * busiest eight as a list, each with how many posts it had this week, and a way to all of them.
+ * In alphabetical order. (Signed in, home shows only what the reader chose.)
  */
 export function TopicStrip({ topics }: { topics: TopicWithStats[] }) {
   const t = useTranslations('Topics');
@@ -21,29 +21,32 @@ export function TopicStrip({ topics }: { topics: TopicWithStats[] }) {
   );
   if (shown.length === 0) return null;
   return (
-    <section className="mt-8 first:mt-0">
-      <h2 className="text-lg font-bold">{t('title')}</h2>
-      <ul className="mt-3 grid grid-cols-2 gap-2">
+    <nav aria-label={t('title')}>
+      <h2 className="px-2 text-lg font-bold">{t('title')}</h2>
+      <ul className="mt-2 space-y-0.5">
         {shown.map((topic) => (
-          <li key={topic.slug} className="min-w-0">
+          <li key={topic.slug}>
             <Link
               href={topicPath(topic.slug)}
-              className="block rounded-xl border border-line px-3.5 py-3 transition-colors hover:border-ink/40"
+              title={t('thisWeek', { count: topic.postsThisWeek })}
+              className="flex items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-line/50"
             >
-              <span className="block truncate text-[15px] font-medium">{topicName(topic)}</span>
-              <span className="mt-0.5 block truncate text-[13px] text-muted">
-                {t('thisWeek', { count: topic.postsThisWeek })}
-              </span>
+              <span className="min-w-0 truncate text-[15px]">{topicName(topic)}</span>
+              {topic.postsThisWeek > 0 && (
+                <span className="shrink-0 text-[13px] text-muted">
+                  {t('newCount', { count: topic.postsThisWeek })}
+                </span>
+              )}
             </Link>
           </li>
         ))}
       </ul>
       <Link
         href="/explore#topics"
-        className="mt-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
+        className="mt-3 inline-flex items-center gap-1 px-2 text-sm text-muted hover:text-ink"
       >
         {t('all')} <ArrowRight size={14} aria-hidden />
       </Link>
-    </section>
+    </nav>
   );
 }

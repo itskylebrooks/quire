@@ -279,7 +279,8 @@
     "latest": "Neueste",
     "emptyTop": "Aus den letzten drei Monaten gibt es hier noch nichts. Schau unter „Neueste“ oder schreib den ersten Beitrag.",
     "emptyLatest": "In diesem Thema gibt es noch keine Beiträge.",
-    "thisWeek": "{count, plural, =0 {Ruhig diese Woche} one {# neuer diese Woche} other {# neue diese Woche}}"
+    "thisWeek": "{count, plural, =0 {Ruhig diese Woche} one {# neuer diese Woche} other {# neue diese Woche}}",
+    "newCount": "{count} neu"
   },
   "About": {
     "metaTitle": "Über",

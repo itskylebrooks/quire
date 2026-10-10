@@ -279,7 +279,8 @@
     "latest": "Latest",
     "emptyTop": "Nothing here from the last three months yet. See Latest, or write the first post.",
     "emptyLatest": "No posts in this topic yet.",
-    "thisWeek": "{count, plural, =0 {Quiet this week} one {# new this week} other {# new this week}}"
+    "thisWeek": "{count, plural, =0 {Quiet this week} one {# new this week} other {# new this week}}",
+    "newCount": "{count} new"
   },
   "About": {
     "metaTitle": "About",

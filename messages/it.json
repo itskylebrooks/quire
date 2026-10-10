@@ -279,7 +279,8 @@
     "latest": "Più recenti",
     "emptyTop": "Qui non c’è ancora niente degli ultimi tre mesi. Guarda i più recenti o scrivi il primo post.",
     "emptyLatest": "Ancora nessun post in questo argomento.",
-    "thisWeek": "{count, plural, =0 {Tranquillo questa settimana} one {# nuovo questa settimana} other {# nuovi questa settimana}}"
+    "thisWeek": "{count, plural, =0 {Tranquillo questa settimana} one {# nuovo questa settimana} other {# nuovi questa settimana}}",
+    "newCount": "{count, plural, one {# nuovo} other {# nuovi}}"
   },
   "About": {
     "metaTitle": "Chi siamo",

@@ -124,14 +124,13 @@ export default async function HomePage({ searchParams }: Props) {
     </main>
   );
   // Beside the feed: signed in, what's waited longest on Read later and the drafts the reader left
-  // off; signed out, people and topics to start with.
+  // off; signed out, writers to start with (topics are in the left column).
   const aside = (
     <div className="sticky top-[50px] hidden max-w-[340px] self-start px-6 py-6 min-[1025px]:block">
       {!viewer && (
         <WhoToFollow suggestions={suggestions} followedIds={followedIds} signedIn={false} />
       )}
       {viewer && <ReadLaterStrip posts={waiting} />}
-      {!viewer && <TopicStrip topics={topics} />}
       {viewer && <ContinueWriting drafts={drafts} />}
     </div>
   );
@@ -141,11 +140,16 @@ export default async function HomePage({ searchParams }: Props) {
   return (
     <div className="mx-auto grid max-w-[1440px] justify-center min-[721px]:grid-cols-[minmax(0,600px)] min-[1025px]:grid-cols-[minmax(0,1fr)_600px_minmax(0,1fr)]">
       <aside className="sticky top-[50px] hidden h-[calc(100vh-50px)] justify-end min-[1025px]:flex">
-        {viewer && (
-          <div className="w-full max-w-[220px]">
+        {/* Signed in, the menu; signed out, where it would be, the way into topics. */}
+        <div className="w-full max-w-[220px]">
+          {viewer ? (
             <AppMenu profile={viewer} />
-          </div>
-        )}
+          ) : (
+            <div className="py-8 pr-6">
+              <TopicStrip topics={topics} />
+            </div>
+          )}
+        </div>
       </aside>
       {feed}
       {aside}

@@ -91,7 +91,7 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Audience, chosen in the publish panel (and changed with Update): **Public** or
   **Friends**. Friends are mutual: "Add friend" on someone's blog sends them a request (and
   follows them; the button then reads Requested, and takes it back). They accept or decline with
-  text buttons under the notification, or in a box above the buttons on your blog. Accepting
+  text buttons under the notification, or in a box under the buttons on your blog (a blue line, then Decline and Accept). Accepting
   makes you friends both ways, each on the other's list, following each other (it follows back
   if needed); the notification then reads "You and … are now friends", with nothing to press.
   Declining is quiet: the request simply goes, and the asker isn't told. One action, one entry:

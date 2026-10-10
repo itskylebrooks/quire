@@ -14,7 +14,7 @@ import { friendLooks, useFriend } from './use-friend';
  * What you can do on someone's blog, in one row: Follow and Add friend side by side (the "…"
  * menu sits by the avatar, so the row is theirs). After asking, Requested (press to take it back). Friends follow each other,
  * so then Follow steps aside for a single Friends button, which asks before removing. When they
- * asked you, the request sits in a box of its own above the row, with Accept and Decline.
+ * asked you, a blue line under the row says so, with Decline and Accept below it.
  */
 export function ProfileActions({
   profileId,
@@ -42,29 +42,6 @@ export function ProfileActions({
 
   return (
     <div className="mt-4 space-y-2">
-      {canBefriend && state === 'received' && (
-        <div className="rounded-xl border border-accent/40 bg-accent/5 p-3">
-          <p className="text-sm">{t('asksYou', { name })}</p>
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              onClick={accept}
-              disabled={pending}
-              className={`${friendLooks.primary} px-3 py-1.5 text-[13px]`}
-            >
-              <Check size={14} aria-hidden /> {t('accept')}
-            </button>
-            <button
-              type="button"
-              onClick={withdraw}
-              disabled={pending}
-              className={`${friendLooks.quiet} px-3 py-1.5 text-[13px]`}
-            >
-              {t('decline')}
-            </button>
-          </div>
-        </div>
-      )}
       {/* The buttons share the row; a language too long for it moves one to a second line. */}
       <div className="flex flex-wrap gap-2">
         {/* A friend request follows too; the button starts over when the page catches up. */}
@@ -112,6 +89,32 @@ export function ProfileActions({
           </button>
         )}
       </div>
+      {/* They asked you: a line in blue under the row, then Decline and Accept (the yes last). */}
+      {canBefriend && state === 'received' && (
+        <div className="pt-2">
+          <p className="flex items-center gap-1.5 text-sm text-accent">
+            <UserPlus size={15} aria-hidden /> {t('asksYou', { name })}
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={withdraw}
+              disabled={pending}
+              className={`${friendLooks.quiet} ${sizing}`}
+            >
+              {t('decline')}
+            </button>
+            <button
+              type="button"
+              onClick={accept}
+              disabled={pending}
+              className={`${friendLooks.primary} ${sizing}`}
+            >
+              <Check size={15} aria-hidden /> {t('accept')}
+            </button>
+          </div>
+        </div>
+      )}
       {error && <p className="text-sm text-red-500">{error}</p>}
 
       <Modal

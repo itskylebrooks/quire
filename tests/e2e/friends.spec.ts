@@ -211,7 +211,7 @@ test('asking to be friends follows too, and the blog says so at once', async ({
   await context.close();
 });
 
-test('on a blog: their request in a box of its own, and removing a friend asks first', async ({
+test('on a blog: their request under Follow, and removing a friend asks first', async ({
   browser,
   people,
 }) => {

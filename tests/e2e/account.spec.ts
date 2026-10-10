@@ -30,6 +30,41 @@ test('changing your handle keeps old links working', async ({ browser, people })
   await visitor.close();
 });
 
+test('links under the bio: where else to find you, up to five', async ({ browser, people }) => {
+  const person = await people.create('ac-linker');
+  const context = await browser.newContext();
+  await people.signIn(context, person);
+  const page = await context.newPage();
+
+  await page.goto('/settings/profile');
+  // Typed without its start, and with a share link's tail: both tidied.
+  await page.getByRole('textbox', { name: 'Link 1' }).fill('instagram.com/linker.walks');
+  await page.getByRole('button', { name: 'Add a link' }).click();
+  await page.getByRole('textbox', { name: 'Link 2' }).fill('https://www.linker.example/?ref=quire');
+  await page.getByRole('button', { name: 'Add a link' }).click();
+  await page.getByRole('textbox', { name: 'Link 3' }).fill('not a link');
+  await page.getByRole('button', { name: 'Save' }).first().click();
+  await expect(page.getByText("That doesn't look like a web address.")).toBeVisible();
+  await page.getByRole('button', { name: 'Remove link 3' }).click();
+  await page.getByRole('button', { name: 'Save' }).first().click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  for (let row = 3; row <= 5; row++) await page.getByRole('button', { name: 'Add a link' }).click();
+  await expect(page.getByRole('button', { name: 'Add a link' })).toHaveCount(0);
+
+  const visitor = await browser.newPage();
+  await visitor.goto(`/@${person.handle}`);
+  const instagram = visitor.getByRole('link', { name: /^instagram\.com\/linker\.walks/ });
+  await expect(instagram).toHaveAttribute('href', 'https://instagram.com/linker.walks');
+  await expect(instagram).toHaveAttribute('target', '_blank');
+  await expect(visitor.getByRole('link', { name: /^linker\.example/ })).toHaveAttribute(
+    'href',
+    'https://www.linker.example/?ref=quire',
+  );
+
+  await context.close();
+  await visitor.close();
+});
+
 test('export your data as JSON', async ({ browser, people }) => {
   const person = await people.create('ac-exporter');
   await createPost(person, { title: 'In the export' });

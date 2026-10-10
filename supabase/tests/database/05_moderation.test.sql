@@ -167,7 +167,7 @@ select throws_ok(format($$insert into public.reactions (post_id, user_id, emoji)
 select throws_ok(format($$insert into public.follows (follower_id, followee_id) values (auth.uid(), %L)$$, :'writer'), 'P0001', null, 'suspended: no following');
 select throws_ok(format($$insert into public.reposts (user_id, post_id) values (auth.uid(), %L)$$, :'post'), 'P0001', null, 'suspended: no reposting');
 select throws_ok($$update public.profiles set bio = 'Buy now' where id = auth.uid()$$, 'P0001', null, 'suspended: no profile changes');
-select throws_ok($$insert into public.menu_links (owner_id, title, url, position) values (auth.uid(), 'Shop', 'https://spam.example', 0)$$, 'P0001', null, 'suspended: no menu links');
+select throws_ok($$update public.profiles set links = array['https://spam.example'] where id = auth.uid()$$, 'P0001', null, 'suspended: no links');
 select throws_ok(format($$insert into public.reports (reporter_id, target_type, target_id, reason) values (auth.uid(), 'post', %L, 'spam')$$, :'post2'), 'P0001', null, 'suspended: no reports');
 select throws_ok(format('select public.unsuspend_account(%L)', :'reader'), '42501', null, 'nobody lifts their own suspension');
 select tests.as_anon();

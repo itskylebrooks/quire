@@ -4,7 +4,8 @@ import type { Profile } from '@features/profiles/types';
 import type { Topic } from '@features/topics/types';
 
 export type BlogSettings = {
-  website: string | null;
+  /** Where else to find the writer: up to five web addresses, shown under the bio. */
+  links: string[];
   allowComments: boolean;
   allowReactions: boolean;
   showAuthor: boolean;
@@ -30,18 +31,11 @@ export type Section = {
   audience: 'public' | 'friends';
 };
 
-export type MenuLink = {
-  id: string;
-  title: string;
-  url: string;
-};
-
 export type Blog = {
   profile: Profile;
   settings: BlogSettings;
   stats: ProfileStats;
   sections: Section[];
-  links: MenuLink[];
 };
 
 export type PostStatus = 'draft' | 'published' | 'scheduled';

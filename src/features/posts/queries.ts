@@ -383,7 +383,7 @@ export async function getBlog(supabase: ServerSupabase, handle: string): Promise
   const row = await getProfileByHandle(supabase, handle);
   // An account still on its temporary handle has no blog yet.
   if (!row || isPlaceholderHandle(row.handle)) return null;
-  const [stats, sections, links] = await Promise.all([
+  const [stats, sections] = await Promise.all([
     supabase.from('profile_stats').select('followers, following, posts').eq('id', row.id).single(),
     supabase
       .from('sections')
@@ -391,12 +391,11 @@ export async function getBlog(supabase: ServerSupabase, handle: string): Promise
       .eq('owner_id', row.id)
       .order('position')
       .returns<Section[]>(),
-    supabase.from('menu_links').select('id, title, url').eq('owner_id', row.id).order('position'),
   ]);
   return {
     profile: toProfile(row),
     settings: {
-      website: row.website,
+      links: row.links,
       allowComments: row.allow_comments,
       allowReactions: row.allow_reactions,
       showAuthor: row.show_author,
@@ -411,7 +410,6 @@ export async function getBlog(supabase: ServerSupabase, handle: string): Promise
       posts: Number(stats.data?.posts ?? 0),
     },
     sections: sections.data ?? [],
-    links: links.data ?? [],
   };
 }
 

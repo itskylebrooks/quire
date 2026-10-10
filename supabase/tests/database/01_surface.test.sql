@@ -44,8 +44,6 @@ select set_eq(
     'handle_history:authenticated:SELECT',
     'listed_posts:anon:SELECT',
     'listed_posts:authenticated:SELECT',
-    'menu_links:anon:SELECT',
-    'menu_links:authenticated:DELETE,INSERT,SELECT,UPDATE',
     'moderation_actions:authenticated:SELECT',
     'notifications:authenticated:DELETE,SELECT',
     'post_counts:anon:SELECT',
@@ -99,7 +97,7 @@ select set_eq(
     'notifications:authenticated:UPDATE:read_at',
     'posts:authenticated:INSERT:author_id,content,format,imported_from,slug,title',
     'posts:authenticated:UPDATE:audience,comments_enabled,content,excerpt,pin_color,pinned,preview_description,preview_image_url,reactions_enabled,scheduled_at,slug,social_description,social_image_url,social_title,status,title',
-    'profiles:authenticated:UPDATE:age_confirmed_at,allow_comments,allow_reactions,avatar_url,bio,display_name,handle,notify_new_posts,push_kinds,searchable,show_author,show_follows,show_sections,website',
+    'profiles:authenticated:UPDATE:age_confirmed_at,allow_comments,allow_reactions,avatar_url,bio,display_name,handle,links,notify_new_posts,push_kinds,searchable,show_author,show_follows,show_sections',
     'reactions:authenticated:INSERT:emoji,post_id,user_id',
     'reports:authenticated:INSERT:details,reason,reporter_id,target_id,target_type',
     'reposts:authenticated:INSERT:comment,post_id,user_id',
@@ -179,6 +177,7 @@ select set_eq(
     'topic_posts:anon+authenticated',
     'topics_feed:authenticated',
     'unsuspend_account:authenticated',
+    'valid_profile_links:authenticated',
     'writer_stats:authenticated'
   ],
   'functions callable by anon / authenticated are exactly these'

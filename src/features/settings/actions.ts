@@ -9,8 +9,8 @@ import { signedInClient } from '@shared/lib/supabase/server';
 
 type Supabase = Awaited<ReturnType<typeof signedInClient>>['supabase'];
 
-/** New menu items go to the end of the owner's list. */
-async function nextPosition(supabase: Supabase, table: 'sections' | 'menu_links', ownerId: string) {
+/** New sections go to the end of the owner's list. */
+async function nextPosition(supabase: Supabase, table: 'sections', ownerId: string) {
   const { data } = await supabase
     .from(table)
     .select('position')
@@ -25,11 +25,28 @@ const ProfileInput = z.object({
   handle: HandleSchema,
   displayName: z.string().trim().max(80),
   bio: z.string().trim().max(300),
-  website: z
-    .string()
-    .trim()
-    .refine((value) => value === '' || /^https?:\/\/\S+$/.test(value), 'websiteHttp')
-    .transform((value) => value || null),
+  // Where else to find the writer. Blank rows are dropped, repeats kept once, and an address
+  // typed without its start (`instagram.com/mira`) gets https:// in front.
+  links: z
+    .array(z.string())
+    .transform((links) => [
+      ...new Set(
+        links
+          .map((link) => link.trim())
+          .filter(Boolean)
+          .map((link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`)),
+      ),
+    ])
+    .pipe(
+      z
+        .array(
+          z
+            .string()
+            .max(300, 'linkHttp')
+            .regex(/^https?:\/\/[^\s/.]+\.\S+$/i, 'linkHttp'),
+        )
+        .max(5, 'linksMax'),
+    ),
   avatarUrl: z
     .string()
     .trim()
@@ -53,7 +70,7 @@ export async function updateProfile(
       handle: p.handle,
       display_name: p.displayName,
       bio: p.bio,
-      website: p.website,
+      links: p.links,
       avatar_url: p.avatarUrl,
     })
     .eq('id', userId);
@@ -174,43 +191,4 @@ export async function removeSection(id: string): Promise<ActionResult> {
     .eq('id', id)
     .eq('owner_id', userId);
   return count ? { ok: true } : await fail('sectionRemoveFailed');
-}
-
-const LinkInput = z.object({
-  title: z.string().trim().min(1, 'linkName').max(60),
-  url: z
-    .string()
-    .trim()
-    .regex(/^(https?:\/\/\S+|\/\S*)$/, 'linkStart'),
-});
-
-export async function addLink(title: string, url: string): Promise<ActionResult<{ id: string }>> {
-  const parsed = LinkInput.safeParse({ title, url });
-  if (!parsed.success) return await failIssue(parsed.error.issues);
-  const { supabase, userId } = await signedInClient();
-  if (!userId) return fail('signIn');
-  const { data, error } = await supabase
-    .from('menu_links')
-    .insert({
-      owner_id: userId,
-      ...parsed.data,
-      position: await nextPosition(supabase, 'menu_links', userId),
-    })
-    .select('id')
-    .single();
-  if (error || !data) {
-    return fail(error?.message.includes('at most 10') ? 'linksMax' : 'linkAddFailed');
-  }
-  return { ok: true, id: data.id };
-}
-
-export async function removeLink(id: string): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
-  if (!userId) return fail('signIn');
-  const { count } = await supabase
-    .from('menu_links')
-    .delete({ count: 'exact' })
-    .eq('id', id)
-    .eq('owner_id', userId);
-  return count ? { ok: true } : await fail('linkRemoveFailed');
 }

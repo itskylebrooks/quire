@@ -1,4 +1,4 @@
-import { ArrowUpRight, Globe, Lock, Rss } from 'lucide-react';
+import { Link2, Lock, Rss } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -33,6 +33,13 @@ type Props = {
   /** The followers / following dialog, opened by its address. */
   openList?: FollowList;
 };
+
+/** `https://www.instagram.com/mira/` reads as `instagram.com/mira`. */
+const shortAddress = (url: string) =>
+  url
+    .replace(/^https?:\/\/(www\.)?/, '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/$/, '');
 
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">{chunks}</b>;
 
@@ -87,16 +94,25 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
         ))}
 
       {profile.bio && <p className="mt-4 text-[15px] leading-relaxed">{profile.bio}</p>}
-      {settings.website && (
-        <a
-          href={settings.website}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="mt-2 flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-        >
-          <Globe size={14} aria-hidden />
-          {settings.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-        </a>
+      {/* Where else to find the writer: the address says where it goes, so no logos (they'd
+          mean asking each site for its icon whenever the blog is opened). */}
+      {settings.links.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {settings.links.map((link) => (
+            <li key={link}>
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+              >
+                <Link2 size={14} aria-hidden className="shrink-0" />
+                <span className="truncate">{shortAddress(link)}</span>
+                <span className="sr-only">{t('newTab')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* A div: the lists dialog lives inside, and a <p> can't hold it. */}
@@ -142,24 +158,6 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
               )}
             </Link>
           ))}
-        {blog.links.map((link) =>
-          link.url.startsWith('/') ? (
-            <Link key={link.id} href={link.url} className={itemClass(false)}>
-              {link.title}
-            </Link>
-          ) : (
-            <a
-              key={link.id}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-0.5 ${itemClass(false)}`}
-            >
-              {link.title} <ArrowUpRight size={14} aria-hidden />
-              <span className="sr-only">{t('newTab')}</span>
-            </a>
-          ),
-        )}
       </nav>
       <a
         href={`${blogPath(profile.handle)}/rss`}

@@ -347,32 +347,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"menu_links": {
-                  Row: {
-                    "id": string,"owner_id": string,"position": number,"title": string,"url": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "id"?: string,"owner_id": string,"position"?: number,"title": string,"url": string
-                  }
-                  Update: {
-                    "id"?: string,"owner_id"?: string,"position"?: number,"title"?: string,"url"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "menu_links_owner_id_fkey"
-      columns: ["owner_id"]
-isOneToOne: false
-      referencedRelation: "profile_stats"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "menu_links_owner_id_fkey"
-      columns: ["owner_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"moderation_actions": {
                   Row: {
                     "action": string,"created_at": string,"id": number,"moderator_handle": string | null,"moderator_id": string | null,"reason": string,"snapshot": Json | null,"target_id": string,"target_type": string
@@ -795,14 +769,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age_confirmed_at": string | null,"allow_comments": boolean,"allow_reactions": boolean,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"notify_new_posts": boolean,"official": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean,"website": string | null
+                    "age_confirmed_at": string | null,"allow_comments": boolean,"allow_reactions": boolean,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"links": (string)[],"notify_new_posts": boolean,"official": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_confirmed_at"?: string | null,"allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                    "age_confirmed_at"?: string | null,"allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean
                   }
                   Update: {
-                    "age_confirmed_at"?: string | null,"allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"website"?: string | null
+                    "age_confirmed_at"?: string | null,"allow_comments"?: boolean,"allow_reactions"?: boolean,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean
                   }
                   Relationships: [
                     
@@ -1757,6 +1731,9 @@ isOneToOne: false
                            },
 "unsuspend_account":
 { Args: { "p_reason"?: string,"p_user": string }; Returns: undefined
+                           },
+"valid_profile_links":
+{ Args: { "links": (string)[] }; Returns: boolean
                            },
 "writer_stats":
 { Args: { "p_days"?: number,"p_time_zone"?: string }; Returns: Json

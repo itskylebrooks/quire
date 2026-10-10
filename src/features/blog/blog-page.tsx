@@ -134,9 +134,8 @@ export async function BlogPage({
             ? {
                 ...blog,
                 profile: { ...blog.profile, bio: '' },
-                settings: { ...blog.settings, website: null },
+                settings: { ...blog.settings, links: [] },
                 sections: [],
-                links: [],
               }
             : blog
         }

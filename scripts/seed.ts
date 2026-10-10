@@ -16,14 +16,7 @@ import { mediaUrl } from '../src/shared/lib/media-path';
 import type { Database } from '../src/shared/lib/supabase/database.types';
 import { docToJson } from '../src/shared/lib/supabase/json';
 
-import {
-  type SeedPost,
-  seedFollows,
-  seedLinks,
-  seedPosts,
-  seedProfiles,
-  seedSections,
-} from './seed-content';
+import { type SeedPost, seedFollows, seedPosts, seedProfiles, seedSections } from './seed-content';
 import { everydayFollows, everydayPosts, everydayProfiles } from './seed-everyday';
 import { seedPhotoSvg } from './seed-photos';
 
@@ -75,7 +68,12 @@ for (const profile of profiles) {
   must(
     await db
       .from('profiles')
-      .update({ handle: profile.handle, display_name: profile.displayName, bio: profile.bio })
+      .update({
+        handle: profile.handle,
+        display_name: profile.displayName,
+        bio: profile.bio,
+        links: profile.links ?? [],
+      })
       .eq('id', data.user.id)
       .select('id'),
     `profile ${profile.handle}`,
@@ -105,17 +103,6 @@ for (const [handle, sections] of Object.entries(seedSections)) {
     `sections of ${handle}`,
   );
   for (const row of rows) sectionIds.set(`${handle}/${row.slug}`, row.id);
-}
-
-for (const [handle, links] of Object.entries(seedLinks)) {
-  if (!created.has(handle)) continue;
-  must(
-    await db
-      .from('menu_links')
-      .insert(links.map((l, position) => ({ owner_id: id(handle), position, ...l })))
-      .select('id'),
-    `links for ${handle}`,
-  );
 }
 
 must(

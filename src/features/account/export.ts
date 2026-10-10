@@ -61,7 +61,7 @@ export async function listImagePaths(
 
 /**
  * Everything the person put into Quire, as one JSON document: their profile and settings, posts
- * (drafts and unpublished edits included), sections, links, comments, reactions, reposts, saved
+ * (drafts and unpublished edits included), sections, comments, reactions, reposts, saved
  * posts, likes, follows, blocks, reports and uploaded images. Other people's content is referred
  * to, never copied.
  */
@@ -71,7 +71,6 @@ export async function buildExport(db: Db, userId: string) {
     posts,
     drafts,
     sections,
-    links,
     comments,
     reactions,
     likes,
@@ -92,7 +91,7 @@ export async function buildExport(db: Db, userId: string) {
     db
       .from('profiles')
       .select(
-        'id, handle, display_name, bio, website, avatar_url, allow_comments, allow_reactions, show_author, show_sections, notify_new_posts, searchable, created_at',
+        'id, handle, display_name, bio, links, avatar_url, allow_comments, allow_reactions, show_author, show_sections, notify_new_posts, searchable, created_at',
       )
       .eq('id', userId)
       .single()
@@ -119,14 +118,6 @@ export async function buildExport(db: Db, userId: string) {
       db
         .from('sections')
         .select('id, slug, title, audience, position')
-        .eq('owner_id', userId)
-        .order('position')
-        .range(from, to),
-    ),
-    all((from, to) =>
-      db
-        .from('menu_links')
-        .select('id, title, url, position')
         .eq('owner_id', userId)
         .order('position')
         .range(from, to),
@@ -305,7 +296,6 @@ export async function buildExport(db: Db, userId: string) {
     exportedAt: new Date().toISOString(),
     profile,
     sections,
-    menuLinks: links,
     posts: posts.map((post) => {
       const pending = pendingById.get(post.id);
       return {

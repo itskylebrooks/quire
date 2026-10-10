@@ -20,7 +20,7 @@ posts or promoted placements, on readers' pages or authors'.
   it's done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
-- **Built** Profile: avatar, handle (`@handle`), display name, about text, website. Changing
+- **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links. Changing
   the handle keeps old links working (they redirect); a released handle is held for a while
   before anyone else can take it, and handles can't be changed too often.
 - **Built** Interface language, per browser and per account (see §9).
@@ -33,7 +33,8 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Public blog page at `/@handle`, in two columns:
   - Sidebar (300px, spacing rather than dividers): avatar, name, handle, Follow, the email
-    "…" menu (report, block), about text, website, counters
+    "…" menu (report, block), about text, links (each a short address, `instagram.com/mira`,
+    with one link icon; no logos), counters
     (Followers, Following, Posts), the blog menu, and the RSS link. The writer sees it as
     readers do: new posts start from the header.
   - Main column: tabs **Posts**, **Recommended** (`/@handle/recommended`, posts by others the
@@ -43,7 +44,8 @@ posts or promoted placements, on readers' pages or authors'.
     (`/@handle/my/drafts`: anything scheduled or hidden by moderators at the top, then the
     drafts; each card shows a pen or a camera). Posts has search within the blog and the posts
     (pinned ones first, newest first).
-- **Built** Blog menu: "All posts", sections, and up to 10 navigation links.
+- **Built** Blog menu: "All posts" and the sections (up to 10). Links elsewhere sit under the
+  bio, not in the menu.
 - **Built** Quire's own account (@quire, with an Official mark): every account follows it from
   the moment it picks a handle, and may unfollow. Its posts reach the feed and the bell, never
   email or browser notifications. It can't be befriended and is never suggested; handles that

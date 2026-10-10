@@ -17,6 +17,16 @@ select throws_ok($$update public.profiles set created_at = now() - interval '5 y
   '42501', null, 'account age can''t be faked (it unlocks higher limits)');
 select throws_ok($$delete from public.profiles where id = auth.uid()$$, '42501', null, 'a profile goes only with its account');
 
+-- Links under the bio: up to five web addresses.
+select lives_ok($$update public.profiles set links = array['https://hana.blog', 'http://instagram.com/hana'] where id = auth.uid()$$,
+  'a writer lists where else to find them');
+select is((select links from public.profiles where id = :'hana'), array['https://hana.blog', 'http://instagram.com/hana'],
+  'in the order given');
+select throws_ok($$update public.profiles set links = array['https://a.example', 'https://b.example', 'https://c.example', 'https://d.example', 'https://e.example', 'https://f.example'] where id = auth.uid()$$,
+  '23514', null, 'six links are too many');
+select throws_ok($$update public.profiles set links = array['javascript:alert(1)'] where id = auth.uid()$$,
+  '23514', null, 'only web addresses');
+
 -- Handles ---------------------------------------------------------------------------------------------
 
 select throws_ok($$update public.profiles set handle = 'admin' where id = auth.uid()$$, 'P0001', null, 'reserved handles are refused');

@@ -13,13 +13,14 @@ const list = (type: 'bulletList' | 'orderedList', items: string[]): JSONContent 
   content: items.map((item) => ({ type: 'listItem', content: [p(item)] })),
 });
 
-export type SeedProfile = { handle: string; displayName: string; bio: string };
+export type SeedProfile = { handle: string; displayName: string; bio: string; links?: string[] };
 
 export const seedProfiles: SeedProfile[] = [
   {
     handle: 'mira',
     displayName: 'Mira Sokol',
     bio: 'City walks, old maps and the stories streets keep.',
+    links: ['https://example.com/photos', 'https://www.instagram.com/mira.walks/'],
   },
   { handle: 'tomas', displayName: 'Tomás Reyes', bio: 'Notes on building small software, slowly.' },
   { handle: 'lena-reads', displayName: 'Lena Hart', bio: 'One book a week, reviewed honestly.' },
@@ -31,10 +32,6 @@ export const seedSections: Record<string, Array<{ slug: string; title: string }>
     { slug: 'maps', title: 'Maps' },
   ],
   tomas: [{ slug: 'devlog', title: 'Devlog' }],
-};
-
-export const seedLinks: Record<string, Array<{ title: string; url: string }>> = {
-  mira: [{ title: 'Photo archive', url: 'https://example.com/photos' }],
 };
 
 export const seedFollows: Array<[follower: string, followee: string]> = [

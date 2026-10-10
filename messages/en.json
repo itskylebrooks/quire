@@ -335,6 +335,21 @@
         "text": "How your posts are doing, without anyone else watching the numbers."
       }
     },
+    "money": {
+      "title": "How Quire pays for itself",
+      "free": {
+        "title": "Free to use.",
+        "text": "Writing, reading and friends stay free, with no ads."
+      },
+      "plus": {
+        "title": "Quire Plus, later.",
+        "text": "An optional paid plan with extras for your own blog, like your own domain or more design options."
+      },
+      "equal": {
+        "title": "Equal for everyone.",
+        "text": "Paying won’t make your posts more visible, and nobody sees who pays."
+      }
+    },
     "who": "Who makes it",
     "madeIn": "Quire is made in Hamburg by one person who wanted this place to exist.",
     "start": "Start writing"

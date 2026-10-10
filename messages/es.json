@@ -335,6 +335,21 @@
         "text": "Cómo van tus publicaciones, sin que nadie más mire las cifras."
       }
     },
+    "money": {
+      "title": "Cómo se sostiene Quire",
+      "free": {
+        "title": "Gratis.",
+        "text": "Escribir, leer y tener amigos sigue siendo gratis, sin anuncios."
+      },
+      "plus": {
+        "title": "Quire Plus, más adelante.",
+        "text": "Un plan de pago opcional, con extras para tu propio blog, como tu propio dominio o más opciones de diseño."
+      },
+      "equal": {
+        "title": "Igual para todos.",
+        "text": "Pagar no hará tus entradas más visibles, y nadie ve quién paga."
+      }
+    },
     "who": "Quién lo hace",
     "madeIn": "Quire lo hace en Hamburgo una persona que quería que este lugar existiera.",
     "start": "Empezar a escribir"

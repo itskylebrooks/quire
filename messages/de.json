@@ -335,6 +335,21 @@
         "text": "Wie es deinen Beiträgen geht, ohne dass jemand anderes auf die Zahlen schaut."
       }
     },
+    "money": {
+      "title": "Wie Quire sich trägt",
+      "free": {
+        "title": "Kostenlos.",
+        "text": "Schreiben, Lesen und Freunde bleiben kostenlos, ohne Werbung."
+      },
+      "plus": {
+        "title": "Quire Plus, später.",
+        "text": "Ein freiwilliger Bezahlplan mit Extras für deinen eigenen Blog, etwa eine eigene Domain oder mehr Gestaltungsmöglichkeiten."
+      },
+      "equal": {
+        "title": "Gleich für alle.",
+        "text": "Wer zahlt, wird nicht sichtbarer, und niemand sieht, wer zahlt."
+      }
+    },
     "who": "Wer es macht",
     "madeIn": "Quire wird in Hamburg von einer Person gemacht, die wollte, dass es diesen Ort gibt.",
     "start": "Schreiben beginnen"

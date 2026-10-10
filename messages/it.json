@@ -335,6 +335,21 @@
         "text": "Come vanno i tuoi post, senza che nessun altro guardi i numeri."
       }
     },
+    "money": {
+      "title": "Come si sostiene Quire",
+      "free": {
+        "title": "Gratis.",
+        "text": "Scrivere, leggere e avere amici resta gratis, senza pubblicità."
+      },
+      "plus": {
+        "title": "Quire Plus, più avanti.",
+        "text": "Un piano a pagamento facoltativo, con extra per il tuo blog, come un dominio tuo o più opzioni di design."
+      },
+      "equal": {
+        "title": "Uguale per tutti.",
+        "text": "Pagare non renderà i tuoi post più visibili, e nessuno vede chi paga."
+      }
+    },
     "who": "Chi lo fa",
     "madeIn": "Quire è fatto ad Amburgo da una persona che voleva che questo posto esistesse.",
     "start": "Inizia a scrivere"

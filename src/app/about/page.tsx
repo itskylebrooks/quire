@@ -7,6 +7,7 @@ import { TwoSides } from '@features/about/two-sides';
 
 const PROMISES = ['ads', 'videos', 'ai', 'feeds', 'yours'] as const;
 const FEATURES = ['editor', 'reading', 'email', 'stats'] as const;
+const MONEY = ['free', 'plus', 'equal'] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('About');
@@ -87,6 +88,14 @@ export default async function AboutPage() {
               title={t(`features.${feature}.title`)}
               text={t(`features.${feature}.text`)}
             />
+          ))}
+        </div>
+      </Row>
+
+      <Row title={t('money.title')}>
+        <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+          {MONEY.map((point) => (
+            <Point key={point} title={t(`money.${point}.title`)} text={t(`money.${point}.text`)} />
           ))}
         </div>
       </Row>

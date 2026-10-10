@@ -335,6 +335,21 @@
         "text": "Comment vont vos articles, sans que personne d’autre ne regarde les chiffres."
       }
     },
+    "money": {
+      "title": "Comment Quire se finance",
+      "free": {
+        "title": "Gratuit.",
+        "text": "Écrire, lire et avoir des amis reste gratuit, sans publicité."
+      },
+      "plus": {
+        "title": "Quire Plus, plus tard.",
+        "text": "Une offre payante facultative, avec des extras pour votre blog, comme votre propre domaine ou plus d’options de design."
+      },
+      "equal": {
+        "title": "Égal pour tous.",
+        "text": "Payer ne rendra pas vos articles plus visibles, et personne ne voit qui paie."
+      }
+    },
     "who": "Qui le fait",
     "madeIn": "Quire est fait à Hambourg par une personne qui voulait que cet endroit existe.",
     "start": "Commencer à écrire"

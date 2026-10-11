@@ -116,7 +116,8 @@ export function Select<T extends string>({
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKeyDown}
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-left text-sm transition-colors hover:border-ink/40 focus-visible:border-accent focus-visible:outline-none disabled:opacity-60"
+        // Filled like the theme switch beside it in Settings, not outlined.
+        className="flex w-full items-center justify-between gap-2 rounded-xl bg-line/50 px-4 py-2.5 text-left text-sm transition-colors hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
       >
         <span className="truncate" lang={options[selected]?.lang}>
           {options[selected]?.label}

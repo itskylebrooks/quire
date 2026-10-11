@@ -801,6 +801,7 @@
       "import": "Importer",
       "blocked": "Comptes bloqués",
       "data": "Vos données",
+      "email": "Votre e-mail",
       "theme": "Thème",
       "display": "Affichage",
       "inQuire": "Dans Quire",
@@ -816,7 +817,7 @@
       "account": "Compte"
     },
     "navLabel": "Sections des réglages",
-    "signedInAs": "Vous vous connectez avec {email}.",
+    "emailHint": "Vous vous connectez avec, et les e-mails de Quire y arrivent. Vous seul le voyez.",
     "searchable": "Afficher mon blog dans les moteurs de recherche",
     "showFollows": "Montrer qui me suit et qui je suis",
     "showFollowsNote": "Désactivé, les autres voient combien, mais pas qui. Quelqu’un qui vous suit peut toujours le montrer dans sa propre liste.",

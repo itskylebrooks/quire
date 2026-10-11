@@ -180,7 +180,14 @@ export async function AccountSettings({ viewer }: { viewer: Profile }) {
   const email = auth.user?.email;
   return (
     <SettingsPage section="account">
-      {email && <p className="text-[15px]">{t('signedInAs', { email })}</p>}
+      {email && (
+        <SettingsPart title={t('sections.email')}>
+          <div className="space-y-1">
+            <p className="text-[15px]">{email}</p>
+            <p className="text-sm text-muted">{t('emailHint')}</p>
+          </div>
+        </SettingsPart>
+      )}
       <SettingsPart title={t('sections.data')}>
         <YourData handle={viewer.handle} />
       </SettingsPart>

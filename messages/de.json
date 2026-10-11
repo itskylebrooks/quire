@@ -801,6 +801,7 @@
       "import": "Import",
       "blocked": "Blockierte Konten",
       "data": "Deine Daten",
+      "email": "Deine E-Mail",
       "theme": "Design",
       "display": "Anzeige",
       "inQuire": "In Quire",
@@ -816,7 +817,7 @@
       "account": "Konto"
     },
     "navLabel": "Bereiche der Einstellungen",
-    "signedInAs": "Du meldest dich mit {email} an.",
+    "emailHint": "Damit meldest du dich an, und E-Mails von Quire gehen dorthin. Nur du siehst sie.",
     "searchable": "Mein Blog in Suchmaschinen anzeigen",
     "showFollows": "Zeigen, wer mir folgt und wem ich folge",
     "showFollowsNote": "Aus: Andere sehen nur die Zahlen, nicht die Leute. Wer dir folgt, kann das trotzdem in der eigenen Liste zeigen.",

@@ -801,6 +801,7 @@
       "import": "Import",
       "blocked": "Blocked accounts",
       "data": "Your data",
+      "email": "Your email",
       "theme": "Theme",
       "display": "Display",
       "inQuire": "In Quire",
@@ -816,7 +817,7 @@
       "account": "Account"
     },
     "navLabel": "Settings sections",
-    "signedInAs": "You sign in with {email}.",
+    "emailHint": "You sign in with it, and emails from Quire go there. Only you see it.",
     "searchable": "Show my blog in search engines",
     "showFollows": "Show who follows me and whom I follow",
     "showFollowsNote": "Off, others see how many, but not who. Someone who follows you can still show that on their own list.",

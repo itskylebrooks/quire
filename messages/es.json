@@ -801,6 +801,7 @@
       "import": "Importar",
       "blocked": "Cuentas bloqueadas",
       "data": "Tus datos",
+      "email": "Tu email",
       "theme": "Tema",
       "display": "Visualización",
       "inQuire": "En Quire",
@@ -816,7 +817,7 @@
       "account": "Cuenta"
     },
     "navLabel": "Secciones de ajustes",
-    "signedInAs": "Inicias sesión con {email}.",
+    "emailHint": "Con él inicias sesión, y los emails de Quire llegan ahí. Solo tú lo ves.",
     "searchable": "Mostrar mi blog en los buscadores",
     "showFollows": "Mostrar quién me sigue y a quién sigo",
     "showFollowsNote": "Si lo desactivas, los demás ven cuántos, pero no quiénes. Quien te sigue puede seguir mostrándolo en su propia lista.",

@@ -30,10 +30,21 @@ const inputClass =
 const lineClass =
   'w-full border-b border-line bg-transparent py-2 outline-none transition-colors placeholder:text-muted focus:border-accent';
 
-function Line({ label, children }: { label: string; children: ReactNode }) {
+function Line({
+  label,
+  aside,
+  children,
+}: {
+  label: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <label className="block">
-      <span className="text-xs text-muted">{label}</span>
+      <span className="flex items-baseline justify-between gap-3 text-xs text-muted">
+        <span>{label}</span>
+        {aside}
+      </span>
       {children}
     </label>
   );
@@ -201,7 +212,15 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
                 </p>
               )}
             </Line>
-            <Line label={t('about')}>
+            <Line
+              label={t('about')}
+              aside={
+                // How much of the 300 is used (the field itself stops at 300; not part of its name).
+                <span className="tabular-nums" aria-hidden>
+                  {form.bio.length} / 300
+                </span>
+              }
+            >
               <textarea
                 value={form.bio}
                 onChange={(e) => set('bio', e.target.value)}

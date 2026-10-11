@@ -12,7 +12,7 @@ import {
 import Link from 'next/link';
 import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback, useRef, useState, useTransition } from 'react';
+import { useCallback, useMemo, useRef, useState, useTransition } from 'react';
 
 import type { Comment, CommentSort } from '@features/posts/types';
 import type { Profile } from '@features/profiles/types';
@@ -73,7 +73,7 @@ export function CommentsSection({
   useDismiss(sortRef, sortOpen, closeSort);
 
   const [shown, setShown] = useState(THREADS_PER_PAGE);
-  const threads = buildThreads(comments, sort);
+  const threads = useMemo(() => buildThreads(comments, sort), [comments, sort]);
   const visible = threads.slice(0, shown);
   const hidden = threads.length - visible.length;
   const total = countComments(threads);
@@ -252,6 +252,8 @@ function CommentItem({
       router.push(loginHref);
       return;
     }
+    // A second tap before the first answers would undo it with stale numbers.
+    if (pending) return;
     setLiked(!liked);
     setLikes(likes + (liked ? -1 : 1));
     startTransition(async () => {

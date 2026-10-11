@@ -28,7 +28,8 @@ export default async function WelcomePage({ searchParams }: Props) {
   const next = safeNextPath((await searchParams).next);
   const t = await getTranslations('Welcome');
   const viewer = await getViewer();
-  if (!viewer) redirect(`/login?next=${encodeURIComponent(`/welcome?next=${next}`)}`);
+  if (!viewer)
+    redirect(`/login?next=${encodeURIComponent(`/welcome?next=${encodeURIComponent(next)}`)}`);
   if (!isPlaceholderHandle(viewer.handle)) redirect(next);
   // Topics to pick from, while the feature is on (and optional even then).
   const { data: topics } = (await feature('topics'))

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { cache } from 'react';
 
 import { joinByInvite } from '@features/invites/actions';
 import { getInviter } from '@features/invites/queries';
@@ -13,10 +14,12 @@ import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
 type Props = { params: Promise<{ handle: string }> };
 
-async function inviterOf(params: Props['params']) {
-  const { handle } = await params;
-  return getInviter(await createSupabaseServerClient(), { handle: decodeURIComponent(handle) });
-}
+/** Who invites, once per request: the page and its metadata both ask. */
+const loadInviter = cache(async (handle: string) =>
+  getInviter(await createSupabaseServerClient(), { handle }),
+);
+
+const inviterOf = async (params: Props['params']) => loadInviter((await params).handle);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const inviter = await inviterOf(params);

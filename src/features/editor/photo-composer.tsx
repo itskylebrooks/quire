@@ -103,7 +103,7 @@ export function PhotoComposer({
   };
 
   const add = async (files: File[]) => {
-    const room = MAX_PHOTOS - latest.current.length;
+    const room = MAX_PHOTOS - latest.current.length - uploading.length;
     const chosen = files.filter(looksLikeImage).slice(0, Math.max(0, room));
     setError(files.length > room ? t('tooMany', { max: MAX_PHOTOS }) : null);
     if (chosen.length === 0) return;

@@ -126,6 +126,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   const [panelOpen, setPanelOpen] = useState(false);
   const [longPost, setLongPost] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
@@ -442,8 +443,11 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   };
 
   const remove = async () => {
+    if (deleting) return;
+    setDeleting(true);
     const result = await deletePost(postId);
     if (!result.ok) {
+      setDeleting(false);
       setMessage(result.error);
       setConfirmDelete(false);
       return;
@@ -625,7 +629,8 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
             <button
               type="button"
               onClick={remove}
-              className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger"
+              disabled={deleting}
+              className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-60"
             >
               <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
               {t('delete')}

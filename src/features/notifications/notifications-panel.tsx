@@ -16,6 +16,7 @@ import type { AppNotification, NotificationTab } from './types';
  */
 export function NotificationsPanel() {
   const t = useTranslations('Notifications');
+  const loadFailed = useTranslations('Errors')('tryAgain');
   const { panel, closePanel, setUnread } = useShell();
   const open = panel === 'notifications';
   const titleId = useId();
@@ -26,24 +27,28 @@ export function NotificationsPanel() {
   useEffect(() => {
     if (!open) return;
     let canceled = false;
-    void loadNotifications(tab).then((result) => {
-      if (canceled) return;
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      setError(null);
-      setItems(result.notifications);
-      // Unread markers stay visible for this look; the count resets now.
-      if (result.notifications.some((n) => n.unread)) {
-        setUnread(0);
-        void markAllRead();
-      }
-    });
+    loadNotifications(tab).then(
+      (result) => {
+        if (canceled) return;
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        setError(null);
+        setItems(result.notifications);
+        // Unread markers stay visible for this look; the count resets now.
+        if (result.notifications.some((n) => n.unread)) {
+          setUnread(0);
+          markAllRead().catch(() => undefined);
+        }
+      },
+      // Offline, or the server is having a moment: say so rather than wait for ever.
+      () => !canceled && setError(loadFailed),
+    );
     return () => {
       canceled = true;
     };
-  }, [open, tab, setUnread]);
+  }, [open, tab, setUnread, loadFailed]);
 
   // In a transition, so the tab's underline slides across.
   const select = (next: NotificationTab) => {

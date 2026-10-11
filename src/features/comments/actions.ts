@@ -8,6 +8,10 @@ import { signedInClient } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
 
 const Body = z.string().trim().min(1, 'writeSomething').max(5000, 'tooLong');
+const Target = z.object({
+  postId: z.string().uuid(),
+  parentId: z.number().int().positive().nullable(),
+});
 
 export async function addComment(
   postId: string,
@@ -16,12 +20,19 @@ export async function addComment(
 ): Promise<ActionResult<{ id: number }>> {
   const parsed = Body.safeParse(body);
   if (!parsed.success) return await failIssue(parsed.error.issues);
+  const target = Target.safeParse({ postId, parentId });
+  if (!target.success) return await fail('cannotComment');
   const { supabase, userId } = await signedInClient();
   if (!userId) return fail('signIn');
 
   const { data, error } = await supabase
     .from('comments')
-    .insert({ post_id: postId, author_id: userId, parent_id: parentId, body: parsed.data })
+    .insert({
+      post_id: target.data.postId,
+      author_id: userId,
+      parent_id: target.data.parentId,
+      body: parsed.data,
+    })
     .select('id')
     .single();
   if (error || !data) return await failDb(error, 'cannotComment');

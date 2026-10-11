@@ -11,13 +11,20 @@ import { headers } from 'next/headers';
 const buckets = new Map<string, { count: number; resetAt: number }>();
 let sweptAt = Date.now();
 
+/** Memory stays bounded under a flood from many addresses: past this, the counts start over. */
+const MAX_BUCKETS = 50_000;
+
 function sweep(now: number) {
-  if (now - sweptAt < 60_000) return;
+  if (now - sweptAt < 60_000 && buckets.size < MAX_BUCKETS) return;
   sweptAt = now;
   for (const [key, bucket] of buckets) if (bucket.resetAt <= now) buckets.delete(key);
+  if (buckets.size >= MAX_BUCKETS) buckets.clear();
 }
 
-/** The caller's address, as the hosting proxy reports it. */
+/**
+ * The caller's address, as the hosting proxy reports it (Vercel sets x-real-ip itself, so a
+ * client can't choose it). Also what signed-out readers' views are keyed by (viewer-key.ts).
+ */
 export async function clientAddress(): Promise<string> {
   let h: Awaited<ReturnType<typeof headers>>;
   try {

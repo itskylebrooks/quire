@@ -2,6 +2,8 @@ import 'server-only';
 
 import { after } from 'next/server';
 
+import { reportError } from '@shared/lib/report-error';
+
 import { dispatchPush } from './dispatch';
 
 /**
@@ -14,7 +16,7 @@ export function pushSoon() {
     try {
       await dispatchPush();
     } catch (error) {
-      console.error('Push dispatch failed', error);
+      reportError('push-dispatch', error);
     }
   });
 }

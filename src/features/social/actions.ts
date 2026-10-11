@@ -1,5 +1,7 @@
 'use server';
 
+import { z } from 'zod';
+
 import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
@@ -8,6 +10,7 @@ import { fail, failDb } from '@i18n/fail';
 export async function toggleFollow(
   profileId: string,
 ): Promise<ActionResult<{ following: boolean }>> {
+  if (!z.string().uuid().safeParse(profileId).success) return await fail('noSuchBlog');
   const { supabase, userId } = await signedInClient();
   if (!userId) return fail('signIn');
   if (userId === profileId) return await fail('cannotFollowSelf');

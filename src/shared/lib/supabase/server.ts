@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 
+import { SECURE_COOKIES } from '../cookies';
 import { getSupabaseConfig } from './config';
 import type { Database } from './database.types';
 
@@ -15,6 +16,7 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(config.url, config.anonKey, {
+    cookieOptions: { secure: SECURE_COOKIES },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {
@@ -30,16 +32,25 @@ export async function createSupabaseServerClient() {
 
 export type ServerSupabase = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
+/**
+ * Who the session belongs to, or null: the token's claims, verified. With an asymmetric signing
+ * key on the Supabase project that's a signature check here against the project's public key
+ * (fetched once and kept), no round trip to Auth; with the older shared secret it asks Auth, as
+ * getUser would. docs/launch.md §1 says which to set up.
+ */
+export async function viewerIdOf(supabase: ServerSupabase): Promise<string | null> {
+  const { data } = await supabase.auth.getClaims();
+  const id = data?.claims.sub;
+  return typeof id === 'string' && id ? id : null;
+}
+
 /** The signed-in user's id, or null. Cached per request. */
-export const getViewerId = cache(async (): Promise<string | null> => {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
-});
+export const getViewerId = cache(async (): Promise<string | null> =>
+  viewerIdOf(await createSupabaseServerClient()),
+);
 
 /** The Supabase client together with the signed-in user's id (null when signed out). */
 export async function signedInClient() {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getUser();
-  return { supabase, userId: data.user?.id ?? null };
+  return { supabase, userId: await viewerIdOf(supabase) };
 }

@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { isPlaceholderHandle } from '@features/profiles/handle';
 import { LOCALE_COOKIE, isLocale, negotiateLocale } from '@i18n/locales';
 import { isAiCrawler } from '@shared/lib/ai-crawlers';
+import { SECURE_COOKIES } from '@shared/lib/cookies';
 import { getSupabaseConfig } from '@shared/lib/supabase/config';
 
 /**
@@ -35,6 +36,7 @@ export async function middleware(request: NextRequest) {
   if (!config) return response;
 
   const supabase = createServerClient(config.url, config.anonKey, {
+    cookieOptions: { secure: SECURE_COOKIES },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet) => {
@@ -44,20 +46,22 @@ export async function middleware(request: NextRequest) {
       },
     },
   });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user && !isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) {
+  // Who is signed in, from the session's token: checked against the project's signing key
+  // without a round trip to Auth when the key is asymmetric (docs/launch.md §1), by asking Auth
+  // otherwise. Either way an expired session is refreshed here, for every page after.
+  const { data: session } = await supabase.auth.getClaims();
+  const userId = session?.claims.sub ?? null;
+  if (userId && !isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) {
     const { data } = await supabase
       .from('account_settings')
       .select('locale')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .maybeSingle();
     let locale = data?.locale;
     if (!isLocale(locale)) {
       locale = negotiateLocale(request.headers.get('accept-language'));
       if (data) {
-        await supabase.from('account_settings').update({ locale }).eq('user_id', user.id);
+        await supabase.from('account_settings').update({ locale }).eq('user_id', userId);
         await supabase.auth.updateUser({ data: { locale } });
       }
     }
@@ -72,14 +76,14 @@ export async function middleware(request: NextRequest) {
   // forged cookie only skips this redirect: the database still refuses everything).
   const { pathname, search } = request.nextUrl;
   if (
-    user &&
-    request.cookies.get(HANDLE_COOKIE)?.value !== user.id &&
+    userId &&
+    request.cookies.get(HANDLE_COOKIE)?.value !== userId &&
     !BEFORE_HANDLE.some((path) => pathname === path || pathname.startsWith(`${path}/`))
   ) {
     const { data: profile } = await supabase
       .from('profiles')
       .select('handle')
-      .eq('id', user.id)
+      .eq('id', userId)
       .maybeSingle();
     if (profile && isPlaceholderHandle(profile.handle)) {
       const welcome = request.nextUrl.clone();
@@ -89,7 +93,7 @@ export async function middleware(request: NextRequest) {
       for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
       return redirect;
     }
-    if (profile) response.cookies.set(HANDLE_COOKIE, user.id, HANDLE_COOKIE_OPTIONS);
+    if (profile) response.cookies.set(HANDLE_COOKIE, userId, HANDLE_COOKIE_OPTIONS);
   }
   return response;
 }
@@ -101,6 +105,7 @@ const HANDLE_COOKIE_OPTIONS = {
   maxAge: 60 * 60 * 24 * 365,
   sameSite: 'lax',
   httpOnly: true,
+  secure: SECURE_COOKIES,
 } as const;
 
 /** What an account can open before it has a handle: the welcome step, signing in and out, the
@@ -125,7 +130,12 @@ const BEFORE_HANDLE = [
   '/sitemap.xml',
 ];
 
-const LOCALE_COOKIE_OPTIONS = { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' } as const;
+const LOCALE_COOKIE_OPTIONS = {
+  path: '/',
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: 'lax',
+  secure: SECURE_COOKIES,
+} as const;
 
 /** Where embedded players come from (src/features/embeds/providers.ts). */
 const EMBED_HOSTS = [

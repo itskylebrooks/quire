@@ -74,7 +74,7 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
         <p className="text-sm text-muted">{tImport('settingsIntro')}</p>
         <Link
           href="/import"
-          className="mt-4 inline-block rounded-lg border border-line px-5 py-2.5 text-[15px] font-medium hover:border-ink/70"
+          className="mt-4 block w-full rounded-xl bg-line/50 px-5 py-2.5 text-center text-[15px] font-medium transition-colors hover:bg-line/80"
         >
           {tImport('open')}
         </Link>

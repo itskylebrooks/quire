@@ -25,7 +25,7 @@ export const OPERATOR = {
     host: 'Vercel Inc. (hosting)',
     database: 'Supabase Inc. (database, sign-in, photo storage)',
     email: null as string | null,
-    botCheck: 'Cloudflare, Inc. (bot check on the subscribe box and sign-in)',
+    botCheck: 'Cloudflare, Inc. (bot check on sign-in)',
     errors:
       'Functional Software, Inc. (Sentry: error reports with personal data removed, and feedback you send)',
   },

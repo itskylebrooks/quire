@@ -14,17 +14,17 @@ the weekly digest, browser notifications, stats for the last 12 months, import, 
 
 ## What Pro would add
 
-| Area       | Free today                   | Pro                                                                                                                                                                            |
-| ---------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Address    | `quire.blog/@handle`         | **Your own domain** (`journal.example.com`), with HTTPS handled                                                                                                                |
-| Look       | Quire's theme, light or dark | **Blog appearance**: accent color, heading and text font pairs, a header image, a custom footer line                                                                           |
-| Structure  | 10 sections, 5 links         | 30 sections; **series** (ordered collections with their own page and "next/previous" on posts)                                                                                 |
-| Stats      | 12 months, totals per post   | **Full history**, where readers come from (referrers, search, email, Quire feeds), per-post pages with daily charts, CSV export                                                |
-| Email      | New-post emails to followers | **Email subscribers without a Quire account** (a subscribe box on the blog, double opt-in, their own unsubscribe), a short note at the top of each new-post email, a test send |
-| Scheduling | Schedule a post              | A **calendar view** of scheduled and published posts                                                                                                                           |
-| Writing    | The editor                   | **Footnotes** and **version history** (restore an earlier save)                                                                                                                |
-| Reading    | Public posts                 | **Members-only posts**: readable by followers only, or by email subscribers only (still no paywall to readers; this is about audience, not money)                              |
-| Account    | One blog                     | **Up to three blogs** on one account (a second handle for a separate project)                                                                                                  |
+| Area       | Free today                   | Pro                                                                                                                             |
+| ---------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Address    | `quire.blog/@handle`         | **Your own domain** (`journal.example.com`), with HTTPS handled                                                                 |
+| Look       | Quire's theme, light or dark | **Blog appearance**: accent color, heading and text font pairs, a header image, a custom footer line                            |
+| Structure  | 10 sections, 5 links         | 30 sections; **series** (ordered collections with their own page and "next/previous" on posts)                                  |
+| Stats      | 12 months, totals per post   | **Full history**, where readers come from (referrers, search, email, Quire feeds), per-post pages with daily charts, CSV export |
+| Email      | New-post emails to followers | A short note at the top of each new-post email, a test send                                                                     |
+| Scheduling | Schedule a post              | A **calendar view** of scheduled and published posts                                                                            |
+| Writing    | The editor                   | **Footnotes** and **version history** (restore an earlier save)                                                                 |
+| Reading    | Public posts                 | **Members-only posts**: readable by followers only (still no paywall to readers; this is about audience, not money)             |
+| Account    | One blog                     | **Up to three blogs** on one account (a second handle for a separate project)                                                   |
 
 Everything on the right is work a writer does, or a setting on their own blog. None of it
 changes how often anyone else sees them.
@@ -52,8 +52,7 @@ writer turns it off (that switch is also Pro).
 **Lapsing** is gentle: a cancelled plan keeps Pro until the paid period ends. After that the
 custom domain redirects to `quire.blog/@handle` for 90 days, appearance falls back to the
 standard theme (the choices are kept, in case they come back), extra sections stay readable
-but new ones can't be added, and email subscribers keep getting a monthly digest of new posts
-rather than being dropped.
+but new ones can't be added.
 
 ## Price
 
@@ -75,19 +74,12 @@ and custom-domain certificates; a first guess is in the range of similar writing
 - **Custom domains:** a `custom_domains` table (`user_id`, `hostname`, `verified_at`), DNS
   verification by TXT record, and the host's wildcard/custom-domain support (on Vercel, the
   Domains API). Middleware maps a verified hostname to the blog.
-- **Email subscribers:** an `email_subscribers` table separate from accounts (email,
-  blog, confirmed_at, unsubscribe token), fed into the existing `post_email_queue` as
-  recipients without a `user_id`.
 - **Order of work**, if it goes ahead: subscriptions and the settings page first (so the rest
   has something to check), then stats history and series (cheap, all inside the database),
-  then appearance, then custom domains, then email subscribers (the biggest piece, and the
-  one with deliverability consequences).
+  then appearance, then custom domains.
 
 ## Open questions
 
-- Should **email subscribers without accounts** be Pro, or free with a cap (say 100
-  subscribers free)? A cap grows writers into Pro naturally; locking it entirely may hold
-  small blogs back.
 - **Several blogs per account** could also be free with a limit of two. Worth deciding by
   how much moderation complexity extra handles add.
 - Whether **members-only posts** belong here at all, or wait for a later "readers support

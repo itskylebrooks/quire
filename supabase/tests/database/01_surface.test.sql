@@ -126,7 +126,6 @@ select set_eq(
     'delete_comment:authenticated',
     'dismiss_reports:authenticated',
     'doc_text:anon+authenticated',
-    'email_subscriber_count:authenticated',
     'follow_counts:anon+authenticated',
     'follow_list:anon+authenticated',
     'follows_visible:anon+authenticated',

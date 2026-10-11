@@ -4,7 +4,7 @@ import { translatorFor } from '@i18n/translator';
 import { postPath } from '@shared/lib/paths';
 import { absoluteUrl } from '@shared/lib/site-url';
 
-import { type UnsubscribeScope, confirmUrl, oneClickUrl, unsubscribePageUrl } from './tokens';
+import { type UnsubscribeScope, oneClickUrl, unsubscribePageUrl } from './tokens';
 
 /** The accent (Oxblood, globals.css), for buttons; emails can't read the page's tokens. */
 const ACCENT = '#6e2a33';
@@ -57,19 +57,12 @@ function links(user: string, scope: UnsubscribeScope) {
 const attr = (url: string) => escape(url);
 
 /**
- * "Mira published “The forgotten river stairs”". For an account, `user` is the account and the
- * footer stops new-post emails; for an email-only subscriber it's their id and the footer
- * ends the subscription.
+ * "Mira published “The forgotten river stairs”", to a follower; the footer stops new-post emails.
  */
-export async function newPostEmail(
-  locale: string,
-  user: string,
-  post: EmailPost,
-  addressee: 'account' | 'subscriber' = 'account',
-) {
+export async function newPostEmail(locale: string, user: string, post: EmailPost) {
   const t = await emailTranslator(locale);
   const author = authorOf(post);
-  const unsubscribe = addressee === 'subscriber' ? links(user, 'sub') : links(user, 'posts');
+  const unsubscribe = links(user, 'posts');
   const settings = absoluteUrl('/settings/notifications#email');
   const title = post.title || t('untitled');
   const html = frame(
@@ -139,42 +132,6 @@ ${section(t('digestTrending'), trending)}
     `${t('settings')}: ${settings}`,
   ].join('\n');
   return { subject: t('digestSubject'), html, text, unsubscribe };
-}
-
-/** "Confirm your subscription to Mira's blog": the double opt-in for email-only subscribers. */
-export async function confirmEmail(
-  locale: string,
-  subscriber: string,
-  blog: { name: string; handle: string },
-) {
-  const t = await emailTranslator(locale);
-  const link = confirmUrl(subscriber);
-  const blogUrl = absoluteUrl(`/@${blog.handle}`);
-  const html = frame(
-    `<h1 style="margin:0 0 16px;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.25">${escape(t('confirmTitle', { blog: blog.name }))}</h1>
-<p style="margin:0 0 20px;font-size:16px;line-height:1.5">${escape(t('confirmText', { blog: blog.name }))}</p>
-<a href="${attr(link)}" style="display:inline-block;background:${ACCENT};color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('confirmButton'))}</a>`,
-    `${escape(t('confirmWhy', { blog: blog.name }))} <a href="${attr(blogUrl)}" style="color:#6b6b6b">${escape(blogUrl)}</a>`,
-  );
-  const text = [
-    t('confirmTitle', { blog: blog.name }),
-    '',
-    t('confirmText', { blog: blog.name }),
-    link,
-    '',
-    '--',
-    t('confirmWhy', { blog: blog.name }),
-    blogUrl,
-  ].join('\n');
-  return {
-    subject: t('confirmSubject', { blog: blog.name }),
-    html,
-    text,
-    unsubscribe: {
-      page: unsubscribePageUrl(subscriber, 'sub'),
-      oneClick: oneClickUrl(subscriber, 'sub'),
-    },
-  };
 }
 
 export type ActivityItem = { kind: string; actor: string; title: string; url: string };

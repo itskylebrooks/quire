@@ -1,11 +1,12 @@
 # Email: new posts and weekly digests
 
-Besides sign-in codes (sent by Supabase Auth), Quire sends two kinds of email of its own, in
-each recipient's language:
+Besides sign-in codes (sent by Supabase Auth), Quire sends three kinds of email of its own, in
+each recipient's language, and only to accounts that finished signing up: there is no
+subscribing to a blog by email without one (docs/decisions.md), and an account still on its
+sign-up handle (`user-<16 hex>`, made as soon as someone asks for a code to the address) gets
+nothing. Readers without an account have the blog's RSS feed.
 
-- **New posts**: one email per post from a blog someone follows, when the post goes live. Also
-  to **email-only subscribers**: readers without an account who entered their address on the
-  blog and confirmed it from their inbox (double opt-in).
+- **New posts**: one email per post from a blog someone follows, when the post goes live.
 - **Weekly digest**, Monday mornings (08:00 UTC): the week's new posts from followed blogs
   (up to ten) and/or the week's trending posts (up to five).
 - **Replies**, at most once a day: comments, replies and mentions that weren't read in the app
@@ -23,17 +24,10 @@ Preferences are private (`account_settings`, readable and writable only by their
 | Replies email: comments and replies | On for new accounts (off for accounts from before) | Settings → Notifications |
 | Replies email: mentions             | As comments were when this was split off           | Settings → Notifications |
 
-Email-only subscribers (`email_subscribers`, server-only) are capped at 1000 per blog;
-addresses that never confirm are forgotten after a week. The subscribe box is behind a bot
-check (`src/features/turnstile`, Cloudflare Turnstile): the server verifies the widget's token
-before any confirmation email goes out, and refuses when Cloudflare can't be reached. Without
-keys (`TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) there is no check. The writer sees only how many there
-are. Every email to a subscriber ends their subscription with one click.
-
-Friends posts reach only followers on the writer's friends list, never email-only subscribers.
-Nothing is sent from or to anyone who blocked the other, to suspended
-accounts, or for posts that were taken back (a scheduled post returned to draft). Nobody gets
-more than ten new-post emails a day; beyond that, the digest has them.
+Friends posts reach only followers on the writer's friends list. Nothing is sent from or to
+anyone who blocked the other, to suspended accounts, or for posts that were taken back (a
+scheduled post returned to draft). Nobody gets more than ten new-post emails a day; beyond
+that, the digest has them.
 
 ## How it works
 

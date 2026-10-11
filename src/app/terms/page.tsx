@@ -53,9 +53,9 @@ export default function TermsPage() {
           What you write and the photos you upload stay yours. To run Quire, you allow us to store
           them, show them to the people you chose (everyone, or your friends for Friends posts and
           sections), and send them out the ways Quire works: feeds, search, RSS, emails to your
-          followers and subscribers, and link previews. This permission ends when you delete a post
-          or your account, except for copies already sent (emails, for instance) and comments others
-          replied to, which stay, blank, under &ldquo;Deleted account&rdquo;.
+          followers, and link previews. This permission ends when you delete a post or your account,
+          except for copies already sent (emails, for instance) and comments others replied to,
+          which stay, blank, under &ldquo;Deleted account&rdquo;.
         </p>
         <p>
           Only post what you have the right to post. You are responsible for what you publish and
@@ -74,11 +74,11 @@ export default function TermsPage() {
         </p>
       </Part>
 
-      <Part title="Emails and subscribers">
+      <Part title="Emails">
         <p>
-          Readers without an account can subscribe to a blog by email after confirming their
-          address. Every email Quire sends says why it came and has a one-click way to stop it.
-          Don&apos;t use Quire to send anyone messages they didn&apos;t ask for.
+          Quire emails only people with an account, about what they chose in their settings. Every
+          email Quire sends says why it came and has a one-click way to stop it. Don&apos;t use
+          Quire to send anyone messages they didn&apos;t ask for.
         </p>
       </Part>
 

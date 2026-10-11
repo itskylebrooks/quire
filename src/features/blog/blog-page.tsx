@@ -112,9 +112,6 @@ export async function BlogPage({
         ]
       : []),
   ];
-  const subscriberCount = isOwner
-    ? ((await supabase.rpc('email_subscriber_count', { p_author: blog.profile.id })).data ?? 0)
-    : 0;
 
   // Suspended: readers see nothing, but the author still sees what they published.
   const list =
@@ -150,7 +147,6 @@ export async function BlogPage({
           moderator,
           friend: friends,
         }}
-        subscriberCount={subscriberCount}
       />
       <main className="min-h-screen border-line md:border-x">
         {suspended && !isOwner && (

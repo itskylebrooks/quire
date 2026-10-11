@@ -62,7 +62,6 @@ export default async function StatsPage({ searchParams }: Props) {
           value: stats.followers,
           note: t('newFollowers', { count: stats.newFollowers }),
         },
-        { label: t('subscribers'), value: stats.subscribers, note: null },
         { label: t('reactions'), value: stats.reactions, note: null },
         { label: t('comments'), value: stats.comments, note: null },
         { label: t('reposts'), value: stats.reposts, note: null },
@@ -93,7 +92,7 @@ export default async function StatsPage({ searchParams }: Props) {
           <p className="py-12 text-center text-muted">{t('unavailable')}</p>
         ) : (
           <>
-            <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {cards.map((card) => (
                 <div key={card.label} className="rounded-xl border border-line px-4 py-3">
                   <dt className="text-xs text-muted">{card.label}</dt>

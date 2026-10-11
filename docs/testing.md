@@ -28,8 +28,8 @@ moderators and suspended accounts, and check what each can read and change.
   update the expected list.**
 - `02` posts (states, slugs, pins, topics); `03` Friends posts on every surface; `04` social
   features; `05` moderation; `06` discovery; `07` accounts; `08` push notifications; `09`
-  private settings, email queues, digests and writer stats; `10` email-only subscribers and
-  drafts kept private; `11` saved posts and grouped notifications; `12` notification emails;
+  private settings, email queues, digests and writer stats; `10` email to accounts only,
+  retries, where readers come from and drafts kept private; `11` saved posts and grouped notifications; `12` notification emails;
   `13` photo posts; `14` recommendations; `15` follow lists (their order, "Follows you",
   private lists, and friends kept private); `16` friend requests.
 

@@ -172,7 +172,6 @@
     "invalid": "Revisa lo que has escrito.",
     "suspended": "Tu cuenta está suspendida, así que ahora no puedes hacer eso.",
     "rateLimited": "Estás haciendo eso muy a menudo. Tómate un descanso e inténtalo un poco más tarde.",
-    "botCheck": "La comprobación anti-bots no se superó. Recarga la página e inténtalo de nuevo.",
     "ageNeeded": "Quire es para mayores de 16 años. Confirma tu edad para continuar.",
     "handleInvalid": "Los nombres de usuario tienen de 3 a 32 caracteres: letras, números, - y _",
     "handleTaken": "Ese nombre de usuario ya está ocupado.",
@@ -190,7 +189,6 @@
     "signInToUpload": "Inicia sesión para subir imágenes.",
     "uploadFailed": "No se pudo subir. Inténtalo de nuevo.",
     "uploadTimedOut": "La subida tardó demasiado. Comprueba tu conexión e inténtalo de nuevo.",
-    "subscribersFull": "Este blog ya tiene todos los suscriptores por correo que puede admitir por ahora.",
     "notShared": "Este borrador no está compartido.",
     "imageHeic": "Este navegador no puede abrir fotos HEIC. Guárdala antes como JPEG (en Mac: ábrela en Vista Previa y elige Archivo → Exportar).",
     "imageUnreadable": "No se pudo leer la imagen. Prueba a guardarla como JPEG o PNG.",
@@ -717,8 +715,7 @@
     "digest": "el resumen semanal",
     "allPosts": "correos sobre publicaciones nuevas de los blogs que sigues",
     "settings": "Ajustes de correo",
-    "activity": "el correo diario sobre respuestas",
-    "subscription": "publicaciones nuevas de este blog"
+    "activity": "el correo diario sobre respuestas"
   },
   "Email": {
     "untitled": "Sin título",
@@ -735,11 +732,6 @@
     "digestTrending": "Tendencias en Quire",
     "digestWhy": "Recibes este resumen semanal porque lo activaste en tus ajustes de Quire.",
     "stopDigest": "Dejar de recibir el resumen semanal",
-    "confirmSubject": "Confirma tu suscripción a {blog}",
-    "confirmTitle": "Un paso más",
-    "confirmText": "Confirma que quieres recibir las publicaciones nuevas de {blog} por correo. Hasta entonces no se envía nada.",
-    "confirmButton": "Sí, enviadme las publicaciones nuevas",
-    "confirmWhy": "Alguien (probablemente tú) escribió esta dirección en la página de {blog} en Quire. Si no fuiste tú, ignora este correo.",
     "activitySubject": "{count, plural, one {# respuesta nueva en Quire} other {# respuestas nuevas en Quire}}",
     "activityTitle": "Respuestas nuevas",
     "activityOpen": "Abrir notificaciones",
@@ -1305,7 +1297,6 @@
     "chartLabel": "{count, plural, one {# visita} other {# visitas}} en los últimos {days} días",
     "barTitle": "{day}: {count, plural, one {# visita} other {# visitas}}",
     "peak": "{count, plural, =0 {aún no hay visitas} other {máximo: #}}",
-    "subscribers": "Suscriptores por correo",
     "sources": "De dónde vienen los lectores",
     "source": {
       "direct": "Directo",
@@ -1315,19 +1306,6 @@
       "email": "Correo",
       "link": "Otros sitios"
     }
-  },
-  "Subscribe": {
-    "title": "Publicaciones nuevas por correo",
-    "text": "Sin cuenta. Un correo por publicación, con un enlace para darte de baja en cada uno.",
-    "placeholder": "tu@example.com",
-    "button": "Suscribirme",
-    "sent": "Revisa tu bandeja de entrada: te espera un correo de confirmación.",
-    "confirmedTitle": "Ya estás suscrito",
-    "confirmedText": "Las publicaciones nuevas de {blog} llegarán a tu correo.",
-    "badTitle": "Este enlace no funciona",
-    "badText": "Puede que esté incompleto o caducado. Puedes volver a suscribirte desde la página del blog.",
-    "toBlog": "Ir al blog",
-    "count": "{count, plural, one {# suscriptor por correo} other {# suscriptores por correo}}"
   },
   "Legal": {
     "terms": "Términos",

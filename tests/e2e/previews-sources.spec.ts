@@ -1,55 +1,8 @@
 import { admin, ALL_FEATURES, createPost, expect, test, testWith } from './support';
 
-// Following a blog by email without an account, previews being the author's alone, the phone
-// navigation, and where readers come from.
-
-const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
-
-async function newestEmail(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const search = await fetch(
-      `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
-    );
-    const { messages } = (await search.json()) as { messages: Array<{ ID: string }> | null };
-    if (messages?.[0]) {
-      const message = await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`);
-      return ((await message.json()) as { Text: string }).Text;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error(`No email reached ${email}`);
-}
+// Previews being the author's alone, the phone navigation, and where readers come from.
 
 const withAll = testWith(...ALL_FEATURES);
-
-test('a reader without an account subscribes by email and confirms', async ({ page, people }) => {
-  const writer = await people.create('sub-writer');
-  const address = `sub-reader-${Date.now().toString(36)}@e2e.quire.test`;
-  await page.goto(`/@${writer.handle}`);
-  await page.getByLabel('you@example.com').fill(address);
-  await page.getByRole('button', { name: 'Subscribe' }).click();
-  await expect(page.getByText('Check your inbox for a confirmation email.')).toBeVisible();
-
-  const text = await newestEmail(address);
-  const link = /https?:\/\/\S+\/email\/confirm\?\S+/.exec(text)![0];
-  await page.goto(new URL(link).pathname + new URL(link).search);
-  await expect(page.getByRole('heading', { name: 'You’re subscribed' })).toBeVisible();
-  const { data } = await admin()
-    .from('email_subscribers')
-    .select('confirmed_at')
-    .eq('email', address)
-    .single();
-  expect(data?.confirmed_at).toBeTruthy();
-
-  // The writer sees the count, never the address.
-  const context = await page.context().browser()!.newContext({ locale: 'en-US' });
-  await people.signIn(context, writer);
-  const own = await context.newPage();
-  await own.goto(`/@${writer.handle}`);
-  await expect(own.getByText('1 email subscriber')).toBeVisible();
-  await expect(own.getByText(address)).toHaveCount(0);
-  await context.close();
-});
 
 test("a preview is its author's alone", async ({ browser, people, page }) => {
   const writer = await people.create('preview-writer');

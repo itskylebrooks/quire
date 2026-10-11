@@ -6,7 +6,7 @@
  */
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-/** Query parameters that are credentials: unsubscribe/confirm links (u, s, t), keys, codes. */
+/** Query parameters that are credentials: unsubscribe links (u, s, t), keys, codes. */
 const SECRET_PARAMS = ['u', 's', 't', 'key', 'code', 'token', 'access_token', 'refresh_token'];
 /** Headers that identify or authenticate someone. */
 const SECRET_HEADERS =

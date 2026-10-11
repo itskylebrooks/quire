@@ -3,10 +3,10 @@ import 'server-only';
 import { headers } from 'next/headers';
 
 /**
- * A small in-memory limiter for public endpoints that cost something (search, subscribing by
- * email). It counts per address per window on this server instance. With several instances each
- * counts on its own, so the hosting firewall should carry the real limit (docs/launch.md); this
- * one stops a single misbehaving client from flooding one instance.
+ * A small in-memory limiter for public endpoints that cost something (search). It counts per
+ * address per window on this server instance. With several instances each counts on its own, so
+ * the hosting firewall should carry the real limit (docs/launch.md); this one stops a single
+ * misbehaving client from flooding one instance.
  */
 const buckets = new Map<string, { count: number; resetAt: number }>();
 let sweptAt = Date.now();

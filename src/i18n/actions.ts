@@ -2,6 +2,7 @@
 
 import { cookies } from 'next/headers';
 
+import { SECURE_COOKIES } from '@shared/lib/cookies';
 import { signedInClient } from '@shared/lib/supabase/server';
 
 import { LOCALE_COOKIE, isLocale } from './locales';
@@ -13,6 +14,7 @@ export async function setLocale(locale: string): Promise<void> {
     path: '/',
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
+    secure: SECURE_COOKIES,
   });
   const { supabase, userId } = await signedInClient();
   if (!userId) return;

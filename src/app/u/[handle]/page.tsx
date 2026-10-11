@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
-import { BlogPage } from '@features/blog/blog-page';
-import { getBlog } from '@features/posts/queries';
+import { BlogPage, loadBlog } from '@features/blog/blog-page';
 import { isRetiredHandle } from '@features/profiles/old-handles';
 import { profileName } from '@features/profiles/types';
 import { blogPath } from '@shared/lib/paths';
@@ -14,10 +13,12 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
-  const supabase = await createSupabaseServerClient();
-  const blog = await getBlog(supabase, handle);
+  const blog = await loadBlog(handle);
   // A deleted account's address says so for a while; nothing there to list.
-  if (!blog) return (await isRetiredHandle(supabase, handle)) ? { robots: { index: false } } : {};
+  if (!blog) {
+    const retired = await isRetiredHandle(await createSupabaseServerClient(), handle);
+    return retired ? { robots: { index: false } } : {};
+  }
   return {
     title: profileName(blog.profile),
     description: blog.profile.bio,

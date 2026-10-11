@@ -16,7 +16,13 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
       environments. Leave the `FEATURE_*` variables empty: Topics, Trending, Explore and Stats
       stay hidden at launch (docs/decisions.md). Never set `FEATURES_FROM_COOKIE` here; it's for
       local development and tests.
-- [ ] Point `quire.blog` at the host and confirm HTTPS works (HSTS is already sent).
+- [ ] In Supabase → Project Settings → JWT Signing Keys, switch the project to an asymmetric key
+      (ECC or RSA) and move away from the legacy shared secret. Quire checks every request's
+      session against the project's public key itself (`getClaims` in `src/middleware.ts` and
+      `src/shared/lib/supabase/server.ts`), with no round trip to Auth; with the shared secret
+      it has to ask Auth on every page, which works but is slower. Nothing in the app changes.
+- [ ] Point `quire.blog` at the host and confirm HTTPS works (HSTS is already sent). Cookies get
+      their Secure flag from `NEXT_PUBLIC_SITE_URL` starting with `https:`.
 - [ ] Run `pnpm test:e2e` against the deployed site once (`E2E_BASE_URL=https://quire.blog`)
       with a throwaway account, to catch anything environment-specific. Expect the tests of
       hidden features (those using `testWith`) to fail there: they switch features on with a

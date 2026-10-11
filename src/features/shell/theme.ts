@@ -1,3 +1,5 @@
+import { browserCookieSecure } from '@shared/lib/cookies';
+
 /** The reader's color theme. "system" follows the device; the others override it. */
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -13,10 +15,10 @@ export function applyTheme(theme: Theme) {
   const root = document.documentElement;
   if (theme === 'system') {
     delete root.dataset.theme;
-    document.cookie = `${THEME_COOKIE}=; path=/; max-age=0; samesite=lax`;
+    document.cookie = `${THEME_COOKIE}=; path=/; max-age=0; samesite=lax${browserCookieSecure()}`;
   } else {
     root.dataset.theme = theme;
-    document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax${browserCookieSecure()}`;
   }
 }
 

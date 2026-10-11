@@ -2,6 +2,8 @@ import 'server-only';
 
 import { after } from 'next/server';
 
+import { reportError } from '@shared/lib/report-error';
+
 import { dispatchEmail } from './dispatch';
 
 /**
@@ -13,7 +15,7 @@ export function emailSoon() {
     try {
       await dispatchEmail();
     } catch (error) {
-      console.error('Email dispatch failed', error);
+      reportError('email-dispatch', error);
     }
   });
 }

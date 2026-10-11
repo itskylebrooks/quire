@@ -45,9 +45,11 @@ export function WelcomeForm({
     }
     setStatus('checking');
     let current = true;
-    const timer = setTimeout(async () => {
-      const result = await checkHandle(typed);
-      if (current) setStatus(result);
+    const timer = setTimeout(() => {
+      checkHandle(typed).then(
+        (result) => current && setStatus(result),
+        () => current && setStatus(null),
+      );
     }, 350);
     return () => {
       current = false;

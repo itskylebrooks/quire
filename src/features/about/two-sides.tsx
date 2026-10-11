@@ -5,13 +5,15 @@ import {
   LazyMotion,
   type TargetAndTransition,
   type Transition,
-  domAnimation,
   m,
   useInView,
   useReducedMotion,
 } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+/** The animation features, shared with the bar on phones (features/shell/motion-features.ts). */
+const loadFeatures = () => import('@features/shell/motion-features').then((mod) => mod.default);
 
 const CARD = 200; // Card width, px.
 const SPREAD = 100; // How far each card moves out when fanned, side by side.
@@ -129,7 +131,7 @@ export function TwoSides() {
   const boxHeight = height + 40;
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={loadFeatures} strict>
       <m.div
         ref={ref}
         className="relative w-full"

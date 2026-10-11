@@ -123,7 +123,11 @@ const USAGE_KEY = 'quire:block-usage';
 
 export function loadBlockUsage(): BlockUsage {
   try {
-    return JSON.parse(localStorage.getItem(USAGE_KEY) ?? '{}') as BlockUsage;
+    const stored: unknown = JSON.parse(localStorage.getItem(USAGE_KEY) ?? '{}');
+    // Anything but a record of counts (an old shape, a stray value) reads as no history.
+    return stored && typeof stored === 'object' && !Array.isArray(stored)
+      ? (stored as BlockUsage)
+      : {};
   } catch {
     return {};
   }

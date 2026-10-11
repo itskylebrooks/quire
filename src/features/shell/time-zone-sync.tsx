@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 
 import { TIME_ZONE_COOKIE } from '@i18n/time-zone';
+import { browserCookieSecure } from '@shared/lib/cookies';
 
 /**
  * Tells the server which time zone this browser is in, so dates come out in the reader's own. It
@@ -17,7 +18,7 @@ export function TimeZoneSync() {
     if (!here) return;
     const value = encodeURIComponent(here);
     if (!document.cookie.split('; ').includes(`${TIME_ZONE_COOKIE}=${value}`)) {
-      document.cookie = `${TIME_ZONE_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax`;
+      document.cookie = `${TIME_ZONE_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax${browserCookieSecure()}`;
     }
   }, []);
   return null;

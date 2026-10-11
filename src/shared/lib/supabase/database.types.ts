@@ -1629,7 +1629,7 @@ isOneToOne: false
 { Args: { "p_post_id": string,"p_viewer": string }; Returns: boolean
                            },
 "record_view":
-{ Args: { "p_post_id": string,"p_source"?: string,"p_viewer": string }; Returns: boolean
+{ Args: { "p_post_id": string,"p_source"?: string,"p_viewer": string,"p_viewer_id"?: string }; Returns: boolean
                            },
 "register_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined

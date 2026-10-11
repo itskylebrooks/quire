@@ -21,7 +21,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
     const url = admin.storage.from('images').getPublicUrl(path).data.publicUrl;
     return NextResponse.redirect(url, {
       status: 302,
-      headers: { 'cache-control': 'public, max-age=300' },
+      // Shared caches (the host's CDN) may keep it too: it's the same for everyone, and short,
+      // since a post can go to Friends (its file moves, and the public address stops working).
+      headers: { 'cache-control': 'public, max-age=300, s-maxage=300' },
     });
   }
 

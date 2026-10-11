@@ -50,18 +50,23 @@ export default async function HomePage({ searchParams }: Props) {
       ];
   const tabs = all.filter(([value]) => value === 'following' || on[value]);
   const tab: FeedTab = tabs.find(([value]) => value === tabParam)?.[0] ?? tabs[0]![0];
-  const [page, topics, followedTopics, waiting, drafts] = await Promise.all([
+  const [page, topics, followedTopics, waiting, drafts, signedOutSuggestions] = await Promise.all([
     getFeedPage(supabase, tab, viewerId),
     on.topics && !viewer ? getTopics(supabase) : Promise.resolve([]),
     on.topics ? getFollowedTopics(supabase, viewerId) : Promise.resolve(new Set<string>()),
     viewer ? getLongestWaiting(supabase) : Promise.resolve([]),
     viewer ? getLatestDrafts(supabase, viewer.id) : Promise.resolve([]),
+    // Signed out, writers to start with are always shown: ask alongside the feed.
+    viewer ? Promise.resolve([]) : getSuggestedProfiles(supabase, 5, null),
   ]);
   // Home is the reader's own feed. People to follow show signed out (beside the feed), and
   // signed in only when the Following feed is empty, as a way to start it.
   const emptyFollowing = !!viewer && tab === 'following' && page.items.length === 0;
-  const suggestions =
-    !viewer || emptyFollowing ? await getSuggestedProfiles(supabase, 5, viewerId) : [];
+  const suggestions = !viewer
+    ? signedOutSuggestions
+    : emptyFollowing
+      ? await getSuggestedProfiles(supabase, 5, viewerId)
+      : [];
   const followedIds = await getFollowedIds(
     supabase,
     viewerId,

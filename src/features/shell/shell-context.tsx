@@ -77,7 +77,10 @@ export function ShellProvider({
   useEffect(() => {
     if (!signedIn) return;
     const refresh = () => {
-      if (document.visibilityState === 'visible') void loadUnreadCount().then(setUnread);
+      if (document.visibilityState === 'visible') {
+        // Offline or a hiccup: keep the last count rather than fail loudly every minute.
+        loadUnreadCount().then(setUnread, () => undefined);
+      }
     };
     const timer = setInterval(refresh, POLL_MS);
     window.addEventListener('focus', refresh);

@@ -50,6 +50,7 @@ export function NotificationPrefs({
   const t = useTranslations('NotificationSettings');
   const tPush = useTranslations('Push');
   const tEmail = useTranslations('EmailSettings');
+  const tErr = useTranslations('Errors');
   const trending = useFeature('trending');
   const format = useFormatter();
   const [prefs, setPrefs] = useState<Prefs>(initial);
@@ -82,11 +83,17 @@ export function NotificationPrefs({
     }
     setKinds(next);
     setError(null);
-    void setPushKinds([...next]).then((result) => {
-      if (result.ok) return;
-      setKinds(previous);
-      setError(result.error);
-    });
+    setPushKinds([...next]).then(
+      (result) => {
+        if (result.ok) return;
+        setKinds(previous);
+        setError(result.error);
+      },
+      () => {
+        setKinds(previous);
+        setError(tErr('saveFailed'));
+      },
+    );
   };
 
   // Each half of the digest is an on/off setting, a row like every other in Settings.

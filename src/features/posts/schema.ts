@@ -1,13 +1,23 @@
 import { z } from 'zod';
 
+import { MEDIA_PREFIX, isMediaPath } from '@shared/lib/media-path';
+
 /** Post URL slugs; the database enforces the same pattern. */
 export const SLUG_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
+
+/**
+ * A card or share image: a web address, or one of the writer's own uploads at its Quire address
+ * (/media/…, which upload-image.ts hands back and follows the post's audience).
+ */
+export const isImageAddress = (value: string) =>
+  /^https?:\/\//.test(value) ||
+  (value.startsWith(MEDIA_PREFIX) && isMediaPath(value.slice(MEDIA_PREFIX.length)));
 
 const optionalUrl = z
   .string()
   .trim()
   .max(2000)
-  .refine((value) => value === '' || /^https?:\/\//.test(value), 'linkHttp')
+  .refine((value) => value === '' || isImageAddress(value), 'linkHttp')
   .transform((value) => value || null)
   .nullable();
 const optionalText = (max: number) =>

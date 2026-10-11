@@ -1,5 +1,7 @@
 'use server';
 
+import { z } from 'zod';
+
 import type { ActionResult } from '@shared/lib/action-result';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 import { type ServerSupabase, signedInClient } from '@shared/lib/supabase/server';
@@ -69,11 +71,10 @@ export async function setBlocked(
   profileId: string,
   blocked: boolean,
 ): Promise<ActionResult<{ blocked: boolean }>> {
+  if (!z.string().uuid().safeParse(profileId).success) return await fail('noSuchBlog');
   const { supabase, userId } = await signedInClient();
   if (!userId) return fail('signIn');
-  if (typeof profileId !== 'string' || profileId === userId) {
-    return await fail('cannotBlockSelf');
-  }
+  if (profileId === userId) return await fail('cannotBlockSelf');
 
   if (!blocked) {
     const { error } = await supabase

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { fail } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
+import { reportError } from '@shared/lib/report-error';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 import { signedInClient } from '@shared/lib/supabase/server';
 
@@ -44,7 +45,10 @@ export async function deleteAccount(confirmation: string): Promise<ActionResult>
       const { error: removeError } = await admin.storage
         .from(bucket)
         .remove(files.slice(i, i + 100).map((image) => image.path));
-      if (removeError) console.error('Account deleted, but some images were not removed', userId);
+      // The account is gone; its files must go too, so a failure here is worth a look.
+      if (removeError) {
+        reportError('account-delete-images', removeError, { bucket, user: userId, from: i });
+      }
     }
   }
 

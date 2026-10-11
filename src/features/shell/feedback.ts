@@ -23,6 +23,15 @@ export type FeedbackWords = {
   errorNoClientText: string;
 };
 
+/** The form's code joins Sentry the first time it's wanted (feedback-form.ts); nothing without Sentry. */
+async function feedbackIntegration() {
+  const added = Sentry.getFeedback();
+  if (added || !Sentry.getClient()) return added;
+  const { feedbackForm } = await import('./feedback-form');
+  Sentry.addIntegration(feedbackForm());
+  return Sentry.getFeedback();
+}
+
 /**
  * Open Sentry's feedback form over the page: in the reader's language and Quire's light or dark
  * look, with the account's id as a tag (so a reply is possible) and the interface language. The
@@ -32,7 +41,7 @@ export async function openFeedback(
   words: FeedbackWords,
   who: { userId: string; locale: string },
 ): Promise<boolean> {
-  const feedback = Sentry.getFeedback();
+  const feedback = await feedbackIntegration();
   if (!feedback) return false;
   const chosen = document.documentElement.dataset.theme;
   const form = await feedback.createForm({

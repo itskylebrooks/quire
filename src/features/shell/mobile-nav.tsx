@@ -1,7 +1,7 @@
 'use client';
 
 import { Bookmark, Compass, House, User } from 'lucide-react';
-import { LazyMotion, type Transition, domAnimation, m, useReducedMotion } from 'motion/react';
+import { LazyMotion, type Transition, m, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
@@ -14,6 +14,9 @@ import { useCompactOnScroll } from '@shared/ui/use-compact-on-scroll';
 // The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
 const COMPACT = { width: 56, gap: 6, padding: 6, height: 44 };
 const EXPANDED = { width: 72, gap: 8, padding: 8, height: 56 };
+
+/** The animation features, loaded with the bar rather than with every page (motion-features.ts). */
+const loadFeatures = () => import('./motion-features').then((mod) => mod.default);
 
 /** One spring for everything that grows and shrinks, so it all moves together. */
 const SPRING: Transition = { type: 'spring', damping: 22, stiffness: 280, mass: 0.8 };
@@ -71,7 +74,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
   };
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={loadFeatures} strict>
       <div className="fixed bottom-4 left-1/2 z-40 w-max -translate-x-1/2 select-none pb-[env(safe-area-inset-bottom)] min-[1025px]:hidden">
         <m.nav
           aria-label={t('yourQuire')}

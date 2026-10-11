@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { SECURE_COOKIES } from '@shared/lib/cookies';
 import { blogPath } from '@shared/lib/paths';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
@@ -22,7 +23,7 @@ export async function joinByInvite(handle: string): Promise<void> {
     maxAge: 60 * 60 * 24 * 7,
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: SECURE_COOKIES,
   });
   redirect(`/login?next=${encodeURIComponent(blogPath(inviter.handle))}`);
 }

@@ -3,12 +3,19 @@
 import { headers } from 'next/headers';
 import { z } from 'zod';
 
+import { allow, clientAddress } from '@shared/lib/rate-limit';
 import { getAdminClient } from '@shared/lib/supabase/admin';
-
-import { viewSource } from './view-source';
 import { signedInClient } from '@shared/lib/supabase/server';
 
+import { viewSource } from './view-source';
 import { isBot, viewerKey } from './viewer-key';
+
+/**
+ * Views and reads a single address may record a minute. Readers never come near it; a script
+ * changing its browser name to count as many readers does (the key for a signed-out reader is
+ * made from address and browser), and these feed the writer's stats and the ranked feeds.
+ */
+const PER_MINUTE = 60;
 
 /**
  * Count a view: at most once per reader per post per day, never the author's own visits or
@@ -25,14 +32,10 @@ export async function recordView(
   const secret = process.env.VIEW_HASH_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!id.success || !admin || !secret) return;
 
-  const requestHeaders = await headers();
-  const userAgent = requestHeaders.get('user-agent') ?? '';
+  const userAgent = (await headers()).get('user-agent') ?? '';
   if (isBot(userAgent)) return;
-  // Behind the hosting proxy these carry the client's address.
-  const ip =
-    requestHeaders.get('x-real-ip') ??
-    requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    'unknown';
+  if (!(await allow('views', PER_MINUTE, 60_000))) return;
+  const ip = (await clientAddress()) ?? 'unknown';
 
   const { userId } = await signedInClient();
   if (userId) {
@@ -47,6 +50,8 @@ export async function recordView(
     p_post_id: id.data,
     p_viewer: viewerKey({ userId, ip, userAgent, secret }),
     p_source: viewSource(typeof referrer === 'string' ? referrer : '', from),
+    // The service role has no identity of its own: who may see the post is decided by this.
+    p_viewer_id: userId ?? undefined,
   });
 }
 
@@ -61,13 +66,10 @@ export async function recordRead(postId: unknown): Promise<void> {
   const secret = process.env.VIEW_HASH_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!id.success || !admin || !secret) return;
 
-  const requestHeaders = await headers();
-  const userAgent = requestHeaders.get('user-agent') ?? '';
+  const userAgent = (await headers()).get('user-agent') ?? '';
   if (isBot(userAgent)) return;
-  const ip =
-    requestHeaders.get('x-real-ip') ??
-    requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    'unknown';
+  if (!(await allow('reads', PER_MINUTE, 60_000))) return;
+  const ip = (await clientAddress()) ?? 'unknown';
   const { userId } = await signedInClient();
   await admin.rpc('record_read', {
     p_post_id: id.data,

@@ -108,10 +108,18 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
       return;
     }
     setSlugState('checking');
-    const timer = setTimeout(async () => {
-      setSlugState((await checkSlug(s.slug, postId)) ? 'ok' : 'taken');
+    let current = true;
+    const timer = setTimeout(() => {
+      checkSlug(s.slug, postId)
+        // A check that couldn't run (offline, a server error) doesn't hold publishing up: the
+        // server checks again on publish and says if the slug is taken.
+        .then((free) => current && setSlugState(free ? 'ok' : 'taken'))
+        .catch(() => current && setSlugState('ok'));
     }, 400);
-    return () => clearTimeout(timer);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
   }, [s.slug, initial.slug, postId]);
 
   const canSubmit =

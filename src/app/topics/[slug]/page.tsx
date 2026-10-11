@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 
 import { PagedPostList } from '@features/feed/paged-post-list';
 import { loadTopicPage } from '@features/paging/actions';
@@ -19,9 +20,12 @@ type Props = {
   searchParams: Promise<{ sort?: string }>;
 };
 
+/** The topic, once per request: the page and its metadata both ask for it. */
+const loadTopic = cache(async (slug: string) => getTopic(await createSupabaseServerClient(), slug));
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const topic = await getTopic(await createSupabaseServerClient(), slug);
+  const topic = await loadTopic(slug);
   if (!topic) return {};
   const [t, topicName] = await Promise.all([getTranslations('Topics'), getTopicName()]);
   return {
@@ -35,7 +39,7 @@ export default async function TopicPage({ params, searchParams }: Props) {
   const [{ slug }, { sort: sortParam }] = await Promise.all([params, searchParams]);
   const sort: TopicSort = sortParam === 'latest' ? 'latest' : 'top';
   const [supabase, viewerId] = await Promise.all([createSupabaseServerClient(), getViewerId()]);
-  const topic = await getTopic(supabase, slug);
+  const topic = await loadTopic(slug);
   if (!topic) notFound();
   const [page, followed, t, topicName, explore] = await Promise.all([
     getTopicPage(supabase, topic.slug, sort),

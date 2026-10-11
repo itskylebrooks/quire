@@ -169,7 +169,7 @@ export function WelcomeForm({
           type="checkbox"
           checked={adult}
           onChange={(event) => setAdult(event.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-accent-fill"
         />
         <span>{t('ageConfirm', { age: 16 })}</span>
       </label>

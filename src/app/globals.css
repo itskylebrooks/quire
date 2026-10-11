@@ -650,3 +650,62 @@ dialog.modal[data-state='closed']::backdrop {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
+
+/*
+ * Sliders in Quire's own colors. The browser's own track picks a contrast for itself (a white one
+ * under a dark accent); this one is a thin line, filled in the accent up to the handle. The page
+ * sets --fill (0%–100%) as it moves.
+ */
+.range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--color-accent-fill)) var(--fill, 0%),
+    rgb(var(--color-line)) var(--fill, 0%)
+  );
+}
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--color-line));
+}
+.range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--color-accent-fill));
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: rgb(var(--color-accent-fill));
+  border: 2px solid rgb(var(--color-canvas));
+  box-shadow: 0 0 0 1px rgb(var(--color-line));
+}
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(var(--color-accent-fill));
+  border: 2px solid rgb(var(--color-canvas));
+  box-shadow: 0 0 0 1px rgb(var(--color-line));
+}
+.range:focus-visible {
+  outline: none;
+}
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.45);
+}
+.range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.45);
+}

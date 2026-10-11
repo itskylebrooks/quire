@@ -31,7 +31,7 @@ const ROWS: Array<{
   { label: 'reactions', email: null, push: ['reaction', 'comment_like'] },
 ];
 
-const boxClass = 'h-4 w-4 cursor-pointer accent-accent';
+const boxClass = 'h-4 w-4 cursor-pointer accent-accent-fill';
 
 /**
  * Settings → Notifications: what happened down the side, Email and Push across. Every box saves

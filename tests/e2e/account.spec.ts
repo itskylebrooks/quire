@@ -160,9 +160,10 @@ test('a new profile photo is framed before it’s used: dragged, zoomed, saved s
   ).setFiles({ name: 'wide.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(base64, 'base64') });
 
   const dialog = page.getByRole('dialog', { name: 'Frame your photo' });
-  await dialog.getByRole('slider', { name: 'Zoom' }).fill('2');
-  const area = dialog.getByRole('group', { name: /Your photo/ });
-  await area.focus();
+  // The whole photo shows; the circle over it is moved and sized.
+  await dialog.getByRole('slider', { name: 'Zoom' }).focus();
+  for (let step = 0; step < 40; step++) await page.keyboard.press('ArrowRight');
+  await dialog.getByRole('group', { name: /The circle/ }).focus();
   await page.keyboard.press('ArrowLeft');
   await dialog.getByRole('button', { name: 'Use photo' }).click();
   await expect(dialog).toHaveCount(0);

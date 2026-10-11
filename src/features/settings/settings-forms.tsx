@@ -141,102 +141,105 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
 
   return (
     // Two columns: the photo large on the left, the words on the right (stacked on phones).
-    <div className="space-y-6">
-      <div className="grid gap-x-10 gap-y-6 sm:grid-cols-[132px_minmax(0,1fr)]">
-        <div className="flex flex-col items-center gap-2">
-          {/* The circle is the button: tap it to pick a photo, or a new one. */}
-          <button
-            type="button"
-            onClick={uploadAvatar}
-            aria-label={t('uploadPhoto')}
-            title={t('uploadPhoto')}
-            disabled={uploading}
-            className="group relative flex h-[132px] w-[132px] shrink-0 items-center disabled:opacity-60 justify-center overflow-hidden rounded-full bg-line text-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            {form.avatarUrl ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={form.avatarUrl} alt="" className="h-full w-full object-cover" />
-                <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                  <ImageUp size={26} aria-hidden />
-                </span>
-              </>
-            ) : (
-              <ImageUp size={26} aria-hidden />
-            )}
-          </button>
-          {form.avatarUrl && (
+    <>
+      <div className="space-y-6">
+        <div className="grid gap-x-10 gap-y-6 sm:grid-cols-[132px_minmax(0,1fr)]">
+          <div className="flex flex-col items-center gap-2">
+            {/* The circle is the button: tap it to pick a photo, or a new one. */}
             <button
               type="button"
-              onClick={() => set('avatarUrl', '')}
-              className="text-sm text-muted hover:text-ink"
+              onClick={uploadAvatar}
+              aria-label={t('uploadPhoto')}
+              title={t('uploadPhoto')}
+              disabled={uploading}
+              className="group relative flex h-[132px] w-[132px] shrink-0 items-center disabled:opacity-60 justify-center overflow-hidden rounded-full bg-line text-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
             >
-              {t('removePhoto')}
+              {form.avatarUrl ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={form.avatarUrl} alt="" className="h-full w-full object-cover" />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    <ImageUp size={26} aria-hidden />
+                  </span>
+                </>
+              ) : (
+                <ImageUp size={26} aria-hidden />
+              )}
             </button>
-          )}
-        </div>
-        <div className="space-y-5">
-          <Line label={t('displayName')}>
-            <input
-              value={form.displayName}
-              onChange={(e) => set('displayName', e.target.value)}
-              placeholder={t('displayNamePlaceholder')}
-              maxLength={80}
-              className={`${lineClass} text-[17px] font-medium`}
-            />
-          </Line>
-          <Line label={t('handle')}>
-            <div className="flex items-baseline border-b border-line transition-colors focus-within:border-accent">
-              <span className="text-[15px] text-muted">quire.blog/@</span>
-              <input
-                value={form.handle}
-                onChange={(event) => set('handle', event.target.value)}
-                className="w-full bg-transparent py-2 text-[15px] outline-none"
-              />
-            </div>
-            {form.handle.trim().toLowerCase() !== initial.handle.toLowerCase() && (
-              <p className="mt-1.5 text-xs text-muted">
-                {t('handleRedirect', { handle: initial.handle })}
-              </p>
+            {form.avatarUrl && (
+              <button
+                type="button"
+                onClick={() => set('avatarUrl', '')}
+                className="text-sm text-muted hover:text-ink"
+              >
+                {t('removePhoto')}
+              </button>
             )}
-          </Line>
-          <Line label={t('about')}>
-            <textarea
-              value={form.bio}
-              onChange={(e) => set('bio', e.target.value)}
-              placeholder={t('aboutPlaceholder')}
-              maxLength={300}
-              rows={1}
-              ref={about}
-              className={`${lineClass} resize-none overflow-hidden text-[15px] leading-relaxed`}
-            />
-          </Line>
+          </div>
+          <div className="space-y-5">
+            <Line label={t('displayName')}>
+              <input
+                value={form.displayName}
+                onChange={(e) => set('displayName', e.target.value)}
+                placeholder={t('displayNamePlaceholder')}
+                maxLength={80}
+                className={`${lineClass} text-[17px] font-medium`}
+              />
+            </Line>
+            <Line label={t('handle')}>
+              <div className="flex items-baseline border-b border-line transition-colors focus-within:border-accent">
+                <span className="text-[15px] text-muted">quire.blog/@</span>
+                <input
+                  value={form.handle}
+                  onChange={(event) => set('handle', event.target.value)}
+                  className="w-full bg-transparent py-2 text-[15px] outline-none"
+                />
+              </div>
+              {form.handle.trim().toLowerCase() !== initial.handle.toLowerCase() && (
+                <p className="mt-1.5 text-xs text-muted">
+                  {t('handleRedirect', { handle: initial.handle })}
+                </p>
+              )}
+            </Line>
+            <Line label={t('about')}>
+              <textarea
+                value={form.bio}
+                onChange={(e) => set('bio', e.target.value)}
+                placeholder={t('aboutPlaceholder')}
+                maxLength={300}
+                rows={1}
+                ref={about}
+                className={`${lineClass} resize-none overflow-hidden text-[15px] leading-relaxed`}
+              />
+            </Line>
+          </div>
+        </div>
+        {/* The form's one action sits at the right, what came of it just before. */}
+        <div className="flex items-center justify-end gap-4">
+          {notice && !pending && (
+            <span
+              className={`motion-reveal text-right text-sm ${notice.ok ? 'text-muted' : 'text-danger error-mark'}`}
+            >
+              {notice.text}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={submit}
+            disabled={pending}
+            className="shrink-0 rounded-lg bg-accent-fill px-6 py-2.5 text-[15px] font-medium text-on-accent disabled:opacity-60"
+          >
+            {pending ? t('saving') : t('save')}
+          </button>
         </div>
       </div>
-      {/* The form's one action sits at the right, what came of it just before. */}
-      <div className="flex items-center justify-end gap-4">
-        {notice && !pending && (
-          <span
-            className={`motion-reveal text-right text-sm ${notice.ok ? 'text-muted' : 'text-danger error-mark'}`}
-          >
-            {notice.text}
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={submit}
-          disabled={pending}
-          className="shrink-0 rounded-lg bg-accent-fill px-6 py-2.5 text-[15px] font-medium text-on-accent disabled:opacity-60"
-        >
-          {pending ? t('saving') : t('save')}
-        </button>
-      </div>
+      {/* Outside the spaced column: its spacing would push the dialog off center. */}
       <AvatarCropper
         file={cropping}
         onCancel={() => setCropping(null)}
         onDone={(cropped) => void saveCropped(cropped)}
       />
-    </div>
+    </>
   );
 }
 

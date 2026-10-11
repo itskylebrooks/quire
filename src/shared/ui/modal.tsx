@@ -66,9 +66,11 @@ export function Modal({
         // A press on the backdrop (outside the content box) closes it.
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`motion-dialog modal ${blur ? 'modal-blur' : ''} ${placement === 'top' ? 'mb-auto mt-[14vh]' : ''} ${
+      // Its own margins win (!): a dialog placed in a spaced-out column would otherwise take the
+      // column's gap as a top margin and sit off center.
+      className={`motion-dialog modal ${blur ? 'modal-blur' : ''} ${fullscreen ? '' : placement === 'top' ? '!mx-auto !mb-auto !mt-[14vh]' : '!m-auto'} ${
         fullscreen
-          ? 'modal-dark m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden'
+          ? 'modal-dark !m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden'
           : 'max-h-[90vh] w-[calc(100%-2rem)] overflow-visible'
       } bg-transparent p-0 text-ink ${className}`}
     >

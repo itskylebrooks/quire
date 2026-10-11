@@ -105,7 +105,7 @@ function ModeratorForm({
             type="checkbox"
             checked={removeComments}
             onChange={(event) => setRemoveComments(event.target.checked)}
-            className="accent-accent"
+            className="accent-accent-fill"
           />
           {t('alsoRemoveComments')}
         </label>

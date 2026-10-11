@@ -98,7 +98,7 @@ function ReportForm({
                 setReason(value);
                 setError(null);
               }}
-              className="accent-accent"
+              className="accent-accent-fill"
             />
             {t(`reasons.${value}`)}
           </label>

@@ -350,7 +350,7 @@ export function ImportWizard({ draftsHref }: { draftsHref: string }) {
                           return next;
                         })
                       }
-                      className="mt-1 h-4 w-4 shrink-0 accent-accent"
+                      className="mt-1 h-4 w-4 shrink-0 accent-accent-fill"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block break-words font-medium">

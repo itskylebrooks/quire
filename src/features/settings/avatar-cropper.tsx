@@ -1,22 +1,24 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { Modal } from '@shared/ui/modal';
 
-/** The square the photo is framed in, on screen, and the size it's saved at. */
-const VIEW = 280;
+/** The most room the whole photo gets on screen, and the size the result is saved at. */
+const MAX_WIDTH = 320;
+const MAX_HEIGHT = 360;
 const OUT = 512;
-const MAX_ZOOM = 4;
+/** The smallest circle, as a share of the largest that fits. */
+const MIN_SHARE = 0.25;
 
-type Frame = { zoom: number; x: number; y: number };
+type Circle = { x: number; y: number; size: number };
 
 /**
- * Framing a new profile photo: the picture behind a circle, dragged (or moved with the arrow
- * keys) to place it, a slider (or the wheel) to zoom; it always fills the circle. "Use photo"
- * gives back the square inside it, as a file. The photo given in is already prepared (shrunk and
- * stripped of camera data, see upload-image.ts).
+ * Framing a new profile photo: the whole photo, in its own shape, with a circle over it. Drag the
+ * circle (or move it with the arrow keys) to choose the part; the slider (or the wheel) makes it
+ * bigger or smaller. "Use photo" gives back the square under the circle, as a file. The photo
+ * given in is already prepared (shrunk and stripped of camera data, see upload-image.ts).
  */
 export function AvatarCropper({
   file,
@@ -30,21 +32,32 @@ export function AvatarCropper({
   const t = useTranslations('Settings');
   const titleId = useId();
   const [image, setImage] = useState<{ url: string; width: number; height: number } | null>(null);
-  const [frame, setFrame] = useState<Frame>({ zoom: 1, x: 0, y: 0 });
-  const drag = useRef<{ x: number; y: number; frame: Frame } | null>(null);
+  const [circle, setCircle] = useState<Circle>({ x: 0, y: 0, size: 0 });
+  const drag = useRef<{ x: number; y: number; circle: Circle } | null>(null);
   const element = useRef<HTMLImageElement>(null);
+
+  // The photo shown whole, as large as fits.
+  const scale = image ? Math.min(MAX_WIDTH / image.width, MAX_HEIGHT / image.height) : 1;
+  const stage = image
+    ? { width: Math.round(image.width * scale), height: Math.round(image.height * scale) }
+    : { width: MAX_WIDTH, height: MAX_WIDTH };
+  const largest = Math.min(stage.width, stage.height);
 
   useEffect(() => {
     if (!file) return;
     const url = URL.createObjectURL(file);
     const probe = new Image();
     probe.onload = () => {
-      setImage({ url, width: probe.naturalWidth, height: probe.naturalHeight });
-      const cover = Math.max(VIEW / probe.naturalWidth, VIEW / probe.naturalHeight);
-      setFrame({
-        zoom: 1,
-        x: (VIEW - probe.naturalWidth * cover) / 2,
-        y: (VIEW - probe.naturalHeight * cover) / 2,
+      const width = probe.naturalWidth;
+      const height = probe.naturalHeight;
+      const fit = Math.min(MAX_WIDTH / width, MAX_HEIGHT / height);
+      const size = Math.round(Math.min(width, height) * fit);
+      setImage({ url, width, height });
+      // The biggest circle, in the middle.
+      setCircle({
+        size,
+        x: Math.round((width * fit - size) / 2),
+        y: Math.round((height * fit - size) / 2),
       });
     };
     probe.src = url;
@@ -54,38 +67,30 @@ export function AvatarCropper({
     };
   }, [file]);
 
-  const cover = image ? Math.max(VIEW / image.width, VIEW / image.height) : 1;
-  /** Keep the picture covering the whole square. */
-  const clamp = useCallback(
-    (next: Frame): Frame => {
-      if (!image) return next;
-      const scale = cover * next.zoom;
-      const minX = VIEW - image.width * scale;
-      const minY = VIEW - image.height * scale;
-      return {
-        zoom: next.zoom,
-        x: Math.min(0, Math.max(minX, next.x)),
-        y: Math.min(0, Math.max(minY, next.y)),
-      };
-    },
-    [image, cover],
-  );
-  /** Zoom around the middle of the square, so what's there stays there. */
-  const zoomTo = (zoom: number) =>
-    setFrame((current) => {
-      const next = Math.min(MAX_ZOOM, Math.max(1, zoom));
-      const ratio = next / current.zoom;
-      const middle = VIEW / 2;
-      return clamp({
-        zoom: next,
-        x: middle - (middle - current.x) * ratio,
-        y: middle - (middle - current.y) * ratio,
-      });
+  /** Keep the circle on the photo. */
+  const clamp = (next: Circle): Circle => {
+    const size = Math.min(largest, Math.max(largest * MIN_SHARE, next.size));
+    return {
+      size,
+      x: Math.min(stage.width - size, Math.max(0, next.x)),
+      y: Math.min(stage.height - size, Math.max(0, next.y)),
+    };
+  };
+  /** Resize around the circle's middle, so it stays over the same spot. */
+  const resize = (size: number) =>
+    setCircle((current) => {
+      const middleX = current.x + current.size / 2;
+      const middleY = current.y + current.size / 2;
+      return clamp({ size, x: middleX - size / 2, y: middleY - size / 2 });
     });
+
+  // The slider's place, and how far along it is (for its filled part).
+  const zoomValue = largest + largest * MIN_SHARE - circle.size;
+  const zoomShare =
+    largest > 0 ? (zoomValue - largest * MIN_SHARE) / (largest * (1 - MIN_SHARE)) : 0;
 
   const save = async () => {
     if (!image || !element.current) return;
-    const scale = cover * frame.zoom;
     const canvas = document.createElement('canvas');
     canvas.width = OUT;
     canvas.height = OUT;
@@ -93,10 +98,10 @@ export function AvatarCropper({
     if (!context) return;
     context.drawImage(
       element.current,
-      -frame.x / scale,
-      -frame.y / scale,
-      VIEW / scale,
-      VIEW / scale,
+      circle.x / scale,
+      circle.y / scale,
+      circle.size / scale,
+      circle.size / scale,
       0,
       0,
       OUT,
@@ -108,7 +113,6 @@ export function AvatarCropper({
     if (blob) onDone(new File([blob], 'avatar.jpg', { type: 'image/jpeg' }));
   };
 
-  const scale = cover * frame.zoom;
   return (
     <Modal open={!!file} onClose={onCancel} labelledBy={titleId} className="max-w-sm">
       <div className="rounded-2xl border border-line bg-canvas p-6 shadow-2xl">
@@ -117,44 +121,8 @@ export function AvatarCropper({
         </h2>
         <p className="mt-1 text-sm text-muted">{t('cropHint')}</p>
         <div
-          role="group"
-          aria-label={t('cropArea')}
-          tabIndex={0}
-          className="relative mx-auto mt-5 cursor-grab touch-none select-none overflow-hidden rounded-lg bg-line outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"
-          style={{ width: VIEW, height: VIEW }}
-          onPointerDown={(event) => {
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = { x: event.clientX, y: event.clientY, frame };
-          }}
-          onPointerMove={(event) => {
-            const start = drag.current;
-            if (!start) return;
-            setFrame(
-              clamp({
-                zoom: start.frame.zoom,
-                x: start.frame.x + event.clientX - start.x,
-                y: start.frame.y + event.clientY - start.y,
-              }),
-            );
-          }}
-          onPointerUp={() => (drag.current = null)}
-          onPointerCancel={() => (drag.current = null)}
-          onWheel={(event) => zoomTo(frame.zoom * (event.deltaY < 0 ? 1.08 : 1 / 1.08))}
-          onKeyDown={(event) => {
-            const step = event.shiftKey ? 30 : 10;
-            const moves: Record<string, [number, number]> = {
-              ArrowLeft: [step, 0],
-              ArrowRight: [-step, 0],
-              ArrowUp: [0, step],
-              ArrowDown: [0, -step],
-            };
-            const move = moves[event.key];
-            if (!move) return;
-            event.preventDefault();
-            setFrame((current) =>
-              clamp({ ...current, x: current.x + move[0], y: current.y + move[1] }),
-            );
-          }}
+          className="relative mx-auto mt-5 select-none overflow-hidden rounded-lg bg-line"
+          style={{ width: stage.width, height: stage.height }}
         >
           {image && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -163,31 +131,71 @@ export function AvatarCropper({
               src={image.url}
               alt=""
               draggable={false}
-              className="pointer-events-none absolute left-0 top-0 max-w-none"
+              className="pointer-events-none block h-full w-full"
+            />
+          )}
+          {image && (
+            // The circle: what's outside it is dimmed, since that won't show.
+            <div
+              role="group"
+              aria-label={t('cropArea')}
+              tabIndex={0}
+              className="absolute cursor-grab touch-none rounded-full outline-none ring-2 ring-white/80 focus-visible:ring-accent active:cursor-grabbing"
               style={{
-                width: image.width * scale,
-                height: image.height * scale,
-                transform: `translate(${frame.x}px, ${frame.y}px)`,
+                left: circle.x,
+                top: circle.y,
+                width: circle.size,
+                height: circle.size,
+                boxShadow: '0 0 0 999px rgb(0 0 0 / 0.55)',
+              }}
+              onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                drag.current = { x: event.clientX, y: event.clientY, circle };
+              }}
+              onPointerMove={(event) => {
+                const start = drag.current;
+                if (!start) return;
+                setCircle(
+                  clamp({
+                    size: start.circle.size,
+                    x: start.circle.x + event.clientX - start.x,
+                    y: start.circle.y + event.clientY - start.y,
+                  }),
+                );
+              }}
+              onPointerUp={() => (drag.current = null)}
+              onPointerCancel={() => (drag.current = null)}
+              onWheel={(event) => resize(circle.size * (event.deltaY < 0 ? 1.06 : 1 / 1.06))}
+              onKeyDown={(event) => {
+                const step = event.shiftKey ? 20 : 6;
+                const moves: Record<string, [number, number]> = {
+                  ArrowLeft: [-step, 0],
+                  ArrowRight: [step, 0],
+                  ArrowUp: [0, -step],
+                  ArrowDown: [0, step],
+                };
+                const move = moves[event.key];
+                if (!move) return;
+                event.preventDefault();
+                setCircle((current) =>
+                  clamp({ ...current, x: current.x + move[0], y: current.y + move[1] }),
+                );
               }}
             />
           )}
-          {/* What's outside the circle is dimmed: that's what won't show. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-full"
-            style={{ boxShadow: '0 0 0 999px rgb(0 0 0 / 0.55)' }}
-          />
         </div>
         <label className="mt-5 flex items-center gap-3 text-sm">
           <span className="text-muted">{t('cropZoom')}</span>
           <input
             type="range"
-            min={1}
-            max={MAX_ZOOM}
-            step={0.01}
-            value={frame.zoom}
-            onChange={(event) => zoomTo(Number(event.target.value))}
-            className="flex-1 accent-accent"
+            min={Math.round(largest * MIN_SHARE)}
+            max={largest}
+            step={1}
+            // Bigger to the right means a closer crop: the slider runs the other way to the size.
+            value={zoomValue}
+            onChange={(event) => resize(largest + largest * MIN_SHARE - Number(event.target.value))}
+            className="range flex-1"
+            style={{ '--fill': `${zoomShare * 100}%` } as React.CSSProperties}
           />
         </label>
         <div className="mt-6 grid grid-cols-2 gap-2">

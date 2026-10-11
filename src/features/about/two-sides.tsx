@@ -17,17 +17,15 @@ const CARD = 200; // Card width, px.
 const SPREAD = 100; // How far each card moves out when fanned, side by side.
 const SPRING: Transition = { type: 'spring', damping: 20, stiffness: 220, mass: 0.9 };
 const INSTANT: Transition = { duration: 0 };
-/** The nudge while it waits: the top card leans aside and settles back, twice. */
+/** The nudge while it waits: the top card leans aside and settles back, once. */
 const NUDGE: Transition = {
   duration: 1.1,
   ease: 'easeInOut',
   times: [0, 0.4, 1],
-  repeat: 1,
-  repeatDelay: 0.5,
   delay: 0.3,
 };
-/** How long the stack waits in view before fanning apart: after the nudges. */
-const OPEN_AFTER_MS = 3300;
+/** How long the stack waits in view before fanning apart: just after the nudge. */
+const OPEN_AFTER_MS = 1800;
 
 type Pose = { x: number; y: number; rotate: number };
 
@@ -36,7 +34,7 @@ type Pose = { x: number; y: number; rotate: number };
  * askew, each a small preview and its title (the words are in "Two sides of you" below, so this
  * is a picture to play with; screen readers skip it). The stack fans apart on its own, left and
  * right (overlapping a little where it's narrow), a few seconds after it comes into view, once
- * the top card has nudged aside twice to show it moves, so both sides are read; it never pushes the page. Tapping
+ * the top card has nudged aside once to show it moves, so both sides are read; it never pushes the page. Tapping
  * stacks it and fans it again, and what the reader chose stays. Under "reduce motion" it opens at
  * once, and every change is instant.
  */
@@ -107,7 +105,7 @@ export function TwoSides() {
       open: { x: -spread, y: -6, rotate: -6 },
     },
   };
-  // While it waits to open: a nudge or two, so it reads as something that moves.
+  // While it waits to open: one nudge, so it reads as something that moves.
   const waiting = seen && !touched && !still && !open;
   const motionFor = (card: 'front' | 'back'): TargetAndTransition => {
     const pose = fanned ? poses[card].open : poses[card].closed;

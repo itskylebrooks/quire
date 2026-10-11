@@ -87,6 +87,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"comment_mentions": {
+                  Row: {
+                    "comment_id": number,"handle": string,"profile_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment_id": number,"handle": string,"profile_id"?: string | null
+                  }
+                  Update: {
+                    "comment_id"?: number,"handle"?: string,"profile_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comment_mentions_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comment_mentions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comment_mentions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"comment_likes": {
                   Row: {
                     "comment_id": number,"user_id": string
@@ -1470,9 +1502,6 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
-"handle_hold":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
 "handle_status":
 { Args: { "p_handle": string }; Returns: string
                            },
@@ -1495,6 +1524,9 @@ isOneToOne: false
 { Args: { "p_endpoint": string }; Returns: boolean
                            },
 "is_reserved_handle":
+{ Args: { "p_handle": string }; Returns: boolean
+                           },
+"is_retired_handle":
 { Args: { "p_handle": string }; Returns: boolean
                            },
 "is_service_role":

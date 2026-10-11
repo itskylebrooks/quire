@@ -159,8 +159,11 @@ export type Comment = {
   moderation: 'visible' | 'pending' | 'removed';
   /** Its author is suspended: shown without its text. */
   authorSuspended: boolean;
-  /** Handles @mentioned in the body that belong to real blogs (others stay plain text). */
-  mentions: string[];
+  /**
+   * The accounts @mentioned in the body, by the handle as written: their current handle, or
+   * null for a deleted account (handles nobody had stay plain text).
+   */
+  mentions: Record<string, string | null>;
   createdAt: string;
   edited: boolean;
   likeCount: number;

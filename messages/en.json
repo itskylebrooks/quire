@@ -176,10 +176,8 @@
     "handleInvalid": "Handles are 3–32 characters: letters, numbers, - and _",
     "handleTaken": "That handle is taken.",
     "handleReserved": "That handle is reserved. Try another.",
-    "handleHeld": "Someone used that handle until recently. Try another.",
-    "handleHeldSoon": "Someone used that handle until recently. It becomes available in a few weeks.",
-    "handleHeldUntil": "Someone used that handle until recently. It becomes available on {date, date, long}.",
-    "handleRate": "You have changed your handle often this month. Try again later.",
+    "handleRate": "You can change your handle once every 30 days. Try again later.",
+    "handleRateUntil": "You can change your handle once every 30 days. The next change is possible on {date, date, long}.",
     "handleNeeded": "Pick your handle first.",
     "notYourself": "You can’t do that to yourself.",
     "importDailyLimit": "You can import up to {count} posts a day. Try again tomorrow.",
@@ -505,7 +503,8 @@
     "newLabel": "New comment",
     "save": "Save comment",
     "send": "Send comment",
-    "deletedAccount": "Deleted account"
+    "deletedAccount": "Deleted account",
+    "deletedMention": "deleted account"
   },
   "Moderation": {
     "chooseReason": "Choose a reason.",
@@ -677,7 +676,9 @@
     "recommendedTab": "Recommended",
     "allPosts": "All posts",
     "newTab": "(opens in a new tab)",
-    "rss": "RSS feed"
+    "rss": "RSS feed",
+    "accountGone": "This account no longer exists.",
+    "accountGoneBack": "Back to Quire"
   },
   "FollowLists": {
     "label": "Follow lists",

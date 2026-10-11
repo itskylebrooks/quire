@@ -127,7 +127,12 @@ test('delete your account', async ({ browser, people }) => {
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('link', { name: 'Join' })).toBeVisible();
-  expect((await page.goto(`/@${person.handle}/${post.slug}`))?.status()).toBe(404);
+  // Its addresses say so for 30 days, while its handle rests; the feed tells readers it's gone.
+  await page.goto(`/@${person.handle}/${post.slug}`);
+  await expect(page.getByText('This account no longer exists.')).toBeVisible();
+  await page.goto(`/@${person.handle}`);
+  await expect(page.getByText('This account no longer exists.')).toBeVisible();
+  expect((await page.request.get(`/@${person.handle}/rss`)).status()).toBe(410);
   const { data } = await admin().auth.admin.getUserById(person.id);
   expect(data.user).toBeNull();
 

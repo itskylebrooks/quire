@@ -12,7 +12,7 @@ const comment = (id: number, parentId: number | null, minute: number, likes = 0)
   blockedAuthor: false,
   moderation: 'visible',
   authorSuspended: false,
-  mentions: [],
+  mentions: {},
   createdAt: `2026-10-06T10:${String(minute).padStart(2, '0')}:00Z`,
   edited: false,
   likeCount: likes,

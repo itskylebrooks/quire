@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { AccountGone } from '@features/blog/account-gone';
 import { BlogSidebar } from '@features/blog/blog-sidebar';
 import { isBlocking } from '@features/moderation/queries';
 import { isModerator, isSuspended } from '@features/moderation/roles';
 import { REPOSTS_SHOWN, getBlogReposts } from '@features/reposts/queries';
-import { redirectIfRenamed } from '@features/profiles/old-handles';
+import { isRetiredHandle, redirectIfRenamed } from '@features/profiles/old-handles';
 import { blogPath, ownerListPath, sectionPath } from '@shared/lib/paths';
 import { PostList } from '@features/feed/post-card';
 import { PagedPostList } from '@features/feed/paged-post-list';
@@ -64,6 +65,7 @@ export async function BlogPage({
               : blogPath(current);
       return search ? `${path}?q=${encodeURIComponent(search)}` : path;
     });
+    if (await isRetiredHandle(supabase, handle)) return <AccountGone />;
     notFound();
   }
 

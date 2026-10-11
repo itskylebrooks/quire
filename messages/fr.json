@@ -176,10 +176,8 @@
     "handleInvalid": "Les identifiants font de 3 à 32 caractères : lettres, chiffres, - et _",
     "handleTaken": "Cet identifiant est déjà pris.",
     "handleReserved": "Cet identifiant est réservé. Essayez-en un autre.",
-    "handleHeld": "Quelqu’un utilisait cet identifiant récemment. Essayez-en un autre.",
-    "handleHeldSoon": "Quelqu’un utilisait cet identifiant récemment. Il sera disponible dans quelques semaines.",
-    "handleHeldUntil": "Quelqu’un utilisait cet identifiant récemment. Il sera disponible le {date, date, long}.",
-    "handleRate": "Vous avez souvent changé d’identifiant ce mois-ci. Réessayez plus tard.",
+    "handleRate": "Vous pouvez changer d’identifiant une fois tous les 30 jours. Réessayez plus tard.",
+    "handleRateUntil": "Vous pouvez changer d’identifiant une fois tous les 30 jours. Le prochain changement sera possible le {date, date, long}.",
     "handleNeeded": "Choisissez d’abord votre identifiant.",
     "notYourself": "Vous ne pouvez pas faire cela à vous-même.",
     "importDailyLimit": "Vous pouvez importer jusqu’à {count} articles par jour. Réessayez demain.",
@@ -505,7 +503,8 @@
     "newLabel": "Nouveau commentaire",
     "save": "Enregistrer le commentaire",
     "send": "Envoyer le commentaire",
-    "deletedAccount": "Compte supprimé"
+    "deletedAccount": "Compte supprimé",
+    "deletedMention": "compte supprimé"
   },
   "Moderation": {
     "chooseReason": "Choisissez un motif.",
@@ -677,7 +676,9 @@
     "recommendedTab": "Recommandés",
     "allPosts": "Tous les articles",
     "newTab": "(s’ouvre dans un nouvel onglet)",
-    "rss": "Flux RSS"
+    "rss": "Flux RSS",
+    "accountGone": "Ce compte n’existe plus.",
+    "accountGoneBack": "Retour à Quire"
   },
   "FollowLists": {
     "label": "Abonnés et abonnements",

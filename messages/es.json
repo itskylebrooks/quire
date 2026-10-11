@@ -176,10 +176,8 @@
     "handleInvalid": "Los nombres de usuario tienen de 3 a 32 caracteres: letras, números, - y _",
     "handleTaken": "Ese nombre de usuario ya está ocupado.",
     "handleReserved": "Ese nombre de usuario está reservado. Prueba otro.",
-    "handleHeld": "Alguien usaba ese nombre de usuario hasta hace poco. Prueba otro.",
-    "handleHeldSoon": "Alguien usaba ese nombre de usuario hasta hace poco. Estará disponible en unas semanas.",
-    "handleHeldUntil": "Alguien usaba ese nombre de usuario hasta hace poco. Estará disponible el {date, date, long}.",
-    "handleRate": "Este mes has cambiado de nombre de usuario muchas veces. Inténtalo más tarde.",
+    "handleRate": "Puedes cambiar tu nombre de usuario una vez cada 30 días. Inténtalo más tarde.",
+    "handleRateUntil": "Puedes cambiar tu nombre de usuario una vez cada 30 días. El próximo cambio será posible el {date, date, long}.",
     "handleNeeded": "Elige primero tu nombre de usuario.",
     "notYourself": "No puedes hacerte eso a ti mismo.",
     "importDailyLimit": "Puedes importar hasta {count} publicaciones al día. Vuelve a intentarlo mañana.",
@@ -505,7 +503,8 @@
     "newLabel": "Nuevo comentario",
     "save": "Guardar comentario",
     "send": "Enviar comentario",
-    "deletedAccount": "Cuenta eliminada"
+    "deletedAccount": "Cuenta eliminada",
+    "deletedMention": "cuenta eliminada"
   },
   "Moderation": {
     "chooseReason": "Elige un motivo.",
@@ -677,7 +676,9 @@
     "recommendedTab": "Recomendadas",
     "allPosts": "Todas las publicaciones",
     "newTab": "(se abre en una pestaña nueva)",
-    "rss": "Feed RSS"
+    "rss": "Feed RSS",
+    "accountGone": "Esta cuenta ya no existe.",
+    "accountGoneBack": "Volver a Quire"
   },
   "FollowLists": {
     "label": "Seguidores y seguidos",

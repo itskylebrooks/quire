@@ -3,7 +3,7 @@
 import { ImageUp, Lock, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useState, useTransition } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState, useTransition } from 'react';
 
 import type { Section } from '@features/posts/types';
 import { shortAddress } from '@shared/lib/short-address';
@@ -97,6 +97,21 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
   const set = <K extends keyof ProfileInput>(key: K, value: ProfileInput[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
 
+  // About is one line to start and grows with what's written, its line moving down with it.
+  const about = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const field = about.current;
+    if (!field) return;
+    const fit = () => {
+      field.style.height = 'auto';
+      field.style.height = `${field.scrollHeight}px`;
+    };
+    fit();
+    // A narrower window wraps it onto more lines.
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [form.bio]);
+
   const uploadAvatar = async () => {
     const file = await pickImageFile();
     if (!file) return;
@@ -178,8 +193,9 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
               onChange={(e) => set('bio', e.target.value)}
               placeholder={t('aboutPlaceholder')}
               maxLength={300}
-              rows={3}
-              className={`${lineClass} resize-none text-[15px] leading-relaxed`}
+              rows={1}
+              ref={about}
+              className={`${lineClass} resize-none overflow-hidden text-[15px] leading-relaxed`}
             />
           </Line>
         </div>

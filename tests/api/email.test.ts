@@ -105,7 +105,7 @@ describe('new posts', () => {
       .eq('user_id', reader.id);
   });
 
-  it('are never sent to email-only subscribers for Friends posts', async () => {
+  it('are never sent for Friends posts to followers who aren’t friends', async () => {
     const id = await createPost(writer, `mail-friends-${Date.now().toString(36)}`, 'friends');
     const { count } = await admin()
       .from('post_email_queue')
@@ -144,40 +144,7 @@ describe('the weekly digest', () => {
   });
 });
 
-describe('email-only subscribers and the replies email', () => {
-  it('subscribe, confirm from the inbox, get new posts, leave with one click', async () => {
-    const { subscribeByEmail } = await import('@features/email/subscribe-actions');
-    const address = `fan-${Date.now().toString(36)}@api.quire.test`;
-    const result = await subscribeByEmail({ authorId: writer.id, email: address });
-    expect(result.ok).toBe(true);
-    // Nothing goes out before the address confirms.
-    const slugBefore = `mail-unconfirmed-${Date.now().toString(36)}`;
-    await createPost(writer, slugBefore);
-    await dispatchEmail();
-    const confirm = await arrival(address, /Confirm your subscription/);
-    expect((await inbox(address)).some((m) => m.Subject.includes(slugBefore))).toBe(false);
-    const link = /https?:\/\/\S+\/email\/confirm\?\S+/.exec(confirm.Text)![0];
-    const params = new URL(link).searchParams;
-    const { verifyUnsubscribe } = await import('@features/email/tokens');
-    const { confirmSubscriber } = await import('@features/email/unsubscribe');
-    expect(verifyUnsubscribe(params.get('u'), params.get('s'), params.get('t'))).toBe(true);
-    expect(await confirmSubscriber(params.get('u')!)).toMatchObject({ handle: writer.handle });
-
-    const slug = `mail-subscribed-${Date.now().toString(36)}`;
-    await createPost(writer, slug);
-    await dispatchEmail();
-    const mail = await arrival(address, new RegExp(slug));
-    expect(mail.Text).toContain('?from=email');
-    const unsubscribe = /<([^>]+)>/.exec(mail.headers['List-Unsubscribe']![0]!)![1]!;
-    expect(unsubscribe).toContain('s=sub');
-    expect((await oneClick(new Request(unsubscribe, { method: 'POST' }))).status).toBe(200);
-    const { count } = await admin()
-      .from('email_subscribers')
-      .select('id', { count: 'exact', head: true })
-      .eq('email', address);
-    expect(count).toBe(0);
-  });
-
+describe('the replies email', () => {
   it('sends one daily email about unread replies', async () => {
     await writer.client
       .from('account_settings')

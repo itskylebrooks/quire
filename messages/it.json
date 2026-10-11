@@ -172,7 +172,6 @@
     "invalid": "Controlla quello che hai inserito.",
     "suspended": "Il tuo account è sospeso, quindi per ora non puoi farlo.",
     "rateLimited": "Lo stai facendo molto spesso. Fai una pausa e riprova un po’ più tardi.",
-    "botCheck": "Il controllo anti-bot non è riuscito. Ricarica la pagina e riprova.",
     "ageNeeded": "Quire è per chi ha almeno 16 anni. Conferma la tua età per continuare.",
     "handleInvalid": "I nomi utente hanno da 3 a 32 caratteri: lettere, numeri, - e _",
     "handleTaken": "Questo nome utente è già preso.",
@@ -190,7 +189,6 @@
     "signInToUpload": "Accedi per caricare immagini.",
     "uploadFailed": "Caricamento non riuscito. Riprova.",
     "uploadTimedOut": "Il caricamento ha richiesto troppo tempo. Controlla la connessione e riprova.",
-    "subscribersFull": "Questo blog ha raggiunto il numero di iscritti via email che può accogliere per ora.",
     "notShared": "Questa bozza non è condivisa.",
     "imageHeic": "Questo browser non legge le foto HEIC. Salvala prima in JPEG (su Mac: aprila in Anteprima, poi File → Esporta).",
     "imageUnreadable": "Impossibile leggere l’immagine. Prova a salvarla in JPEG o PNG.",
@@ -717,8 +715,7 @@
     "digest": "il riepilogo settimanale",
     "allPosts": "le email sui nuovi post dei blog che segui",
     "settings": "Impostazioni email",
-    "activity": "l’email quotidiana sulle risposte",
-    "subscription": "i nuovi post di questo blog"
+    "activity": "l’email quotidiana sulle risposte"
   },
   "Email": {
     "untitled": "Senza titolo",
@@ -735,11 +732,6 @@
     "digestTrending": "Di tendenza su Quire",
     "digestWhy": "Ricevi questo riepilogo settimanale perché l’hai attivato nelle impostazioni di Quire.",
     "stopDigest": "Interrompi il riepilogo settimanale",
-    "confirmSubject": "Conferma l’iscrizione a {blog}",
-    "confirmTitle": "Ancora un passo",
-    "confirmText": "Conferma di voler ricevere i nuovi post di {blog} via email. Fino ad allora non arriva nulla.",
-    "confirmButton": "Sì, inviatemi i nuovi post",
-    "confirmWhy": "Qualcuno (probabilmente tu) ha inserito questo indirizzo sulla pagina di {blog} su Quire. Se non sei stato tu, ignora questa email.",
     "activitySubject": "{count, plural, one {# nuova risposta su Quire} other {# nuove risposte su Quire}}",
     "activityTitle": "Nuove risposte",
     "activityOpen": "Apri le notifiche",
@@ -1305,7 +1297,6 @@
     "chartLabel": "{count, plural, one {# visualizzazione} other {# visualizzazioni}} negli ultimi {days} giorni",
     "barTitle": "{day}: {count, plural, one {# visualizzazione} other {# visualizzazioni}}",
     "peak": "{count, plural, =0 {ancora nessuna visualizzazione} other {picco: #}}",
-    "subscribers": "Iscritti via email",
     "sources": "Da dove arrivano i lettori",
     "source": {
       "direct": "Diretto",
@@ -1315,19 +1306,6 @@
       "email": "Email",
       "link": "Altri siti"
     }
-  },
-  "Subscribe": {
-    "title": "Nuovi post via email",
-    "text": "Senza account. Un’email per ogni post, con un link per smettere in ciascuna.",
-    "placeholder": "tu@example.com",
-    "button": "Iscriviti",
-    "sent": "Controlla la posta: ti aspetta un’email di conferma.",
-    "confirmedTitle": "Sei iscritto",
-    "confirmedText": "I nuovi post di {blog} arriveranno nella tua casella.",
-    "badTitle": "Questo link non funziona",
-    "badText": "Forse è incompleto o scaduto. Puoi iscriverti di nuovo dalla pagina del blog.",
-    "toBlog": "Vai al blog",
-    "count": "{count, plural, one {# iscritto via email} other {# iscritti via email}}"
   },
   "Legal": {
     "terms": "Termini",

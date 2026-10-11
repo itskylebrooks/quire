@@ -21,7 +21,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
   const params = await searchParams;
   const [user, scope, token] = [first(params.u), first(params.s), first(params.t)];
   const t = await getTranslations('Unsubscribe');
-  const valid = verifyUnsubscribe(user, scope, token) && isScope(scope) && scope !== 'confirm';
+  const valid = verifyUnsubscribe(user, scope, token) && isScope(scope);
 
   const what = !valid
     ? ''
@@ -29,9 +29,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
       ? t('digest')
       : scope === 'posts'
         ? t('allPosts')
-        : scope === 'activity'
-          ? t('activity')
-          : t('subscription');
+        : t('activity');
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-50px)] max-w-[460px] flex-col justify-center px-4 text-center">

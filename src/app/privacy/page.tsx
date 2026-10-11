@@ -50,10 +50,6 @@ export default function PrivacyPage() {
             address your browser gives us to reach it, and the browser&apos;s name.
           </li>
           <li>
-            <strong>Email-only subscribers:</strong> the address and the blog. An address that
-            isn&apos;t confirmed is forgotten after a week.
-          </li>
-          <li>
             <strong>Views:</strong> one per reader per post per day, for writers&apos; stats. For
             someone signed out it&apos;s a keyed hash, never the network address itself; writers see
             only numbers.
@@ -104,8 +100,9 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          The bot check (Cloudflare Turnstile), where it&apos;s shown, looks at how the page was
-          loaded and used to tell people from scripts, without cookies for tracking.
+          The bot check (Cloudflare Turnstile) on the sign-in page, where it&apos;s shown, looks at
+          how the page was loaded and used to tell people from scripts, without cookies for
+          tracking.
         </p>
       </Part>
 

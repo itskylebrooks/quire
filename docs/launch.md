@@ -29,11 +29,10 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 - [ ] Use the same provider for Supabase Auth's sign-in codes (Supabase → Authentication →
       SMTP settings), so all mail comes from one verified domain.
 - [ ] Send yourself one of each from production: a sign-in code, a new-post email, a digest,
-      a replies email, a subscription confirmation. Check they land in the inbox (not spam) in
-      Gmail, iCloud and Outlook.
+      a replies email. Check they land in the inbox (not spam) in Gmail, iCloud and Outlook.
 - [ ] Set up the provider's bounce and complaint webhooks. Today a hard bounce just fails and
       retries up to five times; the provider's suppression list stops repeat sends. If volume
-      grows, handle bounces in the app (mark the subscriber or setting off).
+      grows, handle bounces in the app (switch the setting off).
 
 ## 3. Scheduled jobs
 
@@ -41,7 +40,7 @@ Two endpoints need calling on a schedule, each with `Authorization: Bearer $CRON
 
 - `GET /api/push/dispatch` every minute (browser notifications for scheduled posts, retries).
 - `GET /api/email/dispatch` every five minutes (new-post emails, digests, replies emails,
-  retries, cleanup of unconfirmed subscribers).
+  retries, old notifications).
 
 Vercel's crons run at most once a day on the free (Hobby) plan, so use Supabase's, which are
 free. Checked against the local database; the secret sits in Supabase Vault, not in the job.
@@ -83,9 +82,8 @@ too (Vercel sends the header itself); use one or the other, not both.
 
 ## 4. Rate limits at the edge
 
-The app limits search (60 a minute) and email subscriptions (5 an hour) per address, in
-memory, per instance. That stops one misbehaving client; it doesn't stop a flood across
-instances. Add rules at the host's firewall (Vercel Firewall or Cloudflare):
+The app limits search (60 a minute) per address, in memory, per instance. That stops one
+misbehaving client; it doesn't stop a flood across instances. Add rules at the host's firewall (Vercel Firewall or Cloudflare):
 
 - [ ] `/api/*` and server-action POSTs: a few hundred requests a minute per IP.
 - [ ] `/login` and Supabase's `/auth/v1/otp`: sign-in code requests, about 10 an hour per IP.
@@ -93,18 +91,17 @@ instances. Add rules at the host's firewall (Vercel Firewall or Cloudflare):
       real traffic.)
 - [ ] `/search` and `/@*/rss`: cheap to serve but easy to hammer; cap per IP.
 - [ ] Turn on the host's bot protection / managed rules.
-- [ ] Switch on the bot check (Cloudflare Turnstile, free, invisible to most people). Every
-      address typed into a blog's subscribe box makes Quire send a confirmation email, so a
-      script could use it to mail thousands of strangers, and the spam reports that follow
-      would hurt Quire's sending reputation (sign-in codes included). The double opt-in stops
-      fake subscribers and the rate limit slows one computer; only a bot check stops scripted
-      sign-ups. It's built and off until it has keys:
+- [ ] Switch on the bot check (Cloudflare Turnstile, free, invisible to most people). Anyone
+      can ask for a sign-in code to any address, so a script could use the sign-in form to
+      mail thousands of strangers, and the spam reports that follow would hurt Quire's sending
+      reputation. Supabase's rate limits slow that; only a bot check stops it. It's built and
+      off until it has keys:
   - [ ] In the Cloudflare dashboard, Turnstile → Add widget: name "Quire", hostname
-        `quire.blog`, mode Managed. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and
-        `TURNSTILE_SECRET_KEY` in the host's environment. Done: the subscribe box checks.
-  - [ ] The same for sign-in codes (anyone can ask for one to any address): in Supabase →
-        Authentication → Attack Protection, enable Captcha, provider Turnstile, with the same
-        secret. The sign-in form already sends the token once the site key is set.
+        `quire.blog`, mode Managed. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the host's
+        environment: the sign-in form then shows the check and sends its token.
+  - [ ] In Supabase → Authentication → Attack Protection, enable Captcha, provider Turnstile,
+        with the widget's secret key. Supabase then refuses to send a code without a good
+        token.
 
 ## 5. Error monitoring
 
@@ -203,8 +200,8 @@ marked in yellow on the page, and a banner says they aren't in force.
 - [ ] Set up the two mailboxes the pages name: `hello@` (questions, privacy requests,
       appeals) and `abuse@` (reports from outside the app).
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
-      moderators' notices a year, unconfirmed subscribers a week, backups 7 days on Supabase
-      Pro, deleted photos 30 days in the photo backup), cookies (session, `quire-locale`, `theme`, `quire-tz`, `quire-handle`, `quire-invite`), and the processors.
+      moderators' notices a year, backups 7 days on Supabase Pro, deleted photos 30 days in
+      the photo backup), cookies (session, `quire-locale`, `theme`, `quire-tz`, `quire-handle`, `quire-invite`), and the processors.
 
 ## 9. First week
 

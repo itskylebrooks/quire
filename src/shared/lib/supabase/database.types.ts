@@ -181,32 +181,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"email_subscribers": {
-                  Row: {
-                    "author_id": string,"confirmed_at": string | null,"created_at": string,"email": string,"id": string,"locale": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "author_id": string,"confirmed_at"?: string | null,"created_at"?: string,"email": string,"id"?: string,"locale"?: string
-                  }
-                  Update: {
-                    "author_id"?: string,"confirmed_at"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"locale"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "email_subscribers_author_id_fkey"
-      columns: ["author_id"]
-isOneToOne: false
-      referencedRelation: "profile_stats"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "email_subscribers_author_id_fkey"
-      columns: ["author_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"follows": {
                   Row: {
                     "created_at": string,"followee_id": string,"follower_id": string
@@ -531,14 +505,14 @@ isOneToOne: true
                   ]
                 },"post_email_queue": {
                   Row: {
-                    "attempts": number,"delivered": boolean,"id": number,"post_id": string,"recipient_id": string | null,"send_after": string,"sent_at": string | null,"subscriber_id": string | null
+                    "attempts": number,"delivered": boolean,"id": number,"post_id": string,"recipient_id": string,"send_after": string,"sent_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"delivered"?: boolean,"id"?: never,"post_id": string,"recipient_id"?: string | null,"send_after": string,"sent_at"?: string | null,"subscriber_id"?: string | null
+                    "attempts"?: number,"delivered"?: boolean,"id"?: never,"post_id": string,"recipient_id": string,"send_after": string,"sent_at"?: string | null
                   }
                   Update: {
-                    "attempts"?: number,"delivered"?: boolean,"id"?: never,"post_id"?: string,"recipient_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"subscriber_id"?: string | null
+                    "attempts"?: number,"delivered"?: boolean,"id"?: never,"post_id"?: string,"recipient_id"?: string,"send_after"?: string,"sent_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -582,12 +556,6 @@ isOneToOne: false
       columns: ["recipient_id"]
 isOneToOne: false
       referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "post_email_queue_subscriber_id_fkey"
-      columns: ["subscriber_id"]
-isOneToOne: false
-      referencedRelation: "email_subscribers"
       referencedColumns: ["id"]
     }
                   ]
@@ -1407,7 +1375,7 @@ isOneToOne: false
                            },
 "claim_post_emails":
 { Args: { "p_limit"?: number }; Returns: {
-              "author_handle": string,"author_id": string,"author_name": string,"deliver": boolean,"email": string,"id": number,"locale": string,"post_excerpt": string,"post_id": string,"post_slug": string,"post_title": string,"recipient_id": string,"subscriber_id": string
+              "author_handle": string,"author_id": string,"author_name": string,"deliver": boolean,"email": string,"id": number,"locale": string,"post_excerpt": string,"post_id": string,"post_slug": string,"post_title": string,"recipient_id": string
             }[]
                            },
 "claim_push_batch":
@@ -1434,9 +1402,6 @@ isOneToOne: false
                            },
 "doc_text":
 { Args: { "doc": Json }; Returns: string
-                           },
-"email_subscriber_count":
-{ Args: { "p_author": string }; Returns: number
                            },
 "fade_slowness":
 { Args: { "p_word_count": number }; Returns: number

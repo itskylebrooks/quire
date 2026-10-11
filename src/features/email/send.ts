@@ -45,7 +45,14 @@ export async function sendMail(mail: Mail): Promise<boolean> {
     });
     return true;
   } catch (error) {
-    console.error('Email failed', error);
+    // Not the error itself: a refused send carries the addresses (`rejected`, `rejectedErrors`,
+    // the server's `response`), and logs aren't scrubbed the way error reports are.
+    const { code, responseCode, command } = (error ?? {}) as {
+      code?: unknown;
+      responseCode?: unknown;
+      command?: unknown;
+    };
+    console.error('Email failed', { code, responseCode, command });
     return false;
   }
 }

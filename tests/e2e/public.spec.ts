@@ -20,6 +20,8 @@ withAll('home, a post, its blog, RSS and topics work signed out', async ({ page,
 
   await page.goto(`/@${writer.handle}`);
   await expect(page.getByRole('link', { name: 'Lighthouses at dusk' })).toBeVisible();
+  // Email is for accounts: a blog asks a signed-out visitor for no address.
+  await expect(page.locator('input[type="email"]')).toHaveCount(0);
 
   const rss = await page.request.get(`/@${writer.handle}/rss`);
   expect(rss.headers()['content-type']).toContain('application/rss+xml');

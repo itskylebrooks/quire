@@ -137,11 +137,11 @@ posts or promoted placements, on readers' pages or authors'.
   this way; blocks and suspensions still apply.
 - **Built** A Friends post reaches only people on the list: in Following and on the blog,
   marked "Friends". Never in Topics, Trending, search, RSS, the sitemap, link previews,
-  recommendations, email-only subscriptions or suggestions. Notifications, emails and pushes
-  go only to friends; comments and reactions are visible only to people who can see the post;
-  moderators see one only after it's reported. Its photos move to a private bucket and are
-  served by `/media/…` only to people who can see the post (a forwarded photo link stops
-  working); photos in public posts redirect to the public CDN. In emails, a Friends post's
+  recommendations or suggestions. Notifications, emails and pushes go only to friends; comments
+  and reactions are visible only to people who can see the post; moderators see one only after
+  it's reported. Its photos move to a private bucket and are served by `/media/…` only to
+  people who can see the post (a forwarded photo link stops working); photos in public posts
+  redirect to the public CDN. In emails, a Friends post's
   photos don't show (mail apps have no session).
 - **Built** One check decides who sees a post: `can_view_post(post, viewer)` in the database.
   Every policy, feed, page and email goes through it or through `post_is_listed` (live and
@@ -306,19 +306,20 @@ posts or promoted placements, on readers' pages or authors'.
     At most ten a day; the rest wait for the digest.
   - **Weekly digest**, every Monday: new posts from followed blogs, and/or the week's trending
     posts. Off by default; either or both can be switched on.
-  - **Email-only subscribers**: a box on every blog for readers without an account; confirmed
-    from the inbox; at most 1000 per blog; the writer sees the count, never the addresses. A
-    bot check (Cloudflare Turnstile, invisible to most people) guards the box, since every
-    address typed there makes Quire send an email; it's off until it has keys. The sign-in
-    form carries the same check for Supabase, which can demand it for sending codes.
+  - **Accounts only**: nothing is offered by email to readers without an account (there was
+    a subscribe box on every blog; it's gone, docs/decisions.md). They have RSS. An account
+    gets email once it has finished signing up (left its temporary handle), and until then
+    nobody else can see it. The sign-in form carries a bot check (Cloudflare Turnstile,
+    invisible to most people) for Supabase, which can demand it for sending codes; it's off
+    until it has keys.
   - **Replies by email**: once a day, comments, replies and mentions not read in the app.
   - Every email says why it came and has a one-click unsubscribe. Failed sends are retried.
     Emails are in the recipient's language.
 
 ## 8. Writers' stats
 
-- **Built** `/stats`: views, followers (and new ones), email subscribers, reactions, comments
-  and recommendations over 7 days, 30 days, 90 days or 12 months, compared with the period before;
+- **Built** `/stats`: views, followers (and new ones), reactions, comments and
+  recommendations over 7 days, 30 days, 90 days or 12 months, compared with the period before;
   views per day as a chart; **where readers came from** (Quire, direct, email, search engines,
   social, other sites); and every post with its views in the period and all time, reactions,
   comments and recommendations. Engagement counts other people only.
@@ -390,8 +391,8 @@ posts or promoted placements, on readers' pages or authors'.
 ## 12. Monetisation
 
 - **Later** Quire Pro, a paid plan for writers that extends what they can do with their own
-  blog (custom domain, appearance, series, full stats history, email subscribers without
-  accounts) and never buys reach or visibility. Drafted in docs/pro.md.
+  blog (custom domain, appearance, series, full stats history) and never buys reach or
+  visibility. Drafted in docs/pro.md.
 - **Later** A wallet: readers tip authors, authors see their balance and withdraw to a bank
   account; then paid subscriptions. This needs a marketplace payment provider (for example
   Stripe Connect), identity checks and payouts, so it is a separate phase. Until then nothing

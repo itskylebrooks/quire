@@ -4,21 +4,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import { absoluteUrl } from '@shared/lib/site-url';
 
-/**
- * What a signed link does: stop new-post emails, the weekly digest, or the daily replies email
- * (for accounts); drop or confirm an email-only subscription (`u` is then the subscriber's id,
- * not an account's).
- */
-export type UnsubscribeScope = 'posts' | 'digest' | 'activity' | 'sub' | 'confirm';
+/** What a signed link stops: new-post emails, the weekly digest, or the daily replies email. */
+export type UnsubscribeScope = 'posts' | 'digest' | 'activity';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const isScope = (value: unknown): value is UnsubscribeScope =>
-  value === 'posts' ||
-  value === 'digest' ||
-  value === 'activity' ||
-  value === 'sub' ||
-  value === 'confirm';
+  value === 'posts' || value === 'digest' || value === 'activity';
 
 function secret(): string | null {
   return process.env.EMAIL_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || null;
@@ -51,10 +43,6 @@ export function unsubscribeQuery(user: string, scope: UnsubscribeScope): string 
 /** The page people land on from an email (it asks before changing anything). */
 export const unsubscribePageUrl = (user: string, scope: UnsubscribeScope) =>
   absoluteUrl(`/email/unsubscribe?${unsubscribeQuery(user, scope)}`);
-
-/** Where a new email subscriber confirms their address. */
-export const confirmUrl = (subscriber: string) =>
-  absoluteUrl(`/email/confirm?${unsubscribeQuery(subscriber, 'confirm')}`);
 
 /** RFC 8058 one-click unsubscribe, for mail apps' own "Unsubscribe" button. */
 export const oneClickUrl = (user: string, scope: UnsubscribeScope) =>

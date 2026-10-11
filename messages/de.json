@@ -172,7 +172,6 @@
     "invalid": "Prüfe deine Eingabe.",
     "suspended": "Dein Konto ist gesperrt, deshalb geht das gerade nicht.",
     "rateLimited": "Du machst das sehr oft. Mach eine Pause und versuch es etwas später.",
-    "botCheck": "Die Bot-Prüfung ist fehlgeschlagen. Lade die Seite neu und versuche es noch einmal.",
     "ageNeeded": "Quire ist für Menschen ab 16. Bestätige dein Alter, um fortzufahren.",
     "handleInvalid": "Nutzernamen haben 3–32 Zeichen: Buchstaben, Ziffern, - und _",
     "handleTaken": "Dieser Nutzername ist vergeben.",
@@ -190,7 +189,6 @@
     "signInToUpload": "Melde dich an, um Bilder hochzuladen.",
     "uploadFailed": "Hochladen fehlgeschlagen. Versuch es noch einmal.",
     "uploadTimedOut": "Das Hochladen hat zu lange gedauert. Prüfe deine Verbindung und versuche es noch einmal.",
-    "subscribersFull": "Dieser Blog hat gerade so viele E-Mail-Abonnenten, wie er aufnehmen kann.",
     "notShared": "Dieser Entwurf ist nicht geteilt.",
     "imageHeic": "Dieser Browser kann HEIC-Fotos nicht öffnen. Speichere das Foto zuerst als JPEG (auf dem Mac: in Vorschau öffnen, dann Ablage → Exportieren).",
     "imageUnreadable": "Das Bild ließ sich nicht lesen. Speichere es als JPEG oder PNG und versuche es erneut.",
@@ -717,8 +715,7 @@
     "digest": "Wochenübersicht",
     "allPosts": "E-Mails über neue Beiträge der Blogs, denen du folgst",
     "settings": "E-Mail-Einstellungen",
-    "activity": "die tägliche E-Mail über Antworten",
-    "subscription": "neue Beiträge von diesem Blog"
+    "activity": "die tägliche E-Mail über Antworten"
   },
   "Email": {
     "untitled": "Ohne Titel",
@@ -735,11 +732,6 @@
     "digestTrending": "Im Trend auf Quire",
     "digestWhy": "Du bekommst diese Wochenübersicht, weil du sie in deinen Quire-Einstellungen eingeschaltet hast.",
     "stopDigest": "Wochenübersicht abbestellen",
-    "confirmSubject": "Bestätige dein Abo von {blog}",
-    "confirmTitle": "Noch ein Schritt",
-    "confirmText": "Bestätige, dass du neue Beiträge von {blog} per E-Mail bekommen möchtest. Bis dahin wird nichts verschickt.",
-    "confirmButton": "Ja, schickt mir neue Beiträge",
-    "confirmWhy": "Jemand (vermutlich du) hat diese Adresse auf der Seite von {blog} auf Quire eingetragen. Wenn du das nicht warst, ignoriere diese E-Mail.",
     "activitySubject": "{count, plural, one {# neue Antwort auf Quire} other {# neue Antworten auf Quire}}",
     "activityTitle": "Neue Antworten",
     "activityOpen": "Benachrichtigungen öffnen",
@@ -1305,7 +1297,6 @@
     "chartLabel": "{count, plural, one {# Aufruf} other {# Aufrufe}} in den letzten {days} Tagen",
     "barTitle": "{day}: {count, plural, one {# Aufruf} other {# Aufrufe}}",
     "peak": "{count, plural, =0 {noch keine Aufrufe} other {Spitze: #}}",
-    "subscribers": "E-Mail-Abonnenten",
     "sources": "Woher Lesende kamen",
     "source": {
       "direct": "Direkt",
@@ -1315,19 +1306,6 @@
       "email": "E-Mail",
       "link": "Andere Websites"
     }
-  },
-  "Subscribe": {
-    "title": "Neue Beiträge per E-Mail",
-    "text": "Ohne Konto. Eine E-Mail pro Beitrag, mit einem Abmeldelink in jeder.",
-    "placeholder": "du@example.com",
-    "button": "Abonnieren",
-    "sent": "Sieh in dein Postfach: dort wartet eine Bestätigungs-E-Mail.",
-    "confirmedTitle": "Du bist dabei",
-    "confirmedText": "Neue Beiträge von {blog} kommen in dein Postfach.",
-    "badTitle": "Dieser Link funktioniert nicht",
-    "badText": "Er ist vielleicht unvollständig oder veraltet. Du kannst dich auf der Blogseite erneut eintragen.",
-    "toBlog": "Zum Blog",
-    "count": "{count, plural, one {# E-Mail-Abonnent} other {# E-Mail-Abonnenten}}"
   },
   "Legal": {
     "terms": "Nutzungsbedingungen",

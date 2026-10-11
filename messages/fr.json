@@ -172,7 +172,6 @@
     "invalid": "Vérifiez votre saisie.",
     "suspended": "Votre compte est suspendu, vous ne pouvez donc pas faire cela pour le moment.",
     "rateLimited": "Vous faites cela très souvent. Faites une pause et réessayez un peu plus tard.",
-    "botCheck": "La vérification anti-robot a échoué. Rechargez la page et réessayez.",
     "ageNeeded": "Quire est réservé aux personnes de 16 ans et plus. Confirmez votre âge pour continuer.",
     "handleInvalid": "Les identifiants font de 3 à 32 caractères : lettres, chiffres, - et _",
     "handleTaken": "Cet identifiant est déjà pris.",
@@ -190,7 +189,6 @@
     "signInToUpload": "Connectez-vous pour envoyer des images.",
     "uploadFailed": "L’envoi a échoué. Réessayez.",
     "uploadTimedOut": "L’envoi a pris trop de temps. Vérifiez votre connexion et réessayez.",
-    "subscribersFull": "Ce blog a atteint le nombre d’abonnés par e-mail qu’il peut accueillir pour l’instant.",
     "notShared": "Ce brouillon n’est pas partagé.",
     "imageHeic": "Ce navigateur ne sait pas lire les photos HEIC. Enregistrez-la d’abord en JPEG (sur Mac : ouvrez-la dans Aperçu, puis Fichier → Exporter).",
     "imageUnreadable": "Impossible de lire cette image. Essayez de l’enregistrer en JPEG ou PNG.",
@@ -717,8 +715,7 @@
     "digest": "le résumé hebdomadaire",
     "allPosts": "les e-mails sur les nouveaux articles des blogs que vous suivez",
     "settings": "Réglages des e-mails",
-    "activity": "l’e-mail quotidien sur les réponses",
-    "subscription": "les nouveaux articles de ce blog"
+    "activity": "l’e-mail quotidien sur les réponses"
   },
   "Email": {
     "untitled": "Sans titre",
@@ -735,11 +732,6 @@
     "digestTrending": "Tendances sur Quire",
     "digestWhy": "Vous recevez ce résumé hebdomadaire parce que vous l’avez activé dans vos réglages Quire.",
     "stopDigest": "Arrêter le résumé hebdomadaire",
-    "confirmSubject": "Confirmez votre abonnement à {blog}",
-    "confirmTitle": "Plus qu’une étape",
-    "confirmText": "Confirmez que vous voulez recevoir les nouveaux articles de {blog} par e-mail. Rien n’est envoyé avant.",
-    "confirmButton": "Oui, envoyez-moi les nouveaux articles",
-    "confirmWhy": "Quelqu’un (sans doute vous) a saisi cette adresse sur la page de {blog} sur Quire. Si ce n’était pas vous, ignorez cet e-mail.",
     "activitySubject": "{count, plural, one {# nouvelle réponse sur Quire} other {# nouvelles réponses sur Quire}}",
     "activityTitle": "Nouvelles réponses",
     "activityOpen": "Ouvrir les notifications",
@@ -1305,7 +1297,6 @@
     "chartLabel": "{count, plural, one {# vue} other {# vues}} ces {days} derniers jours",
     "barTitle": "{day} : {count, plural, one {# vue} other {# vues}}",
     "peak": "{count, plural, =0 {aucune vue pour l’instant} other {pic : #}}",
-    "subscribers": "Abonnés par e-mail",
     "sources": "D’où viennent les lecteurs",
     "source": {
       "direct": "Direct",
@@ -1315,19 +1306,6 @@
       "email": "E-mail",
       "link": "Autres sites"
     }
-  },
-  "Subscribe": {
-    "title": "Les nouveaux articles par e-mail",
-    "text": "Sans compte. Un e-mail par article, avec un lien pour arrêter dans chacun.",
-    "placeholder": "vous@example.com",
-    "button": "S’abonner",
-    "sent": "Regardez votre boîte mail : un e-mail de confirmation vous attend.",
-    "confirmedTitle": "Vous êtes abonné",
-    "confirmedText": "Les nouveaux articles de {blog} arriveront dans votre boîte mail.",
-    "badTitle": "Ce lien ne fonctionne pas",
-    "badText": "Il est peut-être incomplet ou périmé. Vous pouvez vous réabonner depuis la page du blog.",
-    "toBlog": "Aller au blog",
-    "count": "{count, plural, one {# abonné par e-mail} other {# abonnés par e-mail}}"
   },
   "Legal": {
     "terms": "Conditions",

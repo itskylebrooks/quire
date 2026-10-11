@@ -13,7 +13,6 @@ import { ProfileActions } from '@features/friends/profile-actions';
 import type { FriendState } from '@features/friends/queries';
 import { FollowLists } from '@features/social/follow-lists';
 import type { FollowList } from '@features/social/types';
-import { SubscribeBox } from '@features/email/subscribe-box';
 import { InviteButton } from '@features/invites/invite-dialog';
 
 type Props = {
@@ -30,8 +29,6 @@ type Props = {
     /** Where the viewer stands with the writer: nothing, a request either way, or friends. */
     friend: FriendState;
   };
-  /** Confirmed email-only subscribers, for the owner. */
-  subscriberCount?: number;
   /** The followers / following dialog, opened by its address. */
   openList?: FollowList;
 };
@@ -43,9 +40,8 @@ const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">
  * (new posts start from the header; drafts and scheduled posts are on the Drafts page). Spacing,
  * not rules, separates the parts.
  */
-export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, openList }: Props) {
+export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
   const t = useTranslations('Blog');
-  const tSub = useTranslations('Subscribe');
   const { profile, stats, settings } = blog;
   const itemClass = (current: boolean) =>
     `transition-colors ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
@@ -135,9 +131,6 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
         )}
         <span>{t.rich('posts', { count: stats.posts, b: bold })}</span>
       </div>
-      {viewer.isOwner && subscriberCount > 0 && (
-        <p className="mt-1 text-sm text-muted">{tSub('count', { count: subscriberCount })}</p>
-      )}
 
       <nav className="mt-7 flex flex-col gap-2 text-sm" aria-label={t('blogNav')}>
         <Link href={blogPath(profile.handle)} className={itemClass(!active.section)}>
@@ -164,7 +157,6 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
       >
         <Rss size={13} aria-hidden /> {t('rss')}
       </a>
-      {!viewer.signedIn && <SubscribeBox authorId={profile.id} />}
     </aside>
   );
 }

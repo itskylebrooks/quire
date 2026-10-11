@@ -15,7 +15,6 @@ insert into public.follows (follower_id, followee_id) values
   (:'friend', :'writer'), (:'follower', :'writer'), (:'writer', :'friend'), (:'writer', :'follower');
 insert into public.friends (owner_id, friend_id) values (:'writer', :'friend');
 insert into public.topic_follows (user_id, topic) values (:'friend', 'books'), (:'follower', 'books');
-insert into public.email_subscribers (author_id, email, confirmed_at) values (:'writer', 'fan@example.com', now());
 
 select tests.post(:'writer', 'fr-open', 'published', 'Open words about zebras') as open_post \gset
 select tests.post(:'writer', 'fr-close', 'friends', 'Close words about zebras') as close_post \gset
@@ -33,8 +32,6 @@ select is((select count(*) from public.notifications where kind = 'new_post' and
   and recipient_id = :'follower'), 0::bigint, 'a follower who isn''t on the list doesn''t');
 select is((select count(*) from public.post_email_queue where post_id = :'close_post' and recipient_id = :'follower'),
   0::bigint, 'no email for them either');
-select is((select count(*) from public.post_email_queue where post_id = :'close_post' and subscriber_id is not null),
-  0::bigint, 'nor for email-only subscribers');
 select is((select count(*) from public.notifications where kind = 'mention' and recipient_id = :'follower'),
   0::bigint, 'being mentioned in a comment there doesn''t give it away');
 
@@ -129,7 +126,7 @@ select is((select count(*) from public.notifications where kind = 'new_post' and
 select is((select count(*) from public.notifications where kind = 'new_post' and post_id = :'open_post'
   and recipient_id = :'friend'), 1::bigint, 'and kept for the friend');
 select is((select count(*) from public.post_email_queue where post_id = :'open_post' and sent_at is null
-  and (subscriber_id is not null or recipient_id = :'follower')), 0::bigint, 'with its unsent emails');
+  and recipient_id = :'follower'), 0::bigint, 'with its unsent emails');
 
 select throws_ok($$update public.posts set status = 'hidden' where slug = 'fr-open'$$, '23514', null,
   'there is no link-only state any more');

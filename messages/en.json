@@ -172,7 +172,6 @@
     "invalid": "Check what you entered.",
     "suspended": "Your account is suspended, so you can’t do that right now.",
     "rateLimited": "You’re doing that a lot. Take a break and try again a bit later.",
-    "botCheck": "The bot check didn’t pass. Reload the page and try again.",
     "ageNeeded": "Quire is for people aged 16 and over. Confirm your age to continue.",
     "handleInvalid": "Handles are 3–32 characters: letters, numbers, - and _",
     "handleTaken": "That handle is taken.",
@@ -190,7 +189,6 @@
     "signInToUpload": "Sign in to upload images.",
     "uploadFailed": "Upload failed. Try again.",
     "uploadTimedOut": "The upload took too long. Check your connection and try again.",
-    "subscribersFull": "This blog has as many email subscribers as it can take right now.",
     "notShared": "This draft isn’t shared.",
     "imageHeic": "This browser can’t read HEIC photos. Save it as JPEG first (on a Mac: open it in Preview, then File → Export).",
     "imageUnreadable": "This image couldn’t be read. Try saving it as JPEG or PNG.",
@@ -717,8 +715,7 @@
     "digest": "the weekly digest",
     "allPosts": "emails about new posts from blogs you follow",
     "settings": "Email settings",
-    "activity": "the daily email about replies",
-    "subscription": "new posts from this blog"
+    "activity": "the daily email about replies"
   },
   "Email": {
     "untitled": "Untitled",
@@ -735,11 +732,6 @@
     "digestTrending": "Trending on Quire",
     "digestWhy": "You get this weekly digest because you turned it on in your Quire settings.",
     "stopDigest": "Stop the weekly digest",
-    "confirmSubject": "Confirm your subscription to {blog}",
-    "confirmTitle": "One more step",
-    "confirmText": "Confirm that you want new posts from {blog} by email. Nothing is sent until you do.",
-    "confirmButton": "Yes, send me new posts",
-    "confirmWhy": "Someone (probably you) entered this address on {blog}’s page on Quire. If it wasn’t you, ignore this email.",
     "activitySubject": "{count, plural, one {# new reply on Quire} other {# new replies on Quire}}",
     "activityTitle": "New replies",
     "activityOpen": "Open notifications",
@@ -1305,7 +1297,6 @@
     "chartLabel": "{count, plural, one {# view} other {# views}} in the last {days} days",
     "barTitle": "{day}: {count, plural, one {# view} other {# views}}",
     "peak": "{count, plural, =0 {no views yet} other {peak: #}}",
-    "subscribers": "Email subscribers",
     "sources": "Where readers came from",
     "source": {
       "direct": "Direct",
@@ -1315,19 +1306,6 @@
       "email": "Email",
       "link": "Other sites"
     }
-  },
-  "Subscribe": {
-    "title": "New posts by email",
-    "text": "No account needed. One email per post, and a link to stop in each one.",
-    "placeholder": "you@example.com",
-    "button": "Subscribe",
-    "sent": "Check your inbox for a confirmation email.",
-    "confirmedTitle": "You’re subscribed",
-    "confirmedText": "New posts from {blog} will come to your inbox.",
-    "badTitle": "This link doesn’t work",
-    "badText": "It may be incomplete or out of date. You can subscribe again from the blog.",
-    "toBlog": "Go to the blog",
-    "count": "{count, plural, one {# email subscriber} other {# email subscribers}}"
   },
   "Legal": {
     "terms": "Terms",

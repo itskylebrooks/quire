@@ -32,9 +32,9 @@ async function inBatches<T>(items: T[], size: number, work: (item: T) => Promise
 }
 
 /**
- * Send what's due: an email for each new post to followers and email subscribers who want
- * them, the weekly digests, and the daily replies emails. Each email is claimed once, so
- * concurrent runs never send twice; a send that fails goes back in the queue for a later try.
+ * Send what's due: an email for each new post to followers who want them, the weekly digests,
+ * and the daily replies emails. Each email is claimed once, so concurrent runs never send twice;
+ * a send that fails goes back in the queue for a later try.
  * Nothing happens without an SMTP server (SMTP_URL) and the service-role key.
  */
 export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatchResult> {
@@ -52,19 +52,13 @@ export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatch
       result.skipped += 1;
       return;
     }
-    const subscriber = row.subscriber_id;
-    const mail = await newPostEmail(
-      row.locale,
-      subscriber ?? row.recipient_id!,
-      {
-        title: row.post_title,
-        slug: row.post_slug,
-        excerpt: row.post_excerpt,
-        authorHandle: row.author_handle,
-        authorName: row.author_name,
-      },
-      subscriber ? 'subscriber' : 'account',
-    );
+    const mail = await newPostEmail(row.locale, row.recipient_id, {
+      title: row.post_title,
+      slug: row.post_slug,
+      excerpt: row.post_excerpt,
+      authorHandle: row.author_handle,
+      authorName: row.author_name,
+    });
     if (await sendMail({ to: row.email, ...mail })) {
       delivered.push(row.id);
       result.sent += 1;
@@ -135,13 +129,6 @@ export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatch
     .lt('created_at', days(30))
     .not('kind', 'in', `(${MODERATION_KINDS.join(',')})`);
   await admin.from('notifications').delete().lt('created_at', days(365));
-
-  // Addresses that never confirmed are forgotten after a week.
-  await admin
-    .from('email_subscribers')
-    .delete()
-    .is('confirmed_at', null)
-    .lt('created_at', new Date(Date.now() - 7 * 86_400_000).toISOString());
 
   return result;
 }

@@ -23,7 +23,6 @@ export type ViewSource = 'direct' | 'quire' | 'search' | 'social' | 'email' | 'l
 
 export type WriterStats = {
   days: number;
-  subscribers: number;
   sources: Partial<Record<ViewSource, number>>;
   views: number;
   viewsBefore: number;
@@ -39,7 +38,6 @@ export type WriterStats = {
 
 type Raw = {
   days: number;
-  subscribers: number;
   sources: Partial<Record<ViewSource, number>>;
   views: number;
   views_before: number;
@@ -78,7 +76,6 @@ export async function getWriterStats(
   const raw = data as unknown as Raw;
   return {
     days: raw.days,
-    subscribers: raw.subscribers,
     sources: raw.sources ?? {},
     views: raw.views,
     viewsBefore: raw.views_before,

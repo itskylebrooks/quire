@@ -1,6 +1,14 @@
 'use client';
 
-import { ChartColumn, LogOut, MessageSquare, Settings, Shield, UserPlus } from 'lucide-react';
+import {
+  ChartColumn,
+  ChevronRight,
+  LogOut,
+  MessageSquare,
+  Settings,
+  Shield,
+  UserPlus,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -71,6 +79,8 @@ export function AccountPanel({
           </span>
           <span className="block truncate text-sm text-muted">@{profile.handle}</span>
         </span>
+        {/* It opens your blog. */}
+        <ChevronRight size={18} aria-hidden className="ml-auto shrink-0 text-muted" />
       </Link>
       <nav className="p-2 text-[15px]" aria-label={t('accountNav')}>
         {/* Phones: Stats is here (the bar along the bottom has Read later); wide screens have it

@@ -1,3 +1,4 @@
+import { Mail } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -182,9 +183,13 @@ export async function AccountSettings({ viewer }: { viewer: Profile }) {
     <SettingsPage section="account">
       {email && (
         <SettingsPart title={t('sections.email')}>
-          <div className="space-y-2">
-            {/* A quiet box, like the theme switch and the language: a value, not a field. */}
-            <p className="truncate rounded-xl bg-line/50 px-4 py-2.5 text-[15px]">{email}</p>
+          {/* No box (it would look like the buttons below): the address beside an envelope, the
+              note on the next line. */}
+          <div className="space-y-1.5">
+            <p className="flex min-w-0 items-center gap-2.5 text-[15px]">
+              <Mail size={18} aria-hidden className="shrink-0 text-muted" />
+              <span className="truncate">{email}</span>
+            </p>
             <p className="text-sm text-muted">{t('emailHint')}</p>
           </div>
         </SettingsPart>

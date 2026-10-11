@@ -20,7 +20,7 @@ export function YourData({ handle }: { handle: string }) {
         <a
           href="/settings/export"
           download
-          className="mt-3 inline-block rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70"
+          className="mt-4 inline-block rounded-lg border border-line px-5 py-2.5 text-[15px] font-medium hover:border-ink/70"
         >
           {t('download')}
         </a>
@@ -30,7 +30,7 @@ export function YourData({ handle }: { handle: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-3 rounded-lg border border-danger/60 px-4 py-2 text-sm font-medium text-danger hover:bg-danger hover:text-on-danger"
+          className="mt-4 rounded-lg border border-danger/60 px-5 py-2.5 text-[15px] font-medium text-danger hover:bg-danger hover:text-on-danger"
         >
           <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
           {t('delete')}

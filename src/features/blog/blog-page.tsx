@@ -2,6 +2,7 @@ import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { cache } from 'react';
 
 import { AccountGone } from '@features/blog/account-gone';
 import { BlogSidebar } from '@features/blog/blog-sidebar';
@@ -25,6 +26,11 @@ import type { FollowList } from '@features/social/types';
 import { TabIndicator } from '@shared/ui/view-transition';
 import { friendState } from '@features/friends/queries';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
+
+/** The blog by its handle, once per request: its page and its metadata both ask for it. */
+export const loadBlog = cache(async (handle: string) =>
+  getBlog(await createSupabaseServerClient(), handle),
+);
 
 type Props = {
   handle: string;
@@ -51,7 +57,7 @@ export async function BlogPage({
     getTranslations('Blog'),
     getTranslations('Reposts'),
   ]);
-  const blog = await getBlog(supabase, handle);
+  const blog = await loadBlog(handle);
   if (!blog) {
     await redirectIfRenamed(supabase, handle, (current) => {
       const path = ownerList

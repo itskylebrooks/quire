@@ -87,19 +87,19 @@ export default async function PostPage({ params }: Props) {
     notFound();
   }
 
-  const timeZone = await getTimeZone();
-  const [supabase, viewer, moderator, t, locale, format, topicName, showTopics] = await Promise.all(
-    [
+  const [supabase, viewer, moderator, t, tCard, locale, format, topicName, showTopics, timeZone] =
+    await Promise.all([
       createSupabaseServerClient(),
       getViewer(),
       isModerator(),
       getTranslations('Article'),
+      getTranslations('PostCard'),
       getLocale(),
       getFormatter(),
       getTopicName(),
       feature('topics'),
-    ],
-  );
+      getTimeZone(),
+    ]);
   const [blogRow, reactions, comments, following, related, blocking, reposts, saved] =
     await Promise.all([
       getProfileByHandle(supabase, handle),
@@ -173,7 +173,7 @@ export default async function PostPage({ params }: Props) {
         {post.liveAt && formatPostDate(new Date(post.liveAt), { locale, timeZone })}
         {post.liveAt && ' · '}
         {post.photos
-          ? (await getTranslations('PostCard'))('photos', { count: post.photos.count })
+          ? tCard('photos', { count: post.photos.count })
           : t('minRead', { count: post.readingMinutes })}
         {updated && (
           <>

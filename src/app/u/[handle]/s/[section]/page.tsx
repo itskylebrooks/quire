@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 
-import { BlogPage } from '@features/blog/blog-page';
-import { getBlog } from '@features/posts/queries';
+import { BlogPage, loadBlog } from '@features/blog/blog-page';
 import { profileName } from '@features/profiles/types';
 import { sectionPath } from '@shared/lib/paths';
-import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
 type Props = {
   params: Promise<{ handle: string; section: string }>;
@@ -13,7 +11,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle, section } = await params;
-  const blog = await getBlog(await createSupabaseServerClient(), handle);
+  const blog = await loadBlog(handle);
   const match = blog?.sections.find((s) => s.slug === section);
   if (!blog || !match) return {};
   return {

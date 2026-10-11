@@ -102,6 +102,37 @@ test('report a post, then block its writer: they can no longer comment', async (
   await writerContext.close();
 });
 
+test('Settings → Privacy: blocked accounts behind a button; Unblock can be undone', async ({
+  browser,
+  people,
+}) => {
+  const reader = await people.create('so-unblocker');
+  const pest = await people.create('so-pest');
+  await admin().from('blocks').insert({ blocker_id: reader.id, blocked_id: pest.id });
+
+  const context = await browser.newContext();
+  await people.signIn(context, reader);
+  const page = await context.newPage();
+  await page.goto('/settings/privacy');
+
+  await page.getByRole('button', { name: 'Show blocked accounts 1' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Blocked accounts' });
+  await expect(dialog.getByRole('link', { name: pest.handle })).toBeVisible();
+
+  // Unblocking keeps them in the list, with Undo, until the pop-up closes.
+  await dialog.getByRole('button', { name: 'Unblock' }).click();
+  await dialog.getByRole('button', { name: 'Undo' }).click();
+  await dialog.getByRole('button', { name: 'Unblock' }).click();
+  await expect(dialog.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+
+  await expect(page.getByText('You have not blocked anyone.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('You have not blocked anyone.')).toBeVisible();
+
+  await context.close();
+});
+
 test('a post recommended by several people you follow shows once, with all of them', async ({
   browser,
   people,

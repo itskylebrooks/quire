@@ -553,6 +553,10 @@
     "suspend": "Sospendi",
     "thisPost": "questo post",
     "noBlocked": "Non hai bloccato nessuno.",
+    "blockedHint": "Le persone che blocchi non possono seguirti, commentare i tuoi post o reagire, né rispondere ai tuoi commenti. Non vengono avvisate.",
+    "blockedTitle": "Account bloccati",
+    "showBlocked": "Mostra gli account bloccati",
+    "undo": "Annulla",
     "kinds": {
       "post": "post",
       "comment": "commento",

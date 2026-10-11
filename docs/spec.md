@@ -341,7 +341,9 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Report posts, comments and blogs; block people (they can't follow you, comment on
   or react to your posts, or reply to your comments anywhere; they drop out of your trending
-  and search, and their comments elsewhere are collapsed for you).
+  and search, and their comments elsewhere are collapsed for you). Settings → Privacy says what
+  a block does and has a button, with how many, that opens the blocked accounts in a pop-up;
+  Unblock there turns into Undo until the pop-up closes.
 - **Built** Moderators: a queue of reports, hide and restore posts and comments, suspend and
   lift accounts (for a time or until lifted), and a log of every decision. Posts are hidden
   automatically after several reports from established accounts, pending review.

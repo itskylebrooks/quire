@@ -8,6 +8,7 @@ import { getFollowedIds, getSuggestedProfiles } from '@features/posts/queries';
 import { ExploreField } from '@features/search/explore-field';
 import { MAX_QUERY_LENGTH, explorePath } from '@features/search/query';
 import { BlogResults, PostResults } from '@features/search/results';
+import { feature, requireFeature } from '@shared/lib/features-server';
 import { allow } from '@shared/lib/rate-limit';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
@@ -31,6 +32,7 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
  * blogs by name), and until something is typed, writers you might like and every topic.
  */
 export default async function ExplorePage({ searchParams }: Props) {
+  await requireFeature('explore');
   const params = await searchParams;
   const q = (first(params.q) ?? '').trim().slice(0, MAX_QUERY_LENGTH);
   const tab = first(params.tab) === 'blogs' ? 'blogs' : 'posts';
@@ -80,7 +82,7 @@ export default async function ExplorePage({ searchParams }: Props) {
       ) : (
         <div className="space-y-12 px-6 pt-10">
           <People supabase={supabase} viewerId={viewerId} empty={tHome('noSuggestions')} />
-          <TopicGrid supabase={supabase} viewerId={viewerId} />
+          {(await feature('topics')) && <TopicGrid supabase={supabase} viewerId={viewerId} />}
         </div>
       )}
     </main>

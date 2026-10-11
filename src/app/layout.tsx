@@ -6,7 +6,9 @@ import type { ReactNode } from 'react';
 
 import { getUnreadCount } from '@features/notifications/queries';
 import { ShellProvider } from '@features/shell/shell-context';
+import { features } from '@shared/lib/features-server';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
+import { FeaturesProvider } from '@shared/ui/features';
 import { isPlaceholderHandle } from '@features/profiles/handle';
 import { getViewer } from '@features/profiles/viewer';
 import { SuspensionNotice } from '@features/moderation/suspension-notice';
@@ -47,7 +49,12 @@ const PRELOADED_FONTS = [
 ];
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [viewer, cookieStore, locale] = await Promise.all([getViewer(), cookies(), getLocale()]);
+  const [viewer, cookieStore, locale, switched] = await Promise.all([
+    getViewer(),
+    cookies(),
+    getLocale(),
+    features(),
+  ]);
   const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
   const unread = viewer ? await getUnreadCount(await createSupabaseServerClient()) : 0;
   // A new account choosing its handle has nowhere else to go yet: no bar along the bottom.
@@ -63,15 +70,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         className={`font-sans text-base ${settled ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] min-[1025px]:pb-0' : ''}`}
       >
         <NextIntlClientProvider>
-          <ShellProvider signedIn={!!viewer} initialUnread={unread}>
-            <ServiceWorker />
-            <TimeZoneSync />
-            {viewer && <PanelFromAddress />}
-            <SiteHeader />
-            <SuspensionNotice />
-            <PageTransition>{children}</PageTransition>
-            {viewer && settled && <MobileNav profile={viewer} />}
-          </ShellProvider>
+          <FeaturesProvider value={switched}>
+            <ShellProvider signedIn={!!viewer} initialUnread={unread}>
+              <ServiceWorker />
+              <TimeZoneSync />
+              {viewer && <PanelFromAddress />}
+              <SiteHeader />
+              <SuspensionNotice />
+              <PageTransition>{children}</PageTransition>
+              {viewer && settled && <MobileNav profile={viewer} />}
+            </ShellProvider>
+          </FeaturesProvider>
         </NextIntlClientProvider>
       </body>
     </html>

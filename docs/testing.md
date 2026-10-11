@@ -57,6 +57,11 @@ blocks, the moderation loop, renaming, exporting and deleting an account, and cr
 accounts.
 
 - They reuse a running `pnpm dev` on port 3000, or start one (`E2E_BASE_URL` points elsewhere).
+- They see Quire as launched, with Topics, Trending, Explore and Stats hidden
+  (`src/shared/lib/features.ts`). Tests of those features run with them on:
+  `testWith('topics')('…', …)` gives every browser the test opens a `quire-features` cookie,
+  which the server honors only with `FEATURES_FROM_COOKIE=1` (set by `pnpm bootstrap` in
+  `.env.local`; never in production). `features.spec.ts` checks every hidden surface both ways.
 - Each test creates its own accounts and deletes them afterwards, so your local data is
   untouched.
 - Sign-in emails are rate-limited by Supabase; `supabase/config.toml` raises the local limit to

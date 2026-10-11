@@ -1,8 +1,10 @@
-import { createPost, expect, test } from './support';
+import { ALL_FEATURES, createPost, expect, test, testWith } from './support';
 
 // What a signed-out visitor sees, and what stays out of their reach.
 
-test('home, a post, its blog, RSS and topics work signed out', async ({ page, people }) => {
+const withAll = testWith(...ALL_FEATURES);
+
+withAll('home, a post, its blog, RSS and topics work signed out', async ({ page, people }) => {
   const writer = await people.create('pub-writer');
   const post = await createPost(writer, { title: 'Lighthouses at dusk' });
 
@@ -63,36 +65,39 @@ test('member-only pages turn signed-out visitors away', async ({ page }) => {
   expect((await page.request.get('/settings/export')).status()).toBe(401);
 });
 
-test('search is on Explore: results while typing, ⌘K from anywhere', async ({ page, people }) => {
-  const writer = await people.create('pub-seeker');
-  await createPost(writer, { title: 'Ferrymen of the old harbor' });
-  // No search button in the header: ⌘K opens Explore, its field ready.
-  await page.goto('/about');
-  await expect(page.getByRole('link', { name: 'Search' })).toHaveCount(0);
-  await page.keyboard.press('ControlOrMeta+k');
-  await expect(page).toHaveURL(/\/explore$/);
-  const box = page.getByRole('searchbox', { name: 'Search Quire' });
-  await expect(box).toBeFocused();
-  await box.fill('ferrymen');
-  await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
-  // Its own post (earlier runs may have left others of the same name).
-  await expect(
-    page
-      .getByRole('link', { name: 'Ferrymen of the old harbor' })
-      .and(page.locator(`[href^="/@${writer.handle}/"]`)),
-  ).toBeVisible();
-  await page.getByRole('link', { name: 'Blogs' }).click();
-  await expect(page).toHaveURL(/\/explore\?q=ferrymen&tab=blogs$/);
-  // The old address still works for links.
-  await page.goto('/search?q=ferrymen');
-  await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
-  // Its own post (earlier runs may have left others of the same name).
-  await expect(
-    page
-      .getByRole('link', { name: 'Ferrymen of the old harbor' })
-      .and(page.locator(`[href^="/@${writer.handle}/"]`)),
-  ).toBeVisible();
-});
+withAll(
+  'search is on Explore: results while typing, ⌘K from anywhere',
+  async ({ page, people }) => {
+    const writer = await people.create('pub-seeker');
+    await createPost(writer, { title: 'Ferrymen of the old harbor' });
+    // No search button in the header: ⌘K opens Explore, its field ready.
+    await page.goto('/about');
+    await expect(page.getByRole('link', { name: 'Search' })).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(page).toHaveURL(/\/explore$/);
+    const box = page.getByRole('searchbox', { name: 'Search Quire' });
+    await expect(box).toBeFocused();
+    await box.fill('ferrymen');
+    await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
+    // Its own post (earlier runs may have left others of the same name).
+    await expect(
+      page
+        .getByRole('link', { name: 'Ferrymen of the old harbor' })
+        .and(page.locator(`[href^="/@${writer.handle}/"]`)),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Blogs' }).click();
+    await expect(page).toHaveURL(/\/explore\?q=ferrymen&tab=blogs$/);
+    // The old address still works for links.
+    await page.goto('/search?q=ferrymen');
+    await expect(page).toHaveURL(/\/explore\?q=ferrymen$/);
+    // Its own post (earlier runs may have left others of the same name).
+    await expect(
+      page
+        .getByRole('link', { name: 'Ferrymen of the old harbor' })
+        .and(page.locator(`[href^="/@${writer.handle}/"]`)),
+    ).toBeVisible();
+  },
+);
 
 test('sign-in links never send people to another site', async ({ page }) => {
   await page.goto('/auth/callback?error=access_denied&next=//evil.example');
@@ -134,4 +139,47 @@ test('Terms, Privacy and Content rules: open to all, linked from sign-in and Abo
   await expect(
     page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'Privacy' }),
   ).toHaveAttribute('href', '/privacy');
+});
+
+test('the Impressum: open to all, beside the other legal pages, with blanks to fill in', async ({
+  page,
+  browser,
+  people,
+}) => {
+  // From the About page's footer.
+  await page.goto('/about');
+  await page
+    .getByRole('navigation', { name: 'Legal' })
+    .getByRole('link', { name: 'Impressum' })
+    .click();
+  await expect(page).toHaveURL(/\/impressum$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Impressum' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Information according to § 5 DDG' }),
+  ).toBeVisible();
+  // Until features/legal/operator.ts is filled in, the blanks show.
+  await expect(page.getByText('[your full name]').first()).toBeVisible();
+  await expect(page.getByText('[postal address]').first()).toBeVisible();
+  await expect(page.getByText('[email address]')).toBeVisible();
+  // No "in effect from" date: it isn't an agreement.
+  await expect(page.getByText('In effect from')).toHaveCount(0);
+  // Linked from the other legal pages, and listed for search engines.
+  await page.goto('/terms');
+  await expect(
+    page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'Impressum' }),
+  ).toHaveAttribute('href', '/impressum');
+  expect(await (await page.request.get('/sitemap.xml')).text()).toContain('/impressum</loc>');
+
+  // From the menu's footer, signed in.
+  const person = await people.create('pub-imprint');
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await people.signIn(context, person);
+  const own = await context.newPage();
+  await own.goto('/');
+  await own
+    .getByRole('navigation', { name: 'About Quire' })
+    .getByRole('link', { name: 'Impressum' })
+    .click();
+  await expect(own).toHaveURL(/\/impressum$/);
+  await context.close();
 });

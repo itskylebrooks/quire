@@ -9,14 +9,16 @@ test('signed out: the browser’s language', async ({ browser }) => {
   await page.goto('/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Пишите. Публикуйте. Вас прочитают.',
+    'Тихое место для того, что вы хотите сказать.',
   );
   await expect(page.getByRole('link', { name: 'Войти' })).toBeVisible();
 
   // The language is chosen in Settings only.
   await expect(page.getByRole('combobox')).toHaveCount(0);
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Популярное' })).toBeVisible();
+  await expect(
+    page.getByText('Войдите, чтобы видеть посты блогов, на которые вы подписаны.'),
+  ).toBeVisible();
   await expect(page.getByRole('combobox')).toHaveCount(0);
   await context.close();
 });
@@ -88,7 +90,9 @@ test('a new account keeps the language it signed up in', async ({ browser, peopl
   await people.signIn(context, person);
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Siguiendo' })).toBeVisible();
+  await expect(
+    page.getByText('Sigue algunos blogs y sus publicaciones nuevas aparecerán aquí.'),
+  ).toBeVisible();
   // Saved for the emails it will get.
   await expect
     .poll(

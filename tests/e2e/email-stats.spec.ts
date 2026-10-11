@@ -1,4 +1,4 @@
-import { admin, createPost, expect, test } from './support';
+import { admin, createPost, expect, test, testWith } from './support';
 
 // Choosing emails, leaving them from an email, and the writer's stats page.
 
@@ -30,6 +30,8 @@ const settingsOf = async (userId: string) =>
       .eq('user_id', userId)
       .single()
   ).data;
+
+const withStats = testWith('stats');
 
 test('choose emails in Settings: a weekly digest instead of one email per post', async ({
   browser,
@@ -111,7 +113,7 @@ test('an email’s unsubscribe link asks first, then stops those emails', async 
   await context.close();
 });
 
-test('writers see their stats; nobody else does', async ({ browser, people }) => {
+withStats('writers see their stats; nobody else does', async ({ browser, people }) => {
   const writer = await people.create('stats-writer');
   const post = await createPost(writer, { title: 'Counting readers' });
 

@@ -22,6 +22,7 @@ import { type ReactNode, useEffect, useId, useState, useTransition } from 'react
 import { SLUG_PATTERN } from '@features/posts/schema';
 import type { PostStatus, PublishSettings, Section } from '@features/posts/types';
 import { MAX_POST_TOPICS, sortTopics, type Topic, useTopicName } from '@features/topics/types';
+import { useFeature } from '@shared/ui/features';
 import { addSection } from '@features/settings/actions';
 import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
 import { Modal } from '@shared/ui/modal';
@@ -81,6 +82,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
   const t = useTranslations('Publish');
   const tFriends = useTranslations('Friends');
   const topicName = useTopicName();
+  const showTopics = useFeature('topics');
   const locale = useLocale();
   const [topics] = useState(() => sortTopics(props.topics, topicName, locale));
   const [s, setS] = useState<PublishSettings>(initial);
@@ -302,34 +304,39 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
           </>
         )}
 
-        <Group title={t('topics')}>
-          <p className="-mt-1 text-sm text-muted">{t('topicsHint', { count: MAX_POST_TOPICS })}</p>
-          <div className="flex flex-wrap gap-2">
-            {topics.map((topic) => {
-              const on = s.topics.includes(topic.slug);
-              const full = !on && s.topics.length >= MAX_POST_TOPICS;
-              return (
-                <button
-                  key={topic.slug}
-                  type="button"
-                  aria-pressed={on}
-                  disabled={full}
-                  onClick={() =>
-                    set(
-                      'topics',
-                      on
-                        ? s.topics.filter((slug) => slug !== topic.slug)
-                        : [...s.topics, topic.slug],
-                    )
-                  }
-                  className={`rounded-full border px-3 py-1 text-sm disabled:opacity-40 ${on ? 'border-accent text-accent' : 'border-line text-muted hover:text-ink'}`}
-                >
-                  {topicName(topic)}
-                </button>
-              );
-            })}
-          </div>
-        </Group>
+        {/* Hidden with the Topics feature; a post's topics stay as they were. */}
+        {showTopics && (
+          <Group title={t('topics')}>
+            <p className="-mt-1 text-sm text-muted">
+              {t('topicsHint', { count: MAX_POST_TOPICS })}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {topics.map((topic) => {
+                const on = s.topics.includes(topic.slug);
+                const full = !on && s.topics.length >= MAX_POST_TOPICS;
+                return (
+                  <button
+                    key={topic.slug}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={full}
+                    onClick={() =>
+                      set(
+                        'topics',
+                        on
+                          ? s.topics.filter((slug) => slug !== topic.slug)
+                          : [...s.topics, topic.slug],
+                      )
+                    }
+                    className={`rounded-full border px-3 py-1 text-sm disabled:opacity-40 ${on ? 'border-accent text-accent' : 'border-line text-muted hover:text-ink'}`}
+                  >
+                    {topicName(topic)}
+                  </button>
+                );
+              })}
+            </div>
+          </Group>
+        )}
 
         {/* Sections are the blog's own shelves: a list, unlike the topics' pills. */}
         <Group title={t('sections')}>

@@ -18,6 +18,7 @@ import { ModerationMenu } from '@features/moderation/moderation-menu';
 import { isModerator } from '@features/moderation/roles';
 import { getTopicName } from '@features/topics/topic-names';
 import { topicPath } from '@features/topics/types';
+import { feature } from '@shared/lib/features-server';
 import { isBlocking } from '@features/moderation/queries';
 import { ReadTracker } from '@features/article/read-tracker';
 import { ViewTracker } from '@features/article/view-tracker';
@@ -86,15 +87,18 @@ export default async function PostPage({ params }: Props) {
   }
 
   const timeZone = await getTimeZone();
-  const [supabase, viewer, moderator, t, locale, format, topicName] = await Promise.all([
-    createSupabaseServerClient(),
-    getViewer(),
-    isModerator(),
-    getTranslations('Article'),
-    getLocale(),
-    getFormatter(),
-    getTopicName(),
-  ]);
+  const [supabase, viewer, moderator, t, locale, format, topicName, showTopics] = await Promise.all(
+    [
+      createSupabaseServerClient(),
+      getViewer(),
+      isModerator(),
+      getTranslations('Article'),
+      getLocale(),
+      getFormatter(),
+      getTopicName(),
+      feature('topics'),
+    ],
+  );
   const [blogRow, reactions, comments, following, related, blocking, reposts, saved] =
     await Promise.all([
       getProfileByHandle(supabase, handle),
@@ -201,7 +205,7 @@ export default async function PostPage({ params }: Props) {
         <PostBody content={post.content} />
       )}
       {!isOwner && <ReadTracker postId={post.id} words={post.wordCount} />}
-      {post.topics.length > 0 && (
+      {post.topics.length > 0 && showTopics && (
         <ul className="mt-10 flex flex-wrap gap-2" aria-label={t('topics')}>
           {post.topics.map((topic) => (
             <li key={topic.slug}>

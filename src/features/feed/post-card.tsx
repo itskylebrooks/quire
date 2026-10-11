@@ -22,6 +22,7 @@ import { blogPath, editorPath, postPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
 import { OfficialMark } from '@features/profiles/official-mark';
 import { topicPath, useTopicName } from '@features/topics/types';
+import { IfFeature } from '@shared/ui/features';
 
 /**
  * `ownerView` (the writer's Drafts and Scheduled tabs) links drafts to the editor, marks each
@@ -177,12 +178,12 @@ export function PostCard({
               </span>
             )}
             {post.topics[0] && !ownerView && (
-              <>
+              <IfFeature name="topics">
                 {' · '}
                 <Link href={topicPath(post.topics[0].slug)} className="hover:text-ink">
                   {topicName(post.topics[0])}
                 </Link>
-              </>
+              </IfFeature>
             )}
             {showPin && post.pinned && <> · {t('pinned')}</>}
           </p>

@@ -1,7 +1,9 @@
-import { admin, createPost, expect, test } from './support';
+import { admin, createPost, expect, test, testWith } from './support';
 
 // The reading list, grouped notifications, a home page without suggestions, and Settings in
 // sections.
+
+const withExplore = testWith('explore');
 
 test('put a post aside to read later, find it in Read later, and take it off again', async ({
   browser,
@@ -118,30 +120,30 @@ test('reactions from several people make one notification, with tabs to narrow',
   await context.close();
 });
 
-test('home is your feed: people to follow appear only while Following is empty', async ({
-  browser,
-  people,
-}) => {
-  const newcomer = await people.create('rl-new');
-  const writer = await people.create('rl-followed');
-  await createPost(writer, { title: 'From someone I follow' });
+withExplore(
+  'home is your feed: people to follow appear only while Following is empty',
+  async ({ browser, people }) => {
+    const newcomer = await people.create('rl-new');
+    const writer = await people.create('rl-followed');
+    await createPost(writer, { title: 'From someone I follow' });
 
-  const context = await browser.newContext();
-  await people.signIn(context, newcomer);
-  const page = await context.newPage();
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
+    const context = await browser.newContext();
+    await people.signIn(context, newcomer);
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
 
-  await admin().from('follows').insert({ follower_id: newcomer.id, followee_id: writer.id });
-  await page.reload();
-  await expect(page.getByText('From someone I follow')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Writers you might like' })).toHaveCount(0);
+    await admin().from('follows').insert({ follower_id: newcomer.id, followee_id: writer.id });
+    await page.reload();
+    await expect(page.getByText('From someone I follow')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Writers you might like' })).toHaveCount(0);
 
-  // Suggestions live on Explore instead.
-  await page.goto('/explore');
-  await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
-  await context.close();
-});
+    // Suggestions live on Explore instead.
+    await page.goto('/explore');
+    await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
+    await context.close();
+  },
+);
 
 test('beside the feed: Read later and your latest drafts, each in a frame', async ({
   browser,

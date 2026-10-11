@@ -17,6 +17,7 @@ import type { FeedTab } from '@features/posts/types';
 import { ReadLaterStrip } from '@features/saved/read-later-strip';
 import { getLongestWaiting } from '@features/saved/queries';
 import { AppMenu } from '@features/shell/app-menu';
+import { features } from '@shared/lib/features-server';
 import { TabContent, TabIndicator } from '@shared/ui/view-transition';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 import { getViewer } from '@features/profiles/viewer';
@@ -25,15 +26,17 @@ type Props = { searchParams: Promise<{ tab?: string }> };
 
 export default async function HomePage({ searchParams }: Props) {
   const { tab: tabParam } = await searchParams;
-  const [supabase, viewer, t] = await Promise.all([
+  const [supabase, viewer, t, on] = await Promise.all([
     createSupabaseServerClient(),
     getViewer(),
     getTranslations('Home'),
+    features(),
   ]);
   const viewerId = viewer?.id ?? null;
   // Following, then the reader's topics, then what's trending. Signed out there is nothing
-  // to follow, so Trending leads (the other tabs ask to sign in).
-  const tabs: Array<[FeedTab, string]> = viewer
+  // to follow, so Trending leads (the other tabs ask to sign in). Hidden features have no tab;
+  // with Topics and Trending both off, Following is the feed.
+  const all: Array<[FeedTab, string]> = viewer
     ? [
         ['following', t('following')],
         ['topics', t('topics')],
@@ -44,11 +47,12 @@ export default async function HomePage({ searchParams }: Props) {
         ['following', t('following')],
         ['topics', t('topics')],
       ];
+  const tabs = all.filter(([value]) => value === 'following' || on[value]);
   const tab: FeedTab = tabs.find(([value]) => value === tabParam)?.[0] ?? tabs[0]![0];
   const [page, topics, followedTopics, waiting, drafts] = await Promise.all([
     getFeedPage(supabase, tab, viewerId),
-    getTopics(supabase),
-    getFollowedTopics(supabase, viewerId),
+    on.topics && !viewer ? getTopics(supabase) : Promise.resolve([]),
+    on.topics ? getFollowedTopics(supabase, viewerId) : Promise.resolve(new Set<string>()),
     viewer ? getLongestWaiting(supabase) : Promise.resolve([]),
     viewer ? getLatestDrafts(supabase, viewer.id) : Promise.resolve([]),
   ]);
@@ -68,31 +72,38 @@ export default async function HomePage({ searchParams }: Props) {
 
   const feed = (
     <main className="min-h-[calc(100vh-50px)] border-line min-[721px]:border-x">
-      <nav
-        className="flex justify-center gap-6 border-b border-line px-6 text-[15px]"
-        aria-label={t('feed')}
-      >
-        {tabs.map(([value, label]) => (
-          <Link
-            key={value}
-            href={`/?tab=${value}`}
-            className={tabClass(tab === value)}
-            aria-current={tab === value ? 'page' : undefined}
-          >
-            {label}
-            {tab === value && <TabIndicator bar="feed" />}
-          </Link>
-        ))}
-      </nav>
+      {/* A choice of feeds; with Following the only one (Topics and Trending hidden), no tabs. */}
+      {tabs.length > 1 && (
+        <nav
+          className="flex justify-center gap-6 border-b border-line px-6 text-[15px]"
+          aria-label={t('feed')}
+        >
+          {tabs.map(([value, label]) => (
+            <Link
+              key={value}
+              href={`/?tab=${value}`}
+              className={tabClass(tab === value)}
+              aria-current={tab === value ? 'page' : undefined}
+            >
+              {label}
+              {tab === value && <TabIndicator bar="feed" />}
+            </Link>
+          ))}
+        </nav>
+      )}
       <TabContent tab={tab}>
         {tab === 'topics' && viewer && followedTopics.size === 0 && (
           <p className="border-b border-line px-6 py-4 text-sm text-muted">
             {t.rich('pickTopics', {
-              topics: (chunks) => (
-                <Link href="/explore#topics" className="text-accent hover:underline">
-                  {chunks}
-                </Link>
-              ),
+              // Every topic is on Explore; without it, the words alone.
+              topics: (chunks) =>
+                on.explore ? (
+                  <Link href="/explore#topics" className="text-accent hover:underline">
+                    {chunks}
+                  </Link>
+                ) : (
+                  chunks
+                ),
             })}
           </p>
         )}
@@ -120,6 +131,13 @@ export default async function HomePage({ searchParams }: Props) {
             <WhoToFollow suggestions={suggestions} followedIds={followedIds} signedIn />
           </div>
         )}
+        {/* Signed out with nothing but Following, phones would show a single sentence: writers
+            to start with come under it (wider screens have them beside the feed). */}
+        {!viewer && tab === 'following' && (
+          <div className="px-6 pb-8 min-[1025px]:hidden">
+            <WhoToFollow suggestions={suggestions} followedIds={followedIds} signedIn={false} />
+          </div>
+        )}
       </TabContent>
     </main>
   );
@@ -145,9 +163,11 @@ export default async function HomePage({ searchParams }: Props) {
           {viewer ? (
             <AppMenu profile={viewer} />
           ) : (
-            <div className="py-8 pr-6">
-              <TopicStrip topics={topics} />
-            </div>
+            on.topics && (
+              <div className="py-8 pr-6">
+                <TopicStrip topics={topics} explore={on.explore} />
+              </div>
+            )
           )}
         </div>
       </aside>

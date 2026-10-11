@@ -12,6 +12,7 @@ import { blogPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
 import { HeaderPanel } from '@shared/ui/header-panel';
 import { feedbackAvailable } from '@shared/lib/feedback';
+import { useFeature } from '@shared/ui/features';
 
 import { type FeedbackWords, openFeedback } from './feedback';
 
@@ -45,6 +46,7 @@ export function AccountPanel({
   moderation: { openReports: number } | null;
 }) {
   const t = useTranslations('Shell');
+  const stats = useFeature('stats');
   const tFeedback = useTranslations('Feedback');
   const locale = useLocale();
   const router = useRouter();
@@ -71,9 +73,11 @@ export function AccountPanel({
       <nav className="p-2 text-[15px]" aria-label={t('accountNav')}>
         {/* Phones: Stats is here (the bar along the bottom has Read later); wide screens have it
             in the home page's side menu. */}
-        <Link href="/stats" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
-          <ChartColumn size={18} aria-hidden /> {t('stats')}
-        </Link>
+        {stats && (
+          <Link href="/stats" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
+            <ChartColumn size={18} aria-hidden /> {t('stats')}
+          </Link>
+        )}
         <Link href="/settings" className={item} onClick={closePanel}>
           <Settings size={18} aria-hidden /> {t('settings')}
         </Link>

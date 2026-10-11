@@ -16,6 +16,7 @@ import { QueueItemCard } from '@features/moderation/queue-item';
 import { isModerator } from '@features/moderation/roles';
 import { UnsuspendButton } from '@features/moderation/unsuspend-button';
 import { profileName } from '@features/profiles/types';
+import { features } from '@shared/lib/features-server';
 import { formatPostDate } from '@shared/lib/format-date';
 import { blogPath } from '@shared/lib/paths';
 import { getAdminClient } from '@shared/lib/supabase/admin';
@@ -29,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = { searchParams: Promise<{ tab?: string }> };
 
 const TABS = ['queue', 'hidden', 'suspended', 'ranking', 'log'] as const;
+type Tab = (typeof TABS)[number];
 
 const ACTIONS = [
   'hide_post',
@@ -49,7 +51,10 @@ export default async function ModerationPage({ searchParams }: Props) {
   // Not a moderator: the page doesn't exist for you.
   if (!(await isModerator())) notFound();
   const { tab: tabParam } = await searchParams;
-  const tab = TABS.find((value) => value === tabParam) ?? 'queue';
+  // Ranking is about Trending and Topics: no tab while both are hidden.
+  const on = await features();
+  const tabs: Tab[] = TABS.filter((value) => value !== 'ranking' || on.trending || on.topics);
+  const tab = tabs.find((value) => value === tabParam) ?? 'queue';
   const timeZone = await getTimeZone();
   const [t, locale, format] = await Promise.all([
     getTranslations('ModerationPage'),
@@ -76,7 +81,7 @@ export default async function ModerationPage({ searchParams }: Props) {
         className="-mx-4 mt-4 flex gap-6 overflow-x-auto whitespace-nowrap border-b border-line px-4 pb-3 text-[15px]"
         aria-label={t('title')}
       >
-        {TABS.map((value) => (
+        {tabs.map((value) => (
           <Link
             key={value}
             href={value === 'queue' ? '/moderation' : `/moderation?tab=${value}`}

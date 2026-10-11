@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { NOTIFICATION_KINDS, isModerationKind } from '@features/notifications/types';
+import { envFeatures } from '@shared/lib/features';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 
 import { mailer, sendMail } from './send';
@@ -84,7 +85,8 @@ export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatch
       p_user: digest.user_id,
       p_since: digest.since,
       p_following: digest.following,
-      p_trending: digest.trending,
+      // While Trending is hidden, so is its half of the digest.
+      p_trending: digest.trending && envFeatures().trending,
     });
     // A quiet week: nothing to say, so nothing is sent.
     if (!posts || posts.length === 0) {

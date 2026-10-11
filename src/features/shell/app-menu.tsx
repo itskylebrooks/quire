@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 
 import type { Profile } from '@features/profiles/types';
 import { blogPath, ownerListPath } from '@shared/lib/paths';
+import { useFeature } from '@shared/ui/features';
 
 const itemClass = (active: boolean) =>
   `flex items-center gap-3 rounded-lg py-1.5 pl-2 pr-3 text-[17px] transition-colors ${
@@ -41,12 +42,16 @@ function MenuLink({
 export function AppMenu({ profile }: { profile: Profile }) {
   const t = useTranslations('Shell');
   const tLegal = useTranslations('Legal');
+  const explore = useFeature('explore');
+  const stats = useFeature('stats');
   return (
     <div className="flex h-full flex-col justify-between py-8 pr-6">
       <nav className="flex flex-col gap-1" aria-label={t('yourQuire')}>
-        <MenuLink href="/explore" icon={<Compass size={20} aria-hidden />}>
-          {t('explore')}
-        </MenuLink>
+        {explore && (
+          <MenuLink href="/explore" icon={<Compass size={20} aria-hidden />}>
+            {t('explore')}
+          </MenuLink>
+        )}
         <MenuLink href={blogPath(profile.handle)} icon={<User size={20} aria-hidden />}>
           {t('myBlog')}
         </MenuLink>
@@ -59,9 +64,11 @@ export function AppMenu({ profile }: { profile: Profile }) {
         <MenuLink href="/saved" icon={<Bookmark size={20} aria-hidden />}>
           {t('saved')}
         </MenuLink>
-        <MenuLink href="/stats" icon={<ChartColumn size={20} aria-hidden />}>
-          {t('stats')}
-        </MenuLink>
+        {stats && (
+          <MenuLink href="/stats" icon={<ChartColumn size={20} aria-hidden />}>
+            {t('stats')}
+          </MenuLink>
+        )}
       </nav>
       <nav className="flex flex-col gap-2 pl-2 text-sm text-muted" aria-label={t('aboutQuire')}>
         <Link href="/about" className="transition-colors hover:text-ink">
@@ -76,6 +83,9 @@ export function AppMenu({ profile }: { profile: Profile }) {
           </Link>
           <Link href="/rules" className="transition-colors hover:text-ink">
             {tLegal('rules')}
+          </Link>
+          <Link href="/impressum" className="transition-colors hover:text-ink">
+            {tLegal('impressum')}
           </Link>
         </p>
       </nav>

@@ -11,6 +11,7 @@ import { FollowTopicButton } from '@features/topics/follow-topic-button';
 import { getFollowedTopics, getTopic } from '@features/topics/queries';
 import { getTopicName } from '@features/topics/topic-names';
 import { topicPath } from '@features/topics/types';
+import { feature, requireFeature } from '@shared/lib/features-server';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
 type Props = {
@@ -30,16 +31,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TopicPage({ params, searchParams }: Props) {
+  await requireFeature('topics');
   const [{ slug }, { sort: sortParam }] = await Promise.all([params, searchParams]);
   const sort: TopicSort = sortParam === 'latest' ? 'latest' : 'top';
   const [supabase, viewerId] = await Promise.all([createSupabaseServerClient(), getViewerId()]);
   const topic = await getTopic(supabase, slug);
   if (!topic) notFound();
-  const [page, followed, t, topicName] = await Promise.all([
+  const [page, followed, t, topicName, explore] = await Promise.all([
     getTopicPage(supabase, topic.slug, sort),
     getFollowedTopics(supabase, viewerId),
     getTranslations('Topics'),
     getTopicName(),
+    feature('explore'),
   ]);
 
   const tabClass = (active: boolean) =>
@@ -47,12 +50,15 @@ export default async function TopicPage({ params, searchParams }: Props) {
   return (
     <main className="mx-auto max-w-[640px] pb-16 min-[721px]:border-x min-[721px]:border-line">
       <div className="px-6 pb-2 pt-10">
-        <Link
-          href="/explore#topics"
-          className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
-        >
-          <ArrowLeft size={14} aria-hidden /> {t('all')}
-        </Link>
+        {/* Every topic is listed on Explore. */}
+        {explore && (
+          <Link
+            href="/explore#topics"
+            className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
+          >
+            <ArrowLeft size={14} aria-hidden /> {t('all')}
+          </Link>
+        )}
         <div className="mt-2 flex items-center gap-4">
           <h1 className="display-heading min-w-0 flex-1 text-[36px] leading-tight">
             {topicName(topic)}

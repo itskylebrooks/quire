@@ -6,6 +6,14 @@ notifications). This document describes behavior, not implementation.
 
 Status: **Built** (in the app today), **Next** (planned soon), **Later**.
 
+**Hidden at launch.** Topics, Trending, Explore and Stats are built but switched off
+(`src/shared/lib/features.ts`; `FEATURE_<NAME>=on` brings one back). While hidden: no link or menu
+leads to them, their pages answer 404 and the sitemap leaves them out; with Topics and Trending
+off, home is the Following feed alone, and ⌘K does nothing. Hidden with them: topic labels on
+posts and the topic picker when writing (Topics), the digest's Trending half (Trending), the
+moderators' Ranking tab (both). Writers still see each post's views. Why, and when they come
+back: docs/decisions.md. The sections below describe each as built.
+
 **No ads, ever.** Quire shows no advertising anywhere: no ad slots, ad networks, sponsored
 posts or promoted placements, on readers' pages or authors'.
 
@@ -13,10 +21,11 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Sign in with an emailed one-time code; no passwords. Google and Apple sign-in are
   ready but off until their keys are added (docs/sign-in-providers.md).
-- **Built** First sign-in, all of it required and nothing to skip: a handle (live availability
-  check), a name, at least three topics (they fill the Topics feed), and whether search engines
-  may list the blog (On unless they say otherwise), and "I'm at least 16 years old" (the Terms'
-  minimum; the database stamps when, and won't release the temporary handle without it). Until
+- **Built** First sign-in, nothing to skip: a handle (live availability check), a name, whether
+  search engines may list the blog (On unless they say otherwise), and "I'm at least 16 years
+  old", all required; while Topics is on, topics too, optional (they fill the Topics feed, and
+  can be followed later on Explore and topic pages). "I'm at least 16" is the Terms'
+  minimum; the database stamps when, and won't release the temporary handle without it. Until
   it's done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
@@ -333,6 +342,9 @@ posts or promoted placements, on readers' pages or authors'.
 
 - **Built** Header, everywhere: the wordmark (home), New post, New photo post, Notifications, the
   account button. No search button: search is on Explore.
+- **Built** Legal pages: Terms, Privacy, Content rules and the Impressum (`/impressum`: name,
+  postal address and email of who runs Quire, per § 5 DDG; blanks until filled in), linked to
+  each other and from the About page and the side menu's footer.
 - **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later, Stats,
   with About at the bottom. What you use while reading; nothing the header already has.
 - **Built** On phones and tablets (below 1025px), a floating glass pill at the bottom with

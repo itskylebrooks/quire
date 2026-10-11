@@ -1,8 +1,10 @@
-import { admin, createPost, expect, test } from './support';
+import { admin, createPost, expect, test, testWith } from './support';
 
 // Writing: a draft becomes a post; edits to a live post stay private until "Update".
 
-test('write, publish with a topic, then update a live post', async ({ browser, people }) => {
+const withTopics = testWith('topics');
+
+withTopics('write, publish with a topic, then update a live post', async ({ browser, people }) => {
   const writer = await people.create('wr-writer');
   const writerContext = await browser.newContext();
   await people.signIn(writerContext, writer);

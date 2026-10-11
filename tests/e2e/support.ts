@@ -4,6 +4,7 @@ import { type BrowserContext, test as base, expect } from '@playwright/test';
 import { createServerClient } from '@supabase/ssr';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 
+import { FEATURE_COOKIE, type Feature } from '../../src/shared/lib/features';
 import type { Database } from '../../src/shared/lib/supabase/database.types';
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local');
@@ -119,9 +120,19 @@ export async function latestCode(email: string): Promise<string> {
   throw new Error(`No sign-in code arrived for ${email}`);
 }
 
+/** Every feature that can be hidden, for tests of all of Quire at once. */
+export const ALL_FEATURES: Feature[] = ['topics', 'trending', 'explore', 'stats'];
+
+type FeatureSwitch = Feature | `!${Feature}`;
+
 /**
  * Test fixture: `people.create(name)` makes accounts that are deleted after the test, and
  * `people.signIn(context, person)` signs one in.
+ *
+ * Tests see Quire as the server is configured (at launch, with Topics, Trending, Explore and Stats
+ * hidden). A test of a hidden feature switches it on for its browsers with
+ * `test.use({ features: ['topics'] })`: every context it opens carries the cookie the server
+ * honors in development and test runs (FEATURES_FROM_COOKIE=1, never production).
  */
 export const test = base.extend<{
   people: {
@@ -129,7 +140,35 @@ export const test = base.extend<{
     signIn: (context: BrowserContext, person: Person) => Promise<void>;
     track: (email: string) => void;
   };
+  /** Features to switch on (`topics`) or off (`!topics`) for this test's browsers. */
+  features: FeatureSwitch[];
+  switchFeatures: void;
 }>({
+  features: [[], { option: true }],
+  context: async ({ context, features, baseURL }, provide) => {
+    if (features.length > 0) {
+      await context.addCookies([
+        { name: FEATURE_COOKIE, value: features.join(','), url: baseURL! },
+      ]);
+    }
+    await provide(context);
+  },
+  // Contexts a test opens itself (browser.newContext, browser.newPage) get the cookie too.
+  switchFeatures: [
+    async ({ browser, features, baseURL }, provide) => {
+      if (features.length === 0) return provide();
+      const cookie = { name: FEATURE_COOKIE, value: features.join(','), url: baseURL! };
+      const original = browser.newContext.bind(browser);
+      browser.newContext = async (options) => {
+        const created = await original(options);
+        await created.addCookies([cookie]);
+        return created;
+      };
+      await provide();
+      browser.newContext = original;
+    },
+    { auto: true },
+  ],
   // (Playwright's fixture callback, named so React's hook lint rule doesn't mistake it for use().)
   people: async ({ baseURL }, provide) => {
     const ids: string[] = [];
@@ -155,5 +194,8 @@ export const test = base.extend<{
     for (const id of ids) await db.auth.admin.deleteUser(id);
   },
 });
+
+/** `test`, with these features switched on for its browsers (as if FEATURE_<NAME>=on). */
+export const testWith = (...features: FeatureSwitch[]) => test.extend({ features });
 
 export { expect };

@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 
 import type { Profile } from '@features/profiles/types';
 import { blogPath } from '@shared/lib/paths';
+import { useFeature } from '@shared/ui/features';
 import { useCompactOnScroll } from '@shared/ui/use-compact-on-scroll';
 
 // The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
@@ -33,17 +34,23 @@ export function MobileNav({ profile }: { profile: Profile }) {
   const pathname = usePathname();
   const compact = useCompactOnScroll(pathname);
   const still = useReducedMotion();
+  const explore = useFeature('explore');
   if (pathname.startsWith('/write') || pathname.startsWith('/welcome')) return null;
 
   const blog = blogPath(profile.handle);
   const items = [
     { href: '/', icon: House, label: t('homeFeed'), active: pathname === '/' },
-    {
-      href: '/explore',
-      icon: Compass,
-      label: t('explore'),
-      active: pathname.startsWith('/explore'),
-    },
+    // Explore only while it's on (@shared/lib/features).
+    ...(explore
+      ? [
+          {
+            href: '/explore',
+            icon: Compass,
+            label: t('explore'),
+            active: pathname.startsWith('/explore'),
+          },
+        ]
+      : []),
     { href: '/saved', icon: Bookmark, label: t('navSaved'), active: pathname.startsWith('/saved') },
     // Any page of your own blog: its posts, sections, the Drafts tab.
     {

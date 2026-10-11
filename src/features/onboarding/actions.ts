@@ -5,8 +5,9 @@ import { z } from 'zod';
 import { fail, failHandle, failIssue } from '@i18n/fail';
 
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
-import { MIN_START_TOPICS, TOPIC_SLUG } from '@features/topics/types';
+import { TOPIC_SLUG } from '@features/topics/types';
 import type { ActionResult } from '@shared/lib/action-result';
+import { feature } from '@shared/lib/features-server';
 import { safeNextPath } from '@shared/lib/safe-next';
 import { signedInClient } from '@shared/lib/supabase/server';
 
@@ -23,14 +24,15 @@ export async function checkHandle(input: string): Promise<HandleStatus> {
 const Choice = z.object({
   handle: HandleSchema,
   displayName: z.string().trim().min(1, 'nameRequired').max(80, 'nameTooLong'),
-  topics: z.array(z.string().regex(TOPIC_SLUG)).min(MIN_START_TOPICS, 'pickTopics').max(30),
+  // Optional: picked here only while Topics is on, or later on Explore and topic pages.
+  topics: z.array(z.string().regex(TOPIC_SLUG)).max(30).default([]),
   searchable: z.boolean(),
   ageConfirmed: z.boolean().refine((yes) => yes, 'ageNeeded'),
 });
 
 /**
- * The first-sign-in step, all of it required: a handle, a name, a few topics, whether search
- * engines may list the blog, and that the person is at least 16. Then on to where they were going.
+ * The first-sign-in step: a handle, a name, whether search engines may list the blog, and that
+ * the person is at least 16, all required; topics if they like. Then on to where they were going.
  */
 export async function chooseHandle(
   input: z.input<typeof Choice>,
@@ -53,9 +55,11 @@ export async function chooseHandle(
     .eq('id', userId);
   if (error) return failHandle(error, 'saveTryAgain');
   // Topics fill the Topics feed; failing to save them shouldn't block getting started.
-  await supabase.from('topic_follows').upsert(
-    parsed.data.topics.map((topic) => ({ user_id: userId, topic })),
-    { onConflict: 'user_id,topic', ignoreDuplicates: true },
-  );
+  if (parsed.data.topics.length > 0 && (await feature('topics'))) {
+    await supabase.from('topic_follows').upsert(
+      parsed.data.topics.map((topic) => ({ user_id: userId, topic })),
+      { onConflict: 'user_id,topic', ignoreDuplicates: true },
+    );
+  }
   redirect(safeNextPath(next));
 }

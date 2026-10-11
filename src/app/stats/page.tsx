@@ -13,6 +13,7 @@ import {
 } from '@features/stats/queries';
 
 const SOURCES: ViewSource[] = ['quire', 'direct', 'email', 'search', 'social', 'link'];
+import { requireFeature } from '@shared/lib/features-server';
 import { formatPostDate } from '@shared/lib/format-date';
 import { postPath } from '@shared/lib/paths';
 import { TabContent, TabIndicator } from '@shared/ui/view-transition';
@@ -27,6 +28,7 @@ type Props = { searchParams: Promise<{ days?: string }> };
 
 /** Stats for writers: how their posts are read and answered, over a period they pick. */
 export default async function StatsPage({ searchParams }: Props) {
+  await requireFeature('stats');
   const viewer = await getViewer();
   if (!viewer) redirect('/login?next=/stats');
   const requested = Number((await searchParams).days);

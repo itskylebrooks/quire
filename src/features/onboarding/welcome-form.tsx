@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 
 import { signOut } from '@features/auth/actions';
 import { HANDLE_STATUS_ERROR, type HandleStatus } from '@features/profiles/handle';
-import { MIN_START_TOPICS, sortTopics, type Topic, useTopicName } from '@features/topics/types';
+import { sortTopics, type Topic, useTopicName } from '@features/topics/types';
 import { OnOff } from '@shared/ui/on-off';
 
 import { checkHandle, chooseHandle } from './actions';
@@ -73,12 +73,8 @@ export function WelcomeForm({
           ? tErr(HANDLE_STATUS_ERROR[status])
           : t('handleHint');
 
-  // Everything is needed: nothing in Quire opens until this is done.
-  const ready =
-    status === 'available' &&
-    displayName.trim().length > 0 &&
-    picked.length >= MIN_START_TOPICS &&
-    adult;
+  // Nothing in Quire opens until this is done: a handle, a name and the age; topics are optional.
+  const ready = status === 'available' && displayName.trim().length > 0 && adult;
 
   return (
     <form onSubmit={submit} className="space-y-6">
@@ -128,8 +124,8 @@ export function WelcomeForm({
         <fieldset>
           <legend className="text-sm font-medium">{t('topicsQuestion')}</legend>
           <p className="mt-0.5 text-xs text-muted" aria-live="polite">
-            {picked.length < MIN_START_TOPICS
-              ? t('topicsLeft', { count: MIN_START_TOPICS - picked.length })
+            {picked.length === 0
+              ? t('topicsOptional')
               : t('topicsPicked', { count: picked.length })}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">

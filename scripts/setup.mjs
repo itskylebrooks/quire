@@ -73,6 +73,8 @@ const defaults = {
   EMAIL_FROM: 'Quire <hello@quire.test>',
   EMAIL_SECRET: secret(),
   VAPID_SUBJECT: 'mailto:hello@quire.test',
+  // Lets the browser tests switch hidden features on for themselves (src/shared/lib/features.ts).
+  FEATURES_FROM_COOKIE: '1',
 };
 if (!has('NEXT_PUBLIC_VAPID_PUBLIC_KEY') || !has('VAPID_PRIVATE_KEY')) {
   const keys = JSON.parse(read('pnpm', ['exec', 'web-push', 'generate-vapid-keys', '--json']));

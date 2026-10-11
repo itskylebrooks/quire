@@ -104,7 +104,10 @@ export default async function AboutPage() {
         <p className="leading-relaxed text-muted">{t('madeIn')}</p>
       </Row>
 
-      <nav aria-label={tLegal('nav')} className="flex gap-6 pt-8 text-sm text-muted">
+      <nav
+        aria-label={tLegal('nav')}
+        className="flex flex-wrap gap-x-6 gap-y-2 pt-8 text-sm text-muted"
+      >
         <Link href="/terms" className="hover:text-ink">
           {tLegal('terms')}
         </Link>
@@ -113,6 +116,9 @@ export default async function AboutPage() {
         </Link>
         <Link href="/rules" className="hover:text-ink">
           {tLegal('rules')}
+        </Link>
+        <Link href="/impressum" className="hover:text-ink">
+          {tLegal('impressum')}
         </Link>
       </nav>
     </main>

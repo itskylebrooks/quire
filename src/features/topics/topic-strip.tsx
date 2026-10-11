@@ -10,7 +10,14 @@ import { sortTopics, topicPath, useTopicName } from './types';
  * busiest eight as a list, each with how many posts it had this week, and a way to all of them.
  * In alphabetical order. (Signed in, home shows only what the reader chose.)
  */
-export function TopicStrip({ topics }: { topics: TopicWithStats[] }) {
+export function TopicStrip({
+  topics,
+  explore,
+}: {
+  topics: TopicWithStats[];
+  /** Whether Explore, where every topic is, is on. */
+  explore: boolean;
+}) {
   const t = useTranslations('Topics');
   const topicName = useTopicName();
   const locale = useLocale();
@@ -41,12 +48,14 @@ export function TopicStrip({ topics }: { topics: TopicWithStats[] }) {
           </li>
         ))}
       </ul>
-      <Link
-        href="/explore#topics"
-        className="mt-3 inline-flex items-center gap-1 px-2 text-sm text-muted hover:text-ink"
-      >
-        {t('all')} <ArrowRight size={14} aria-hidden />
-      </Link>
+      {explore && (
+        <Link
+          href="/explore#topics"
+          className="mt-3 inline-flex items-center gap-1 px-2 text-sm text-muted hover:text-ink"
+        >
+          {t('all')} <ArrowRight size={14} aria-hidden />
+        </Link>
+      )}
     </nav>
   );
 }

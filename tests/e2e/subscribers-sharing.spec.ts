@@ -1,4 +1,4 @@
-import { admin, createPost, expect, test } from './support';
+import { admin, ALL_FEATURES, createPost, expect, test, testWith } from './support';
 
 // Following a blog by email without an account, previews being the author's alone, the phone
 // navigation, and where readers come from.
@@ -19,6 +19,8 @@ async function newestEmail(email: string): Promise<string> {
   }
   throw new Error(`No email reached ${email}`);
 }
+
+const withAll = testWith(...ALL_FEATURES);
 
 test('a reader without an account subscribes by email and confirms', async ({ page, people }) => {
   const writer = await people.create('sub-writer');
@@ -72,39 +74,42 @@ test("a preview is its author's alone", async ({ browser, people, page }) => {
   await other.close();
 });
 
-test('on a phone the menu sits along the bottom, except while writing', async ({
-  browser,
-  people,
-}) => {
-  const person = await people.create('phone-nav');
-  const context = await browser.newContext({
-    locale: 'en-US',
-    viewport: { width: 390, height: 800 },
-  });
-  await people.signIn(context, person);
-  const page = await context.newPage();
-  await page.goto('/explore');
-  const nav = page.getByRole('navigation', { name: 'Your Quire' });
-  await expect(nav).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Explore' })).toHaveAttribute('aria-current', 'page');
-  // The bar holds what's used most: Home, Explore, Read later, My blog. Stats is in the account
-  // pop-up on phones.
-  // (Each label is drawn twice, crossfading with the blue capsule; the names are what count.)
-  for (const name of ['Home', 'Explore', 'Read later', 'My blog']) {
-    await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
-  }
-  await expect(nav.getByRole('link')).toHaveCount(4);
-  await nav.getByRole('link', { name: 'Read later' }).click();
-  await expect(page).toHaveURL(/\/saved$/);
-  await page.getByRole('button', { name: /^Account:/ }).click();
-  await page.getByRole('link', { name: 'Stats' }).click();
-  await expect(page).toHaveURL(/\/stats/);
-  await page.goto('/write');
-  await expect(page.getByRole('navigation', { name: 'Your Quire' })).toHaveCount(0);
-  await context.close();
-});
+withAll(
+  'on a phone the menu sits along the bottom, except while writing',
+  async ({ browser, people }) => {
+    const person = await people.create('phone-nav');
+    const context = await browser.newContext({
+      locale: 'en-US',
+      viewport: { width: 390, height: 800 },
+    });
+    await people.signIn(context, person);
+    const page = await context.newPage();
+    await page.goto('/explore');
+    const nav = page.getByRole('navigation', { name: 'Your Quire' });
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Explore' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    // The bar holds what's used most: Home, Explore, Read later, My blog. Stats is in the account
+    // pop-up on phones.
+    // (Each label is drawn twice, crossfading with the blue capsule; the names are what count.)
+    for (const name of ['Home', 'Explore', 'Read later', 'My blog']) {
+      await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(nav.getByRole('link')).toHaveCount(4);
+    await nav.getByRole('link', { name: 'Read later' }).click();
+    await expect(page).toHaveURL(/\/saved$/);
+    await page.getByRole('button', { name: /^Account:/ }).click();
+    await page.getByRole('link', { name: 'Stats' }).click();
+    await expect(page).toHaveURL(/\/stats/);
+    await page.goto('/write');
+    await expect(page.getByRole('navigation', { name: 'Your Quire' })).toHaveCount(0);
+    await context.close();
+  },
+);
 
-test('stats say where readers came from', async ({ browser, people, page }) => {
+withAll('stats say where readers came from', async ({ browser, people, page }) => {
   const writer = await people.create('source-writer');
   const post = await createPost(writer, { title: 'Found by searching' });
   await page.goto('/about');

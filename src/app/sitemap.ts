@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { topicPath } from '@features/topics/types';
 import { blogPath, postPath } from '@shared/lib/paths';
+import { features } from '@shared/lib/features-server';
 import { absoluteUrl } from '@shared/lib/site-url';
 import { createSupabasePublicClient } from '@shared/lib/supabase/public';
 
@@ -10,9 +11,13 @@ export const revalidate = 3600;
 // One sitemap holds up to 50,000 URLs; this covers the newest posts until it needs splitting.
 const MAX_POSTS = 20_000;
 
-/** Public pages for search engines: listed posts, and blogs, of writers who allow search. */
+/**
+ * Public pages for search engines: listed posts, and blogs, of writers who allow search. Hidden
+ * features' pages are left out.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createSupabasePublicClient();
+  const on = await features();
   const { data: posts } = await supabase
     .from('posts')
     .select('slug, updated_at, author:profiles!posts_author_id_fkey!inner(handle, searchable)')
@@ -20,7 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order('published_at', { ascending: false })
     .limit(MAX_POSTS);
 
-  const { data: topics } = await supabase.from('topics').select('slug').order('position');
+  const { data: topics } = on.topics
+    ? await supabase.from('topics').select('slug').order('position')
+    : { data: [] };
 
   const blogs = new Map<string, string>();
   const entries: MetadataRoute.Sitemap = [];
@@ -33,11 +40,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absoluteUrl('/'), changeFrequency: 'hourly' },
     { url: absoluteUrl('/about'), changeFrequency: 'monthly' },
-    ...['/terms', '/privacy', '/rules'].map((path) => ({
+    ...['/terms', '/privacy', '/rules', '/impressum'].map((path) => ({
       url: absoluteUrl(path),
       changeFrequency: 'yearly' as const,
     })),
-    { url: absoluteUrl('/explore'), changeFrequency: 'daily' },
+    ...(on.explore ? [{ url: absoluteUrl('/explore'), changeFrequency: 'daily' as const }] : []),
     ...(topics ?? []).map((topic) => ({
       url: absoluteUrl(topicPath(topic.slug)),
       changeFrequency: 'daily' as const,

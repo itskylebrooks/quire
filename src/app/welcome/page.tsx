@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { WelcomeForm } from '@features/onboarding/welcome-form';
 import { isPlaceholderHandle } from '@features/profiles/handle';
 import { getViewer } from '@features/profiles/viewer';
+import { feature } from '@shared/lib/features-server';
 import { safeNextPath } from '@shared/lib/safe-next';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
@@ -25,12 +26,15 @@ export default async function WelcomePage({ searchParams }: Props) {
   const viewer = await getViewer();
   if (!viewer) redirect(`/login?next=${encodeURIComponent(`/welcome?next=${next}`)}`);
   if (!isPlaceholderHandle(viewer.handle)) redirect(next);
-  const { data: topics } = await (
-    await createSupabaseServerClient()
-  )
-    .from('topics')
-    .select('slug, name')
-    .order('position');
+  // Topics to pick from, while the feature is on (and optional even then).
+  const { data: topics } = (await feature('topics'))
+    ? await (
+        await createSupabaseServerClient()
+      )
+        .from('topics')
+        .select('slug, name')
+        .order('position')
+    : { data: [] };
 
   return (
     <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4 py-10">

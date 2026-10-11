@@ -13,10 +13,14 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
       Supabase URL and keys, `NEXT_PUBLIC_SITE_URL=https://quire.blog`, `VIEW_HASH_SECRET`,
       the VAPID keys (`pnpm dlx web-push generate-vapid-keys`), `CRON_SECRET`, `EMAIL_SECRET`.
       Generate the secrets with `openssl rand -base64 32` and never reuse them between
-      environments.
+      environments. Leave the `FEATURE_*` variables empty: Topics, Trending, Explore and Stats
+      stay hidden at launch (docs/decisions.md). Never set `FEATURES_FROM_COOKIE` here; it's for
+      local development and tests.
 - [ ] Point `quire.blog` at the host and confirm HTTPS works (HSTS is already sent).
 - [ ] Run `pnpm test:e2e` against the deployed site once (`E2E_BASE_URL=https://quire.blog`)
-      with a throwaway account, to catch anything environment-specific.
+      with a throwaway account, to catch anything environment-specific. Expect the tests of
+      hidden features (those using `testWith`) to fail there: they switch features on with a
+      cookie that production ignores.
 
 ## 2. Email
 
@@ -184,15 +188,18 @@ Session replay is off.
 
 Quire hosts other people's writing and moderates it, so before opening sign-ups:
 
-The pages exist (`/terms`, `/privacy`, `/rules`), linked from sign-in, About and the menu,
+The pages exist (`/terms`, `/privacy`, `/rules`, `/impressum`), linked from sign-in, About and the menu,
 written in plain English from what Quire actually does. They are drafts: every unknown is
 marked in yellow on the page, and a banner says they aren't in force.
 
-- [ ] Fill in `src/features/legal/operator.ts`: legal name, postal address, governing law, the
-      email provider, the date they take effect. Check the age (16) and contact addresses.
+- [ ] Fill in `src/features/legal/operator.ts`: legal name, postal address, the Impressum's
+      email address, governing law, the email provider, the date they take effect. Check the age
+      (16) and contact addresses.
 - [ ] In the Privacy page, fill in where data is stored (pick EU regions in Supabase and the
       host if readers are mostly in Europe) and the transfer safeguards.
-- [ ] Have a lawyer (or a vetted generator) review all three, then set `LEGAL_DRAFT = false`.
+- [ ] Have a lawyer (or a vetted generator) review all four, then set `LEGAL_DRAFT = false`.
+      For the Impressum, ask whether a phone number or a second way to reach you is needed
+      besides email, and whether Quire's own posts make § 18 (2) MStV apply.
 - [ ] Set up the two mailboxes the pages name: `hello@` (questions, privacy requests,
       appeals) and `abuse@` (reports from outside the app).
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,

@@ -32,12 +32,13 @@ const PAGES = [
   { href: '/terms', key: 'terms' },
   { href: '/privacy', key: 'privacy' },
   { href: '/rules', key: 'rules' },
+  { href: '/impressum', key: 'impressum' },
 ] as const;
 
 /**
- * Terms, Privacy and Content rules share this frame: a title, when it took effect, a draft notice
- * while the texts await review, and links between the three. The texts are in English; other
- * interfaces say so.
+ * Terms, Privacy, Content rules and the Impressum share this frame: a title, when it took effect
+ * (the Impressum has no date), a draft notice while the texts await review, and links between
+ * them. The texts are in English; other interfaces say so.
  */
 export async function LegalPage({
   page,
@@ -62,9 +63,11 @@ export async function LegalPage({
         ))}
       </nav>
       <h1 className="display-heading text-[40px] leading-tight">{t(page)}</h1>
-      <p className="mt-2 text-sm text-muted">
-        {t('effective')} <Fill value={OPERATOR.effective} missing="date it takes effect" />
-      </p>
+      {page !== 'impressum' && (
+        <p className="mt-2 text-sm text-muted">
+          {t('effective')} <Fill value={OPERATOR.effective} missing="date it takes effect" />
+        </p>
+      )}
       {LEGAL_DRAFT && (
         <p role="note" className="mt-6 rounded-xl border border-amber-500/50 px-4 py-3 text-sm">
           {t('draft')}

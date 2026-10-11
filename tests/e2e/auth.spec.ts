@@ -1,24 +1,29 @@
-import { admin, expect, latestCode, test } from './support';
+import type { Page } from '@playwright/test';
+
+import { admin, expect, latestCode, test, testWith } from './support';
 
 // The real sign-in: an email code read from the local mail catcher, then the welcome step.
 
-test('a new person signs in with an email code, and must pick a handle, name and topics first', async ({
-  page,
-  people,
-}) => {
+/** Through the sign-in form with a fresh address, to the welcome step. */
+async function signUp(page: Page, people: { track: (email: string) => void }, next = '/saved') {
   const stamp = Date.now().toString(36);
   const email = `newcomer-${stamp}@e2e.quire.test`;
   people.track(email);
-
-  await page.goto('/login?next=/explore');
+  await page.goto(`/login?next=${next}`);
   await page.getByPlaceholder('Email').fill(email);
   await page.getByRole('button', { name: 'Send code' }).click();
   await expect(page.getByText(`We sent a code to ${email}`)).toBeVisible();
-
   await page.getByPlaceholder('Code').fill(await latestCode(email));
   await page.getByRole('button', { name: 'Sign in' }).click();
-
   await expect(page).toHaveURL(/\/welcome/);
+  return stamp;
+}
+
+test('a new person signs in with an email code, and must pick a handle and name first', async ({
+  page,
+  people,
+}) => {
+  const stamp = await signUp(page, people);
   await expect(page.getByRole('heading', { name: 'Welcome to Quire' })).toBeVisible();
   // No skipping, and nothing else opens until it's done.
   await expect(page.getByRole('link', { name: 'Skip for now' })).toHaveCount(0);
@@ -39,15 +44,11 @@ test('a new person signs in with an email code, and must pick a handle, name and
   await expect(page.getByText('That handle is reserved')).toBeVisible();
   await handle.fill(`new-${stamp}`);
   await expect(page.getByText(`quire.blog/@new-${stamp} is yours to take.`)).toBeVisible();
-  // A name and three topics are needed too.
+  // A name is needed too. Topics are hidden, so there are none to pick.
   const go = page.getByRole('button', { name: 'Continue' });
   await expect(go).toBeDisabled();
   await page.getByRole('textbox', { name: 'Name' }).fill('New Person');
-  await page.getByRole('button', { name: 'Books' }).click();
-  await expect(page.getByText('Pick at least 2 more')).toBeVisible();
-  await page.getByRole('button', { name: 'Film & TV' }).click();
-  await expect(go).toBeDisabled();
-  await page.getByRole('button', { name: 'Travel' }).click();
+  await expect(page.getByText('What do you like to read?')).toHaveCount(0);
   // Search engines: on unless they say otherwise.
   const search = page.getByRole('radiogroup', { name: 'Show my blog in search engines' });
   await expect(search.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
@@ -59,18 +60,50 @@ test('a new person signs in with an email code, and must pick a handle, name and
 
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.getByRole('button', { name: `Account: New Person` })).toBeVisible();
-  // The topics picked on the way in are followed.
-  await page.goto('/explore');
-  const books = page.locator('li', { has: page.getByRole('link', { name: /^Books/ }) });
-  await expect(books.getByRole('button', { name: 'Following' })).toBeVisible();
   const { data } = await admin()
     .from('profiles')
-    .select('display_name, searchable, age_confirmed_at')
+    .select('id, display_name, searchable, age_confirmed_at')
     .eq('handle', `new-${stamp}`)
     .single();
   expect(data).toMatchObject({ display_name: 'New Person', searchable: false });
   expect(data!.age_confirmed_at).not.toBeNull();
+  const { count } = await admin()
+    .from('topic_follows')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', data!.id);
+  expect(count).toBe(0);
 });
+
+testWith('topics')(
+  'with Topics on, the welcome step offers them, optional, and follows the ones picked',
+  async ({ page, people }) => {
+    const stamp = await signUp(page, people);
+    await page.getByRole('textbox', { name: /Handle/ }).fill(`topics-${stamp}`);
+    await expect(page.getByText(`quire.blog/@topics-${stamp} is yours to take.`)).toBeVisible();
+    await page.getByRole('textbox', { name: 'Name' }).fill('Topic Person');
+    await page.getByRole('checkbox', { name: 'I’m at least 16 years old.' }).check();
+    // Ready without any: they're optional.
+    await expect(page.getByText('Optional. Pick any you like, now or later.')).toBeVisible();
+    const go = page.getByRole('button', { name: 'Continue' });
+    await expect(go).toBeEnabled();
+    await page.getByRole('button', { name: 'Books' }).click();
+    await page.getByRole('button', { name: 'Travel' }).click();
+    await expect(page.getByText('2 picked')).toBeVisible();
+    await go.click();
+
+    await expect(page).toHaveURL(/\/saved$/);
+    const { data: profile } = await admin()
+      .from('profiles')
+      .select('id')
+      .eq('handle', `topics-${stamp}`)
+      .single();
+    const { data: follows } = await admin()
+      .from('topic_follows')
+      .select('topic')
+      .eq('user_id', profile!.id);
+    expect(follows!.map((row) => row.topic).sort()).toEqual(['books', 'travel']);
+  },
+);
 
 test('a wrong code is refused', async ({ page, people }) => {
   const email = `wrong-code-${Date.now().toString(36)}@e2e.quire.test`;

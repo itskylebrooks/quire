@@ -9,6 +9,7 @@ import type { EmailSettings } from '@features/email/queries';
 import { setPushKinds } from '@features/push/actions';
 import { PushDeviceSwitch } from '@features/push/device-settings';
 import type { PUSH_GROUPS, PushKind } from '@features/push/kinds';
+import { useFeature } from '@shared/ui/features';
 import { OnOff } from '@shared/ui/on-off';
 
 type Prefs = Pick<
@@ -51,6 +52,7 @@ export function NotificationPrefs({
   const t = useTranslations('NotificationSettings');
   const tPush = useTranslations('Push');
   const tEmail = useTranslations('EmailSettings');
+  const trending = useFeature('trending');
   const format = useFormatter();
   const [prefs, setPrefs] = useState<Prefs>(initial);
   const [kinds, setKinds] = useState<Set<PushKind>>(new Set(pushKinds));
@@ -177,9 +179,10 @@ export function NotificationPrefs({
       <Part title={tEmail('digestHeading')}>
         <div className="divide-y divide-line rounded-xl border border-line">
           {digestRow('digestFollowing', tEmail('digestFollowing'), tEmail('digestFollowingHint'))}
-          {digestRow('digestTrending', tEmail('digestTrending'), tEmail('digestTrendingHint'))}
+          {trending &&
+            digestRow('digestTrending', tEmail('digestTrending'), tEmail('digestTrendingHint'))}
         </div>
-        {nextDigestAt && (prefs.digestFollowing || prefs.digestTrending) && (
+        {nextDigestAt && (prefs.digestFollowing || (trending && prefs.digestTrending)) && (
           <p className="text-sm text-muted">
             {tEmail('nextDigest', {
               date: format.dateTime(new Date(nextDigestAt), { dateStyle: 'full' }),

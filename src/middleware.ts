@@ -104,7 +104,7 @@ const HANDLE_COOKIE_OPTIONS = {
 } as const;
 
 /** What an account can open before it has a handle: the welcome step, signing in and out, the
- * About page and the legal pages, links from emails, and what pages load (APIs, photos, the app's
+ * About page and the legal pages (the Impressum among them), links from emails, and what pages load (APIs, photos, the app's
  * own files). */
 const BEFORE_HANDLE = [
   '/welcome',
@@ -114,6 +114,7 @@ const BEFORE_HANDLE = [
   '/terms',
   '/privacy',
   '/rules',
+  '/impressum',
   '/email',
   '/api',
   '/media',

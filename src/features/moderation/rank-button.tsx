@@ -12,11 +12,17 @@ export function RankButton({ postId, ranked }: { postId: string; ranked: boolean
   const t = useTranslations('ModerationPage.ranking');
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // What the dialog asks, fixed when it opens: the post's state changes as it closes, and its
+  // words shouldn't switch to the opposite on the way out.
+  const [asked, setAsked] = useState(ranked);
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setAsked(ranked);
+          setOpen(true);
+        }}
         className="whitespace-nowrap rounded-lg border border-line px-3 py-1.5 text-sm hover:border-ink/70"
       >
         {ranked ? t('takeOut') : t('putBack')}
@@ -25,10 +31,10 @@ export function RankButton({ postId, ranked }: { postId: string; ranked: boolean
         open={open}
         onClose={() => setOpen(false)}
         onDone={() => router.refresh()}
-        title={ranked ? t('takeOutTitle') : t('putBackTitle')}
-        description={ranked ? t('takeOutText') : t('putBackText')}
-        confirmLabel={ranked ? t('takeOut') : t('putBack')}
-        onConfirm={(reason) => rankPost(postId, !ranked, reason)}
+        title={asked ? t('takeOutTitle') : t('putBackTitle')}
+        description={asked ? t('takeOutText') : t('putBackText')}
+        confirmLabel={asked ? t('takeOut') : t('putBack')}
+        onConfirm={(reason) => rankPost(postId, !asked, reason)}
       />
     </>
   );

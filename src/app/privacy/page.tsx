@@ -96,6 +96,10 @@ export default function PrivacyPage() {
             <code>quire-handle</code>, which remembers your account has finished setting up;
           </li>
           <li>
+            <code>quire-invite</code>, whose invite link you came through, until your account is set
+            up (a week at most), so it can ask them to be friends;
+          </li>
+          <li>
             in the browser&apos;s own storage, which editor blocks you use most, to list them first.
           </li>
         </ul>

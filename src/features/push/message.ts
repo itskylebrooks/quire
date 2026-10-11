@@ -14,6 +14,8 @@ export type PushSource = {
   commentId: number | null;
   emoji: string | null;
   postId: string | null;
+  /** A friend request from someone who joined through the recipient's invite link. */
+  invited?: boolean;
 };
 
 const shorten = (text: string, max = 80) =>
@@ -58,7 +60,7 @@ export function pushMessage(source: PushSource, t: PushTranslate = english): Pus
 
   if (['follow', 'friend_request', 'friend_accepted'].includes(source.kind)) {
     return message(
-      t(source.kind),
+      t(source.kind === 'friend_request' && source.invited ? 'friendRequestInvited' : source.kind),
       source.actor ? `/@${source.actor.handle}` : '/notifications',
       on(source.actor?.handle),
     );

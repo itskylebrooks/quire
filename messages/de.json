@@ -47,6 +47,7 @@
     "untitled": "Ohne Titel",
     "unread": "Ungelesen",
     "nowFriends": "Du und <who>{name}</who> seid jetzt befreundet",
+    "invitedRequest": "<who>{name}</who> ist über deine Einladung dabei und möchte mit dir befreundet sein",
     "reason": "Grund: „{reason}“",
     "emptyTitle": "Noch nichts",
     "emptyText": "Wenn dir jemand folgt, kommentiert oder reagiert, siehst du es hier. Teile deinen Blog, um ins Gespräch zu kommen.",
@@ -214,6 +215,7 @@
     "ageConfirm": "Ich bin mindestens {age} Jahre alt.",
     "saving": "Wird gespeichert …",
     "continue": "Weiter",
+    "invitedBy": "Wir fragen {name}, ob ihr Freunde werdet.",
     "signOut": "Abmelden"
   },
   "SignIn": {
@@ -944,6 +946,21 @@
     "ok": "Importiert: ",
     "failed": "Fehlgeschlagen: "
   },
+  "Invite": {
+    "pageTitle": "{name} lädt dich zu Quire ein",
+    "pageLead": "Quire ist ein ruhiger Ort für Texte und Fotos.",
+    "pageText": "Mach mit, und {name} bekommt deine Freundschaftsanfrage. Sobald sie angenommen ist, seht ihr die Beiträge des anderen, auch die nur für Freunde.",
+    "join": "Bei Quire mitmachen",
+    "about": "Was ist Quire?",
+    "open": "Freunde einladen",
+    "dialogText": "Schick diesen Link an Leute, die du kennst. Wenn sie mitmachen, folgen sie dir und fragen, ob ihr Freunde werdet; du nimmst jede Anfrage an oder lehnst sie ab.",
+    "linkLabel": "Dein Einladungslink",
+    "copy": "Link kopieren",
+    "copied": "Kopiert",
+    "share": "Teilen",
+    "shareText": "Komm zu mir auf Quire",
+    "close": "Schließen"
+  },
   "Push": {
     "installed": "Du nutzt die installierte App.",
     "installText": "Installiere Quire, um es wie eine App zu öffnen, mit eigenem Symbol.",
@@ -1236,6 +1253,7 @@
     "untitled": "Ohne Titel",
     "follow": "folgt dir jetzt",
     "friend_request": "möchte mit dir befreundet sein",
+    "friendRequestInvited": "ist über deine Einladung dabei und möchte mit dir befreundet sein",
     "friend_accepted": "hat deine Freundschaftsanfrage angenommen",
     "comment": "hat „{title}“ kommentiert",
     "reply": "hat auf deinen Kommentar zu „{title}“ geantwortet",

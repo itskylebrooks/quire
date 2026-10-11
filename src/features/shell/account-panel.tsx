@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartColumn, LogOut, MessageSquare, Settings, Shield } from 'lucide-react';
+import { ChartColumn, LogOut, MessageSquare, Settings, Shield, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -11,6 +11,7 @@ import { signOut } from '@features/auth/actions';
 import { blogPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';
 import { HeaderPanel } from '@shared/ui/header-panel';
+import { InviteButton } from '@features/invites/invite-dialog';
 import { feedbackAvailable } from '@shared/lib/feedback';
 import { useFeature } from '@shared/ui/features';
 
@@ -47,6 +48,7 @@ export function AccountPanel({
 }) {
   const t = useTranslations('Shell');
   const stats = useFeature('stats');
+  const tInvite = useTranslations('Invite');
   const tFeedback = useTranslations('Feedback');
   const locale = useLocale();
   const router = useRouter();
@@ -77,6 +79,11 @@ export function AccountPanel({
           <Link href="/stats" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
             <ChartColumn size={18} aria-hidden /> {t('stats')}
           </Link>
+        )}
+        {!profile.official && (
+          <InviteButton className={`${item} w-full text-left`}>
+            <UserPlus size={18} aria-hidden /> {tInvite('open')}
+          </InviteButton>
         )}
         <Link href="/settings" className={item} onClick={closePanel}>
           <Settings size={18} aria-hidden /> {t('settings')}

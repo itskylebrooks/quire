@@ -141,6 +141,7 @@ select set_eq(
     'is_service_role:anon+authenticated',
     'media_visible:anon+authenticated',
     'is_suspended:anon+authenticated',
+    'join_by_invite:authenticated',
     'moderate_comment:authenticated',
     'moderate_post:authenticated',
     'moderation_queue:authenticated',

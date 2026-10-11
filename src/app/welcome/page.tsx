@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { INVITE_COOKIE } from '@features/invites/invite';
+import { getInviter } from '@features/invites/queries';
 import { WelcomeForm } from '@features/onboarding/welcome-form';
 import { isPlaceholderHandle } from '@features/profiles/handle';
+import { profileName } from '@features/profiles/types';
 import { getViewer } from '@features/profiles/viewer';
 import { feature } from '@shared/lib/features-server';
 import { safeNextPath } from '@shared/lib/safe-next';
@@ -35,6 +39,12 @@ export default async function WelcomePage({ searchParams }: Props) {
         .select('slug, name')
         .order('position')
     : { data: [] };
+  // Came through someone's invite link: the step says a request to them will go.
+  const invitedBy = (await cookies()).get(INVITE_COOKIE)?.value;
+  const inviter =
+    invitedBy && /^[0-9a-f-]{36}$/i.test(invitedBy)
+      ? await getInviter(await createSupabaseServerClient(), { id: invitedBy })
+      : null;
 
   return (
     <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4 py-10">
@@ -45,6 +55,7 @@ export default async function WelcomePage({ searchParams }: Props) {
           next={next.startsWith('/welcome') ? '/' : next}
           initialName={viewer.displayName ?? ''}
           topics={topics ?? []}
+          inviter={inviter ? profileName(inviter) : null}
         />
       </div>
     </main>

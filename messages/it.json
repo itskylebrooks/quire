@@ -47,6 +47,7 @@
     "untitled": "Senza titolo",
     "unread": "Non letta",
     "nowFriends": "Tu e <who>{name}</who> ora siete amici",
+    "invitedRequest": "<who>{name}</who> si è unito con il tuo invito e vuole diventare tuo amico",
     "reason": "Motivo: «{reason}»",
     "emptyTitle": "Ancora niente",
     "emptyText": "Quando qualcuno ti segue, commenta o reagisce, lo vedrai qui. Condividi il tuo blog per avviare la conversazione.",
@@ -214,6 +215,7 @@
     "ageConfirm": "Ho almeno {age} anni.",
     "saving": "Salvataggio…",
     "continue": "Continua",
+    "invitedBy": "Chiederemo a {name} di diventare amici.",
     "signOut": "Esci"
   },
   "SignIn": {
@@ -944,6 +946,21 @@
     "ok": "Importato: ",
     "failed": "Non riuscito: "
   },
+  "Invite": {
+    "pageTitle": "{name} ti invita su Quire",
+    "pageLead": "Quire è un posto tranquillo per scrivere e condividere foto.",
+    "pageText": "Unisciti, e {name} riceverà la tua richiesta di amicizia. Una volta accettata, vedrete i post l’uno dell’altro, anche quelli solo per gli amici.",
+    "join": "Unisciti a Quire",
+    "about": "Che cos’è Quire?",
+    "open": "Invita amici",
+    "dialogText": "Manda questo link alle persone che conosci. Quando si uniscono, ti seguono e ti chiedono l’amicizia; sei tu ad accettare o rifiutare ogni richiesta.",
+    "linkLabel": "Il tuo link di invito",
+    "copy": "Copia link",
+    "copied": "Copiato",
+    "share": "Condividi",
+    "shareText": "Raggiungimi su Quire",
+    "close": "Chiudi"
+  },
   "Push": {
     "installed": "Stai usando l’app installata.",
     "installText": "Installa Quire per aprirlo come un’app, con la sua icona.",
@@ -1236,6 +1253,7 @@
     "untitled": "Senza titolo",
     "follow": "ha iniziato a seguirti",
     "friend_request": "vuole diventare tuo amico",
+    "friendRequestInvited": "si è unito con il tuo invito e vuole diventare tuo amico",
     "friend_accepted": "ha accettato la tua richiesta di amicizia",
     "comment": "ha commentato «{title}»",
     "reply": "ha risposto al tuo commento su «{title}»",

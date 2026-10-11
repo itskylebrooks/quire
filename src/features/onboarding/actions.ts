@@ -1,9 +1,11 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { fail, failHandle, failIssue } from '@i18n/fail';
 
+import { INVITE_COOKIE } from '@features/invites/invite';
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
 import { TOPIC_SLUG } from '@features/topics/types';
 import type { ActionResult } from '@shared/lib/action-result';
@@ -60,6 +62,16 @@ export async function chooseHandle(
       parsed.data.topics.map((topic) => ({ user_id: userId, topic })),
       { onConflict: 'user_id,topic', ignoreDuplicates: true },
     );
+  }
+  // Joined through someone's invite link: ask them to be friends (and follow them). A block or a
+  // suspension can refuse it; getting started shouldn't wait on that.
+  const jar = await cookies();
+  const inviter = jar.get(INVITE_COOKIE)?.value;
+  if (inviter) {
+    jar.delete(INVITE_COOKIE);
+    if (z.string().uuid().safeParse(inviter).success && inviter !== userId) {
+      await supabase.rpc('join_by_invite', { p_inviter: inviter });
+    }
   }
   redirect(safeNextPath(next));
 }

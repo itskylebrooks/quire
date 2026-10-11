@@ -1,5 +1,6 @@
 'use client';
 
+import { UserPlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 
@@ -14,10 +15,13 @@ export function WelcomeForm({
   next,
   initialName,
   topics,
+  inviter,
 }: {
   next: string;
   initialName: string;
   topics: Topic[];
+  /** Who invited them (by name), when they came through an invite link. */
+  inviter: string | null;
 }) {
   const t = useTranslations('Welcome');
   const tErr = useTranslations('Errors');
@@ -172,6 +176,12 @@ export function WelcomeForm({
       {error && (
         <p role="alert" className="text-sm text-red-500">
           {error}
+        </p>
+      )}
+      {inviter && (
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <UserPlus size={16} aria-hidden className="shrink-0 text-accent" />
+          {t('invitedBy', { name: inviter })}
         </p>
       )}
       <button

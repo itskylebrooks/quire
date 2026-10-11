@@ -135,8 +135,11 @@ select ok(not exists (select 1 from public.digest_posts(:'ada', now() - interval
   where post_id = :'first'), 'nor the reader''s own posts');
 reset role;
 select tests.as_nobody();
-select ok((select digest_next_at > now() + interval '1 day' from public.account_settings where user_id = :'bea'),
-  'and the next one is a week on');
+-- The coming Monday morning (on a Sunday, that's tomorrow), never the one just sent.
+select is((select digest_next_at from public.account_settings where user_id = :'bea'),
+  public.next_digest_at(now()), 'and the next one is the coming Monday');
+select ok((select digest_next_at > now() from public.account_settings where user_id = :'bea'),
+  'still ahead');
 
 -- Stats ---------------------------------------------------------------------------------------------
 

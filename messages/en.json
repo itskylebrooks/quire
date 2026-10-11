@@ -47,6 +47,7 @@
     "untitled": "Untitled",
     "unread": "Unread",
     "nowFriends": "You and <who>{name}</who> are now friends",
+    "invitedRequest": "<who>{name}</who> joined with your invite and wants to be friends",
     "reason": "Reason: “{reason}”",
     "emptyTitle": "Nothing yet",
     "emptyText": "When people follow you, comment or react, you will see it here. Share your blog to get the conversation going.",
@@ -214,6 +215,7 @@
     "ageConfirm": "I’m at least {age} years old.",
     "saving": "Saving…",
     "continue": "Continue",
+    "invitedBy": "We’ll ask {name} to be friends.",
     "signOut": "Sign out"
   },
   "SignIn": {
@@ -944,6 +946,21 @@
     "ok": "Imported: ",
     "failed": "Failed: "
   },
+  "Invite": {
+    "pageTitle": "{name} invited you to Quire",
+    "pageLead": "Quire is a quiet place for writing and photos.",
+    "pageText": "Join, and {name} gets your request to be friends. Once it’s accepted, you’ll see each other’s posts, Friends-only ones too.",
+    "join": "Join Quire",
+    "about": "What is Quire?",
+    "open": "Invite friends",
+    "dialogText": "Send this link to people you know. When they join, they follow you and ask to be your friend; you accept or decline each one.",
+    "linkLabel": "Your invite link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share",
+    "shareText": "Join me on Quire",
+    "close": "Close"
+  },
   "Push": {
     "installed": "You’re using the installed app.",
     "installText": "Install Quire to open it like an app, with its own icon.",
@@ -1236,6 +1253,7 @@
     "untitled": "Untitled",
     "follow": "started following you",
     "friend_request": "wants to be friends",
+    "friendRequestInvited": "joined with your invite and wants to be friends",
     "friend_accepted": "accepted your friend request",
     "comment": "commented on “{title}”",
     "reply": "replied to your comment on “{title}”",

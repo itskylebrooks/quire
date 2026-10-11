@@ -54,6 +54,8 @@ export type AppNotification = {
   emoji: string | null;
   /** For moderation notices: the moderator's reason. */
   reason: string | null;
+  /** A friend request from someone who joined through the recipient's invite link. */
+  invited: boolean;
 };
 
 /** Notices from Quire's moderators (no person is shown as the sender). */

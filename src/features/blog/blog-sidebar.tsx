@@ -14,6 +14,7 @@ import type { FriendState } from '@features/friends/queries';
 import { FollowLists } from '@features/social/follow-lists';
 import type { FollowList } from '@features/social/types';
 import { SubscribeBox } from '@features/email/subscribe-box';
+import { InviteButton } from '@features/invites/invite-dialog';
 
 type Props = {
   blog: Blog;
@@ -72,6 +73,10 @@ export function BlogSidebar({ blog, active = {}, viewer, subscriberCount = 0, op
       </h1>
       {profile.displayName && <p className="text-muted">@{profile.handle}</p>}
 
+      {/* Your own blog: where you'd follow someone, a way to bring people you know. */}
+      {viewer.isOwner && !profile.official && (
+        <InviteButton className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-ink/70 px-3 py-2 text-sm font-medium transition hover:bg-ink hover:text-canvas" />
+      )}
       {!viewer.isOwner &&
         (viewer.blocking ? (
           <p className="mt-4 text-sm text-muted">{t('blocked')}</p>

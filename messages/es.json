@@ -47,6 +47,7 @@
     "untitled": "Sin título",
     "unread": "Sin leer",
     "nowFriends": "<who>{name}</who> y tú ya sois amigos",
+    "invitedRequest": "<who>{name}</who> se unió con tu invitación y quiere ser tu amigo",
     "reason": "Motivo: «{reason}»",
     "emptyTitle": "Nada todavía",
     "emptyText": "Cuando alguien te siga, comente o reaccione, lo verás aquí. Comparte tu blog para empezar la conversación.",
@@ -214,6 +215,7 @@
     "ageConfirm": "Tengo al menos {age} años.",
     "saving": "Guardando…",
     "continue": "Continuar",
+    "invitedBy": "Le pediremos a {name} que seáis amigos.",
     "signOut": "Cerrar sesión"
   },
   "SignIn": {
@@ -944,6 +946,21 @@
     "ok": "Importado: ",
     "failed": "Error: "
   },
+  "Invite": {
+    "pageTitle": "{name} te invita a Quire",
+    "pageLead": "Quire es un lugar tranquilo para escribir y compartir fotos.",
+    "pageText": "Únete, y {name} recibirá tu solicitud de amistad. Cuando la acepte, veréis las entradas del otro, también las que son solo para amigos.",
+    "join": "Unirme a Quire",
+    "about": "¿Qué es Quire?",
+    "open": "Invitar amigos",
+    "dialogText": "Envía este enlace a gente que conoces. Al unirse, te siguen y te piden ser amigos; tú aceptas o rechazas cada solicitud.",
+    "linkLabel": "Tu enlace de invitación",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "share": "Compartir",
+    "shareText": "Únete a mí en Quire",
+    "close": "Cerrar"
+  },
   "Push": {
     "installed": "Estás usando la aplicación instalada.",
     "installText": "Instala Quire para abrirlo como una aplicación, con su propio icono.",
@@ -1236,6 +1253,7 @@
     "untitled": "Sin título",
     "follow": "empezó a seguirte",
     "friend_request": "quiere ser tu amigo",
+    "friendRequestInvited": "se unió con tu invitación y quiere ser tu amigo",
     "friend_accepted": "aceptó tu solicitud de amistad",
     "comment": "comentó «{title}»",
     "reply": "respondió a tu comentario en «{title}»",

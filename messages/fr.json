@@ -47,6 +47,7 @@
     "untitled": "Sans titre",
     "unread": "Non lue",
     "nowFriends": "<who>{name}</who> et vous êtes maintenant amis",
+    "invitedRequest": "<who>{name}</who> a rejoint Quire grâce à votre invitation et souhaite devenir votre ami",
     "reason": "Motif : « {reason} »",
     "emptyTitle": "Rien pour l’instant",
     "emptyText": "Quand quelqu’un vous suit, commente ou réagit, vous le verrez ici. Partagez votre blog pour lancer la conversation.",
@@ -214,6 +215,7 @@
     "ageConfirm": "J’ai au moins {age} ans.",
     "saving": "Enregistrement…",
     "continue": "Continuer",
+    "invitedBy": "Nous demanderons à {name} de devenir votre ami.",
     "signOut": "Se déconnecter"
   },
   "SignIn": {
@@ -944,6 +946,21 @@
     "ok": "Importé : ",
     "failed": "Échec : "
   },
+  "Invite": {
+    "pageTitle": "{name} vous invite sur Quire",
+    "pageLead": "Quire est un endroit calme pour écrire et partager des photos.",
+    "pageText": "Rejoignez Quire, et {name} recevra votre demande d’ami. Une fois acceptée, vous verrez les articles l’un de l’autre, y compris ceux réservés aux amis.",
+    "join": "Rejoindre Quire",
+    "about": "Qu’est-ce que Quire ?",
+    "open": "Inviter des amis",
+    "dialogText": "Envoyez ce lien aux personnes que vous connaissez. En rejoignant Quire, elles vous suivent et vous demandent en ami ; vous acceptez ou refusez chaque demande.",
+    "linkLabel": "Votre lien d’invitation",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "share": "Partager",
+    "shareText": "Rejoignez-moi sur Quire",
+    "close": "Fermer"
+  },
   "Push": {
     "installed": "Vous utilisez l’application installée.",
     "installText": "Installez Quire pour l’ouvrir comme une application, avec sa propre icône.",
@@ -1236,6 +1253,7 @@
     "untitled": "Sans titre",
     "follow": "vous suit désormais",
     "friend_request": "souhaite devenir votre ami",
+    "friendRequestInvited": "a rejoint Quire grâce à votre invitation et souhaite devenir votre ami",
     "friend_accepted": "a accepté votre demande d’ami",
     "comment": "a commenté « {title} »",
     "reply": "a répondu à votre commentaire sur « {title} »",

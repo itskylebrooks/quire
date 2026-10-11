@@ -14,6 +14,7 @@ import { getViewer } from '@features/profiles/viewer';
 import { SuspensionNotice } from '@features/moderation/suspension-notice';
 import { ServiceWorker } from '@features/pwa/service-worker';
 import { TimeZoneSync } from '@features/shell/time-zone-sync';
+import { InviteDialog } from '@features/invites/invite-dialog';
 import { MobileNav } from '@features/shell/mobile-nav';
 import { PageTransition } from '@shared/ui/view-transition';
 import { PanelFromAddress } from '@features/shell/panel-from-address';
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <SuspensionNotice />
               <PageTransition>{children}</PageTransition>
               {viewer && settled && <MobileNav profile={viewer} />}
+              {viewer && settled && !viewer.official && <InviteDialog handle={viewer.handle} />}
             </ShellProvider>
           </FeaturesProvider>
         </NextIntlClientProvider>

@@ -149,6 +149,7 @@ export async function dispatchPush({ limit = 200 } = {}): Promise<DispatchResult
             commentId: row.comment_id,
             emoji: row.emoji,
             postId: row.post_id,
+            invited: (row.data as { invited?: unknown } | null)?.invited === true,
           },
           translators.get(localeOf.get(row.recipient_id) ?? 'en') ?? translators.get('en'),
         )

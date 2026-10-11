@@ -25,6 +25,9 @@ type ShellState = {
   closePanel: () => void;
   unread: number;
   setUnread: (count: number) => void;
+  /** The invite dialog (features/invites), opened from the account pop-up, the blog or home. */
+  inviting: boolean;
+  setInviting: (open: boolean) => void;
 };
 
 const ShellContext = createContext<ShellState | null>(null);
@@ -46,6 +49,7 @@ export function ShellProvider({
 }) {
   const [panel, setPanel] = useState<HeaderPanelId | null>(null);
   const [unread, setUnread] = useState(initialUnread);
+  const [inviting, setInviting] = useState(false);
   const router = useRouter();
   const explore = useFeature('explore');
 
@@ -99,8 +103,10 @@ export function ShellProvider({
       closePanel,
       unread,
       setUnread,
+      inviting,
+      setInviting,
     }),
-    [signedIn, panel, openPanel, togglePanel, closePanel, unread],
+    [signedIn, panel, openPanel, togglePanel, closePanel, unread, inviting],
   );
   return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
 }

@@ -47,7 +47,9 @@ function describe(n: AppNotification, t: Translate): { text: ReactNode; href: st
           second: profileName(n.second),
           others: n.actorCount - 2,
         })
-      : t.rich(`kinds.${n.kind}`, values);
+      : n.kind === 'friend_request' && n.invited
+        ? t.rich('invitedRequest', values)
+        : t.rich(`kinds.${n.kind}`, values);
 
   switch (n.kind) {
     case 'follow':

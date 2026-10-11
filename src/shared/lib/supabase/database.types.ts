@@ -1538,6 +1538,9 @@ isOneToOne: false
 "is_suspended":
 { Args: { "p_user": string }; Returns: boolean
                            },
+"join_by_invite":
+{ Args: { "p_inviter": string }; Returns: string
+                           },
 "make_official":
 { Args: { "p_user": string }; Returns: undefined
                            },

@@ -204,7 +204,7 @@ marked in yellow on the page, and a banner says they aren't in force.
       appeals) and `abuse@` (reports from outside the app).
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
       moderators' notices a year, unconfirmed subscribers a week, backups 7 days on Supabase
-      Pro, deleted photos 30 days in the photo backup), cookies (session, `quire-locale`, `theme`, `quire-tz`, `quire-handle`), and the processors.
+      Pro, deleted photos 30 days in the photo backup), cookies (session, `quire-locale`, `theme`, `quire-tz`, `quire-handle`, `quire-invite`), and the processors.
 
 ## 9. First week
 

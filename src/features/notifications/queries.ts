@@ -89,6 +89,7 @@ export async function getNotifications(
             : null,
         emoji: row.emoji,
         reason: reasonOf(row.data),
+        invited: (row.data as { invited?: unknown } | null)?.invited === true,
       },
     ];
   });

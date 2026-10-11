@@ -126,6 +126,14 @@ posts or promoted placements, on readers' pages or authors'.
   it on both sides, quietly, and both keep following. Unfollowing, or a block, ends it too.
   Follows are just news in the bell, without buttons. On a blog, Follow and Add friend share one
   row (the "…" menu sits by the avatar). Nobody but the two of you ever learns you're friends.
+- **Built** Invite links: `/@you/invite`, from "Invite friends" in the account pop-up, on your
+  own blog (where Follow is on others') and in an empty home feed, to copy or share. The page
+  shows who invites and what joining does; signed in already, it's their blog. Someone who joins
+  through it follows you and sends you a friend request as their account is set up (the welcome
+  step says so), and lands on your blog; the request reads "… joined with your invite and wants
+  to be friends", and you accept or decline as with any other. The link grants nothing by itself,
+  so it's one permanent address that can go anywhere. Only an account in its first day can ask
+  this way; blocks and suspensions still apply.
 - **Built** A Friends post reaches only people on the list: in Following and on the blog,
   marked "Friends". Never in Topics, Trending, search, RSS, the sitemap, link previews,
   recommendations, email-only subscriptions or suggestions. Notifications, emails and pushes

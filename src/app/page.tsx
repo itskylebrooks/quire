@@ -14,6 +14,7 @@ import {
 } from '@features/posts/queries';
 import { ContinueWriting } from '@features/editor/continue-writing';
 import type { FeedTab } from '@features/posts/types';
+import { InviteButton } from '@features/invites/invite-dialog';
 import { ReadLaterStrip } from '@features/saved/read-later-strip';
 import { getLongestWaiting } from '@features/saved/queries';
 import { AppMenu } from '@features/shell/app-menu';
@@ -128,6 +129,10 @@ export default async function HomePage({ searchParams }: Props) {
         />
         {emptyFollowing && (
           <div className="px-6 pb-8">
+            {/* People they know are the quickest way to fill it. */}
+            <div className="-mt-4 mb-8 flex justify-center">
+              <InviteButton className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-[15px] font-medium text-white" />
+            </div>
             <WhoToFollow suggestions={suggestions} followedIds={followedIds} signedIn />
           </div>
         )}

@@ -86,24 +86,21 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
 
 export async function NotificationSettings({ viewer }: { viewer: Profile }) {
   const supabase = await createSupabaseServerClient();
-  const [blog, { data: pushPrefs }, email, { data: auth }, t, { data: reading }] =
-    await Promise.all([
-      blogOf(viewer),
-      supabase.from('profiles').select('push_kinds').eq('id', viewer.id).single(),
-      getEmailSettings(supabase, viewer.id),
-      supabase.auth.getUser(),
-      getTranslations('Settings'),
-      supabase
-        .from('account_settings')
-        .select('show_recommendations')
-        .eq('user_id', viewer.id)
-        .maybeSingle(),
-    ]);
+  const [blog, { data: pushPrefs }, email, t, { data: reading }] = await Promise.all([
+    blogOf(viewer),
+    supabase.from('profiles').select('push_kinds').eq('id', viewer.id).single(),
+    getEmailSettings(supabase, viewer.id),
+    getTranslations('Settings'),
+    supabase
+      .from('account_settings')
+      .select('show_recommendations')
+      .eq('user_id', viewer.id)
+      .maybeSingle(),
+  ]);
   return (
     <SettingsPage section="notifications">
       <NotificationPrefs
         initial={email}
-        email={auth.user?.email ?? null}
         pushKinds={(pushPrefs?.push_kinds ?? []) as PushKind[]}
         publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
       />

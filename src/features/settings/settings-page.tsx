@@ -42,7 +42,8 @@ export async function SettingsPage({
 
 /** Settings that sit together, one row each, in one bordered card. */
 export function SettingsCard({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-line rounded-xl border border-line">{children}</div>;
+  // No frame: each option and its switch sit straight under the part's heading.
+  return <div className="space-y-1">{children}</div>;
 }
 
 export function SettingsPart({

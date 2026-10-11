@@ -752,8 +752,6 @@
     }
   },
   "EmailSettings": {
-    "sentTo": "Le email arrivano a {email}.",
-    "newPostsHint": "Un’email per ogni post dei blog che segui, appena esce.",
     "digestHeading": "Riepilogo settimanale",
     "digestFollowing": "Nuovi post dai blog che seguo",
     "digestFollowingHint": "I post della settimana in un’unica email, ogni lunedì. Ideale con le email per singolo post disattivate.",
@@ -768,9 +766,7 @@
     "push": "Push",
     "byEmail": "{what}: via email",
     "byPush": "{what}: via push",
-    "noEmail": "{what}: nessuna email",
-    "dailyNote": "Commenti, risposte e menzioni arrivano al massimo in un’email al giorno, solo per ciò che non hai visto su Quire.",
-    "pushNote": "Le notifiche push arrivano su ogni dispositivo dove sono attive."
+    "noEmail": "{what}: nessuna email"
   },
   "Settings": {
     "saved": "Salvato.",
@@ -980,7 +976,6 @@
       "newPosts": "Nuovi post dai blog che segui",
       "reactions": "Reazioni e mi piace"
     },
-    "moderationAlways": "Gli avvisi dei moderatori sul tuo account arrivano sempre.",
     "testSent": "Inviata. Dovrebbe comparire tra un attimo.",
     "sendTest": "Invia una notifica di prova"
   },

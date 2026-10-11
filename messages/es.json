@@ -752,8 +752,6 @@
     }
   },
   "EmailSettings": {
-    "sentTo": "Los correos se envían a {email}.",
-    "newPostsHint": "Un correo por cada publicación de los blogs que sigues, en cuanto sale.",
     "digestHeading": "Resumen semanal",
     "digestFollowing": "Publicaciones nuevas de los blogs que sigo",
     "digestFollowingHint": "Las publicaciones de la semana en un solo correo, cada lunes. Ideal con los correos por publicación desactivados.",
@@ -768,9 +766,7 @@
     "push": "Push",
     "byEmail": "{what}: por correo",
     "byPush": "{what}: push",
-    "noEmail": "{what}: sin correo",
-    "dailyNote": "Los comentarios, respuestas y menciones llegan como mucho en un correo al día, solo con lo que no viste en Quire.",
-    "pushNote": "Las notificaciones push llegan a cada dispositivo donde estén activadas."
+    "noEmail": "{what}: sin correo"
   },
   "Settings": {
     "saved": "Guardado.",
@@ -980,7 +976,6 @@
       "newPosts": "Publicaciones nuevas de los blogs que sigues",
       "reactions": "Reacciones y me gusta"
     },
-    "moderationAlways": "Los avisos de la moderación sobre tu cuenta siempre llegan.",
     "testSent": "Enviada. Debería aparecer en un momento.",
     "sendTest": "Enviar una notificación de prueba"
   },

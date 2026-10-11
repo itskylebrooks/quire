@@ -66,7 +66,7 @@ export function OptionSwitch({
     });
   };
   return (
-    <div className="px-4 py-3">
+    <div className="py-2.5">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-medium">{label}</p>

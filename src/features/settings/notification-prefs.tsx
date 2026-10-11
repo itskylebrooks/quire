@@ -40,12 +40,10 @@ const boxClass = 'h-4 w-4 cursor-pointer accent-accent';
  */
 export function NotificationPrefs({
   initial,
-  email,
   pushKinds,
   publicKey,
 }: {
   initial: EmailSettings;
-  email: string | null;
   pushKinds: PushKind[];
   publicKey: string | null;
 }) {
@@ -93,7 +91,7 @@ export function NotificationPrefs({
 
   // Each half of the digest is an on/off setting, a row like every other in Settings.
   const digestRow = (key: 'digestFollowing' | 'digestTrending', label: string, hint: string) => (
-    <div className="flex items-center justify-between gap-4 px-4 py-3">
+    <div className="flex items-center justify-between gap-4 py-2.5">
       <div className="min-w-0">
         <p className="text-sm font-medium">{label}</p>
         <p className="mt-0.5 text-sm text-muted">{hint}</p>
@@ -109,11 +107,11 @@ export function NotificationPrefs({
   return (
     <>
       <Part title={t('heading')}>
-        <div className="overflow-hidden rounded-xl border border-line">
+        <div>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-line bg-line/25 text-[13px]">
-                <th className="px-4 py-2.5 text-left font-medium text-muted">{t('what')}</th>
+              <tr className="border-b border-line text-[13px]">
+                <th className="py-2.5 pr-4 text-left font-medium text-muted">{t('what')}</th>
                 <th className="w-16 px-2 py-2.5 text-center font-medium sm:w-20">{t('email')}</th>
                 <th className="w-16 px-2 py-2.5 text-center font-medium sm:w-20">{t('push')}</th>
               </tr>
@@ -124,7 +122,7 @@ export function NotificationPrefs({
                 const emailKey = row.email;
                 return (
                   <tr key={row.label}>
-                    <th scope="row" className="px-4 py-3 text-left font-normal">
+                    <th scope="row" className="py-3 pr-4 text-left font-normal">
                       {what}
                     </th>
                     <td className="px-2 py-3 text-center">
@@ -160,16 +158,7 @@ export function NotificationPrefs({
             </tbody>
           </table>
         </div>
-        <div className="space-y-1.5 text-[13px] leading-snug text-muted">
-          {email && <p>{tEmail('sentTo', { email })}</p>}
-          <p>{tEmail('newPostsHint')}</p>
-          <p>{t('dailyNote')}</p>
-          <p>{t('pushNote')}</p>
-          <p>{tPush('moderationAlways')}</p>
-        </div>
-        <div className="rounded-xl border border-line px-4 py-3">
-          <PushDeviceSwitch publicKey={publicKey} />
-        </div>
+        <PushDeviceSwitch publicKey={publicKey} />
         {error && (
           <p role="alert" className="motion-reveal text-sm text-danger error-mark">
             {error}
@@ -177,7 +166,7 @@ export function NotificationPrefs({
         )}
       </Part>
       <Part title={tEmail('digestHeading')}>
-        <div className="divide-y divide-line rounded-xl border border-line">
+        <div className="space-y-1">
           {digestRow('digestFollowing', tEmail('digestFollowing'), tEmail('digestFollowingHint'))}
           {trending &&
             digestRow('digestTrending', tEmail('digestTrending'), tEmail('digestTrendingHint'))}

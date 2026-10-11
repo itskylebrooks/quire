@@ -804,7 +804,6 @@
       "theme": "Thème",
       "display": "Affichage",
       "inQuire": "Dans Quire",
-      "app": "Application",
       "visibility": "Visibilité"
     },
     "appearanceText": "Clair, sombre ou comme votre appareil. Mémorisé dans ce navigateur.",
@@ -955,12 +954,21 @@
     "shareText": "Rejoignez-moi sur Quire",
     "close": "Fermer"
   },
+  "Install": {
+    "entry": "Installer Quire",
+    "askTitle": "Installer Quire sur cet appareil ?",
+    "askText": "Ouvrez-le comme une app, depuis sa propre icône. Sur iPhone, c’est aussi là que marchent les notifications push.",
+    "askYes": "Installer",
+    "askNo": "Pas maintenant",
+    "iosTitle": "Ajoutez Quire à l’écran d’accueil",
+    "iosShare": "Dans Safari, touchez Partager.",
+    "iosAdd": "Choisissez « Sur l’écran d’accueil ».",
+    "macTitle": "Ajoutez Quire au Dock",
+    "macAdd": "Dans le menu de Safari, choisissez Fichier, puis « Ajouter au Dock ».",
+    "done": "Terminé",
+    "close": "Fermer"
+  },
   "Push": {
-    "installed": "Vous utilisez l’application installée.",
-    "installText": "Installez Quire pour l’ouvrir comme une application, avec sa propre icône.",
-    "install": "Installer Quire",
-    "installIos": "Pour installer Quire, touchez Partager, puis « Sur l’écran d’accueil ».",
-    "installMenu": "Votre navigateur peut installer Quire depuis son menu (cherchez « Installer » ou « Ajouter au Dock »).",
     "notConfigured": "Les notifications ne sont pas encore configurées sur ce serveur.",
     "installFirst": "Sur iPhone et iPad, les notifications fonctionnent dans l’application installée : ajoutez Quire à votre écran d’accueil, ouvrez-le depuis là et activez-les ici.",
     "unsupported": "Ce navigateur ne peut pas afficher les notifications de Quire.",

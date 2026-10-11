@@ -804,7 +804,6 @@
       "theme": "Tema",
       "display": "Visualización",
       "inQuire": "En Quire",
-      "app": "Aplicación",
       "visibility": "Visibilidad"
     },
     "appearanceText": "Claro, oscuro o como tu dispositivo. Se recuerda en este navegador.",
@@ -955,12 +954,21 @@
     "shareText": "Únete a mí en Quire",
     "close": "Cerrar"
   },
+  "Install": {
+    "entry": "Instalar Quire",
+    "askTitle": "¿Instalar Quire en este dispositivo?",
+    "askText": "Ábrelo como una app, desde su propio icono. En iPhone, es también donde funcionan las notificaciones push.",
+    "askYes": "Instalar",
+    "askNo": "Ahora no",
+    "iosTitle": "Añade Quire a la pantalla de inicio",
+    "iosShare": "En Safari, toca Compartir.",
+    "iosAdd": "Elige «Añadir a pantalla de inicio».",
+    "macTitle": "Añade Quire al Dock",
+    "macAdd": "En el menú de Safari, elige Archivo y luego «Añadir al Dock».",
+    "done": "Listo",
+    "close": "Cerrar"
+  },
   "Push": {
-    "installed": "Estás usando la aplicación instalada.",
-    "installText": "Instala Quire para abrirlo como una aplicación, con su propio icono.",
-    "install": "Instalar Quire",
-    "installIos": "Para instalar Quire, toca Compartir y luego «Añadir a pantalla de inicio».",
-    "installMenu": "Tu navegador puede instalar Quire desde su menú (busca «Instalar» o «Añadir al Dock»).",
     "notConfigured": "Las notificaciones aún no están configuradas en este servidor.",
     "installFirst": "En iPhone y iPad las notificaciones funcionan en la aplicación instalada: añade Quire a tu pantalla de inicio, ábrelo desde ahí y actívalas aquí.",
     "unsupported": "Este navegador no puede mostrar notificaciones de Quire.",

@@ -8,11 +8,6 @@ import { OnOff } from '@shared/ui/on-off';
 
 type Support = 'checking' | 'ready' | 'install-first' | 'unsupported';
 
-type InstallPrompt = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: string }>;
-};
-
 const isIos = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -29,56 +24,6 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(new ArrayBuffer(binary.length));
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
-}
-
-/** Install Quire as an app (where the browser allows it). */
-export function InstallApp() {
-  const t = useTranslations('Push');
-  const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
-  const [state, setState] = useState<'unknown' | 'installed' | 'ios' | 'other'>('unknown');
-
-  useEffect(() => {
-    setState(isInstalled() ? 'installed' : isIos() ? 'ios' : 'other');
-    const onPrompt = (event: Event) => {
-      event.preventDefault(); // Offer it from our button instead of the browser's banner.
-      setPrompt(event as InstallPrompt);
-    };
-    const onInstalled = () => setState('installed');
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
-
-  return (
-    <div>
-      {state === 'installed' ? (
-        <p className="text-sm text-muted">{t('installed')}</p>
-      ) : prompt ? (
-        <>
-          <p className="text-sm text-muted">{t('installText')}</p>
-          <button
-            type="button"
-            onClick={async () => {
-              await prompt.prompt();
-              const { outcome } = await prompt.userChoice;
-              if (outcome === 'accepted') setState('installed');
-              setPrompt(null);
-            }}
-            className="mt-2 rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70"
-          >
-            {t('install')}
-          </button>
-        </>
-      ) : state === 'ios' ? (
-        <p className="text-sm text-muted">{t('installIos')}</p>
-      ) : (
-        <p className="text-sm text-muted">{t('installMenu')}</p>
-      )}
-    </div>
-  );
 }
 
 /**

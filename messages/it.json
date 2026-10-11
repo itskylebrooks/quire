@@ -804,7 +804,6 @@
       "theme": "Tema",
       "display": "Visualizzazione",
       "inQuire": "In Quire",
-      "app": "App",
       "visibility": "Visibilità"
     },
     "appearanceText": "Chiaro, scuro o come il tuo dispositivo. Ricordato in questo browser.",
@@ -955,12 +954,21 @@
     "shareText": "Raggiungimi su Quire",
     "close": "Chiudi"
   },
+  "Install": {
+    "entry": "Installa Quire",
+    "askTitle": "Installare Quire su questo dispositivo?",
+    "askText": "Aprilo come un’app, dalla sua icona. Su iPhone le notifiche push funzionano solo così.",
+    "askYes": "Installa",
+    "askNo": "Non ora",
+    "iosTitle": "Aggiungi Quire alla schermata Home",
+    "iosShare": "In Safari, tocca Condividi.",
+    "iosAdd": "Scegli «Aggiungi alla schermata Home».",
+    "macTitle": "Aggiungi Quire al Dock",
+    "macAdd": "Nel menu di Safari, scegli File, poi «Aggiungi al Dock».",
+    "done": "Fatto",
+    "close": "Chiudi"
+  },
   "Push": {
-    "installed": "Stai usando l’app installata.",
-    "installText": "Installa Quire per aprirlo come un’app, con la sua icona.",
-    "install": "Installa Quire",
-    "installIos": "Per installare Quire, tocca Condividi, poi «Aggiungi alla schermata Home».",
-    "installMenu": "Il browser può installare Quire dal suo menu (cerca «Installa» o «Aggiungi al Dock»).",
     "notConfigured": "Le notifiche non sono ancora configurate su questo server.",
     "installFirst": "Su iPhone e iPad le notifiche funzionano nell’app installata: aggiungi Quire alla schermata Home, aprilo da lì e attivale qui.",
     "unsupported": "Questo browser non può mostrare le notifiche di Quire.",

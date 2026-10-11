@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 import { admin, expect, test } from './support';
 
@@ -275,5 +275,101 @@ test('soon after signing in, Quire asks once whether to turn on push here', asyn
         ).data?.map((row) => row.endpoint) ?? [],
     )
     .toEqual([endpoint]);
+  await context.close();
+});
+
+/** As a person's browser that offers to install Quire: the offer, and whether it was used. */
+async function offersInstall(context: BrowserContext) {
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    // No push card in the way (it has its own test).
+    Object.defineProperty(Notification, 'permission', { get: () => 'denied' });
+    window.addEventListener('load', () =>
+      setTimeout(() => {
+        const offer = new Event('beforeinstallprompt') as Event & Record<string, unknown>;
+        offer.prompt = async () => {
+          (window as unknown as { installAsked: boolean }).installAsked = true;
+        };
+        offer.userChoice = Promise.resolve({ outcome: 'accepted' });
+        window.dispatchEvent(offer);
+      }, 100),
+    );
+  });
+}
+
+test('Install Quire: in the Settings menu where the browser offers it, as steps on an iPhone', async ({
+  browser,
+  people,
+}) => {
+  const person = await people.create('pwa-installer');
+  // Without an offer (as in this test browser), there's nothing to show.
+  const plain = await browser.newContext();
+  await people.signIn(plain, person);
+  const plainPage = await plain.newPage();
+  await plainPage.goto('/settings/profile');
+  await expect(plainPage.getByRole('navigation', { name: 'Settings' })).toBeVisible();
+  await expect(plainPage.getByRole('button', { name: 'Install Quire' })).toHaveCount(0);
+  await plain.close();
+
+  // Where the browser offers it: one click opens its dialog.
+  const chrome = await browser.newContext();
+  await offersInstall(chrome);
+  await people.signIn(chrome, person);
+  const page = await chrome.newPage();
+  await page.goto('/settings/profile');
+  await page.getByRole('button', { name: 'Install Quire' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { installAsked?: boolean }).installAsked))
+    .toBe(true);
+  await chrome.close();
+
+  // On an iPhone, the steps.
+  const iphone = await browser.newContext({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  });
+  await people.signIn(iphone, person);
+  const phone = await iphone.newPage();
+  await phone.goto('/settings/profile');
+  await phone.getByRole('button', { name: 'Install Quire' }).click();
+  const steps = phone.getByRole('dialog', { name: 'Add Quire to your Home Screen' });
+  await expect(steps.getByText('Choose “Add to Home Screen”.')).toBeVisible();
+  await iphone.close();
+});
+
+test('on a phone, from the third visit, Quire suggests installing once', async ({
+  browser,
+  people,
+}) => {
+  const person = await people.create('pwa-suggested');
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  await offersInstall(context);
+  await people.signIn(context, person);
+  const page = await context.newPage();
+  const ask = page.getByRole('dialog', { name: 'Install Quire on this device?' });
+
+  // First visit: not yet.
+  await page.goto('/');
+  await page.waitForTimeout(2600);
+  await expect(ask).toHaveCount(0);
+
+  // A third visit (a visit is a browser session; two earlier ones are counted already).
+  await page.evaluate(() => {
+    localStorage.setItem('quire-visits', '2');
+    sessionStorage.clear();
+  });
+  await page.reload();
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Install' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { installAsked?: boolean }).installAsked))
+    .toBe(true);
+
+  // Answered: not again.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2600);
+  await expect(ask).toHaveCount(0);
   await context.close();
 });

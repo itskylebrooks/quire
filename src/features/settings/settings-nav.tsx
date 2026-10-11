@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 
+import { InstallEntry } from '@features/pwa/install';
 import { TabIndicator } from '@shared/ui/view-transition';
 
 export const SETTINGS_SECTIONS = [
@@ -58,6 +59,15 @@ export function SettingsNav({ variant = 'menu' }: { variant?: 'menu' | 'list' })
             </li>
           );
         })}
+        {/* Not a page: it installs Quire, or shows how. Only where it can. */}
+        <InstallEntry
+          className={
+            variant === 'list'
+              ? 'flex w-full items-center gap-3 px-1 py-4 text-[17px]'
+              : 'flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-[15px] transition-colors hover:bg-line/50'
+          }
+          iconClass="shrink-0"
+        />
       </ul>
     </nav>
   );

@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 
+import { PUSH_SHOWN_KEY } from '@features/pwa/install';
+
 import { usePushDevice } from './device-settings';
 
 /** Remembers, on this device, that it was asked (either answer). */
@@ -61,7 +63,15 @@ function Ask({ publicKey }: { publicKey: string | null }) {
   // A moment after the page settles, not the instant it loads.
   useEffect(() => {
     if (!wanted || quietHere || asked()) return;
-    const timer = setTimeout(() => setVisible(true), 1500);
+    const timer = setTimeout(() => {
+      setVisible(true);
+      // The install card stays away on this visit (features/pwa/install.tsx).
+      try {
+        sessionStorage.setItem(PUSH_SHOWN_KEY, '1');
+      } catch {
+        // Nowhere to note it.
+      }
+    }, 1500);
     return () => clearTimeout(timer);
   }, [wanted, quietHere]);
 

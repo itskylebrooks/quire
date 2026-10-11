@@ -804,7 +804,6 @@
       "theme": "Design",
       "display": "Anzeige",
       "inQuire": "In Quire",
-      "app": "App",
       "visibility": "Sichtbarkeit"
     },
     "appearanceText": "Hell, dunkel oder wie dein Gerät. Wird in diesem Browser gespeichert.",
@@ -955,12 +954,21 @@
     "shareText": "Komm zu mir auf Quire",
     "close": "Schließen"
   },
+  "Install": {
+    "entry": "Quire installieren",
+    "askTitle": "Quire auf diesem Gerät installieren?",
+    "askText": "Öffne es wie eine App, mit eigenem Symbol. Auf dem iPhone funktionieren Push-Benachrichtigungen nur so.",
+    "askYes": "Installieren",
+    "askNo": "Nicht jetzt",
+    "iosTitle": "Quire zum Home-Bildschirm hinzufügen",
+    "iosShare": "Tippe in Safari auf Teilen.",
+    "iosAdd": "Wähle „Zum Home-Bildschirm“.",
+    "macTitle": "Quire zum Dock hinzufügen",
+    "macAdd": "Wähle im Safari-Menü Ablage, dann „Zum Dock hinzufügen“.",
+    "done": "Fertig",
+    "close": "Schließen"
+  },
   "Push": {
-    "installed": "Du nutzt die installierte App.",
-    "installText": "Installiere Quire, um es wie eine App zu öffnen, mit eigenem Symbol.",
-    "install": "Quire installieren",
-    "installIos": "Um Quire zu installieren, tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
-    "installMenu": "Dein Browser kann Quire über sein Menü installieren (such nach „Installieren“ oder „Zum Dock hinzufügen“).",
     "notConfigured": "Benachrichtigungen sind auf diesem Server noch nicht eingerichtet.",
     "installFirst": "Auf iPhone und iPad funktionieren Benachrichtigungen in der installierten App: Füge Quire zum Home-Bildschirm hinzu, öffne es von dort und schalte sie hier ein.",
     "unsupported": "Dieser Browser kann keine Benachrichtigungen von Quire anzeigen.",

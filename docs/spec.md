@@ -385,6 +385,11 @@ posts or promoted placements, on readers' pages or authors'.
 ## 11. App
 
 - **Built** Installable (PWA) with its own icon, an offline page, and push notifications.
+  "Install Quire" closes the Settings menu (and the phones' Settings list): not a page, it opens
+  the browser's install dialog, or shows the steps on an iPhone (Share, Add to Home Screen) and
+  in Safari on a Mac (File, Add to Dock); it isn't there once installed or where a browser can't
+  install. On phones, from the third visit, a card asks once: "Install Quire on this device?",
+  Not now | Install, never on the visit the push card showed.
 - **Built** Themes: system, light and dark, chosen in Settings → Appearance.
 - **Built** Motion that respects "reduce motion": panels, dialogs and menus animate in and out;
   pages fade across (the header stays still); a tab's content fades and its underline slides;

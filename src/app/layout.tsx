@@ -13,6 +13,7 @@ import { isPlaceholderHandle } from '@features/profiles/handle';
 import { getViewer } from '@features/profiles/viewer';
 import { SuspensionNotice } from '@features/moderation/suspension-notice';
 import { PushAsk } from '@features/push/push-ask';
+import { InstallAsk } from '@features/pwa/install';
 import { ServiceWorker } from '@features/pwa/service-worker';
 import { TimeZoneSync } from '@features/shell/time-zone-sync';
 import { InviteDialog } from '@features/invites/invite-dialog';
@@ -85,6 +86,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {viewer && settled && (
                 <PushAsk publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
               )}
+              {viewer && settled && <InstallAsk />}
             </ShellProvider>
           </FeaturesProvider>
         </NextIntlClientProvider>

@@ -8,7 +8,6 @@ import { BlockedList } from '@features/moderation/blocked-list';
 import { getBlockedProfiles } from '@features/moderation/queries';
 import { getBlog } from '@features/posts/queries';
 import type { Profile } from '@features/profiles/types';
-import { InstallApp } from '@features/push/device-settings';
 import type { PushKind } from '@features/push/kinds';
 import { ThemeSwitch } from '@features/shell/theme-switch';
 import { LanguagePicker } from '@i18n/language-picker';
@@ -119,9 +118,6 @@ export async function NotificationSettings({ viewer }: { viewer: Profile }) {
             hint={t('showRecommendationsHint')}
           />
         </SettingsCard>
-      </SettingsPart>
-      <SettingsPart title={t('sections.app')}>
-        <InstallApp />
       </SettingsPart>
     </SettingsPage>
   );

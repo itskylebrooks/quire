@@ -396,8 +396,6 @@ export async function getBlog(supabase: ServerSupabase, handle: string): Promise
     profile: toProfile(row),
     settings: {
       links: row.links,
-      allowComments: row.allow_comments,
-      allowReactions: row.allow_reactions,
       showAuthor: row.show_author,
       showSections: row.show_sections,
       notifyNewPosts: row.notify_new_posts,

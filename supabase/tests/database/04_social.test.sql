@@ -75,7 +75,7 @@ select tests.as_user(:'ana');
 select lives_ok(format('select public.delete_comment(%s)', (select id from public.comments where parent_id = :'c1' limit 1)),
   'the post''s author may delete any comment on it');
 
--- Comments off, blog-wide or per post -----------------------------------------------------------
+-- Comments are each post's own choice, on unless the writer turns them off ---------------------
 
 update public.posts set comments_enabled = false where id = :'post';
 select tests.as_user(:'ben');
@@ -83,12 +83,9 @@ select throws_ok(format($$insert into public.comments (post_id, author_id, body)
   '42501', null, 'no comments when the post turns them off');
 select tests.as_user(:'ana');
 update public.posts set comments_enabled = true where id = :'post';
-update public.profiles set allow_comments = false where id = auth.uid();
-select tests.as_user(:'ben');
-select throws_ok(format($$insert into public.comments (post_id, author_id, body) values (%L, auth.uid(), 'x')$$, :'post'),
-  '42501', null, 'no comments when the blog turns them off');
-select tests.as_user(:'ana');
-update public.profiles set allow_comments = true where id = auth.uid();
+insert into public.posts (author_id, slug, title) values (auth.uid(), 'on-by-default', 'x');
+select results_eq($$select comments_enabled, reactions_enabled from public.posts where slug = 'on-by-default'$$,
+  $$values (true, true)$$, 'a new post starts with both on');
 
 -- Reactions and likes ---------------------------------------------------------------------------
 

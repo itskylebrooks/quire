@@ -91,7 +91,7 @@ export async function buildExport(db: Db, userId: string) {
     db
       .from('profiles')
       .select(
-        'id, handle, display_name, bio, links, avatar_url, allow_comments, allow_reactions, show_author, show_sections, notify_new_posts, searchable, created_at',
+        'id, handle, display_name, bio, links, avatar_url, show_author, show_sections, notify_new_posts, searchable, created_at',
       )
       .eq('id', userId)
       .single()

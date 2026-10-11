@@ -137,20 +137,6 @@ export async function PrivacySettings({ viewer }: { viewer: Profile }) {
   ]);
   return (
     <SettingsPage section="privacy">
-      <SettingsPart title={t('sections.interactions')}>
-        <SettingsCard>
-          <OptionSwitch
-            option="allowComments"
-            initial={blog.settings.allowComments}
-            label={t('allowComments')}
-          />
-          <OptionSwitch
-            option="allowReactions"
-            initial={blog.settings.allowReactions}
-            label={t('allowReactions')}
-          />
-        </SettingsCard>
-      </SettingsPart>
       <SettingsPart title={t('sections.visibility')}>
         <SettingsCard>
           <OptionSwitch

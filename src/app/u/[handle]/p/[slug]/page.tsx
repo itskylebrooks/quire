@@ -114,8 +114,8 @@ export default async function PostPage({ params }: Props) {
   // Only public posts can be recommended, and never by their author.
   const repostable = !isOwner && post.audience === 'public';
   const showAuthor = blogRow?.show_author ?? true;
-  const reactionsOpen = post.settings.reactionsEnabled && (blogRow?.allow_reactions ?? true);
-  const commentsOpen = post.settings.commentsEnabled && (blogRow?.allow_comments ?? true);
+  const reactionsOpen = post.settings.reactionsEnabled;
+  const commentsOpen = post.settings.commentsEnabled;
   const updated = updatedAt(post.liveAt, post.editedAt);
   const reactionTotal = reactions.reduce((total, entry) => total + entry.count, 0);
 

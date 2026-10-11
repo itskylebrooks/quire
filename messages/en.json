@@ -783,8 +783,6 @@
     "about": "About",
     "links": "Links",
     "aboutPlaceholder": "Something about you",
-    "allowComments": "Allow comments",
-    "allowReactions": "Allow reactions",
     "showAuthor": "Show author name on posts",
     "showSections": "Show sections in the blog menu",
     "notifyNewPosts": "Tell me in Quire when blogs I follow publish",
@@ -809,7 +807,6 @@
       "data": "Your data",
       "theme": "Theme",
       "display": "Display",
-      "interactions": "Comments and reactions",
       "inQuire": "In Quire",
       "app": "App",
       "visibility": "Visibility"

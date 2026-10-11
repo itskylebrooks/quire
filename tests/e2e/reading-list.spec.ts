@@ -191,16 +191,18 @@ test('Settings on a phone: a list of sections, each on its own page', async ({
   await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
 
   // On | Off settings save on their own.
-  const comments = page.getByRole('radiogroup', { name: 'Allow comments' });
-  await expect(comments.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
-  await comments.getByRole('radio', { name: 'Off' }).click();
+  const search = page.getByRole('radiogroup', { name: 'Show my blog in search engines' });
+  await expect(search.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
+  await search.getByRole('radio', { name: 'Off' }).click();
   await expect
     .poll(
       async () =>
-        (await admin().from('profiles').select('allow_comments').eq('id', person.id).single()).data
-          ?.allow_comments,
+        (await admin().from('profiles').select('searchable').eq('id', person.id).single()).data
+          ?.searchable,
     )
     .toBe(false);
+  // Comments and reactions are chosen per post, when publishing; not here.
+  await expect(page.getByRole('radiogroup', { name: 'Allow comments' })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Settings' }).click();
   await expect(page).toHaveURL(/\/settings$/);

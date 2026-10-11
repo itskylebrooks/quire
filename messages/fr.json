@@ -783,8 +783,6 @@
     "about": "À propos",
     "links": "Liens",
     "aboutPlaceholder": "Quelques mots sur vous",
-    "allowComments": "Autoriser les commentaires",
-    "allowReactions": "Autoriser les réactions",
     "showAuthor": "Afficher le nom de l’auteur sur les articles",
     "showSections": "Afficher les rubriques dans le menu du blog",
     "notifyNewPosts": "Me prévenir dans Quire quand les blogs que je suis publient",
@@ -809,7 +807,6 @@
       "data": "Vos données",
       "theme": "Thème",
       "display": "Affichage",
-      "interactions": "Commentaires et réactions",
       "inQuire": "Dans Quire",
       "app": "Application",
       "visibility": "Visibilité"

@@ -60,8 +60,6 @@ export async function updateProfile(
  * preferences live in the private account settings (nobody else needs to know them).
  */
 const OPTION_COLUMNS = {
-  allowComments: 'allow_comments',
-  allowReactions: 'allow_reactions',
   showAuthor: 'show_author',
   showSections: 'show_sections',
   notifyNewPosts: 'notify_new_posts',

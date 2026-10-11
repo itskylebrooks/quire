@@ -7,7 +7,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState, useTransition } from
 
 import type { Section } from '@features/posts/types';
 import { shortAddress } from '@shared/lib/short-address';
-import { pickImageFile, uploadImage } from '@shared/lib/upload-image';
+import { pickImageFile, prepareImage, uploadImage } from '@shared/lib/upload-image';
 import { OnOff } from '@shared/ui/on-off';
 
 import {
@@ -21,6 +21,7 @@ import {
   updateOption,
   updateProfile,
 } from './actions';
+import { AvatarCropper } from './avatar-cropper';
 
 const inputClass =
   'w-full rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent';
@@ -112,10 +113,21 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
     return () => window.removeEventListener('resize', fit);
   }, [form.bio]);
 
+  // A new photo is framed first (AvatarCropper), then only that square is uploaded.
+  const [cropping, setCropping] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const uploadAvatar = async () => {
     const file = await pickImageFile();
     if (!file) return;
-    const result = await uploadImage(file, { sizes: false, avatar: true });
+    const prepared = await prepareImage(file, { sizes: false });
+    if ('error' in prepared) setNotice({ ok: false, text: tErr(prepared.error) });
+    else setCropping(prepared.file);
+  };
+  const saveCropped = async (cropped: File) => {
+    setCropping(null);
+    setUploading(true);
+    const result = await uploadImage(cropped, { sizes: false, avatar: true });
+    setUploading(false);
     if ('error' in result) setNotice({ ok: false, text: tErr(result.error) });
     else set('avatarUrl', result.url);
   };
@@ -138,7 +150,8 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
             onClick={uploadAvatar}
             aria-label={t('uploadPhoto')}
             title={t('uploadPhoto')}
-            className="group relative flex h-[132px] w-[132px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-line text-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+            disabled={uploading}
+            className="group relative flex h-[132px] w-[132px] shrink-0 items-center disabled:opacity-60 justify-center overflow-hidden rounded-full bg-line text-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
           >
             {form.avatarUrl ? (
               <>
@@ -218,6 +231,11 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
           {pending ? t('saving') : t('save')}
         </button>
       </div>
+      <AvatarCropper
+        file={cropping}
+        onCancel={() => setCropping(null)}
+        onDone={(cropped) => void saveCropped(cropped)}
+      />
     </div>
   );
 }

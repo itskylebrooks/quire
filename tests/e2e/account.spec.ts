@@ -133,3 +133,52 @@ test('delete your account', async ({ browser, people }) => {
 
   await context.close();
 });
+
+test('a new profile photo is framed before it’s used: dragged, zoomed, saved square', async ({
+  browser,
+  people,
+}) => {
+  const person = await people.create('ac-framer');
+  const context = await browser.newContext();
+  await people.signIn(context, person);
+  const page = await context.newPage();
+  await page.goto('/settings/profile');
+  // A wide photo, drawn in the page.
+  const base64 = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1600;
+    canvas.height = 900;
+    const draw = canvas.getContext('2d')!;
+    draw.fillStyle = '#c0603a';
+    draw.fillRect(0, 0, 1600, 900);
+    return canvas.toDataURL('image/jpeg', 0.9).split(',')[1]!;
+  });
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await (
+    await chooser
+  ).setFiles({ name: 'wide.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(base64, 'base64') });
+
+  const dialog = page.getByRole('dialog', { name: 'Frame your photo' });
+  await dialog.getByRole('slider', { name: 'Zoom' }).fill('2');
+  const area = dialog.getByRole('group', { name: /Your photo/ });
+  await area.focus();
+  await page.keyboard.press('ArrowLeft');
+  await dialog.getByRole('button', { name: 'Use photo' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  const photo = page.locator('button[aria-label="Upload photo"] img');
+  await expect(photo).toBeVisible();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]))
+    .toEqual([512, 512]);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect
+    .poll(
+      async () =>
+        (await admin().from('profiles').select('avatar_url').eq('id', person.id).single()).data
+          ?.avatar_url,
+    )
+    .toBeTruthy();
+  await context.close();
+});

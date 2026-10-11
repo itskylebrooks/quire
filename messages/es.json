@@ -780,7 +780,8 @@
     "aboutPlaceholder": "Algo sobre ti",
     "showAuthor": "Mostrar el nombre del autor en las publicaciones",
     "showSections": "Mostrar las secciones en el menú del blog",
-    "notifyNewPosts": "Avisarme en Quire cuando publiquen los blogs que sigo",
+    "notifyNewPosts": "Nuevas entradas en la campana",
+    "notifyNewPostsHint": "Un aviso en Quire cuando un blog que sigues publica. El push de nuevas entradas sale de aquí, así que necesita estar activado.",
     "saving": "Guardando…",
     "save": "Guardar",
     "somethingWrong": "Algo salió mal.",
@@ -822,6 +823,7 @@
     "showFollowsNote": "Si lo desactivas, los demás ven cuántos, pero no quiénes. Quien te sigue puede seguir mostrándolo en su propia lista.",
     "searchableNote": "Los buscadores como Google pueden mostrar tus publicaciones públicas. Quire bloquea en todas partes los rastreadores de IA, pero todo lo público en la web puede ser copiado por bots que ignoran las normas.",
     "showRecommendations": "Mostrar publicaciones recomendadas por las personas que sigo",
+    "showRecommendationsHint": "Las entradas que recomiendan aparecen en tu feed Siguiendo, con quién las recomendó. Desactivado: solo lo que escriben ellos.",
     "linksIntro": "Aparecen bajo «Sobre ti»: tu web, Instagram, Telegram… Hasta 5."
   },
   "Friends": {

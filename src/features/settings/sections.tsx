@@ -110,11 +110,13 @@ export async function NotificationSettings({ viewer }: { viewer: Profile }) {
             option="notifyNewPosts"
             initial={blog.settings.notifyNewPosts}
             label={t('notifyNewPosts')}
+            hint={t('notifyNewPostsHint')}
           />
           <OptionSwitch
             option="showRecommendations"
             initial={reading?.show_recommendations ?? true}
             label={t('showRecommendations')}
+            hint={t('showRecommendationsHint')}
           />
         </SettingsCard>
       </SettingsPart>

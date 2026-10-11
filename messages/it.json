@@ -780,7 +780,8 @@
     "aboutPlaceholder": "Qualcosa su di te",
     "showAuthor": "Mostra il nome dell’autore nei post",
     "showSections": "Mostra le sezioni nel menu del blog",
-    "notifyNewPosts": "Avvisami in Quire quando i blog che seguo pubblicano",
+    "notifyNewPosts": "Nuovi post nella campanella",
+    "notifyNewPostsHint": "Una notifica in Quire quando un blog che segui pubblica. Le notifiche push dei nuovi post partono da qui, quindi serve attiva.",
     "saving": "Salvataggio…",
     "save": "Salva",
     "somethingWrong": "Qualcosa è andato storto.",
@@ -822,6 +823,7 @@
     "showFollowsNote": "Se disattivato, gli altri vedono quanti, ma non chi. Chi ti segue può comunque mostrarlo nel proprio elenco.",
     "searchableNote": "I motori di ricerca come Google possono mostrare i tuoi post pubblici. Quire blocca ovunque i crawler di IA, ma tutto ciò che è pubblico sul web può comunque essere copiato da bot che ignorano le regole.",
     "showRecommendations": "Mostra i post consigliati dalle persone che seguo",
+    "showRecommendationsHint": "I post che consigliano compaiono nel tuo feed Seguiti, con chi li ha consigliati. Disattivato: solo ciò che scrivono loro.",
     "linksIntro": "Compaiono sotto «Su di te»: il tuo sito, Instagram, Telegram… Fino a 5."
   },
   "Friends": {

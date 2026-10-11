@@ -780,7 +780,8 @@
     "aboutPlaceholder": "Etwas über dich",
     "showAuthor": "Namen der Autorin oder des Autors bei Beiträgen zeigen",
     "showSections": "Rubriken im Blogmenü zeigen",
-    "notifyNewPosts": "In Quire benachrichtigen, wenn Blogs, denen ich folge, etwas veröffentlichen",
+    "notifyNewPosts": "Neue Beiträge in der Glocke",
+    "notifyNewPostsHint": "Eine Benachrichtigung in Quire, wenn ein Blog, dem du folgst, etwas veröffentlicht. Push zu neuen Beiträgen kommt daher und braucht diese Einstellung.",
     "saving": "Wird gespeichert …",
     "save": "Speichern",
     "somethingWrong": "Etwas ist schiefgelaufen.",
@@ -822,6 +823,7 @@
     "showFollowsNote": "Aus: Andere sehen nur die Zahlen, nicht die Leute. Wer dir folgt, kann das trotzdem in der eigenen Liste zeigen.",
     "searchableNote": "Suchmaschinen wie Google können deine öffentlichen Beiträge anzeigen. Quire sperrt KI-Crawler überall, doch alles Öffentliche im Netz kann trotzdem von Bots kopiert werden, die sich nicht an Regeln halten.",
     "showRecommendations": "Beiträge zeigen, die Menschen empfehlen, denen ich folge",
+    "showRecommendationsHint": "Beiträge, die sie empfehlen, erscheinen im Feed „Gefolgt“, mit dem Hinweis, wer sie empfohlen hat. Aus: nur, was sie selbst schreiben.",
     "linksIntro": "Stehen unter „Über dich“: deine Website, Instagram, Telegram… Bis zu 5."
   },
   "Friends": {

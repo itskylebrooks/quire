@@ -780,7 +780,8 @@
     "aboutPlaceholder": "Something about you",
     "showAuthor": "Show author name on posts",
     "showSections": "Show sections in the blog menu",
-    "notifyNewPosts": "Tell me in Quire when blogs I follow publish",
+    "notifyNewPosts": "New posts in the bell",
+    "notifyNewPostsHint": "A notification in Quire when a blog you follow publishes. Push for new posts comes from it, so it needs this on.",
     "saving": "Saving…",
     "save": "Save",
     "somethingWrong": "Something went wrong.",
@@ -822,6 +823,7 @@
     "showFollowsNote": "Off, others see how many, but not who. Someone who follows you can still show that on their own list.",
     "searchableNote": "Search engines like Google can list your public posts. Quire blocks AI crawlers everywhere, but anything public on the web can still be copied by bots that ignore the rules.",
     "showRecommendations": "Show posts recommended by people I follow",
+    "showRecommendationsHint": "Posts they recommend appear in your Following feed, marked with who recommended them. Off, it's only what they write.",
     "linksIntro": "Shown under your About text: your site, Instagram, Telegram… Up to 5."
   },
   "Friends": {

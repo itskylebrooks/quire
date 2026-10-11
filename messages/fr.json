@@ -780,7 +780,8 @@
     "aboutPlaceholder": "Quelques mots sur vous",
     "showAuthor": "Afficher le nom de l’auteur sur les articles",
     "showSections": "Afficher les rubriques dans le menu du blog",
-    "notifyNewPosts": "Me prévenir dans Quire quand les blogs que je suis publient",
+    "notifyNewPosts": "Nouveaux articles dans la cloche",
+    "notifyNewPostsHint": "Une notification dans Quire quand un blog que vous suivez publie. Le push des nouveaux articles en dépend : il faut l’activer.",
     "saving": "Enregistrement…",
     "save": "Enregistrer",
     "somethingWrong": "Un problème est survenu.",
@@ -822,6 +823,7 @@
     "showFollowsNote": "Désactivé, les autres voient combien, mais pas qui. Quelqu’un qui vous suit peut toujours le montrer dans sa propre liste.",
     "searchableNote": "Les moteurs de recherche comme Google peuvent référencer vos articles publics. Quire bloque partout les robots d’IA, mais tout ce qui est public sur le web peut quand même être copié par des robots qui ignorent les règles.",
     "showRecommendations": "Afficher les articles recommandés par les personnes que je suis",
+    "showRecommendationsHint": "Les articles qu’ils recommandent apparaissent dans votre fil Abonnements, avec qui les a recommandés. Désactivé : seulement ce qu’ils écrivent.",
     "linksIntro": "Affichés sous « À propos » : votre site, Instagram, Telegram… Jusqu’à 5."
   },
   "Friends": {

@@ -182,8 +182,9 @@ export async function AccountSettings({ viewer }: { viewer: Profile }) {
     <SettingsPage section="account">
       {email && (
         <SettingsPart title={t('sections.email')}>
-          <div className="space-y-1">
-            <p className="text-[15px]">{email}</p>
+          <div className="space-y-2">
+            {/* A quiet box, like the theme switch and the language: a value, not a field. */}
+            <p className="truncate rounded-xl bg-line/50 px-4 py-2.5 text-[15px]">{email}</p>
             <p className="text-sm text-muted">{t('emailHint')}</p>
           </div>
         </SettingsPart>

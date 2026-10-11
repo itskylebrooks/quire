@@ -6,6 +6,7 @@ import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl
 import { cache } from 'react';
 
 import { RelatedPosts } from '@features/article/related-posts';
+import { AccountGone } from '@features/blog/account-gone';
 import { ShareMenu } from '@features/article/share-menu';
 import { PhotoPostBody } from '@features/photos/photo-post-body';
 import { updatedAt } from '@features/posts/reading-time';
@@ -13,7 +14,7 @@ import { RepostButton } from '@features/reposts/repost-button';
 import { getRepostState } from '@features/reposts/queries';
 import { SaveButton } from '@features/saved/save-button';
 import { isSaved } from '@features/saved/queries';
-import { redirectIfRenamed } from '@features/profiles/old-handles';
+import { isRetiredHandle, redirectIfRenamed } from '@features/profiles/old-handles';
 import { ModerationMenu } from '@features/moderation/moderation-menu';
 import { isModerator } from '@features/moderation/roles';
 import { getTopicName } from '@features/topics/topic-names';
@@ -80,9 +81,9 @@ export default async function PostPage({ params }: Props) {
   const { handle, slug } = await params;
   const post = await loadPost(handle, slug);
   if (!post) {
-    await redirectIfRenamed(await createSupabaseServerClient(), handle, (current) =>
-      postPath(current, slug),
-    );
+    const supabase = await createSupabaseServerClient();
+    await redirectIfRenamed(supabase, handle, (current) => postPath(current, slug));
+    if (await isRetiredHandle(supabase, handle)) return <AccountGone />;
     notFound();
   }
 

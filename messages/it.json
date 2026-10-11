@@ -176,10 +176,8 @@
     "handleInvalid": "I nomi utente hanno da 3 a 32 caratteri: lettere, numeri, - e _",
     "handleTaken": "Questo nome utente è già preso.",
     "handleReserved": "Questo nome utente è riservato. Provane un altro.",
-    "handleHeld": "Qualcuno usava questo nome utente fino a poco fa. Provane un altro.",
-    "handleHeldSoon": "Qualcuno usava questo nome utente fino a poco fa. Sarà disponibile tra qualche settimana.",
-    "handleHeldUntil": "Qualcuno usava questo nome utente fino a poco fa. Sarà disponibile il {date, date, long}.",
-    "handleRate": "Questo mese hai cambiato spesso nome utente. Riprova più tardi.",
+    "handleRate": "Puoi cambiare nome utente una volta ogni 30 giorni. Riprova più tardi.",
+    "handleRateUntil": "Puoi cambiare nome utente una volta ogni 30 giorni. Il prossimo cambio sarà possibile il {date, date, long}.",
     "handleNeeded": "Scegli prima il tuo nome utente.",
     "notYourself": "Non puoi farlo a te stesso.",
     "importDailyLimit": "Puoi importare fino a {count} post al giorno. Riprova domani.",
@@ -505,7 +503,8 @@
     "newLabel": "Nuovo commento",
     "save": "Salva commento",
     "send": "Invia commento",
-    "deletedAccount": "Account eliminato"
+    "deletedAccount": "Account eliminato",
+    "deletedMention": "account eliminato"
   },
   "Moderation": {
     "chooseReason": "Scegli un motivo.",
@@ -677,7 +676,9 @@
     "recommendedTab": "Consigliati",
     "allPosts": "Tutti i post",
     "newTab": "(si apre in una nuova scheda)",
-    "rss": "Feed RSS"
+    "rss": "Feed RSS",
+    "accountGone": "Questo account non esiste più.",
+    "accountGoneBack": "Torna a Quire"
   },
   "FollowLists": {
     "label": "Follower e seguiti",

@@ -53,6 +53,7 @@ reset role;
 select tests.as_nobody();
 select is((select count(*) from public.notifications where recipient_id = :'ana' and kind = 'comment'), 1::bigint, 'ana hears about the comment');
 select is((select count(*) from public.notifications where recipient_id = :'cy' and kind = 'mention'), 1::bigint, 'cy hears about the mention');
+select is((select profile_id from public.comment_mentions where comment_id = :'c1'), :'cy'::uuid, 'the mention is kept by account');
 
 select tests.as_user(:'cy');
 update public.comments set body = 'edited by cy' where id = :'c1';

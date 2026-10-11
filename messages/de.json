@@ -176,10 +176,8 @@
     "handleInvalid": "Nutzernamen haben 3–32 Zeichen: Buchstaben, Ziffern, - und _",
     "handleTaken": "Dieser Nutzername ist vergeben.",
     "handleReserved": "Dieser Nutzername ist reserviert. Versuch einen anderen.",
-    "handleHeld": "Diesen Nutzernamen hat bis vor Kurzem jemand verwendet. Versuch einen anderen.",
-    "handleHeldSoon": "Diesen Nutzernamen hat bis vor Kurzem jemand verwendet. Er wird in einigen Wochen frei.",
-    "handleHeldUntil": "Diesen Nutzernamen hat bis vor Kurzem jemand verwendet. Er wird am {date, date, long} frei.",
-    "handleRate": "Du hast deinen Nutzernamen diesen Monat oft geändert. Versuch es später.",
+    "handleRate": "Du kannst deinen Nutzernamen alle 30 Tage ändern. Versuch es später.",
+    "handleRateUntil": "Du kannst deinen Nutzernamen alle 30 Tage ändern. Die nächste Änderung ist am {date, date, long} möglich.",
     "handleNeeded": "Wähle zuerst deinen Nutzernamen.",
     "notYourself": "Das kannst du nicht mit dir selbst machen.",
     "importDailyLimit": "Du kannst bis zu {count} Beiträge am Tag importieren. Versuch es morgen wieder.",
@@ -505,7 +503,8 @@
     "newLabel": "Neuer Kommentar",
     "save": "Kommentar speichern",
     "send": "Kommentar senden",
-    "deletedAccount": "Gelöschtes Konto"
+    "deletedAccount": "Gelöschtes Konto",
+    "deletedMention": "gelöschtes Konto"
   },
   "Moderation": {
     "chooseReason": "Wähle einen Grund.",
@@ -677,7 +676,9 @@
     "recommendedTab": "Empfohlen",
     "allPosts": "Alle Beiträge",
     "newTab": "(öffnet in neuem Tab)",
-    "rss": "RSS-Feed"
+    "rss": "RSS-Feed",
+    "accountGone": "Dieses Konto gibt es nicht mehr.",
+    "accountGoneBack": "Zurück zu Quire"
   },
   "FollowLists": {
     "label": "Folgelisten",

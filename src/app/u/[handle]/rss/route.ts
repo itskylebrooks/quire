@@ -3,7 +3,7 @@ import type { JSONContent } from '@tiptap/core';
 import { renderDocHtml } from '@features/posts/doc-html';
 import { profileName } from '@features/profiles/types';
 import { buildRss } from '@features/rss/build';
-import { renamedTo } from '@features/profiles/old-handles';
+import { isRetiredHandle, renamedTo } from '@features/profiles/old-handles';
 import { blogPath, postPath } from '@shared/lib/paths';
 import { absoluteUrl } from '@shared/lib/site-url';
 import { createSupabasePublicClient } from '@shared/lib/supabase/public';
@@ -28,8 +28,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ han
   if (!profile) {
     // Feed readers follow redirects, so subscriptions survive a handle change.
     const current = await renamedTo(supabase, handle);
-    return current
-      ? new Response(null, { status: 307, headers: { Location: `${blogPath(current)}/rss` } })
+    if (current) {
+      return new Response(null, { status: 307, headers: { Location: `${blogPath(current)}/rss` } });
+    }
+    // Gone tells a feed reader to stop asking, where a 404 reads as a hiccup.
+    return (await isRetiredHandle(supabase, handle))
+      ? new Response('This account no longer exists', { status: 410 })
       : new Response('Not found', { status: 404 });
   }
 

@@ -29,9 +29,11 @@ posts or promoted placements, on readers' pages or authors'.
   it's done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
-- **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links (set in Settings → Blog). Changing
-  the handle keeps old links working (they redirect); a released handle is held for a while
-  before anyone else can take it, and handles can't be changed too often.
+- **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links (set in Settings → Blog). The
+  handle can change once every 30 days; every handle the account ever used stays its own for as
+  long as the account exists and redirects to the current one. When an account is deleted, all
+  its handles rest for 30 days (their addresses say the account no longer exists), then anyone
+  may take them.
 - **Built** Interface language, per browser and per account (see §9).
 - **Built** Download all your data as JSON; delete the account (comments others replied to
   stay, blank, under "Deleted account").
@@ -184,7 +186,8 @@ posts or promoted placements, on readers' pages or authors'.
   Readers can turn recommendations off (Settings → Notifications → In Quire; on by default).
 - **Built** Reactions: any emoji from a searchable picker; each reader can add several.
 - **Built** Comments: sort by date or likes, one level of replies, likes, edit and delete,
-  @mentions, report and block, and a link anchor per comment (`#c_<id>`).
+  @mentions (kept by account: they show the person's current handle, and read "deleted account"
+  once it's gone), report and block, and a link anchor per comment (`#c_<id>`).
 - **Built** "Read next": related posts.
 - **Built** Views: one per reader per post per day (signed-out readers counted by a keyed
   hash, never stored in clear). A view that reached the end of the post, after about half the

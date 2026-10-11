@@ -24,18 +24,20 @@ describe('isPlaceholderHandle', () => {
 describe('handleChangeError', () => {
   it('explains each refusal', () => {
     expect(handleChangeError({ code: '23505', message: '' })).toEqual({ key: 'handleTaken' });
+    expect(handleChangeError({ hint: 'handle_taken', message: '' })).toEqual({
+      key: 'handleTaken',
+    });
     expect(handleChangeError({ hint: 'handle_reserved', message: '' })).toEqual({
       key: 'handleReserved',
     });
-    expect(handleChangeError({ hint: 'handle_rate', message: '' })).toEqual({ key: 'handleRate' });
     expect(
       handleChangeError({
-        hint: 'handle_on_hold',
-        message: 'Handle on hold until 2026-11-06 07:08:32+00',
+        hint: 'handle_rate',
+        message: 'Next handle change on 2026-11-06 07:08:32+00',
       }),
-    ).toEqual({ key: 'handleHeldUntil', values: { date: new Date('2026-11-06T07:08:32Z') } });
-    expect(handleChangeError({ hint: 'handle_on_hold', message: 'garbled' })).toEqual({
-      key: 'handleHeldSoon',
+    ).toEqual({ key: 'handleRateUntil', values: { date: new Date('2026-11-06T07:08:32Z') } });
+    expect(handleChangeError({ hint: 'handle_rate', message: 'garbled' })).toEqual({
+      key: 'handleRate',
     });
     expect(handleChangeError({ code: 'XX000', message: 'boom' })).toBeNull();
   });

@@ -37,16 +37,28 @@ select is(public.handle_status('admin'), 'reserved', 'handle_status: reserved');
 select is(public.handle_status('omar'), 'taken', 'handle_status: taken');
 select is(public.handle_status('fresh-name'), 'available', 'handle_status: available');
 
+select is((select count(*) from public.handle_history where profile_id = :'hana'), 0::bigint,
+  'the sign-up placeholder is not an old handle');
 update public.profiles set handle = 'hana-writes' where id = auth.uid();
 select tests.as_anon();
 select is((select p.handle::text from public.handle_history h join public.profiles p on p.id = h.profile_id where h.handle = 'hana'),
   'hana-writes', 'an old handle points to the new one');
 select tests.as_user(:'omar');
-select is(public.handle_status('hana'), 'held', 'a released handle is held for its owner');
-select throws_ok($$update public.profiles set handle = 'hana' where id = auth.uid()$$, 'P0001', null, 'and nobody else can take it');
+select is(public.handle_status('hana'), 'taken', 'an old handle stays its owner''s');
+select throws_ok($$update public.profiles set handle = 'hana' where id = auth.uid()$$, 'P0001', 'Handle taken', 'nobody else can take it');
 select throws_ok($$insert into public.handle_history (handle, profile_id) values ('grab', auth.uid())$$, '42501', null, 'handle history is the database''s');
 select tests.as_user(:'hana');
-select lives_ok($$update public.profiles set handle = 'hana' where id = auth.uid()$$, 'its owner can take it back');
+select throws_ok($$update public.profiles set handle = 'hana' where id = auth.uid()$$, 'P0001', null, 'a handle changes once every 30 days');
+select is(public.handle_status('hana'), 'available', 'though it is the owner''s to take back');
+reset role;
+select tests.as_nobody();
+update public.handle_history set changed_at = now() - interval '31 days' where profile_id = :'hana';
+select tests.as_user(:'hana');
+select lives_ok($$update public.profiles set handle = 'hana' where id = auth.uid()$$, 'its owner takes it back once the month is over');
+select tests.as_anon();
+select is((select p.handle::text from public.handle_history h join public.profiles p on p.id = h.profile_id where h.handle = 'hana-writes'),
+  'hana', 'and the handle left behind points to it');
+select is((select count(*) from public.handle_history where handle = 'hana'), 0::bigint, 'a handle in use is no old handle');
 
 -- Deleting an account ---------------------------------------------------------------------------------
 
@@ -60,13 +72,41 @@ insert into public.comments (post_id, author_id, parent_id, body) values (:'hana
 insert into public.comments (post_id, author_id, body) values (:'hana_post', :'lu', 'Lu''s lonely comment') returning id as lonely \gset
 insert into public.follows (follower_id, followee_id) values (:'lu', :'hana');
 
+insert into public.comments (post_id, author_id, body) values (:'hana_post', :'omar', 'Thanks @leaving-lu and @Hana!') returning id as thanks \gset
+select is((select profile_id from public.comment_mentions where comment_id = :'thanks' and handle = 'leaving-lu'), :'lu'::uuid,
+  'a mention is settled by account when written');
 select tests.as_user(:'lu');
+update public.profiles set handle = 'lu-leaves' where id = auth.uid();
+select is((select profile_id from public.comment_mentions where comment_id = :'thanks' and handle = 'leaving-lu'), :'lu'::uuid,
+  'and follows the account through a handle change');
 select throws_ok(format('select public.delete_account(%L)', :'lu'), '42501', null, 'accounts are deleted by the server, not by clients calling the database');
 select tests.as_service();
 select lives_ok(format('select public.delete_account(%L)', :'lu'), 'the server deletes an account');
 reset role;
 select tests.as_nobody();
 select is((select count(*) from public.profiles where id = :'lu'), 0::bigint, 'the profile is gone');
+select is((select count(*) from public.handle_history where profile_id = :'lu'), 0::bigint, 'and its old handles with it');
+select ok(public.is_retired_handle('lu-leaves') and public.is_retired_handle('leaving-lu'), 'every handle it used rests');
+select ok(not public.is_retired_handle('hana'), 'a handle in use does not');
+select is((select profile_id from public.comment_mentions where comment_id = :'thanks' and handle = 'leaving-lu'), null::uuid,
+  'a mention of it stays, as of a deleted account');
+select is((select profile_id from public.comment_mentions where comment_id = :'thanks' and handle = 'hana'), :'hana'::uuid,
+  'the other mention in the comment is untouched');
+select tests.as_user(:'omar');
+select is(public.handle_status('leaving-lu'), 'reserved', 'nobody takes a resting handle');
+select throws_ok($$update public.profiles set handle = 'lu-leaves' where id = auth.uid()$$, 'P0001', 'Handle reserved', 'not the current one either');
+reset role;
+select tests.as_nobody();
+update public.retired_handles set until = now() - interval '1 day' where handle in ('leaving-lu', 'lu-leaves');
+select tests.as_user(:'omar');
+select is(public.handle_status('leaving-lu'), 'available', '30 days on, it is anyone''s');
+select lives_ok($$update public.profiles set handle = 'leaving-lu' where id = auth.uid()$$, 'and taken');
+reset role;
+select tests.as_nobody();
+select is((select profile_id from public.comment_mentions where comment_id = :'thanks' and handle = 'leaving-lu'), null::uuid,
+  'the old mention does not move to its new owner');
+insert into public.comments (post_id, author_id, body) values (:'hana_post', :'hana', 'Welcome back, @leaving-lu') returning id as welcome \gset
+select is((select profile_id from public.comment_mentions where comment_id = :'welcome'), :'omar'::uuid, 'a new mention means the new owner');
 select is((select count(*) from public.posts where author_id = :'lu'), 0::bigint, 'their posts are gone');
 select is((select count(*) from public.follows where follower_id = :'lu'), 0::bigint, 'their follows are gone');
 select is((select count(*) from public.comments where id = :'lonely'), 0::bigint, 'a comment nobody answered is gone');
@@ -84,8 +124,9 @@ reset role;
 select tests.as_nobody();
 select throws_ok($$insert into auth.users (id, email) values (gen_random_uuid(), 'Banned-Bo@Tests.Quire')$$,
   'P0001', null, 'its address can''t sign up again (any capitalisation)');
+select ok((select until is null from public.retired_handles where handle = 'banned-bo'), 'its handle is retired for good');
 select tests.as_user(:'omar');
-select is(public.handle_status('banned-bo'), 'reserved', 'its handle stays held');
+select is(public.handle_status('banned-bo'), 'reserved', 'and nobody takes it');
 select throws_ok('select * from public.suspended_signups', '42501', null, 'the banned list is out of reach');
 select throws_ok('select * from public.retired_handles', '42501', null, 'retired handles are out of reach');
 

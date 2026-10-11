@@ -15,10 +15,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const CARD = 200; // Card width, px.
 const SPREAD = 100; // How far each card moves out when fanned, side by side.
-const SPRING: Transition = { type: 'spring', damping: 20, stiffness: 220, mass: 0.9 };
+// Unhurried: the cards drift apart rather than snap.
+const SPRING: Transition = { type: 'spring', damping: 24, stiffness: 90, mass: 1.1 };
 const INSTANT: Transition = { duration: 0 };
 /** How long the stack waits in view before fanning apart, so the movement is seen. */
-const OPEN_AFTER_MS = 500;
+const OPEN_AFTER_MS = 800;
 
 type Pose = { x: number; y: number; rotate: number };
 

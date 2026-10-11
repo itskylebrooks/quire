@@ -187,7 +187,7 @@ test('turn notifications on and off in Settings, and choose what to get', async 
   const page = await context.newPage();
   await page.goto('/settings/notifications');
 
-  const toggle = page.getByRole('radiogroup', { name: 'Notifications on this device' });
+  const toggle = page.getByRole('radiogroup', { name: 'Push notifications on this device' });
   await expect(toggle.getByRole('radio', { name: 'Off' })).toHaveAttribute('aria-checked', 'true');
   await toggle.getByRole('radio', { name: 'On' }).click();
   await expect(toggle.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
@@ -214,5 +214,66 @@ test('turn notifications on and off in Settings, and choose what to get', async 
   await toggle.getByRole('radio', { name: 'Off' }).click();
   await expect(toggle.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'false');
   await expect.poll(stored).toEqual([]);
+  await context.close();
+});
+
+test('soon after signing in, Quire asks once whether to turn on push here', async ({
+  browser,
+  people,
+}) => {
+  const person = await people.create('pwa-asked');
+  const endpoint = `https://fcm.googleapis.com/fcm/send/e2e-ask-${Date.now().toString(36)}`;
+  const context = await browser.newContext();
+  await people.signIn(context, person);
+  // As a person's browser: not automated, not yet asked, and its push service stood in for.
+  await context.addInitScript((fakeEndpoint) => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    let permission: NotificationPermission = 'default';
+    Object.defineProperty(Notification, 'permission', { get: () => permission });
+    Notification.requestPermission = async () => (permission = 'granted');
+    let current: PushSubscription | null = null;
+    const subscription = {
+      endpoint: fakeEndpoint,
+      expirationTime: null,
+      options: {},
+      toJSON: () => ({
+        endpoint: fakeEndpoint,
+        expirationTime: null,
+        keys: { p256dh: 'BPxk0123456789abcdefghijklmnopqrstuvwxyz', auth: 'auth-0123456789' },
+      }),
+      unsubscribe: async () => {
+        current = null;
+        return true;
+      },
+    } as unknown as PushSubscription;
+    PushManager.prototype.subscribe = async () => (current = subscription);
+    PushManager.prototype.getSubscription = async () => current;
+  }, endpoint);
+
+  // "Not now": gone, and not asked again on this device.
+  const page = await context.newPage();
+  await page.goto('/');
+  const ask = page.getByRole('dialog', { name: 'Turn on push notifications on this device?' });
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Not now' }).click();
+  await expect(ask).toHaveCount(0);
+  await page.reload();
+  await page.waitForTimeout(2500);
+  await expect(ask).toHaveCount(0);
+
+  // On a device not asked yet, "Turn on": the browser asks, and this device is set up.
+  await page.evaluate(() => localStorage.removeItem('quire-push-asked'));
+  await page.reload();
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Turn on' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect
+    .poll(
+      async () =>
+        (
+          await admin().from('push_subscriptions').select('endpoint').eq('user_id', person.id)
+        ).data?.map((row) => row.endpoint) ?? [],
+    )
+    .toEqual([endpoint]);
   await context.close();
 });

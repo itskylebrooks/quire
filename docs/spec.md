@@ -292,7 +292,11 @@ posts or promoted placements, on readers' pages or authors'.
   All, Comments (with replies and mentions), Reactions, Followers. Reactions and comment likes
   don't count towards the bell's number.
 - **Built** Browser notifications (Web Push) on any device where they're switched on, with a
-  choice of kinds; moderation notices always come through. See docs/push.md.
+  choice of kinds; moderation notices always come through. See docs/push.md. Soon after signing
+  in on a device, Quire asks once, in its own card ("Turn on push notifications on this
+  device?", Not now | Turn on, half and half); only Turn on makes the browser ask. Not where push
+  can't work, once the browser has an answer, or while writing. "Push notifications on this
+  device" in Settings → Notifications switches it later.
 - **Built** Settings → Notifications is a table: each kind of event down the side, Email and
   Push across (email only where one exists: comments and replies, mentions, new posts).
 - **Built** Email (docs/email.md):

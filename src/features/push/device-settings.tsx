@@ -85,11 +85,13 @@ export function InstallApp() {
  * Push on this browser: whether it can, whether it's on, and switching it. What gets pushed is
  * chosen per account (the Push column in Settings → Notifications).
  */
-function usePushDevice(publicKey: string | null) {
+export function usePushDevice(publicKey: string | null) {
   const t = useTranslations('Push');
   const [support, setSupport] = useState<Support>('checking');
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
+  // Whether this browser has been asked yet about an existing subscription.
+  const [checked, setChecked] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -117,7 +119,8 @@ function usePushDevice(publicKey: string | null) {
         // Keep the server in step with this browser (it may have changed accounts).
         if (existing) void savePushSubscription(existing.toJSON());
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => setChecked(true));
   }, [registration]);
 
   const turnOn = () =>
@@ -165,6 +168,7 @@ function usePushDevice(publicKey: string | null) {
   return {
     support,
     permission,
+    checked,
     on: subscription !== null,
     pending,
     message,

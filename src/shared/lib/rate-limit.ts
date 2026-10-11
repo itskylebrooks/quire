@@ -23,28 +23,39 @@ function sweep(now: number) {
 
 /**
  * The caller's address, as the hosting proxy reports it (Vercel sets x-real-ip itself, so a
- * client can't choose it). Also what signed-out readers' views are keyed by (viewer-key.ts).
+ * client can't choose it), or null where nothing reports one: a developer's machine, the test
+ * runs, a host without the headers. Also what signed-out readers' views are keyed by
+ * (viewer-key.ts).
  */
-export async function clientAddress(): Promise<string> {
+export async function clientAddress(): Promise<string | null> {
   let h: Awaited<ReturnType<typeof headers>>;
   try {
     h = await headers();
   } catch {
-    return 'unknown';
+    return null;
   }
   return (
     h.get('x-real-ip') ??
     h.get('x-forwarded-for')?.split(',')[0]?.trim() ??
     h.get('cf-connecting-ip') ??
-    'unknown'
+    null
   );
 }
 
-/** True when this address may do `name` again: at most `limit` times per `windowMs`. */
+/**
+ * True when this address may do `name` again: at most `limit` times per `windowMs`. Without an
+ * address there is nobody to count against: everyone would share one count, and readers would
+ * be stopped along with a script, so nothing is (the host's firewall is the real limit).
+ */
 export async function allow(name: string, limit: number, windowMs: number): Promise<boolean> {
+  const address = await clientAddress();
+  return address === null || allowFor(`${name}:${address}`, limit, windowMs);
+}
+
+/** The count itself: whether `key` may go again, at most `limit` times per `windowMs`. */
+export function allowFor(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   sweep(now);
-  const key = `${name}:${await clientAddress()}`;
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });

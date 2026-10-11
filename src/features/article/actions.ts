@@ -35,7 +35,7 @@ export async function recordView(
   const userAgent = (await headers()).get('user-agent') ?? '';
   if (isBot(userAgent)) return;
   if (!(await allow('views', PER_MINUTE, 60_000))) return;
-  const ip = await clientAddress();
+  const ip = (await clientAddress()) ?? 'unknown';
 
   const { userId } = await signedInClient();
   if (userId) {
@@ -69,7 +69,7 @@ export async function recordRead(postId: unknown): Promise<void> {
   const userAgent = (await headers()).get('user-agent') ?? '';
   if (isBot(userAgent)) return;
   if (!(await allow('reads', PER_MINUTE, 60_000))) return;
-  const ip = await clientAddress();
+  const ip = (await clientAddress()) ?? 'unknown';
   const { userId } = await signedInClient();
   await admin.rpc('record_read', {
     p_post_id: id.data,

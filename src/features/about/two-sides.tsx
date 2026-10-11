@@ -15,11 +15,19 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const CARD = 200; // Card width, px.
 const SPREAD = 100; // How far each card moves out when fanned, side by side.
-// Unhurried: the cards drift apart rather than snap.
-const SPRING: Transition = { type: 'spring', damping: 24, stiffness: 90, mass: 1.1 };
+const SPRING: Transition = { type: 'spring', damping: 20, stiffness: 220, mass: 0.9 };
 const INSTANT: Transition = { duration: 0 };
-/** How long the stack waits in view before fanning apart, so the movement is seen. */
-const OPEN_AFTER_MS = 800;
+/** The nudge while it waits: the top card leans aside and settles back, twice. */
+const NUDGE: Transition = {
+  duration: 1.1,
+  ease: 'easeInOut',
+  times: [0, 0.4, 1],
+  repeat: 1,
+  repeatDelay: 0.5,
+  delay: 0.3,
+};
+/** How long the stack waits in view before fanning apart: after the nudges. */
+const OPEN_AFTER_MS = 3300;
 
 type Pose = { x: number; y: number; rotate: number };
 
@@ -27,8 +35,8 @@ type Pose = { x: number; y: number; rotate: number };
  * Beside the About page's headline: a post for everyone lying on top of one for friends, slightly
  * askew, each a small preview and its title (the words are in "Two sides of you" below, so this
  * is a picture to play with; screen readers skip it). The stack fans apart on its own, left and
- * right (overlapping a little where it's narrow), a moment after it comes into view, so both
- * sides are read and the movement shows it can be touched; it never pushes the page. Tapping
+ * right (overlapping a little where it's narrow), a few seconds after it comes into view, once
+ * the top card has nudged aside twice to show it moves, so both sides are read; it never pushes the page. Tapping
  * stacks it and fans it again, and what the reader chose stays. Under "reduce motion" it opens at
  * once, and every change is instant.
  */
@@ -99,10 +107,19 @@ export function TwoSides() {
       open: { x: -spread, y: -6, rotate: -6 },
     },
   };
-  const motionFor = (card: 'front' | 'back'): TargetAndTransition => ({
-    ...(fanned ? poses[card].open : poses[card].closed),
-    transition: still ? INSTANT : SPRING,
-  });
+  // While it waits to open: a nudge or two, so it reads as something that moves.
+  const waiting = seen && !touched && !still && !open;
+  const motionFor = (card: 'front' | 'back'): TargetAndTransition => {
+    const pose = fanned ? poses[card].open : poses[card].closed;
+    if (!waiting) return { ...pose, transition: still ? INSTANT : SPRING };
+    const sign = card === 'front' ? 1 : -1;
+    return {
+      x: [pose.x, pose.x + sign * 26, pose.x],
+      rotate: [pose.rotate, pose.rotate + sign * 4, pose.rotate],
+      y: pose.y,
+      transition: NUDGE,
+    };
+  };
   const toggle = () => {
     setTouched(true);
     setOpen((value) => !value);

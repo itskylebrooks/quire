@@ -29,7 +29,14 @@ export default {
         ink: 'rgb(var(--color-ink) / <alpha-value>)',
         muted: 'rgb(var(--color-muted) / <alpha-value>)',
         line: 'rgb(var(--color-line) / <alpha-value>)',
+        // The accent and its two companions: set in globals.css, nowhere else.
         accent: 'rgb(var(--color-accent) / <alpha-value>)',
+        'accent-fill': 'rgb(var(--color-accent-fill) / <alpha-value>)',
+        'on-accent': 'rgb(var(--color-on-accent) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--color-accent-soft) / <alpha-value>)',
+        // Errors and destructive actions (orange-red, apart from the accent).
+        danger: 'rgb(var(--color-danger) / <alpha-value>)',
+        'on-danger': 'rgb(var(--color-on-danger) / <alpha-value>)',
       },
       maxWidth: {
         // 700px of text plus the 16px gutters.

@@ -9,7 +9,7 @@ export default function NotFound() {
       <p className="mt-5 text-lg text-muted">{t('text')}</p>
       <Link
         href="/"
-        className="mt-8 rounded-lg bg-accent px-5 py-2.5 font-medium text-white transition-opacity hover:opacity-90"
+        className="mt-8 rounded-lg bg-accent-fill px-5 py-2.5 font-medium text-on-accent transition-opacity hover:opacity-90"
       >
         {t('back')}
       </Link>

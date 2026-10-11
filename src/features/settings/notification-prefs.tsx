@@ -171,7 +171,7 @@ export function NotificationPrefs({
           <PushDeviceSwitch publicKey={publicKey} />
         </div>
         {error && (
-          <p role="alert" className="motion-reveal text-sm text-red-500">
+          <p role="alert" className="motion-reveal text-sm text-danger error-mark">
             {error}
           </p>
         )}

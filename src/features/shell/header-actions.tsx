@@ -48,7 +48,7 @@ export function HeaderActions({
           <span
             aria-hidden
             data-on={unread > 0}
-            className="unread-dot absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-red-500"
+            className="unread-dot absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-ink"
           />
         </button>
         <button

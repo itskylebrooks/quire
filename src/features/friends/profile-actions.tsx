@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, UserCheck, UserPlus } from 'lucide-react';
+import { Check, UserCheck, UserMinus, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -115,7 +115,7 @@ export function ProfileActions({
           </div>
         </div>
       )}
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-danger error-mark">{error}</p>}
 
       <Modal
         open={confirming}
@@ -144,8 +144,9 @@ export function ProfileActions({
                 setConfirming(false);
                 remove();
               }}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+              className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger"
             >
+              <UserMinus size={15} aria-hidden className="mr-2 inline align-[-3px]" />
               {t('removeConfirm')}
             </button>
           </div>

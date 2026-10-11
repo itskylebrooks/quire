@@ -8,7 +8,7 @@ export function TryAgain() {
     <button
       type="button"
       onClick={() => window.location.reload()}
-      className="mt-6 rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white"
+      className="mt-6 rounded-lg bg-accent-fill px-5 py-2 text-sm font-medium text-on-accent"
     >
       {t('tryAgain')}
     </button>

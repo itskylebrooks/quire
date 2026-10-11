@@ -69,6 +69,6 @@ const base =
 /** The looks friend buttons share (Quire's own: rounded rectangles, never circles). */
 export const friendLooks = {
   quiet: `${base} border-line hover:border-ink/60`,
-  marked: `${base} border-accent/40 bg-accent/10 text-accent`,
-  primary: `${base} border-accent bg-accent text-white hover:opacity-90`,
+  marked: `${base} border-accent/40 bg-accent-soft text-accent`,
+  primary: `${base} border-accent bg-accent-fill text-on-accent hover:opacity-90`,
 };

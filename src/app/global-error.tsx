@@ -72,7 +72,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
               border: 0,
               borderRadius: 8,
               padding: '10px 18px',
-              background: '#1c4e9e',
+              // Oxblood, as in globals.css (whose tokens may not have loaded when this shows).
+              background: '#6e2a33',
               color: 'white',
               fontSize: 15,
               cursor: 'pointer',

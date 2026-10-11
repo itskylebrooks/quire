@@ -7,7 +7,7 @@ import { mkdir } from 'node:fs/promises';
 
 import { chromium } from '@playwright/test';
 
-const ACCENT = '#1c4e9e';
+const ACCENT = '#6e2a33'; // Oxblood, as in globals.css.
 const font = readFileSync('public/fonts/fraunces-latin-full-normal.woff2').toString('base64');
 
 type Icon = { path: string; size: number; rounded: boolean; glyph: number; badge?: boolean };

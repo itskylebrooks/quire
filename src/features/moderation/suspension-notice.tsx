@@ -8,7 +8,7 @@ export async function SuspensionNotice() {
   if (!suspension) return null;
   const t = await getTranslations('Suspension');
   return (
-    <div role="status" className="border-b border-red-500/30 bg-red-500/10 px-5 py-3 text-sm">
+    <div role="status" className="border-b border-danger/30 bg-danger/10 px-5 py-3 text-sm">
       <p className="mx-auto max-w-[760px]">
         {t.rich(suspension.until ? 'until' : 'indefinite', {
           b: (chunks) => <b>{chunks}</b>,

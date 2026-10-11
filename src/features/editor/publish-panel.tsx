@@ -54,7 +54,7 @@ type Props = {
   }) => void;
 };
 
-const PIN_COLORS = ['#1c4e9e', '#2f7d6d', '#b0552c', '#b8922a', '#a33a6b'];
+const PIN_COLORS = ['#6e2a33', '#2f7d6d', '#b0552c', '#b8922a', '#a33a6b'];
 
 /** Post settings for publishing, as a modal dialog. */
 export function PublishPanel({ open, ...props }: Props) {
@@ -246,8 +246,12 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
               )}
             </div>
             <p className="text-xs text-muted" role="status">
-              {slugState === 'taken' && <span className="text-red-500">{t('slugTaken')}</span>}
-              {slugState === 'invalid' && <span className="text-red-500">{t('slugInvalid')}</span>}
+              {slugState === 'taken' && (
+                <span className="text-danger error-mark">{t('slugTaken')}</span>
+              )}
+              {slugState === 'invalid' && (
+                <span className="text-danger error-mark">{t('slugInvalid')}</span>
+              )}
               {slugState === 'checking' && t('checking')}
               {slugState === 'ok' && s.slug !== initial.slug && currentStatus !== 'draft' && (
                 <span>{t('slugChanged')}</span>
@@ -449,7 +453,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
           from it, so the panel keeps its shape), Publish now on the right. */}
       <div className="shrink-0 space-y-3 border-t border-line px-6 py-3">
         {error && (
-          <p role="alert" className="text-sm text-red-500">
+          <p role="alert" className="text-sm text-danger error-mark">
             {error}
           </p>
         )}
@@ -470,7 +474,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
             onClick={submit}
             disabled={!canSubmit}
             title={`${submitLabel} (⌘↵)`}
-            className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-accent-fill px-5 py-2.5 text-sm font-medium text-on-accent disabled:opacity-50"
           >
             {pending ? t('saving') : submitLabel}
             <ArrowUp size={16} aria-hidden />
@@ -697,7 +701,7 @@ function WhenPicker({
                       }
                       className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums transition-colors disabled:text-muted/40 ${
                         chosen
-                          ? 'bg-accent font-medium text-white'
+                          ? 'bg-accent-fill font-medium text-on-accent'
                           : isToday
                             ? 'text-accent hover:bg-line/50'
                             : 'hover:bg-line/50 disabled:hover:bg-transparent'
@@ -779,7 +783,7 @@ function WhenPicker({
                 type="button"
                 onClick={() => pick(draft)}
                 disabled={!draftOk}
-                className="ml-auto rounded-full bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="ml-auto rounded-full bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-50"
               >
                 {t('setTime', { when: show(draft) })}
               </button>
@@ -824,7 +828,7 @@ function Choice({
       aria-checked={selected}
       onClick={onSelect}
       className={`relative flex flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
-        selected ? 'border-accent bg-accent/5' : 'border-line hover:border-ink/40'
+        selected ? 'border-accent bg-accent-soft' : 'border-line hover:border-ink/40'
       }`}
     >
       <span

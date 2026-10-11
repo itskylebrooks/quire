@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: Props) {
         <h1 className="display-heading mb-2 text-center text-[32px]">{t('title')}</h1>
         <p className="mb-6 text-center text-sm text-muted">{t('subtitle')}</p>
         {error === 'oauth' && (
-          <p role="alert" className="mb-4 text-center text-sm text-red-500">
+          <p role="alert" className="mb-4 text-center text-sm text-danger error-mark">
             {t('oauthFailed')}
           </p>
         )}

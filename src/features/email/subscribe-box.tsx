@@ -52,7 +52,7 @@ export function SubscribeBox({ authorId }: { authorId: string }) {
         <button
           type="submit"
           disabled={pending || !checked}
-          className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-60"
         >
           {t('button')}
         </button>
@@ -61,7 +61,7 @@ export function SubscribeBox({ authorId }: { authorId: string }) {
       {state && (
         <p
           role="status"
-          className={`motion-reveal mt-2 text-[13px] ${state.ok ? 'text-muted' : 'text-red-500'}`}
+          className={`motion-reveal mt-2 text-[13px] ${state.ok ? 'text-muted' : 'text-danger error-mark'}`}
         >
           {state.text}
         </p>

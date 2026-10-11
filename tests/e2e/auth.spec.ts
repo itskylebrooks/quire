@@ -113,6 +113,6 @@ test('a wrong code is refused', async ({ page, people }) => {
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.getByPlaceholder('Code').fill('000000');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('form p.text-red-500')).toBeVisible();
+  await expect(page.locator('form p.text-danger')).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
 });

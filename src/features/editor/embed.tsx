@@ -73,7 +73,7 @@ function EmbedView({ node, updateAttributes, selected }: NodeViewProps) {
           aria-label={t('embedLabel')}
           className="w-full bg-transparent text-sm outline-none placeholder:text-muted"
         />
-        {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+        {error && <p className="mt-1 text-xs text-danger error-mark">{error}</p>}
       </form>
     </NodeViewWrapper>
   );

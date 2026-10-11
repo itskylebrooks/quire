@@ -6,21 +6,21 @@ import { EditorContent, type JSONContent, useEditor, useEditorState } from '@tip
 import StarterKit from '@tiptap/starter-kit';
 import {
   AlignCenter,
-  Anchor,
   AlignLeft,
   AlignRight,
+  Anchor,
   ArrowUp,
   Bold,
   Code,
+  Eye,
+  Heading2,
+  Heading3,
+  ImagePlus,
   Italic,
   Link2,
   PaintBucket,
   Pilcrow,
   Strikethrough,
-  Eye,
-  Heading2,
-  Heading3,
-  ImagePlus,
   Trash2,
   Underline,
 } from 'lucide-react';
@@ -501,7 +501,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
             disabled={!editor || saveState === 'saving'}
             title={t('publishShortcut')}
             aria-label={t('publish')}
-            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white disabled:opacity-60"
+            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent-fill text-on-accent disabled:opacity-60"
           >
             <ArrowUp size={18} />
           </button>
@@ -520,7 +520,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
         {conflict ? (
           <p
             role="alert"
-            className="mb-6 flex items-center gap-3 rounded-lg border border-red-500/40 px-4 py-2 text-sm"
+            className="mb-6 flex items-center gap-3 rounded-lg border border-danger/40 px-4 py-2 text-sm"
           >
             <span className="flex-1">{t('conflict')}</span>
             <button
@@ -625,8 +625,9 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
             <button
               type="button"
               onClick={remove}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+              className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger"
             >
+              <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
               {t('delete')}
             </button>
           </div>

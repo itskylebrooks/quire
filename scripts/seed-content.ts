@@ -73,7 +73,7 @@ export const seedPosts: SeedPost[] = [
     daysAgo: 1,
     views: 412,
     pinned: true,
-    pinColor: '#1c4e9e',
+    pinColor: '#6e2a33',
     sections: ['walks'],
     content: {
       type: 'doc',

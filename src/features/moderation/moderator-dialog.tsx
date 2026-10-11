@@ -1,5 +1,6 @@
 'use client';
 
+import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 
@@ -122,7 +123,7 @@ function ModeratorForm({
         />
       </label>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-500">
+        <p role="alert" className="mt-2 text-sm text-danger error-mark">
           {error}
         </p>
       )}
@@ -138,9 +139,10 @@ function ModeratorForm({
           type="submit"
           disabled={pending}
           className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60 ${
-            danger ? 'bg-red-600 text-white' : 'bg-ink text-canvas'
+            danger ? 'bg-danger text-on-danger' : 'bg-ink text-canvas'
           }`}
         >
+          {danger && <TriangleAlert size={15} aria-hidden className="mr-2 inline align-[-3px]" />}
           {pending ? t('working') : confirmLabel}
         </button>
       </div>

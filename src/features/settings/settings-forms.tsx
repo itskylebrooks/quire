@@ -75,7 +75,7 @@ export function OptionSwitch({
         <OnOff checked={checked} onChange={change} label={label} />
       </div>
       {error && (
-        <p role="alert" className="motion-reveal mt-1 text-sm text-red-500">
+        <p role="alert" className="motion-reveal mt-1 text-sm text-danger error-mark">
           {error}
         </p>
       )}
@@ -179,7 +179,7 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
       <div className="flex items-center justify-end gap-4">
         {notice && !pending && (
           <span
-            className={`motion-reveal text-right text-sm ${notice.ok ? 'text-muted' : 'text-red-500'}`}
+            className={`motion-reveal text-right text-sm ${notice.ok ? 'text-muted' : 'text-danger error-mark'}`}
           >
             {notice.text}
           </span>
@@ -188,7 +188,7 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
           type="button"
           onClick={submit}
           disabled={pending}
-          className="shrink-0 rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white disabled:opacity-60"
+          className="shrink-0 rounded-lg bg-accent-fill px-6 py-2.5 text-[15px] font-medium text-on-accent disabled:opacity-60"
         >
           {pending ? t('saving') : t('save')}
         </button>
@@ -283,7 +283,7 @@ export function SectionsForm({ sections }: { sections: Section[] }) {
           </button>
         </div>
       )}
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-danger error-mark">{error}</p>}
     </div>
   );
 }
@@ -356,7 +356,7 @@ export function LinksForm({ links }: { links: string[] }) {
           </button>
         </div>
       )}
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-danger error-mark">{error}</p>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal } from 'lucide-react';
+import { Ban, EyeOff, MoreHorizontal, UserX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState } from 'react';
@@ -68,17 +68,23 @@ export function ModerationMenu({
         </button>
         <button
           type="button"
-          className={`${item} ${blocked ? '' : 'text-red-500'}`}
+          className={`${item} ${blocked ? '' : 'text-danger'}`}
           onClick={() => choose('block')}
         >
+          {!blocked && <Ban size={15} aria-hidden className="mr-2 inline align-[-3px]" />}
           {t(blocked ? 'unblockHandle' : 'blockHandle', { handle: profile.handle })}
         </button>
         {moderator && (
           <button
             type="button"
-            className={`${item} border-t border-line text-red-500`}
+            className={`${item} border-t border-line text-danger`}
             onClick={() => choose('moderate')}
           >
+            {target.type === 'post' ? (
+              <EyeOff size={15} aria-hidden className="mr-2 inline align-[-3px]" />
+            ) : (
+              <UserX size={15} aria-hidden className="mr-2 inline align-[-3px]" />
+            )}
             {target.type === 'post'
               ? t('hidePostModerator')
               : t('suspendHandle', { handle: profile.handle })}

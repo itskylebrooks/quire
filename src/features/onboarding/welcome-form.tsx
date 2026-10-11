@@ -105,7 +105,7 @@ export function WelcomeForm({
             status === 'available'
               ? 'text-green-600'
               : status && status !== 'checking'
-                ? 'text-red-500'
+                ? 'text-danger error-mark'
                 : 'text-muted'
           }`}
         >
@@ -174,7 +174,7 @@ export function WelcomeForm({
         <span>{t('ageConfirm', { age: 16 })}</span>
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-danger error-mark">
           {error}
         </p>
       )}
@@ -187,7 +187,7 @@ export function WelcomeForm({
       <button
         type="submit"
         disabled={pending || !ready}
-        className="w-full rounded-lg bg-accent py-2.5 font-medium text-white disabled:opacity-50"
+        className="w-full rounded-lg bg-accent-fill py-2.5 font-medium text-on-accent disabled:opacity-50"
       >
         {pending ? t('saving') : t('continue')}
       </button>

@@ -85,7 +85,7 @@ export function InviteDialog({ handle }: { handle: string }) {
           <button
             type="button"
             onClick={() => void copy()}
-            className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white"
+            className="rounded-lg bg-accent-fill px-5 py-2 text-sm font-medium text-on-accent"
           >
             {copied ? t('copied') : t('copy')}
           </button>

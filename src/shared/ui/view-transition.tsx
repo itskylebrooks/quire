@@ -56,7 +56,9 @@ export function TabIndicator({
         aria-hidden
         className={`pointer-events-none absolute ${
           shape === 'pill'
-            ? '-z-10 inset-0 rounded-lg bg-accent/10'
+            ? // See-through, not the solid soft accent: while it slides it's drawn above the
+              // page, and the labels it passes must show through.
+              '-z-10 inset-0 rounded-lg bg-accent/[0.12]'
             : 'inset-x-0 -bottom-px h-0.5 rounded-full bg-ink'
         }`}
       />

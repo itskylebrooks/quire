@@ -152,7 +152,7 @@ export function TwoSides() {
             animate={{ opacity: fanned ? 1 : 0.25 }}
             transition={still ? INSTANT : { duration: 0.35 }}
           >
-            <div className="relative flex h-16 items-center justify-center rounded-lg bg-accent/15 text-accent">
+            <div className="relative flex h-16 items-center justify-center rounded-lg bg-accent-soft text-accent">
               <ImageIcon size={22} aria-hidden />
               <Lock size={14} className="absolute right-2 top-2" aria-hidden />
             </div>

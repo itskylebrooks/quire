@@ -1,5 +1,6 @@
 'use client';
 
+import { Ban } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
@@ -51,7 +52,7 @@ export function BlockDialog({ open, onClose, profile, blocked, onChange }: Props
         </h2>
         <p className="mt-2 text-sm text-muted">{blocked ? t('unblockText') : t('blockText')}</p>
         {error && (
-          <p role="alert" className="mt-2 text-sm text-red-500">
+          <p role="alert" className="mt-2 text-sm text-danger error-mark">
             {error}
           </p>
         )}
@@ -69,9 +70,10 @@ export function BlockDialog({ open, onClose, profile, blocked, onChange }: Props
             onClick={confirm}
             disabled={pending}
             className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60 ${
-              blocked ? 'bg-ink text-canvas' : 'bg-red-600 text-white'
+              blocked ? 'bg-ink text-canvas' : 'bg-danger text-on-danger'
             }`}
           >
+            {!blocked && <Ban size={15} aria-hidden className="mr-2 inline align-[-3px]" />}
             {blocked ? t('unblock') : t('block')}
           </button>
         </div>

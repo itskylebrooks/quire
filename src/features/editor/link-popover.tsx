@@ -84,7 +84,7 @@ export function LinkPopover({ editor, open, onClose }: Props) {
           className="mt-1 w-full rounded-lg border border-line bg-transparent px-3 py-1.5 text-sm outline-none focus:border-accent"
         />
         {error && (
-          <p id="link-error" className="mt-1.5 text-xs text-red-500">
+          <p id="link-error" className="mt-1.5 text-xs text-danger error-mark">
             {error}
           </p>
         )}
@@ -101,7 +101,10 @@ export function LinkPopover({ editor, open, onClose }: Props) {
               {t('linkRemove')}
             </button>
           )}
-          <button type="submit" className="rounded-md bg-accent px-3 py-1 font-medium text-white">
+          <button
+            type="submit"
+            className="rounded-md bg-accent-fill px-3 py-1 font-medium text-on-accent"
+          >
             {existing ? t('linkUpdate') : t('linkAdd')}
           </button>
         </div>

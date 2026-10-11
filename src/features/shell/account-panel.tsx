@@ -92,7 +92,7 @@ export function AccountPanel({
           <Link href="/moderation" className={item} onClick={closePanel}>
             <Shield size={18} aria-hidden /> {t('moderation')}
             {moderation.openReports > 0 && (
-              <span className="ml-auto rounded-full bg-red-500 px-2 text-xs font-semibold leading-5 text-white">
+              <span className="ml-auto rounded-full bg-line px-2 text-xs font-semibold leading-5 text-ink">
                 {moderation.openReports}
               </span>
             )}

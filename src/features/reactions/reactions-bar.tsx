@@ -133,7 +133,7 @@ export function ReactionsBar({ postId, initial, signedIn }: Props) {
           </Popover>
         </div>
       </div>
-      {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger error-mark">{error}</p>}
     </div>
   );
 }

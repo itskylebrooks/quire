@@ -1,25 +1,26 @@
 /** Feedback goes to Sentry, so it needs Sentry set up; without a DSN there's no button. */
 export const feedbackAvailable = () => !!process.env.NEXT_PUBLIC_SENTRY_DSN;
 
+// The form draws in its own shadow DOM, which still inherits the page's color tokens.
 const LIGHT = {
-  background: 'rgb(255 255 255)',
-  foreground: 'rgb(28 28 30)',
-  accentBackground: 'rgb(28 78 158)',
-  accentForeground: 'rgb(255 255 255)',
-  successColor: 'rgb(28 78 158)',
+  background: 'rgb(var(--color-canvas))',
+  foreground: 'rgb(var(--color-ink))',
+  accentBackground: 'rgb(var(--color-accent-fill))',
+  accentForeground: 'rgb(var(--color-on-accent))',
+  successColor: 'rgb(var(--color-accent))',
   errorColor: 'rgb(220 38 38)',
   boxShadow: '0 12px 40px rgb(0 0 0 / 0.16)',
-  outline: '1px auto rgb(28 78 158)',
+  outline: '1px auto rgb(var(--color-accent))',
 };
 const DARK = {
-  background: 'rgb(30 30 30)',
-  foreground: 'rgb(235 235 235)',
-  accentBackground: 'rgb(66 122 214)',
-  accentForeground: 'rgb(255 255 255)',
-  successColor: 'rgb(66 122 214)',
+  background: 'rgb(var(--color-canvas))',
+  foreground: 'rgb(var(--color-ink))',
+  accentBackground: 'rgb(var(--color-accent-fill))',
+  accentForeground: 'rgb(var(--color-on-accent))',
+  successColor: 'rgb(var(--color-accent))',
   errorColor: 'rgb(248 113 113)',
   boxShadow: '0 12px 40px rgb(0 0 0 / 0.5)',
-  outline: '1px auto rgb(66 122 214)',
+  outline: '1px auto rgb(var(--color-accent))',
 };
 
 /**

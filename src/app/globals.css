@@ -5,11 +5,19 @@
 :root {
   /* Native controls (radios, scrollbars, date pickers) follow the theme. */
   color-scheme: light dark;
-  --color-canvas: 255 255 255;
+  /* A warm off-white page; lines warmed with it so cards still stand apart. */
+  --color-canvas: 251 249 245;
   --color-ink: 28 28 30;
   --color-muted: 120 120 128;
-  --color-line: 229 229 234;
-  --color-accent: 28 78 158;
+  --color-line: 228 222 214;
+  /* The accent (Oxblood): change these four, and their dark twins below. */
+  --color-accent: 110 42 51; /* #6e2a33: links, accent text, tabs, focus */
+  --color-accent-fill: 110 42 51; /* buttons and other filled surfaces */
+  --color-on-accent: 255 255 255; /* text on the fill */
+  --color-accent-soft: 241 227 229; /* #f1e3e5: Friend label, selected states */
+  /* Errors and destructive actions: an orange-red, never to be mistaken for the accent. */
+  --color-danger: 201 61 20; /* #c93d14 */
+  --color-on-danger: 255 255 255;
   --callout-gray: 240 240 242;
   --callout-brown: 240 232 224;
   --callout-orange: 252 236 220;
@@ -41,7 +49,12 @@
     --color-ink: 235 235 235;
     --color-muted: 140 140 145;
     --color-line: 58 58 60;
-    --color-accent: 66 122 214;
+    --color-accent: 217 144 155; /* #d9909b: text needs light on dark */
+    --color-accent-fill: 122 46 56; /* #7a2e38: deep oxblood for buttons */
+    --color-on-accent: 255 255 255;
+    --color-accent-soft: 51 32 31; /* #33201f */
+    --color-danger: 255 122 77; /* #ff7a4d */
+    --color-on-danger: 30 30 30;
     --callout-gray: 48 48 52;
     --callout-brown: 63 49 39;
     --callout-orange: 94 57 8;
@@ -61,7 +74,12 @@
   --color-ink: 235 235 235;
   --color-muted: 140 140 145;
   --color-line: 58 58 60;
-  --color-accent: 66 122 214;
+  --color-accent: 217 144 155; /* #d9909b: text needs light on dark */
+  --color-accent-fill: 122 46 56; /* #7a2e38: deep oxblood for buttons */
+  --color-on-accent: 255 255 255;
+  --color-accent-soft: 51 32 31; /* #33201f */
+  --color-danger: 255 122 77; /* #ff7a4d */
+  --color-on-danger: 30 30 30;
   --callout-gray: 48 48 52;
   --callout-brown: 63 49 39;
   --callout-orange: 94 57 8;
@@ -76,6 +94,11 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+}
+
+/* Selected text in the accent, not the browser's blue. */
+::selection {
+  background-color: rgb(var(--color-accent) / 0.25);
 }
 
 body {
@@ -607,4 +630,23 @@ dialog.modal[data-state='closed']::backdrop {
   .prose-post > :target {
     animation: none;
   }
+}
+
+/*
+ * An error says so with an icon as well as its color (the danger red sits close enough to the
+ * Oxblood accent that color alone shouldn't carry it). Lucide's circle-alert, drawn in the text's
+ * own color.
+ */
+.error-mark::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.35em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }

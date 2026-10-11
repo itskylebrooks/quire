@@ -131,7 +131,7 @@ export default async function HomePage({ searchParams }: Props) {
           <div className="px-6 pb-8">
             {/* People they know are the quickest way to fill it. */}
             <div className="-mt-4 mb-8 flex justify-center">
-              <InviteButton className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-[15px] font-medium text-white" />
+              <InviteButton className="inline-flex items-center gap-2 rounded-lg bg-accent-fill px-5 py-2.5 text-[15px] font-medium text-on-accent" />
             </div>
             <WhoToFollow suggestions={suggestions} followedIds={followedIds} signedIn />
           </div>

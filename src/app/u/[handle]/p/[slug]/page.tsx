@@ -190,7 +190,7 @@ export default async function PostPage({ params }: Props) {
       {post.moderation && (
         <div
           role="status"
-          className="mb-8 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm"
+          className="mb-8 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm"
         >
           <b>
             {post.moderation.state === 'removed' ? t('moderatedRemoved') : t('moderatedPending')}

@@ -50,7 +50,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
           <h1 className="display-heading text-[32px]">{t('title')}</h1>
           <p className="mt-3 text-muted">{t('text', { what })}</p>
           {first(params.failed) && (
-            <p role="alert" className="mt-3 text-sm text-red-500">
+            <p role="alert" className="mt-3 text-sm text-danger error-mark">
               {t('failed')}
             </p>
           )}

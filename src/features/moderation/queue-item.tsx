@@ -1,5 +1,6 @@
 'use client';
 
+import { EyeOff, UserX } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -59,7 +60,7 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
               <span className="font-semibold">{profileName(author)}</span>
               <span className="text-muted">@{author.handle}</span>
               {preview.kind === 'profile' && preview.suspended && (
-                <span className="text-red-500">· {t('suspended')}</span>
+                <span className="text-danger">· {t('suspended')}</span>
               )}
             </span>
           )}
@@ -80,7 +81,7 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
             <span className="line-clamp-2 block text-sm text-muted">{preview.profile.bio}</span>
           )}
           {state !== 'visible' && (
-            <span className="mt-1.5 block text-xs font-medium text-red-500">
+            <span className="mt-1.5 block text-xs font-medium text-danger">
               {state === 'pending' ? t('stateHidden') : t('stateRemoved')}
             </span>
           )}
@@ -101,9 +102,10 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
         {item.targetType !== 'profile' && preview && state !== 'removed' && (
           <button
             type="button"
-            className={`${button} text-red-500`}
+            className={`${button} text-danger`}
             onClick={() => setDialog('hide')}
           >
+            <EyeOff size={15} aria-hidden className="mr-2 inline align-[-3px]" />
             {item.targetType === 'post' ? t('hidePost') : t('removeComment')}
           </button>
         )}
@@ -115,9 +117,10 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
         {author && !(preview?.kind === 'profile' && preview.suspended) && (
           <button
             type="button"
-            className={`${button} text-red-500`}
+            className={`${button} text-danger`}
             onClick={() => setDialog('suspend')}
           >
+            <UserX size={15} aria-hidden className="mr-2 inline align-[-3px]" />
             {t('suspendHandle', { handle: author.handle })}
           </button>
         )}

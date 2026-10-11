@@ -54,7 +54,7 @@ export default async function InvitePage({ params }: Props) {
         <form action={joinByInvite.bind(null, inviter.handle)} className="mt-8">
           <button
             type="submit"
-            className="w-full rounded-lg bg-accent px-6 py-3 text-[15px] font-medium text-white"
+            className="w-full rounded-lg bg-accent-fill px-6 py-3 text-[15px] font-medium text-on-accent"
           >
             {t('join')}
           </button>

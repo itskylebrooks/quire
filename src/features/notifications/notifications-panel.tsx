@@ -65,7 +65,7 @@ export function NotificationsPanel() {
       </div>
       <div className="p-2">
         {error ? (
-          <p className="px-4 py-8 text-center text-sm text-red-500">{error}</p>
+          <p className="px-4 py-8 text-center text-sm text-danger error-mark">{error}</p>
         ) : items === null ? (
           <p className="px-4 py-8 text-center text-sm text-muted">{t('loading')}</p>
         ) : items.length === 0 ? (

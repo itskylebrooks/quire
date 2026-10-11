@@ -217,7 +217,7 @@ export function PushDeviceSwitch({ publicKey }: { publicKey: string | null }) {
       {message && (
         <p
           role="status"
-          className={`motion-reveal mt-2 text-sm ${message.ok ? 'text-muted' : 'text-red-500'}`}
+          className={`motion-reveal mt-2 text-sm ${message.ok ? 'text-muted' : 'text-danger error-mark'}`}
         >
           {message.text}
         </p>

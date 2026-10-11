@@ -51,7 +51,7 @@ export default async function AboutPage() {
             {/* Signed out, /write asks to sign in first and comes back here. */}
             <Link
               href="/write"
-              className="inline-block rounded-lg bg-accent px-6 py-3 font-medium text-white"
+              className="inline-block rounded-lg bg-accent-fill px-6 py-3 font-medium text-on-accent"
             >
               {t('start')}
             </Link>

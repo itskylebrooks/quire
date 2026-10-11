@@ -6,6 +6,9 @@ import { absoluteUrl } from '@shared/lib/site-url';
 
 import { type UnsubscribeScope, confirmUrl, oneClickUrl, unsubscribePageUrl } from './tokens';
 
+/** The accent (Oxblood, globals.css), for buttons; emails can't read the page's tokens. */
+const ACCENT = '#6e2a33';
+
 /** Email wording in the recipient's language. */
 const emailTranslator = (locale: string) => translatorFor(locale, 'Email');
 type Translate = Awaited<ReturnType<typeof emailTranslator>>;
@@ -72,7 +75,7 @@ export async function newPostEmail(
   const html = frame(
     `<p style="margin:0 0 14px;font-size:15px;color:#6b6b6b">${escape(t('newPostIntro', { author }))}</p>
 ${postBlock(post, t, false)}
-<a href="${urlOf(post)}" style="display:inline-block;background:#1c4e9e;color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('read'))}</a>`,
+<a href="${urlOf(post)}" style="display:inline-block;background:${ACCENT};color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('read'))}</a>`,
     `${escape(t('newPostWhy', { author }))}<br><a href="${attr(unsubscribe.page)}" style="color:#6b6b6b">${escape(t('stopPosts'))}</a> · <a href="${attr(settings)}" style="color:#6b6b6b">${escape(t('settings'))}</a>`,
   );
   const text = [
@@ -109,7 +112,7 @@ ${posts.map((post) => postBlock(post, t, true)).join('\n')}`;
     `<h1 style="margin:0 0 20px;font-family:Fraunces,Georgia,serif;font-size:26px;line-height:1.2">${escape(t('digestTitle'))}</h1>
 ${section(t('digestFollowing'), following)}
 ${section(t('digestTrending'), trending)}
-<a href="${attr(absoluteUrl('/'))}" style="display:inline-block;background:#1c4e9e;color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('openQuire'))}</a>`,
+<a href="${attr(absoluteUrl('/'))}" style="display:inline-block;background:${ACCENT};color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('openQuire'))}</a>`,
     `${escape(t('digestWhy'))}<br><a href="${attr(unsubscribe.page)}" style="color:#6b6b6b">${escape(t('stopDigest'))}</a> · <a href="${attr(settings)}" style="color:#6b6b6b">${escape(t('settings'))}</a>`,
   );
   const lines = (heading: string, posts: DigestEntry[]) =>
@@ -150,7 +153,7 @@ export async function confirmEmail(
   const html = frame(
     `<h1 style="margin:0 0 16px;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.25">${escape(t('confirmTitle', { blog: blog.name }))}</h1>
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5">${escape(t('confirmText', { blog: blog.name }))}</p>
-<a href="${attr(link)}" style="display:inline-block;background:#1c4e9e;color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('confirmButton'))}</a>`,
+<a href="${attr(link)}" style="display:inline-block;background:${ACCENT};color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('confirmButton'))}</a>`,
     `${escape(t('confirmWhy', { blog: blog.name }))} <a href="${attr(blogUrl)}" style="color:#6b6b6b">${escape(blogUrl)}</a>`,
   );
   const text = [
@@ -197,7 +200,7 @@ ${items
       `<p style="margin:0 0 12px;font-size:16px;line-height:1.5"><a href="${attr(`${absoluteUrl(item.url)}?from=email`)}" style="color:#1e1e1e;text-decoration:none">${escape(line(item))}</a></p>`,
   )
   .join('\n')}
-<a href="${attr(absoluteUrl('/notifications'))}" style="display:inline-block;margin-top:8px;background:#1c4e9e;color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('activityOpen'))}</a>`,
+<a href="${attr(absoluteUrl('/notifications'))}" style="display:inline-block;margin-top:8px;background:${ACCENT};color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('activityOpen'))}</a>`,
     `${escape(t('activityWhy'))}<br><a href="${attr(unsubscribe.page)}" style="color:#6b6b6b">${escape(t('stopActivity'))}</a> · <a href="${attr(settings)}" style="color:#6b6b6b">${escape(t('settings'))}</a>`,
   );
   const text = [

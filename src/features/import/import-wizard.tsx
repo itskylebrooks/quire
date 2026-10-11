@@ -295,7 +295,7 @@ export function ImportWizard({ draftsHref }: { draftsHref: string }) {
             type="button"
             disabled={busy || !links.trim()}
             onClick={() => void readLinks()}
-            className="mt-4 rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white disabled:opacity-60"
+            className="mt-4 rounded-lg bg-accent-fill px-6 py-2.5 text-[15px] font-medium text-on-accent disabled:opacity-60"
           >
             {t('continue')}
           </button>
@@ -374,13 +374,15 @@ export function ImportWizard({ draftsHref }: { draftsHref: string }) {
             })}
           </ul>
           {over && (
-            <p className="mt-3 text-sm text-red-500">{t('choose.limit', { count: room })}</p>
+            <p className="mt-3 text-sm text-danger error-mark">
+              {t('choose.limit', { count: room })}
+            </p>
           )}
           <button
             type="button"
             disabled={count === 0 || over}
             onClick={() => void run()}
-            className="mt-5 rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white disabled:opacity-60"
+            className="mt-5 rounded-lg bg-accent-fill px-6 py-2.5 text-[15px] font-medium text-on-accent disabled:opacity-60"
           >
             {t('choose.submit', { count })}
           </button>
@@ -413,7 +415,7 @@ export function ImportWizard({ draftsHref }: { draftsHref: string }) {
               aria-valuenow={results.length}
             >
               <div
-                className="h-full rounded-full bg-accent transition-[width] duration-300"
+                className="h-full rounded-full bg-accent-fill transition-[width] duration-300"
                 style={{ width: `${total ? (results.length / total) * 100 : 0}%` }}
               />
             </div>
@@ -448,10 +450,10 @@ export function ImportWizard({ draftsHref }: { draftsHref: string }) {
                   </>
                 ) : (
                   <>
-                    <X size={16} aria-hidden className="mt-0.5 shrink-0 text-red-500" />
+                    <X size={16} aria-hidden className="mt-0.5 shrink-0 text-danger" />
                     <span className="sr-only">{t('failed')}</span>
                     <span className="text-muted">
-                      {titleOf(result.key)}: <span className="text-red-500">{result.error}</span>
+                      {titleOf(result.key)}: <span className="text-danger">{result.error}</span>
                     </span>
                   </>
                 )}
@@ -463,7 +465,7 @@ export function ImportWizard({ draftsHref }: { draftsHref: string }) {
               {imported.length > 0 && (
                 <Link
                   href={draftsHref}
-                  className="rounded-lg bg-accent px-6 py-2.5 text-[15px] font-medium text-white"
+                  className="rounded-lg bg-accent-fill px-6 py-2.5 text-[15px] font-medium text-on-accent"
                 >
                   {t('progress.openDrafts')}
                 </Link>
@@ -481,7 +483,7 @@ export function ImportWizard({ draftsHref }: { draftsHref: string }) {
       )}
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-red-500">
+        <p role="alert" className="mt-4 text-sm text-danger error-mark">
           {error}
         </p>
       )}
@@ -508,9 +510,9 @@ function Steps({ current }: { current: Step }) {
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                 here
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent-fill text-on-accent'
                   : done
-                    ? 'bg-accent/15 text-accent'
+                    ? 'bg-accent-soft text-accent'
                     : 'bg-line text-muted'
               }`}
             >

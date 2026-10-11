@@ -118,11 +118,11 @@ export function SignInForm({ next, providers }: { next: string; providers: AuthP
       <button
         type="submit"
         disabled={busy || (step.kind === 'email' && !checked)}
-        className="rounded-lg bg-accent py-2.5 font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-accent-fill py-2.5 font-medium text-on-accent disabled:opacity-60"
       >
         {step.kind === 'email' ? t('sendCode') : t('signIn')}
       </button>
-      {error && <p className="text-center text-sm text-red-500">{error}</p>}
+      {error && <p className="text-center text-sm text-danger error-mark">{error}</p>}
     </form>
   );
 }

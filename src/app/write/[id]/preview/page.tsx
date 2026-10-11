@@ -35,7 +35,7 @@ export default async function PreviewPage({ params }: Props) {
     <>
       <div className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur">
         <div className="mx-auto flex max-w-column items-center gap-3 px-4 py-2.5 text-sm">
-          <span className="rounded bg-accent/15 px-2 py-0.5 font-medium text-accent">
+          <span className="rounded bg-accent-soft px-2 py-0.5 font-medium text-accent">
             {t('preview')}
           </span>
           <span className="flex-1 truncate text-muted">

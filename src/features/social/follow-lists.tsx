@@ -89,7 +89,7 @@ export function FollowLists({
                 >
                   {t(`${id}.tab`)}
                   {tab === id && (
-                    <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent" />
+                    <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent-fill" />
                   )}
                 </button>
               ))}
@@ -234,7 +234,7 @@ function FollowListPanel({
                     {isOwner && entry.friend ? (
                       <span
                         title={t('friendTitle')}
-                        className="shrink-0 rounded bg-accent/15 px-1.5 text-[11px] font-medium text-accent"
+                        className="shrink-0 rounded bg-accent-soft px-1.5 text-[11px] font-medium text-accent"
                       >
                         {t('friend')}
                       </span>

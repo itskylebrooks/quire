@@ -398,8 +398,14 @@ posts or promoted placements, on readers' pages or authors'.
   (posts, excerpts, comments; Latin and Cyrillic); the device's system font, a touch
   bolder than regular, for everything else (menus, buttons, forms, settings).
 - Reading column about 700px wide; generous type and line height.
-- Accent color: deep marine blue, for links, primary buttons and "you engaged with this"
-  states (a lighter blue in dark mode).
+- Accent color: Oxblood, for links, primary buttons, active tabs, the Friend label, focus and
+  "you engaged with this". Light: `#6e2a33`, white labels, soft `#f1e3e5`. Dark: text `#d9909b`
+  (oxblood itself is unreadable as text there), buttons a deep `#7a2e38` with white labels, soft
+  `#33201f`. Tokens in `src/app/globals.css` (and Tailwind's `accent`, `accent-fill`,
+  `on-accent`, `accent-soft`). Light pages are a warm off-white `#fbf9f5`.
+- Errors and destructive actions: an orange-red (`danger`, light `#c93d14`, dark `#ff7a4d`),
+  always with an icon (errors a circled "!", actions their own: trash, ban, hide…). Unread
+  dots and badges are neutral: nothing in Quire is urgent.
 - Lucide icons, and Quire's own dropdowns rather than the browser's.
 - Quire's own name and wordmark (quire.blog). No logos, illustrations or copy from other
   products.

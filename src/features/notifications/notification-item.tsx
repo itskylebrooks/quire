@@ -157,7 +157,7 @@ export function NotificationItem({
         </span>
       </span>
       {notification.unread && (
-        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-label={t('unread')} />
+        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-muted" aria-label={t('unread')} />
       )}
     </Link>
   );

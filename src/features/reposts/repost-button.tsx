@@ -75,7 +75,7 @@ export function RepostButton({ postId, initialCount, initiallyReposted, signedIn
         aria-expanded={open}
         title={reposted ? t('undoRepost') : t('repostTitle')}
         className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-          reposted ? 'bg-accent/15 text-accent' : 'bg-line/60 hover:bg-line'
+          reposted ? 'bg-accent-soft text-accent' : 'bg-line/60 hover:bg-line'
         }`}
       >
         <ThumbsUp size={16} aria-hidden /> {reposted ? t('reposted') : t('repost')}
@@ -100,7 +100,7 @@ export function RepostButton({ postId, initialCount, initiallyReposted, signedIn
             type="button"
             onClick={submit}
             disabled={pending}
-            className="rounded-lg bg-accent px-4 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-accent-fill px-4 py-1.5 text-sm font-medium text-on-accent disabled:opacity-60"
           >
             {t('repost')}
           </button>
@@ -109,7 +109,7 @@ export function RepostButton({ postId, initialCount, initiallyReposted, signedIn
       {error && (
         <p
           role="alert"
-          className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-red-500"
+          className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-danger error-mark"
         >
           {error}
         </p>

@@ -46,7 +46,7 @@ export function SaveButton({ postId, slug, initiallySaved, signedIn }: Props) {
         aria-pressed={saved}
         title={saved ? t('unsaveTitle') : t('saveTitle')}
         className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-          saved ? 'bg-accent/15 text-accent' : 'bg-line/60 hover:bg-line'
+          saved ? 'bg-accent-soft text-accent' : 'bg-line/60 hover:bg-line'
         }`}
       >
         <Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} />
@@ -56,7 +56,7 @@ export function SaveButton({ postId, slug, initiallySaved, signedIn }: Props) {
       {error && (
         <p
           role="alert"
-          className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-red-500"
+          className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-danger error-mark"
         >
           {error}
         </p>

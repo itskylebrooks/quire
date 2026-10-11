@@ -217,7 +217,7 @@ export function PhotoComposer({
           disabled={busy}
           className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed transition-colors disabled:opacity-60 ${
             fileOver
-              ? 'border-accent bg-accent/5 text-accent'
+              ? 'border-accent bg-accent-soft text-accent'
               : 'border-line bg-line/20 text-muted hover:border-ink/40 hover:text-ink'
           }`}
           // Nothing to fit yet: the whole column, as tall as a frame can be.
@@ -398,7 +398,7 @@ export function PhotoComposer({
                   aria-label={t('addMore')}
                   title={t('addMore')}
                   className={`flex h-[72px] w-[72px] items-center justify-center rounded-lg border border-dashed text-muted transition-colors hover:text-ink disabled:opacity-60 ${
-                    fileOver ? 'border-accent bg-accent/5' : 'border-line'
+                    fileOver ? 'border-accent bg-accent-soft' : 'border-line'
                   }`}
                 >
                   <Plus size={20} />
@@ -410,7 +410,7 @@ export function PhotoComposer({
       )}
 
       {error && (
-        <p role="status" className="motion-reveal text-sm text-red-500">
+        <p role="status" className="motion-reveal text-sm text-danger error-mark">
           {error}
         </p>
       )}

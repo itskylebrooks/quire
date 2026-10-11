@@ -11,7 +11,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       <button
         type="button"
         onClick={reset}
-        className="mt-8 rounded-lg bg-accent px-5 py-2.5 font-medium text-white transition-opacity hover:opacity-90"
+        className="mt-8 rounded-lg bg-accent-fill px-5 py-2.5 font-medium text-on-accent transition-opacity hover:opacity-90"
       >
         {t('tryAgain')}
       </button>

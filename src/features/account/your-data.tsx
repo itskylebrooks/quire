@@ -1,5 +1,6 @@
 'use client';
 
+import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 
@@ -29,8 +30,9 @@ export function YourData({ handle }: { handle: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-3 rounded-lg border border-red-600/60 px-4 py-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white"
+          className="mt-3 rounded-lg border border-danger/60 px-4 py-2 text-sm font-medium text-danger hover:bg-danger hover:text-on-danger"
         >
+          <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
           {t('delete')}
         </button>
       </div>
@@ -108,7 +110,7 @@ function DeleteAccountForm({
         />
       </label>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-500">
+        <p role="alert" className="mt-2 text-sm text-danger error-mark">
           {error}
         </p>
       )}
@@ -123,8 +125,9 @@ function DeleteAccountForm({
         <button
           type="submit"
           disabled={!matches || pending}
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-50"
         >
+          <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
           {pending ? t('deleting') : t('delete')}
         </button>
       </div>

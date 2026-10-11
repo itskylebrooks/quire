@@ -124,7 +124,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
                 >
                   {active && (
                     <m.span
-                      className="absolute inset-0 rounded-full bg-accent"
+                      className="absolute inset-0 rounded-full bg-accent-fill"
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={spring}
@@ -137,7 +137,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
                         key={String(onCapsule)}
                         aria-hidden
                         className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center ${
-                          onCapsule ? 'text-white' : 'text-ink'
+                          onCapsule ? 'text-on-accent' : 'text-ink'
                         }`}
                         initial={false}
                         animate={{ opacity: active === onCapsule ? 1 : 0 }}

@@ -1,6 +1,14 @@
 'use client';
 
-import { ArrowUp, ChevronDown, CornerUpLeft, MoreHorizontal } from 'lucide-react';
+import {
+  ArrowUp,
+  Ban,
+  ChevronDown,
+  CornerUpLeft,
+  EyeOff,
+  MoreHorizontal,
+  Trash2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -366,24 +374,26 @@ function CommentItem({
                 {canDelete && (
                   <button
                     type="button"
-                    className="block w-full rounded-md px-3 py-1.5 text-left text-red-500 hover:bg-line/50"
+                    className="block w-full rounded-md px-3 py-1.5 text-left text-danger hover:bg-line/50"
                     onClick={() => {
                       setMenuOpen(false);
                       setMode('confirm-delete');
                     }}
                   >
+                    <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
                     {t('delete')}
                   </button>
                 )}
                 {canModerate && (
                   <button
                     type="button"
-                    className="block w-full rounded-md px-3 py-1.5 text-left text-red-500 hover:bg-line/50"
+                    className="block w-full rounded-md px-3 py-1.5 text-left text-danger hover:bg-line/50"
                     onClick={() => {
                       setMenuOpen(false);
                       setDialog('moderate');
                     }}
                   >
+                    <EyeOff size={15} aria-hidden className="mr-2 inline align-[-3px]" />
                     {t('removeAsModerator')}
                   </button>
                 )}
@@ -401,12 +411,13 @@ function CommentItem({
                     </button>
                     <button
                       type="button"
-                      className="block w-full truncate rounded-md px-3 py-1.5 text-left text-red-500 hover:bg-line/50"
+                      className="block w-full truncate rounded-md px-3 py-1.5 text-left text-danger hover:bg-line/50"
                       onClick={() => {
                         setMenuOpen(false);
                         setDialog('block');
                       }}
                     >
+                      <Ban size={15} aria-hidden className="mr-2 inline align-[-3px]" />
                       {t('block', { handle: comment.author.handle })}
                     </button>
                   </>
@@ -458,14 +469,15 @@ function CommentItem({
           <button
             type="button"
             disabled={pending}
-            className="font-medium text-red-500"
+            className="font-medium text-danger"
             onClick={remove}
           >
+            <Trash2 size={14} aria-hidden className="mr-1 inline align-[-3px]" />
             {t('delete')}
           </button>
         </div>
       )}
-      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-sm text-danger error-mark">{error}</p>}
 
       {mode === 'reply' && viewer && (
         <div className="motion-reveal mt-2">
@@ -558,7 +570,7 @@ function CommentForm({
           onClick={submit}
           disabled={pending || !body.trim()}
           aria-label={editing ? t('save') : t('send')}
-          className="self-end rounded-full bg-accent p-2 text-white disabled:opacity-40"
+          className="self-end rounded-full bg-accent-fill p-2 text-on-accent disabled:opacity-40"
         >
           <ArrowUp size={16} />
         </button>
@@ -569,7 +581,7 @@ function CommentForm({
             {t('cancel')}
           </button>
         )}
-        {error && <span className="text-red-500">{error}</span>}
+        {error && <span className="text-danger error-mark">{error}</span>}
       </div>
     </div>
   );

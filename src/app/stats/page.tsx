@@ -127,7 +127,7 @@ export default async function StatsPage({ searchParams }: Props) {
                         <span className="w-32 shrink-0">{t(`source.${source}`)}</span>
                         <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
                           <span
-                            className="block h-full rounded-full bg-accent"
+                            className="block h-full rounded-full bg-accent-fill"
                             style={{ width: `${Math.max(1, Math.round(share * 100))}%` }}
                           />
                         </span>

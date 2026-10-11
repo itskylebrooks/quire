@@ -91,7 +91,7 @@ export function NotificationPrefs({
 
   // Each half of the digest is an on/off setting, a row like every other in Settings.
   const digestRow = (key: 'digestFollowing' | 'digestTrending', label: string, hint: string) => (
-    <div className="flex items-center justify-between gap-4 py-2.5">
+    <div className="flex items-center justify-between gap-4 py-3">
       <div className="min-w-0">
         <p className="text-sm font-medium">{label}</p>
         <p className="mt-0.5 text-sm text-muted">{hint}</p>
@@ -166,7 +166,7 @@ export function NotificationPrefs({
         )}
       </Part>
       <Part title={tEmail('digestHeading')}>
-        <div className="space-y-1">
+        <div className="divide-y divide-line">
           {digestRow('digestFollowing', tEmail('digestFollowing'), tEmail('digestFollowingHint'))}
           {trending &&
             digestRow('digestTrending', tEmail('digestTrending'), tEmail('digestTrendingHint'))}

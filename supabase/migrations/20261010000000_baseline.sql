@@ -1,7 +1,8 @@
 -- Quire's database as of its first release: every migration written during development, in the
 -- order they were applied, squashed into one so production starts from a single baseline. Each
--- part keeps its original name and comments; later changes go in new migrations dated after
--- this one (`supabase migration new`).
+-- part keeps its original name and comments. Until the hosted project exists, a later change
+-- joins the end of this file the same way; after that, it's a new migration dated after this
+-- one (`supabase migration new`).
 
 -- ================================================================================================
 -- 20261006000000_init.sql
@@ -6913,3 +6914,1549 @@ grant execute on function public.section_visible(public.sections) to anon, authe
 drop policy "sections are public" on public.sections;
 create policy "sections people may see" on public.sections for select
   using (public.section_visible(sections));
+
+-- ================================================================================================
+-- 20261010120000_age_confirmed.sql
+-- ================================================================================================
+
+-- Accounts confirm they're at least 16 (the age for consenting to data processing yourself in
+-- Germany, and the Terms' minimum) on the welcome step. The database keeps when: the person sets
+-- the column, the clock sets the time, and it can't be taken back. Leaving the temporary sign-up
+-- handle needs it, so nobody gets a blog without saying so.
+alter table public.profiles add column age_confirmed_at timestamptz;
+grant update (age_confirmed_at) on public.profiles to authenticated;
+
+create function public.guard_age_confirmed() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  -- Once confirmed, always confirmed, at the time it happened; and the time is the database's.
+  if old.age_confirmed_at is not null then
+    new.age_confirmed_at := old.age_confirmed_at;
+  elsif new.age_confirmed_at is not null then
+    new.age_confirmed_at := now();
+  end if;
+  -- Only the person themselves (the app) is asked; the dashboard, seeds and tests are not.
+  if (select auth.uid()) = new.id
+    and public.is_placeholder_handle(old.handle::text)
+    and not public.is_placeholder_handle(new.handle::text)
+    and new.age_confirmed_at is null then
+    raise exception 'Confirm your age first' using errcode = 'P0001', hint = 'age_needed';
+  end if;
+  return new;
+end;
+$$;
+create trigger profiles_age_confirmed before update on public.profiles
+  for each row execute function public.guard_age_confirmed();
+
+-- ================================================================================================
+-- 20261010130000_official_account.sql
+-- ================================================================================================
+
+-- Quire's own account: the blog where Quire posts its updates. Every account follows it from the
+-- moment it picks a handle (and may unfollow, like any blog). Its posts reach the feed and the
+-- bell, never email or browser notifications: a follow nobody chose shouldn't fill inboxes. It
+-- carries an "Official" mark, can't be befriended, isn't suggested, and handles that could pass
+-- for it are reserved. The dashboard makes an account official (docs/launch.md §9).
+
+alter table public.profiles add column official boolean not null default false;
+-- No grant: only the dashboard (make_official) sets it.
+
+-- Handles that read as Quire speaking: the reserved words, and any word that starts with "quire"
+-- (quire-team, the_quire, quirehq), but not words that merely contain it (esquire, acquire).
+create or replace function public.is_reserved_handle(p_handle text) returns boolean
+language sql immutable as $$
+  select lower(p_handle) in (
+    'quire', 'quireblog', 'admin', 'administrator', 'root', 'system', 'staff', 'team', 'official',
+    'support', 'help', 'security', 'moderator', 'moderators', 'mod', 'mods', 'abuse', 'legal',
+    'privacy', 'about', 'settings', 'login', 'signup', 'api', 'www', 'mail', 'news', 'blog',
+    'null', 'undefined', 'deleted', 'anonymous', 'everyone'
+  ) or lower(p_handle) ~ '(^|[-_])quire';
+$$;
+
+-- The official account may hold a reserved handle (that's what they're kept for).
+create or replace function public.check_handle_change() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  held public.handle_history;
+begin
+  if new.handle = old.handle then
+    return new; -- Unchanged, or only its capitals (handles are case-insensitive).
+  end if;
+  -- Placeholder-shaped handles belong to sign-up alone, so nobody can take a future account's.
+  if public.is_placeholder_handle(new.handle)
+     or (public.is_reserved_handle(new.handle) and not new.official)
+     or exists (select 1 from public.retired_handles r
+                where r.handle = new.handle and (r.until is null or r.until > now())) then
+    raise exception 'Handle reserved' using errcode = 'P0001', hint = 'handle_reserved';
+  end if;
+  select * into held from public.handle_history where handle = new.handle;
+  if found and held.profile_id <> new.id and held.changed_at > now() - public.handle_hold() then
+    raise exception 'Handle on hold until %', held.changed_at + public.handle_hold()
+      using errcode = 'P0001', hint = 'handle_on_hold';
+  end if;
+  -- Each change holds a handle, so changing often would let one person hoard many. Leaving the
+  -- placeholder doesn't count.
+  if not public.is_placeholder_handle(old.handle)
+     and (select count(*) from public.handle_history
+          where profile_id = new.id and changed_at > now() - interval '30 days'
+            and not public.is_placeholder_handle(handle)) >= 5 then
+    raise exception 'Too many handle changes' using errcode = 'P0001', hint = 'handle_rate';
+  end if;
+  return new;
+end;
+$$;
+
+-- Make an account Quire's own: handle @quire, the mark, and every account with a handle following
+-- it. Run from the dashboard: select public.make_official('<the account''s id>');
+create function public.make_official(p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles
+  set official = true, handle = 'quire', age_confirmed_at = coalesce(age_confirmed_at, now())
+  where id = p_user;
+  if not found then
+    raise exception 'No such account' using errcode = 'P0001';
+  end if;
+  insert into public.follows (follower_id, followee_id)
+  select p.id, p_user from public.profiles p
+  where p.id <> p_user and not public.is_placeholder_handle(p.handle::text)
+  on conflict do nothing;
+end;
+$$;
+revoke execute on function public.make_official(uuid) from public, anon, authenticated;
+grant execute on function public.make_official(uuid) to service_role;
+
+-- A new account follows Quire as it leaves its temporary handle.
+create function public.follow_official() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if public.is_placeholder_handle(old.handle::text)
+     and not public.is_placeholder_handle(new.handle::text) then
+    insert into public.follows (follower_id, followee_id)
+    select new.id, p.id from public.profiles p where p.official and p.id <> new.id
+    on conflict do nothing;
+  end if;
+  return null;
+end;
+$$;
+revoke execute on function public.follow_official() from public, anon, authenticated;
+create trigger profiles_follow_official after update of handle on public.profiles
+  for each row execute function public.follow_official();
+
+create or replace function public.announce_post() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  goes_live_at timestamptz;
+  from_quire boolean := exists (select 1 from public.profiles where id = new.author_id and official);
+begin
+  if new.announced_at is not null then
+    if old.status = 'scheduled' and old.scheduled_at > now() then
+      if new.status = 'scheduled' and new.scheduled_at is distinct from old.scheduled_at then
+        update public.notifications set visible_at = new.scheduled_at, created_at = new.scheduled_at
+        where kind = 'new_post' and post_id = new.id;
+        update public.post_email_queue set send_after = new.scheduled_at
+        where post_id = new.id and sent_at is null;
+      elsif new.status = 'draft' then
+        delete from public.notifications where kind = 'new_post' and post_id = new.id;
+        delete from public.post_email_queue where post_id = new.id and sent_at is null;
+        new.announced_at := null;
+      end if;
+    end if;
+    -- Made Friends-only after it was announced: take it back from everyone else.
+    if new.audience = 'friends' and old.audience = 'public' then
+      delete from public.notifications n
+      where n.kind = 'new_post' and n.post_id = new.id
+        and not public.is_friend(new.author_id, n.recipient_id);
+      delete from public.post_email_queue q
+      where q.post_id = new.id and q.sent_at is null
+        and (q.subscriber_id is not null or not public.is_friend(new.author_id, q.recipient_id));
+    end if;
+    return new;
+  end if;
+
+  if new.status not in ('published', 'scheduled') then
+    return new;
+  end if;
+  goes_live_at := case when new.status = 'scheduled' then new.scheduled_at else now() end;
+  -- Quire's own updates reach everyone through the follow it starts with: the feed and the bell,
+  -- never a browser notification (marked as pushed) nor an email.
+  insert into public.notifications
+    (recipient_id, actor_id, kind, post_id, created_at, visible_at, pushed_at)
+  select f.follower_id, new.author_id, 'new_post', new.id, goes_live_at, goes_live_at,
+    case when from_quire then now() end
+  from public.follows f
+  join public.profiles r on r.id = f.follower_id
+  where f.followee_id = new.author_id
+    and r.notify_new_posts
+    and not public.is_blocked(f.follower_id, new.author_id)
+    and (new.audience = 'public' or public.is_friend(new.author_id, f.follower_id));
+  insert into public.post_email_queue (recipient_id, post_id, send_after)
+  select f.follower_id, new.id, goes_live_at
+  from public.follows f
+  join public.account_settings s on s.user_id = f.follower_id
+  where f.followee_id = new.author_id
+    and not from_quire
+    and s.email_new_posts
+    and not public.is_blocked(f.follower_id, new.author_id)
+    and (new.audience = 'public' or public.is_friend(new.author_id, f.follower_id))
+  on conflict do nothing;
+  -- Email-only subscribers have no account, so never a place on a friends list.
+  if new.audience = 'public' then
+    insert into public.post_email_queue (subscriber_id, post_id, send_after)
+    select es.id, new.id, goes_live_at
+    from public.email_subscribers es
+    where es.author_id = new.author_id and es.confirmed_at is not null
+    on conflict do nothing;
+  end if;
+  new.announced_at := now();
+  return new;
+end;
+$$;
+
+create or replace function public.suggested_blogs(p_limit int default 5)
+returns table (profile_id uuid, reason text, score float8)
+language sql stable security invoker as $$
+  with me as (
+    select (select auth.uid()) as id
+  ),
+  followed as (
+    select f.followee_id as id from public.follows f where f.follower_id = (select id from me)
+  ),
+  my_topics as (
+    select t.topic from public.topic_follows t where t.user_id = (select id from me)
+  ),
+  mutual as (
+    select f.followee_id as id, count(*)::int as n from public.follows f
+    where f.follower_id in (select id from followed)
+    group by f.followee_id
+    order by n desc limit 200
+  ),
+  topical as (
+    select l.author_id as id, count(*)::int as n
+    from public.post_topics pt
+    join public.listed_posts l on l.id = pt.post_id
+    where pt.topic in (select topic from my_topics) and l.live_at > now() - interval '90 days'
+    group by l.author_id
+    order by n desc limit 200
+  ),
+  popular as (
+    select f.followee_id as id, count(*)::int as n from public.follows f
+    group by f.followee_id
+    order by n desc limit 200
+  ),
+  recent as (
+    select l.author_id as id from public.listed_posts l
+    where l.live_at > now() - interval '30 days'
+    group by l.author_id
+    order by max(l.live_at) desc limit 200
+  ),
+  candidates as (
+    select id from mutual union select id from topical union select id from popular
+    union select id from recent
+  ),
+  scored as (
+    select c.id,
+      coalesce((select n from mutual m where m.id = c.id), 0) as mutual,
+      coalesce((select n from topical t where t.id = c.id), 0) as topical,
+      (select count(*) from public.follows f where f.followee_id = c.id)::int as followers,
+      (select max(l.live_at) from public.listed_posts l where l.author_id = c.id) as last_post
+    from candidates c
+    join public.profiles p on p.id = c.id
+    where c.id is distinct from (select id from me)
+      and c.id not in (select id from followed)
+      and not public.is_placeholder_handle(p.handle)
+      and not p.official -- Everyone starts out following Quire; it isn't a suggestion.
+      and not public.blocked_with_me(c.id)
+  )
+  select s.id,
+    case when s.mutual > 0 then 'mutual' when s.topical > 0 then 'topic' else 'popular' end,
+    (1 + 3 * ln(1 + s.mutual) + 1.5 * ln(1 + s.topical) + ln(1 + s.followers))
+      * case when s.last_post > now() - interval '30 days' then 1 else 0.5 end
+  from scored s
+  where s.last_post is not null -- Only blogs with something to read (listed, so not suspended).
+  order by 3 desc, s.id
+  limit least(greatest(p_limit, 1), 20);
+$$;
+
+create or replace function public.check_friend_request(p_from uuid, p_to uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if p_from is null or p_to is null or p_from = p_to then
+    raise exception 'Invalid friend request' using errcode = 'P0001';
+  end if;
+  if public.is_suspended(p_from) then
+    raise exception 'Account suspended' using errcode = 'P0001', hint = 'suspended';
+  end if;
+  if public.is_placeholder_handle((select handle::text from public.profiles where id = p_from)) then
+    raise exception 'Choose a handle first' using errcode = 'P0001', hint = 'handle_needed';
+  end if;
+  -- Quire's own account is followed by everyone and is nobody's friend.
+  if exists (select 1 from public.profiles where id in (p_from, p_to) and official) then
+    raise exception 'Not with Quire' using errcode = 'P0001', hint = 'official';
+  end if;
+  if public.is_blocked(p_from, p_to) or public.is_blocked(p_to, p_from) then
+    raise exception 'Blocked' using errcode = 'P0001', hint = 'blocked';
+  end if;
+end;
+$$;
+
+-- ================================================================================================
+-- 20261010140000_reader_days.sql
+-- ================================================================================================
+
+-- Days are the reader's. Same-day notifications ("Anna and 3 others reacted…") and the Stats
+-- periods and chart now start at midnight where the reader is, not in UTC; the app passes its
+-- time zone (from the browser, see src/i18n/time-zone.ts). Views keep their UTC day: each is
+-- stored as a day, not a moment, so a view near midnight may count on the day next to it.
+
+-- A time zone Postgres knows, or UTC.
+create function public.safe_time_zone(p_zone text) returns text
+language plpgsql immutable set search_path = '' as $$
+begin
+  if p_zone is null or length(p_zone) > 64 then
+    return 'UTC';
+  end if;
+  perform timestamptz '2000-01-01 00:00+00' at time zone p_zone;
+  return p_zone;
+exception when others then
+  return 'UTC';
+end;
+$$;
+revoke execute on function public.safe_time_zone(text) from public, anon;
+grant execute on function public.safe_time_zone(text) to authenticated;
+
+drop function public.notification_groups(text, int);
+create function public.notification_groups(p_tab text, p_limit int, p_time_zone text default 'UTC')
+returns table (
+  latest_id bigint, actor_ids uuid[], actor_count int, emojis text[], unread boolean
+)
+language sql stable set search_path = '' as $$
+  with mine as (
+    select n.id, n.actor_id, n.emoji, n.created_at, n.read_at,
+      -- A follow from someone you follow (a follow-back) stays on its own: it may come with
+      -- "Send a friend request?".
+      case when n.kind in ('reaction', 'comment_like', 'repost', 'follow')
+        and not (n.kind = 'follow' and exists (
+          select 1 from public.follows f
+          where f.follower_id = n.recipient_id and f.followee_id = n.actor_id))
+        then concat_ws(':', n.kind, n.post_id, n.comment_id,
+          to_char(n.created_at at time zone public.safe_time_zone(p_time_zone), 'YYYY-MM-DD'))
+        else n.id::text
+      end as group_key
+    from public.notifications n
+    where n.recipient_id = (select auth.uid())
+      and case p_tab
+        when 'comments' then n.kind in ('comment', 'reply', 'mention')
+        when 'likes' then n.kind in ('reaction', 'comment_like')
+        when 'follows' then n.kind in ('follow', 'friend_request', 'friend_accepted')
+        else true
+      end
+    order by n.created_at desc
+    limit 500
+  ),
+  people as (
+    select group_key, actor_id, max(created_at) as at, max(id) as last_id
+    from mine group by group_key, actor_id
+  ),
+  groups as (
+    select group_key, max(id) as latest_id, max(created_at) as latest_at,
+      bool_or(read_at is null) as unread,
+      array_agg(distinct emoji) filter (where emoji is not null) as emojis
+    from mine group by group_key
+  )
+  select g.latest_id,
+    array(select p.actor_id from people p where p.group_key = g.group_key
+          order by p.at desc, p.last_id desc limit 2),
+    (select count(*)::int from people p where p.group_key = g.group_key),
+    coalesce(g.emojis, '{}'),
+    g.unread
+  from groups g
+  order by g.latest_at desc, g.latest_id desc
+  limit least(greatest(p_limit, 1), 100);
+$$;
+revoke execute on function public.notification_groups(text, int, text) from public, anon;
+grant execute on function public.notification_groups(text, int, text) to authenticated;
+
+drop function public.writer_stats(int);
+create function public.writer_stats(p_days int default 30, p_time_zone text default 'UTC')
+returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  span int := least(greatest(coalesce(p_days, 30), 7), 365);
+  tz text := public.safe_time_zone(p_time_zone);
+  -- The writer's own today, and the midnights that start each period there.
+  today date := (now() at time zone tz)::date;
+  since date := today - (span - 1);
+  before date := today - (2 * span - 1);
+  since_at timestamptz := since::timestamp at time zone tz;
+  before_at timestamptz := before::timestamp at time zone tz;
+begin
+  if me is null then
+    raise exception 'Sign in first' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'days', span,
+    'views', (select count(*) from public.post_view_events v join public.posts p on p.id = v.post_id
+      where p.author_id = me and v.viewed_on >= since),
+    'views_before', (select count(*) from public.post_view_events v join public.posts p on p.id = v.post_id
+      where p.author_id = me and v.viewed_on >= before and v.viewed_on < since),
+    'followers', (select count(*) from public.follows where followee_id = me),
+    'new_followers', (select count(*) from public.follows where followee_id = me and created_at >= since_at),
+    'new_followers_before', (select count(*) from public.follows
+      where followee_id = me and created_at >= before_at and created_at < since_at),
+    'subscribers', (select count(*) from public.email_subscribers where author_id = me and confirmed_at is not null),
+    'reactions', (select count(*) from public.reactions r join public.posts p on p.id = r.post_id
+      where p.author_id = me and r.user_id <> me and r.created_at >= since_at),
+    'comments', (select count(*) from public.comments c join public.posts p on p.id = c.post_id
+      where p.author_id = me and c.author_id <> me and c.deleted_at is null and c.created_at >= since_at),
+    'reposts', (select count(*) from public.reposts rp join public.posts p on p.id = rp.post_id
+      where p.author_id = me and rp.user_id <> me and rp.created_at >= since_at),
+    'sources', coalesce((
+      select jsonb_object_agg(x.source, x.n)
+      from (
+        select v.source, count(*) as n from public.post_view_events v
+        join public.posts p on p.id = v.post_id
+        where p.author_id = me and v.viewed_on >= since
+        group by v.source
+      ) x
+    ), '{}'::jsonb),
+    'daily', (
+      select jsonb_agg(jsonb_build_object('day', g.day::date, 'views', coalesce(v.n, 0), 'followers', coalesce(f.n, 0)) order by g.day)
+      from generate_series(since, today, interval '1 day') g(day)
+      left join (
+        select v.viewed_on, count(*) as n from public.post_view_events v
+        join public.posts p on p.id = v.post_id
+        where p.author_id = me and v.viewed_on >= since group by v.viewed_on
+      ) v on v.viewed_on = g.day::date
+      left join (
+        select (created_at at time zone tz)::date as day, count(*) as n from public.follows
+        where followee_id = me and created_at >= since_at group by 1
+      ) f on f.day = g.day::date
+    ),
+    'posts', coalesce((
+      select jsonb_agg(row_to_json(t)::jsonb order by t.views desc, t.total_views desc)
+      from (
+        select p.id, p.title, p.slug, p.published_at as live_at, p.view_count as total_views,
+          (select count(*) from public.post_view_events v where v.post_id = p.id and v.viewed_on >= since) as views,
+          (select count(*) from public.reactions r where r.post_id = p.id and r.user_id <> me) as reactions,
+          (select count(*) from public.comments c where c.post_id = p.id and c.author_id <> me and c.deleted_at is null) as comments,
+          (select count(*) from public.reposts rp where rp.post_id = p.id and rp.user_id <> me) as reposts
+        from public.posts p
+        where p.author_id = me and p.published_at is not null and p.status <> 'draft'
+        order by views desc, p.view_count desc
+        limit 50
+      ) t
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+revoke execute on function public.writer_stats(int, text) from public, anon;
+grant execute on function public.writer_stats(int, text) to authenticated;
+
+-- ================================================================================================
+-- 20261010150000_one_friend_entry.sql
+-- ================================================================================================
+
+-- One action, one entry in the bell. Asking to be friends follows too, and accepting follows back,
+-- so each made a "started following you" entry beside "wants to be friends" or "accepted your
+-- friend request". The follow made by the friend action now goes without its own entry. A follow
+-- that already existed keeps its old entry.
+
+create or replace function public.befriend(p_a uuid, p_b uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  added int;
+begin
+  insert into public.friends (owner_id, friend_id) values (p_a, p_b) on conflict do nothing;
+  -- A follow that comes with becoming friends says nothing the friendship doesn't: its "started
+  -- following you" entry goes, and the acceptance speaks for it.
+  insert into public.follows (follower_id, followee_id) values (p_a, p_b) on conflict do nothing;
+  get diagnostics added = row_count;
+  if added > 0 then
+    perform public.unnotify(p_b, p_a, 'follow');
+  end if;
+  insert into public.follows (follower_id, followee_id) values (p_b, p_a) on conflict do nothing;
+  get diagnostics added = row_count;
+  if added > 0 then
+    perform public.unnotify(p_a, p_b, 'follow');
+  end if;
+  delete from public.friend_requests
+  where (from_id = p_a and to_id = p_b) or (from_id = p_b and to_id = p_a);
+end;
+$$;
+
+create or replace function public.send_friend_request(p_to uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  added int;
+begin
+  perform public.check_friend_request(me, p_to);
+  if exists (select 1 from public.friends where owner_id = me and friend_id = p_to) then
+    return 'friends';
+  end if;
+  if exists (select 1 from public.friend_requests where from_id = p_to and to_id = me) then
+    perform public.befriend(me, p_to);
+    perform public.notify(p_to, me, 'friend_accepted');
+    return 'friends';
+  end if;
+  -- Not faster than a person would: at most 20 requests an hour.
+  if (select count(*) from public.friend_requests
+      where from_id = me and created_at > now() - interval '1 hour') >= 20 then
+    raise exception 'Too many in a short time' using errcode = 'P0001', hint = 'rate_limited';
+  end if;
+  insert into public.follows (follower_id, followee_id) values (me, p_to) on conflict do nothing;
+  get diagnostics added = row_count;
+  insert into public.friend_requests (from_id, to_id) values (me, p_to) on conflict do nothing;
+  perform public.notify(p_to, me, 'friend_request');
+  -- The follow that comes with asking is part of the request: one entry, not two.
+  if added > 0 then
+    perform public.unnotify(p_to, me, 'follow');
+  end if;
+  return 'sent';
+end;
+$$;
+
+-- ================================================================================================
+-- 20261010160000_follows_grouped.sql
+-- ================================================================================================
+
+-- Follow-backs group like other follows. They were kept apart so each could offer "Send a friend
+-- request?"; the bell no longer has that button (asking is done on the person's blog), so the
+-- day's follows make one entry again.
+
+create or replace function public.notification_groups(p_tab text, p_limit int, p_time_zone text default 'UTC')
+returns table (
+  latest_id bigint, actor_ids uuid[], actor_count int, emojis text[], unread boolean
+)
+language sql stable set search_path = '' as $$
+  with mine as (
+    select n.id, n.actor_id, n.emoji, n.created_at, n.read_at,
+      -- Same thing, same day, one entry ("Anna and 3 others followed you").
+      case when n.kind in ('reaction', 'comment_like', 'repost', 'follow')
+        then concat_ws(':', n.kind, n.post_id, n.comment_id,
+          to_char(n.created_at at time zone public.safe_time_zone(p_time_zone), 'YYYY-MM-DD'))
+        else n.id::text
+      end as group_key
+    from public.notifications n
+    where n.recipient_id = (select auth.uid())
+      and case p_tab
+        when 'comments' then n.kind in ('comment', 'reply', 'mention')
+        when 'likes' then n.kind in ('reaction', 'comment_like')
+        when 'follows' then n.kind in ('follow', 'friend_request', 'friend_accepted')
+        else true
+      end
+    order by n.created_at desc
+    limit 500
+  ),
+  people as (
+    select group_key, actor_id, max(created_at) as at, max(id) as last_id
+    from mine group by group_key, actor_id
+  ),
+  groups as (
+    select group_key, max(id) as latest_id, max(created_at) as latest_at,
+      bool_or(read_at is null) as unread,
+      array_agg(distinct emoji) filter (where emoji is not null) as emojis
+    from mine group by group_key
+  )
+  select g.latest_id,
+    array(select p.actor_id from people p where p.group_key = g.group_key
+          order by p.at desc, p.last_id desc limit 2),
+    (select count(*)::int from people p where p.group_key = g.group_key),
+    coalesce(g.emojis, '{}'),
+    g.unread
+  from groups g
+  order by g.latest_at desc, g.latest_id desc
+  limit least(greatest(p_limit, 1), 100);
+$$;
+
+-- ================================================================================================
+-- 20261010170000_reads_and_ranking.sql
+-- ================================================================================================
+
+-- Ranking, round two. A "read" (the reader reached the end of a post, having stayed a while)
+-- counts more than a view, which only means the page opened. Long posts fade more slowly than
+-- notes, so an essay that gathers readers over a week isn't always beaten by whatever got three
+-- reactions in its first hour. Moderators can see each post's score broken down, and take a post
+-- out of the ranked feeds (Trending, Topics) quietly, which is logged like every moderation act.
+
+-- Reads -----------------------------------------------------------------------------------------
+
+-- A view's row gains "read": one per reader per post per day, like the view itself.
+alter table public.post_view_events add column read boolean not null default false;
+alter table public.posts add column read_count int not null default 0;
+
+-- The server records a read the way it records a view (the same keyed viewer, never the author,
+-- never a bot). It needs today's view first; a read without one is ignored.
+create function public.record_read(p_post_id uuid, p_viewer text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.post_view_events
+  set read = true
+  where post_id = p_post_id and viewer = p_viewer and viewed_on = current_date and not read;
+  if not found then
+    return false;
+  end if;
+  update public.posts set read_count = read_count + 1 where id = p_post_id;
+  return true;
+end;
+$$;
+revoke execute on function public.record_read(uuid, text) from public, anon, authenticated;
+grant execute on function public.record_read(uuid, text) to service_role;
+
+-- Out of the ranked feeds -----------------------------------------------------------------------
+
+-- A moderator's quiet switch: the post stays everywhere else (its address, the blog, Following,
+-- search), only Trending and Topics leave it out. The writer isn't told.
+alter table public.posts add column ranked boolean not null default true;
+
+alter table public.moderation_actions drop constraint moderation_actions_action_check;
+alter table public.moderation_actions add constraint moderation_actions_action_check
+  check (action in (
+    'hide_post', 'restore_post', 'remove_comment', 'restore_comment',
+    'suspend', 'unsuspend', 'dismiss', 'auto_hide', 'unrank', 'rerank'
+  ));
+
+create function public.rank_post(p_post uuid, p_ranked boolean, p_reason text default '')
+returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  was boolean;
+begin
+  perform public.require_moderator();
+  select ranked into was from public.posts where id = p_post for update;
+  if not found then
+    raise exception 'No such post';
+  end if;
+  if was = p_ranked then
+    return;
+  end if;
+  update public.posts set ranked = p_ranked where id = p_post;
+  insert into public.moderation_actions (moderator_id, action, target_type, target_id, reason)
+  values ((select auth.uid()), case when p_ranked then 'rerank' else 'unrank' end, 'post',
+    p_post::text, left(coalesce(p_reason, ''), 500));
+end;
+$$;
+revoke execute on function public.rank_post(uuid, boolean, text) from public, anon;
+grant execute on function public.rank_post(uuid, boolean, text) to authenticated;
+
+-- The formula ----------------------------------------------------------------------------------
+
+-- Interest in a post: 1, plus views and reads with diminishing returns (a read worth twice a
+-- view), plus 2 per person who reacted, 4 per person who commented, 5 per person who recommended
+-- it. Named acts by other people count most; a view alone says little.
+create function public.post_interest(p_views int, p_reads int, p_reactors int, p_commenters int, p_reposters int)
+returns float8
+language sql immutable as $$
+  select 1 + ln(1 + greatest(p_views, 0)) + 2 * ln(1 + greatest(p_reads, 0))
+    + 2 * p_reactors + 4 * p_commenters + 5 * p_reposters;
+$$;
+
+-- How fast a post fades: a note at full speed, a ten-minute essay at half (the writing deserves
+-- the time it takes to find readers). Photo posts have few words, so they fade like notes.
+create function public.fade_slowness(p_word_count int) returns float8
+language sql immutable as $$
+  select 1 + least(greatest(p_word_count, 0) / 220.0, 10) / 10;
+$$;
+
+-- The hours a post has been out, slowed for long posts; +2 so the first hours don't explode.
+create function public.ranking_age(p_live_at timestamptz, p_word_count int) returns float8
+language sql stable as $$
+  select greatest(extract(epoch from (now() - p_live_at)), 0) / 3600 / public.fade_slowness(p_word_count) + 2;
+$$;
+-- The ranked views run as whoever reads them, so everyone needs these three.
+grant execute on function public.post_interest(int, int, int, int, int) to anon, authenticated;
+grant execute on function public.fade_slowness(int) to anon, authenticated;
+grant execute on function public.ranking_age(timestamptz, int) to anon, authenticated;
+
+create or replace view public.listed_posts with (security_invoker = true) as
+-- (New columns at the end: a view can grow, not reorder.)
+select p.id, p.author_id, p.slug, p.status, p.title, p.excerpt, p.preview_image_url,
+  p.preview_description, p.pinned, p.pin_color, p.view_count, p.published_at, p.scheduled_at,
+  p.published_at as live_at, p.search_vector, p.word_count, p.edited_at, p.read_count, p.ranked
+from public.posts p
+where public.post_is_listed(p);
+
+-- visible_posts stands in for listed_posts in blog_posts and the like, so it grows the same way.
+create or replace view public.visible_posts with (security_invoker = true) as
+select p.id, p.author_id, p.slug, p.status, p.title, p.excerpt, p.preview_image_url,
+  p.preview_description, p.pinned, p.pin_color, p.view_count, p.published_at, p.scheduled_at,
+  p.published_at as live_at, p.search_vector, p.word_count, p.edited_at, p.read_count, p.ranked
+from public.posts p
+where public.post_is_live(p);
+
+drop view public.trending_posts;
+create view public.trending_posts with (security_invoker = true) as
+with scored as materialized (
+  select l.*,
+    public.post_interest(l.view_count, l.read_count, e.reactors, e.commenters, e.reposters)
+      / power(public.ranking_age(l.live_at, l.word_count), 1.5) as raw
+  from public.listed_posts l
+  cross join lateral public.post_engagement(l.id, l.author_id) e
+  where l.live_at > now() - interval '30 days'
+    and l.ranked
+    and not public.blocked_with_me(l.author_id)
+)
+select s.*,
+  s.raw * power(0.5, least(row_number() over (partition by s.author_id order by s.raw desc) - 1, 30)) as score
+from scored s;
+grant select on public.trending_posts to anon, authenticated;
+
+create or replace function public.topics_feed(p_offset int default 0, p_limit int default 20)
+returns table (post_id uuid, topic text, score float8)
+language sql stable security invoker as $$
+  with mine as (
+    select tf.topic, t.position
+    from public.topic_follows tf
+    join public.topics t on t.slug = tf.topic
+    where tf.user_id = (select auth.uid())
+  ),
+  -- A post in several followed topics is listed once, under the first of them.
+  tagged as (
+    select distinct on (pt.post_id) pt.post_id, pt.topic
+    from public.post_topics pt
+    join mine on mine.topic = pt.topic
+    order by pt.post_id, mine.position
+  ),
+  scored as materialized (
+    select l.id, l.author_id, tg.topic,
+      public.post_interest(l.view_count, l.read_count, e.reactors, e.commenters, e.reposters)
+        / power(public.ranking_age(l.live_at, l.word_count), 1.3) as raw
+    from tagged tg
+    join public.listed_posts l on l.id = tg.post_id
+    cross join lateral public.post_engagement(l.id, l.author_id) e
+    where l.live_at > now() - interval '90 days'
+      and l.ranked
+      and l.author_id is distinct from (select auth.uid())
+      and not public.blocked_with_me(l.author_id)
+  )
+  select s.id, s.topic,
+    (s.raw * power(0.6, least(row_number() over (partition by s.author_id order by s.raw desc) - 1, 30)))::float8
+  from scored s
+  order by 3 desc, s.id
+  offset least(greatest(p_offset, 0), 1000)
+  limit least(greatest(p_limit, 1), 50);
+$$;
+
+-- The breakdown, for moderators: Trending's top (and the posts taken out of it), each score in
+-- its parts, so the formula can be watched on real posts and a ring of accounts stands out.
+create function public.ranking_breakdown(p_limit int default 20)
+returns table (
+  post_id uuid, title text, slug text, author_id uuid, live_at timestamptz, word_count int,
+  views int, reads int, reactors int, commenters int, reposters int,
+  interest float8, age_hours float8, slowness float8, score float8, ranked boolean
+)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.require_moderator();
+  return query
+  with scored as (
+    select l.id, l.title, l.slug, l.author_id, l.live_at, l.word_count, l.view_count, l.read_count,
+      e.reactors, e.commenters, e.reposters, l.ranked,
+      public.post_interest(l.view_count, l.read_count, e.reactors, e.commenters, e.reposters) as interest,
+      public.ranking_age(l.live_at, l.word_count) as age
+    from public.listed_posts l
+    cross join lateral public.post_engagement(l.id, l.author_id) e
+    where l.live_at > now() - interval '30 days'
+  ),
+  placed as (
+    select s.*, s.interest / power(s.age, 1.5) as raw from scored s
+  )
+  select p.id, p.title, p.slug, p.author_id, p.live_at, p.word_count, p.view_count, p.read_count,
+    p.reactors, p.commenters, p.reposters, p.interest,
+    (greatest(extract(epoch from (now() - p.live_at)), 0) / 3600)::float8, public.fade_slowness(p.word_count),
+    p.raw * power(0.5, least(row_number() over (partition by p.author_id order by p.raw desc) - 1, 30)),
+    p.ranked
+  from placed p
+  order by p.ranked, 15 desc
+  limit least(greatest(p_limit, 1), 100);
+end;
+$$;
+revoke execute on function public.ranking_breakdown(int) from public, anon;
+grant execute on function public.ranking_breakdown(int) to authenticated;
+
+-- ================================================================================================
+-- 20261010180000_profile_links.sql
+-- ================================================================================================
+
+-- A blog's menu is its sections; where else to find the writer is a few links under the bio.
+-- The one website becomes `links` (up to five web addresses, in the writer's order), and the
+-- menu links, which mixed both, are gone. Nothing had reached production, so they're dropped,
+-- not moved; a website already set becomes the first link.
+
+create function public.valid_profile_links(links text[]) returns boolean
+language sql immutable set search_path = '' as $$
+  select cardinality(links) <= 5
+    and coalesce(bool_and(link ~ '^https?://\S+$' and char_length(link) <= 300), true)
+  from unnest(links) as link;
+$$;
+-- The check runs as whoever saves their profile.
+grant execute on function public.valid_profile_links(text[]) to authenticated;
+
+alter table public.profiles
+  add column links text[] not null default '{}'
+  constraint profiles_links_valid check (public.valid_profile_links(links));
+
+update public.profiles set links = array[website] where website is not null;
+
+alter table public.profiles drop column website;
+grant update (links) on public.profiles to authenticated;
+
+drop table public.menu_links;
+
+-- ================================================================================================
+-- 20261011000000_invite_links.sql
+-- ================================================================================================
+
+-- Invite links (/@you/invite). Someone who joins through one asks to be your friend as their
+-- account is set up, and follows you; you accept or decline it like any request, so the link
+-- grants nothing by itself and can be shared anywhere. The request says how they came: its
+-- notification carries {"invited": true}, and only an account in its first day can say so.
+
+-- /@you/invite is the invite page, so no post can take that address.
+alter table public.posts drop constraint posts_slug_not_reserved;
+alter table public.posts add constraint posts_slug_not_reserved
+  check (lower(slug) not in (
+    'followers', 'following', 'friends', 'rss', 'reposts', 'recommended', 'invite'
+  ));
+
+create function public.join_by_invite(p_inviter uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  result text;
+begin
+  if me is null then
+    raise exception 'Not signed in' using errcode = '42501';
+  end if;
+  if not exists (
+    select 1 from public.profiles where id = me and created_at > now() - interval '1 day'
+  ) then
+    raise exception 'Only a new account joins by invite' using errcode = 'P0001';
+  end if;
+  -- Everything a request checks (blocks, suspensions, Quire's own account) still applies.
+  result := public.send_friend_request(p_inviter);
+  if result = 'sent' then
+    update public.notifications set data = data || jsonb_build_object('invited', true)
+    where recipient_id = p_inviter and actor_id = me and kind = 'friend_request';
+  end if;
+  return result;
+end;
+$$;
+revoke execute on function public.join_by_invite(uuid) from public, anon;
+grant execute on function public.join_by_invite(uuid) to authenticated;
+
+-- ================================================================================================
+-- 20261011010000_post_defaults.sql
+-- ================================================================================================
+
+-- Comments and reactions are each post's own choice, on unless the writer turns them off when
+-- publishing; the blog-wide switches are gone.
+
+-- A blog that had them off: its posts keep that, each on its own.
+update public.posts p set comments_enabled = false
+from public.profiles b where b.id = p.author_id and not b.allow_comments;
+update public.posts p set reactions_enabled = false
+from public.profiles b where b.id = p.author_id and not b.allow_reactions;
+
+create or replace function public.post_accepts(p_post_id uuid, p_kind text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.posts p
+    where p.id = p_post_id
+      and public.can_view_post(p, (select auth.uid()))
+      and p.status <> 'draft'
+      and not public.is_blocked(p.author_id, (select auth.uid()))
+      and case p_kind
+        when 'comment' then p.comments_enabled
+        when 'reaction' then p.reactions_enabled
+        else false
+      end
+  );
+$$;
+
+alter table public.profiles drop column allow_comments;
+alter table public.profiles drop column allow_reactions;
+
+-- ================================================================================================
+-- 20261011120000_accounts_only_email.sql
+-- ================================================================================================
+
+-- Quire emails accounts only. Readers without one could follow a blog by email (an address,
+-- confirmed from the inbox); that's gone, and so are the addresses it collected: nobody stays on
+-- a list they can't see or manage from an account. Reading without an account is still RSS.
+--
+-- And an account is one that finished signing up. Asking for a sign-in code makes one on a
+-- temporary handle (user-<16 hex>) before anyone has shown they own the address, so:
+-- - nobody else sees it: public, a new row after asking for a code told anyone whether the
+--   address already had an account, and handed out a handle to @mention;
+-- - no email from Quire reaches it: a mention of that handle sent the address a daily replies
+--   email, though whoever typed it in may not own it.
+
+drop policy "profiles are public" on public.profiles;
+create policy "profiles are public" on public.profiles for select
+  using (not public.is_placeholder_handle(handle::text) or id = (select auth.uid()));
+
+-- New posts reach followers alone.
+create or replace function public.announce_post() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  goes_live_at timestamptz;
+  from_quire boolean := exists (select 1 from public.profiles where id = new.author_id and official);
+begin
+  if new.announced_at is not null then
+    if old.status = 'scheduled' and old.scheduled_at > now() then
+      if new.status = 'scheduled' and new.scheduled_at is distinct from old.scheduled_at then
+        update public.notifications set visible_at = new.scheduled_at, created_at = new.scheduled_at
+        where kind = 'new_post' and post_id = new.id;
+        update public.post_email_queue set send_after = new.scheduled_at
+        where post_id = new.id and sent_at is null;
+      elsif new.status = 'draft' then
+        delete from public.notifications where kind = 'new_post' and post_id = new.id;
+        delete from public.post_email_queue where post_id = new.id and sent_at is null;
+        new.announced_at := null;
+      end if;
+    end if;
+    -- Made Friends-only after it was announced: take it back from everyone else.
+    if new.audience = 'friends' and old.audience = 'public' then
+      delete from public.notifications n
+      where n.kind = 'new_post' and n.post_id = new.id
+        and not public.is_friend(new.author_id, n.recipient_id);
+      delete from public.post_email_queue q
+      where q.post_id = new.id and q.sent_at is null
+        and not public.is_friend(new.author_id, q.recipient_id);
+    end if;
+    return new;
+  end if;
+
+  if new.status not in ('published', 'scheduled') then
+    return new;
+  end if;
+  goes_live_at := case when new.status = 'scheduled' then new.scheduled_at else now() end;
+  -- Quire's own updates reach everyone through the follow it starts with: the feed and the bell,
+  -- never a browser notification (marked as pushed) nor an email.
+  insert into public.notifications
+    (recipient_id, actor_id, kind, post_id, created_at, visible_at, pushed_at)
+  select f.follower_id, new.author_id, 'new_post', new.id, goes_live_at, goes_live_at,
+    case when from_quire then now() end
+  from public.follows f
+  join public.profiles r on r.id = f.follower_id
+  where f.followee_id = new.author_id
+    and r.notify_new_posts
+    and not public.is_blocked(f.follower_id, new.author_id)
+    and (new.audience = 'public' or public.is_friend(new.author_id, f.follower_id));
+  insert into public.post_email_queue (recipient_id, post_id, send_after)
+  select f.follower_id, new.id, goes_live_at
+  from public.follows f
+  join public.account_settings s on s.user_id = f.follower_id
+  where f.followee_id = new.author_id
+    and not from_quire
+    and s.email_new_posts
+    and not public.is_blocked(f.follower_id, new.author_id)
+    and (new.audience = 'public' or public.is_friend(new.author_id, f.follower_id))
+  on conflict do nothing;
+  new.announced_at := now();
+  return new;
+end;
+$$;
+
+-- The outbox addresses accounts again, and only accounts.
+drop function public.claim_post_emails(int);
+delete from public.post_email_queue where subscriber_id is not null;
+alter table public.post_email_queue
+  drop constraint post_email_queue_one_addressee,
+  drop column subscriber_id,
+  alter column recipient_id set not null;
+
+create function public.claim_post_emails(p_limit int default 100)
+returns table (
+  id bigint,
+  deliver boolean,
+  email text,
+  locale text,
+  recipient_id uuid,
+  post_id uuid,
+  post_title text,
+  post_slug text,
+  post_excerpt text,
+  author_id uuid,
+  author_handle text,
+  author_name text
+)
+language sql security definer set search_path = '' as $$
+  with due as (
+    select q.id from public.post_email_queue q
+    where q.sent_at is null and q.send_after <= now()
+    order by q.send_after, q.id
+    limit least(greatest(p_limit, 1), 500)
+    for update skip locked
+  ),
+  claimed as (
+    update public.post_email_queue q set sent_at = now()
+    from due where q.id = due.id
+    returning q.id, q.recipient_id, q.post_id, q.send_after
+  ),
+  checked as (
+    select c.*, p.title, p.slug, p.excerpt, p.author_id, a.handle::text as author_handle,
+      a.display_name, u.email::text as email, s.locale,
+      c.send_after > now() - interval '2 days'
+        and public.post_is_live(p)
+        and public.can_view_post(p, c.recipient_id)
+        and s.email_new_posts
+        and u.email is not null
+        and not public.is_placeholder_handle(rp.handle::text)
+        and not public.is_suspended(c.recipient_id)
+        and exists (select 1 from public.follows f where f.follower_id = c.recipient_id and f.followee_id = p.author_id)
+        and not public.is_blocked(c.recipient_id, p.author_id)
+        and not public.is_blocked(p.author_id, c.recipient_id) as allowed
+    from claimed c
+    join public.posts p on p.id = c.post_id
+    join public.profiles a on a.id = p.author_id
+    left join public.profiles rp on rp.id = c.recipient_id
+    left join public.account_settings s on s.user_id = c.recipient_id
+    left join auth.users u on u.id = c.recipient_id
+  ),
+  ranked as (
+    select k.*,
+      row_number() over (partition by k.recipient_id, k.allowed order by k.send_after, k.id) as nth,
+      (select count(*) from public.post_email_queue e
+        where e.recipient_id = k.recipient_id and e.delivered
+          and e.sent_at > now() - interval '1 day') as earlier
+    from checked k
+  )
+  select r.id, r.allowed and r.earlier + r.nth <= 10, r.email, coalesce(r.locale, 'en'),
+    r.recipient_id, r.post_id, r.title, r.slug, r.excerpt, r.author_id, r.author_handle,
+    nullif(r.display_name, '')
+  from ranked r;
+$$;
+revoke execute on function public.claim_post_emails(int) from public, anon, authenticated;
+grant execute on function public.claim_post_emails(int) to service_role;
+
+create or replace function public.claim_digests(p_limit int default 50)
+returns table (
+  user_id uuid,
+  email text,
+  locale text,
+  following boolean,
+  trending boolean,
+  since timestamptz
+)
+language sql security definer set search_path = '' as $$
+  with due as (
+    select s.user_id, s.digest_next_at from public.account_settings s
+    where s.digest_next_at <= now() and (s.digest_following or s.digest_trending)
+    order by s.digest_next_at
+    limit least(greatest(p_limit, 1), 200)
+    for update skip locked
+  ),
+  claimed as (
+    update public.account_settings s set digest_next_at = public.next_digest_at(now())
+    from due where s.user_id = due.user_id
+    returning s.user_id, s.locale, s.digest_following, s.digest_trending, due.digest_next_at
+  )
+  select c.user_id, u.email::text, coalesce(c.locale, 'en'), c.digest_following, c.digest_trending,
+    greatest(c.digest_next_at - interval '7 days', now() - interval '14 days')
+  from claimed c
+  join auth.users u on u.id = c.user_id
+  join public.profiles r on r.id = c.user_id
+  where u.email is not null and not public.is_suspended(c.user_id)
+    and not public.is_placeholder_handle(r.handle::text);
+$$;
+
+create or replace function public.claim_activity_emails(p_limit int default 50)
+returns table (user_id uuid, email text, locale text, items jsonb)
+language sql security definer set search_path = '' as $$
+  with due as (
+    select s.user_id, s.activity_emailed_at, s.email_activity, s.email_mentions
+    from public.account_settings s
+    join auth.users u on u.id = s.user_id
+    join public.profiles r on r.id = s.user_id
+    where (s.email_activity or s.email_mentions) and u.email is not null
+      and coalesce(s.activity_emailed_at, '-infinity') < now() - interval '1 day'
+      and not public.is_placeholder_handle(r.handle::text)
+      and not public.is_suspended(s.user_id)
+      and exists (
+        select 1 from public.notifications n
+        where n.recipient_id = s.user_id and n.read_at is null
+          and ((s.email_activity and n.kind in ('comment', 'reply'))
+            or (s.email_mentions and n.kind = 'mention'))
+          and n.visible_at <= now() - interval '15 minutes'
+          and n.created_at > coalesce(s.activity_emailed_at, now() - interval '7 days')
+      )
+    order by s.activity_emailed_at nulls first
+    limit least(greatest(p_limit, 1), 200)
+    for update of s skip locked
+  ),
+  claimed as (
+    update public.account_settings s set activity_emailed_at = now()
+    from due where s.user_id = due.user_id
+    returning s.user_id, s.locale, due.activity_emailed_at as since, due.email_activity,
+      due.email_mentions
+  )
+  select c.user_id, u.email::text, coalesce(c.locale, 'en'),
+    (select jsonb_agg(jsonb_build_object(
+        'kind', n.kind,
+        'actor', coalesce(nullif(a.display_name, ''), '@' || a.handle),
+        'title', p.title,
+        'url', '/@' || pa.handle || '/' || p.slug || case when n.comment_id is not null then '#c_' || n.comment_id else '' end
+      ) order by n.created_at desc)
+     from public.notifications n
+     join public.profiles a on a.id = n.actor_id
+     join public.posts p on p.id = n.post_id
+     join public.profiles pa on pa.id = p.author_id
+     where n.recipient_id = c.user_id and n.read_at is null
+       and ((c.email_activity and n.kind in ('comment', 'reply'))
+         or (c.email_mentions and n.kind = 'mention'))
+       and n.created_at > coalesce(c.since, now() - interval '7 days')
+       and public.can_view_post(p, c.user_id))
+  from claimed c
+  join auth.users u on u.id = c.user_id;
+$$;
+
+-- Stats lose the subscriber count; the addresses go.
+create or replace function public.writer_stats(p_days int default 30, p_time_zone text default 'UTC')
+returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  span int := least(greatest(coalesce(p_days, 30), 7), 365);
+  tz text := public.safe_time_zone(p_time_zone);
+  -- The writer's own today, and the midnights that start each period there.
+  today date := (now() at time zone tz)::date;
+  since date := today - (span - 1);
+  before date := today - (2 * span - 1);
+  since_at timestamptz := since::timestamp at time zone tz;
+  before_at timestamptz := before::timestamp at time zone tz;
+begin
+  if me is null then
+    raise exception 'Sign in first' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'days', span,
+    'views', (select count(*) from public.post_view_events v join public.posts p on p.id = v.post_id
+      where p.author_id = me and v.viewed_on >= since),
+    'views_before', (select count(*) from public.post_view_events v join public.posts p on p.id = v.post_id
+      where p.author_id = me and v.viewed_on >= before and v.viewed_on < since),
+    'followers', (select count(*) from public.follows where followee_id = me),
+    'new_followers', (select count(*) from public.follows where followee_id = me and created_at >= since_at),
+    'new_followers_before', (select count(*) from public.follows
+      where followee_id = me and created_at >= before_at and created_at < since_at),
+    'reactions', (select count(*) from public.reactions r join public.posts p on p.id = r.post_id
+      where p.author_id = me and r.user_id <> me and r.created_at >= since_at),
+    'comments', (select count(*) from public.comments c join public.posts p on p.id = c.post_id
+      where p.author_id = me and c.author_id <> me and c.deleted_at is null and c.created_at >= since_at),
+    'reposts', (select count(*) from public.reposts rp join public.posts p on p.id = rp.post_id
+      where p.author_id = me and rp.user_id <> me and rp.created_at >= since_at),
+    'sources', coalesce((
+      select jsonb_object_agg(x.source, x.n)
+      from (
+        select v.source, count(*) as n from public.post_view_events v
+        join public.posts p on p.id = v.post_id
+        where p.author_id = me and v.viewed_on >= since
+        group by v.source
+      ) x
+    ), '{}'::jsonb),
+    'daily', (
+      select jsonb_agg(jsonb_build_object('day', g.day::date, 'views', coalesce(v.n, 0), 'followers', coalesce(f.n, 0)) order by g.day)
+      from generate_series(since, today, interval '1 day') g(day)
+      left join (
+        select v.viewed_on, count(*) as n from public.post_view_events v
+        join public.posts p on p.id = v.post_id
+        where p.author_id = me and v.viewed_on >= since group by v.viewed_on
+      ) v on v.viewed_on = g.day::date
+      left join (
+        select (created_at at time zone tz)::date as day, count(*) as n from public.follows
+        where followee_id = me and created_at >= since_at group by 1
+      ) f on f.day = g.day::date
+    ),
+    'posts', coalesce((
+      select jsonb_agg(row_to_json(t)::jsonb order by t.views desc, t.total_views desc)
+      from (
+        select p.id, p.title, p.slug, p.published_at as live_at, p.view_count as total_views,
+          (select count(*) from public.post_view_events v where v.post_id = p.id and v.viewed_on >= since) as views,
+          (select count(*) from public.reactions r where r.post_id = p.id and r.user_id <> me) as reactions,
+          (select count(*) from public.comments c where c.post_id = p.id and c.author_id <> me and c.deleted_at is null) as comments,
+          (select count(*) from public.reposts rp where rp.post_id = p.id and rp.user_id <> me) as reposts
+        from public.posts p
+        where p.author_id = me and p.published_at is not null and p.status <> 'draft'
+        order by views desc, p.view_count desc
+        limit 50
+      ) t
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+drop function public.email_subscriber_count(uuid);
+drop table public.email_subscribers;
+
+-- ================================================================================================
+-- 20261011130000_handles_for_good.sql
+-- ================================================================================================
+
+-- Handles, simplified. A handle can be changed once every 30 days. Every handle an account has
+-- ever used stays its own for as long as the account exists and redirects to the current one:
+-- old handles are never released, so there is no hold to wait out and no timer on it. When an
+-- account is deleted, all its handles (current and old) rest for 30 days (longer while a
+-- suspension lasts) and then anyone may take them; in the meantime their pages say the account
+-- no longer exists. Mentions in comments are stored by account, not by handle text, so they
+-- always show the person's current handle, and a mention of a deleted account stays "deleted
+-- account" rather than pointing at whoever takes the handle later.
+
+-- Changing a handle ------------------------------------------------------------------------
+
+-- Only handles that were public addresses are kept: the sign-up placeholder never had a page.
+delete from public.handle_history where public.is_placeholder_handle(handle::text);
+
+create or replace function public.check_handle_change() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  last_change timestamptz;
+begin
+  if new.handle = old.handle then
+    return new; -- Unchanged, or only its capitals (handles are case-insensitive).
+  end if;
+  -- Placeholder-shaped handles belong to sign-up alone, so nobody can take a future account's.
+  -- Retired handles belonged to a deleted account and rest for a while.
+  if public.is_placeholder_handle(new.handle)
+     or (public.is_reserved_handle(new.handle) and not new.official)
+     or exists (select 1 from public.retired_handles r
+                where r.handle = new.handle and (r.until is null or r.until > now())) then
+    raise exception 'Handle reserved' using errcode = 'P0001', hint = 'handle_reserved';
+  end if;
+  -- An old handle stays its owner's for as long as the account exists.
+  if exists (select 1 from public.handle_history h
+             where h.handle = new.handle and h.profile_id <> new.id) then
+    raise exception 'Handle taken' using errcode = 'P0001', hint = 'handle_taken';
+  end if;
+  -- Once every 30 days. Leaving the placeholder isn't recorded, so it doesn't count.
+  select max(changed_at) into last_change from public.handle_history where profile_id = new.id;
+  if last_change > now() - interval '30 days' then
+    raise exception 'Next handle change on %', last_change + interval '30 days'
+      using errcode = 'P0001', hint = 'handle_rate';
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.record_handle_change() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.handle = old.handle then
+    return new;
+  end if;
+  -- Taking one's own old handle back: it is in use again, no longer an old one.
+  delete from public.handle_history where handle = new.handle;
+  -- The placeholder was never a public address: nothing to redirect from.
+  if not public.is_placeholder_handle(old.handle) then
+    insert into public.handle_history (handle, profile_id) values (old.handle, new.id)
+    on conflict (handle) do update set profile_id = excluded.profile_id, changed_at = now();
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.handle_status(p_handle text) returns text
+language sql stable security definer set search_path = '' as $$
+  select case
+    when p_handle !~ '^[a-z0-9_-]{3,32}$' then 'invalid'
+    when public.is_placeholder_handle(p_handle) or public.is_reserved_handle(p_handle) then 'reserved'
+    when exists (select 1 from public.retired_handles r
+                 where r.handle = p_handle::public.citext and (r.until is null or r.until > now())) then 'reserved'
+    when exists (
+      select 1 from public.profiles
+      where handle = p_handle::public.citext and id <> (select auth.uid())
+    ) then 'taken'
+    when exists (
+      select 1 from public.handle_history h
+      where h.handle = p_handle::public.citext and h.profile_id <> (select auth.uid())
+    ) then 'taken'
+    else 'available'
+  end;
+$$;
+
+-- Nothing is on hold any more.
+drop function public.handle_hold();
+
+-- Deleting an account ----------------------------------------------------------------------
+
+-- Deleting an account retires every handle it used, current and old, for 30 days: long enough
+-- that links written for it don't lead to a stranger the next day, short enough that a handle
+-- isn't lost with an account someone gave up. A suspension keeps them longer (delete_account
+-- sets that first; the longer of the two wins). Before-delete, so the old handles are still here.
+create function public.retire_handles() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.retired_handles as r (handle, until)
+  select h.handle, now() + interval '30 days'
+  from (
+    select old.handle
+    union
+    select handle from public.handle_history where profile_id = old.id
+  ) h
+  where not public.is_placeholder_handle(h.handle::text)
+  on conflict (handle) do update
+    set until = case when r.until is null then null else greatest(r.until, excluded.until) end;
+  return old;
+end;
+$$;
+revoke execute on function public.retire_handles() from public, anon, authenticated;
+
+create trigger profiles_retire_handles before delete on public.profiles
+  for each row execute function public.retire_handles();
+
+create or replace function public.delete_account(p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  s public.suspensions;
+  email text;
+begin
+  select * into s from public.suspensions
+  where profile_id = p_user and (until is null or until > now());
+  if found then
+    select u.email into email from auth.users u where u.id = p_user;
+    if email is not null then
+      insert into public.suspended_signups (email_hash, until)
+      values (encode(sha256(convert_to(lower(email), 'UTF8')), 'hex'), s.until)
+      on conflict (email_hash) do update set until = excluded.until;
+    end if;
+    -- Its handles rest until the suspension would have ended (null: for good). The profile's
+    -- own trigger adds the 30 days every deletion gets and keeps whichever is longer.
+    insert into public.retired_handles (handle, until)
+    select h.handle, s.until
+    from (
+      select p.handle from public.profiles p where p.id = p_user
+      union
+      select handle from public.handle_history where profile_id = p_user
+    ) h
+    where not public.is_placeholder_handle(h.handle::text)
+    on conflict (handle) do update set until = excluded.until;
+  end if;
+  perform public.prepare_account_deletion(p_user);
+  delete from auth.users where id = p_user;
+  if not found then
+    raise exception 'No such account';
+  end if;
+end;
+$$;
+
+-- Whether this address belonged to an account that no longer exists, while its handles rest.
+-- The app shows "This account no longer exists" instead of a 404 then. It tells nothing a
+-- visitor couldn't see yesterday: the page was public, now it's gone.
+create function public.is_retired_handle(p_handle text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select p_handle ~ '^[a-z0-9_-]{3,32}$' and exists (
+    select 1 from public.retired_handles r
+    where r.handle = p_handle::public.citext and (r.until is null or r.until > now())
+  );
+$$;
+revoke execute on function public.is_retired_handle(text) from public;
+grant execute on function public.is_retired_handle(text) to anon, authenticated;
+
+-- Mentions by account ----------------------------------------------------------------------
+
+-- Who a comment @mentions, settled when it's written: the account behind the handle then (its
+-- current or an old one; old handles stay their owner's). The app shows each under the account's
+-- handle of the day and as "deleted account" once it's gone; the handle as written locates it in
+-- the text. Edits settle newly written mentions only, so an old mention never moves to someone
+-- who takes the handle later.
+create table public.comment_mentions (
+  comment_id bigint not null references public.comments (id) on delete cascade,
+  handle public.citext not null,
+  profile_id uuid references public.profiles (id) on delete set null,
+  primary key (comment_id, handle)
+);
+create index comment_mentions_by_profile on public.comment_mentions (profile_id)
+  where profile_id is not null;
+
+alter table public.comment_mentions enable row level security;
+create policy "mentions follow their comment" on public.comment_mentions for select
+  using (exists (select 1 from public.comments c where c.id = comment_id));
+grant select on public.comment_mentions to anon, authenticated;
+
+-- The first five distinct @handles in a comment, in order, settled to accounts.
+create function public.record_comment_mentions() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  written public.citext[];
+begin
+  select coalesce(array_agg(h.handle order by h.first), '{}') into written
+  from (
+    select lower(m.match[1])::public.citext as handle, min(m.n) as first
+    from regexp_matches(new.body, '(?:^|[^a-z0-9_@-])@([a-z0-9_-]{3,32})', 'gi')
+      with ordinality as m(match, n)
+    group by 1
+    order by 2
+    limit 5
+  ) h;
+  -- Mentions edited out go; those still written keep the account they meant.
+  delete from public.comment_mentions where comment_id = new.id and not (handle = any (written));
+  -- A handle nobody has is just text.
+  insert into public.comment_mentions (comment_id, handle, profile_id)
+  select new.id, settled.handle, settled.profile_id
+  from (
+    select w.handle, coalesce(
+      (select p.id from public.profiles p where p.handle = w.handle),
+      (select h.profile_id from public.handle_history h where h.handle = w.handle)) as profile_id
+    from unnest(written) as w(handle)
+  ) settled
+  where settled.profile_id is not null
+  on conflict (comment_id, handle) do nothing;
+  return null;
+end;
+$$;
+revoke execute on function public.record_comment_mentions() from public, anon, authenticated;
+
+-- Fires before comments_notify (same event; triggers run in name order), which reads the result.
+create trigger comments_mentions after insert or update of body on public.comments
+  for each row execute function public.record_comment_mentions();
+
+-- @handle in a new comment notifies that person (at most five per comment), unless they already
+-- hear about it as the post's author or the person replied to.
+create or replace function public.notify_comment() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  post_author uuid;
+  parent_author uuid;
+  mentioned uuid;
+begin
+  select author_id into post_author from public.posts where id = new.post_id;
+  if new.parent_id is not null then
+    select author_id into parent_author from public.comments where id = new.parent_id;
+    perform public.notify(parent_author, new.author_id, 'reply', new.post_id, new.id);
+  end if;
+  if post_author is distinct from parent_author then
+    perform public.notify(post_author, new.author_id, 'comment', new.post_id, new.id);
+  end if;
+
+  for mentioned in
+    select cm.profile_id from public.comment_mentions cm
+    where cm.comment_id = new.id and cm.profile_id is not null
+  loop
+    if mentioned is distinct from post_author and mentioned is distinct from parent_author then
+      perform public.notify(mentioned, new.author_id, 'mention', new.post_id, new.id);
+    end if;
+  end loop;
+  return new;
+end;
+$$;
+
+-- Mentions already written, settled as they would have been today.
+insert into public.comment_mentions (comment_id, handle, profile_id)
+select c.id, w.handle, coalesce(p.id, hh.profile_id)
+from public.comments c
+cross join lateral (
+  select lower(m.match[1])::public.citext as handle, min(m.n) as first
+  from regexp_matches(c.body, '(?:^|[^a-z0-9_@-])@([a-z0-9_-]{3,32})', 'gi')
+    with ordinality as m(match, n)
+  group by 1
+  order by 2
+  limit 5
+) w
+left join public.profiles p on p.handle = w.handle
+left join public.handle_history hh on hh.handle = w.handle
+where c.deleted_at is null and coalesce(p.id, hh.profile_id) is not null
+on conflict do nothing;
+
+-- ================================================================================================
+-- 20261011140000_release_hardening.sql
+-- ================================================================================================
+
+-- Hardening before launch, from a review of the whole surface.
+
+-- Pending edits stay on their own post ------------------------------------------------------
+-- The UPDATE grant covered every column, and the policy only asked whose row it was: a writer
+-- could move their pending edit onto someone else's post. That post's writer could then never
+-- save an edit (the row was taken, invisibly), and the next publish of that post would have
+-- moved any photo the planted edit named between the public and private buckets
+-- (settlePostImages reads pending edits with the service role). Only the words can change now,
+-- and a changed row still has to belong to the writer's own post.
+revoke update on public.post_drafts from authenticated;
+grant update (title, content) on public.post_drafts to authenticated;
+
+drop policy "authors change pending edits" on public.post_drafts;
+create policy "authors change pending edits" on public.post_drafts for update
+  using ((select auth.uid()) = author_id)
+  with check (
+    (select auth.uid()) = author_id
+    and exists (select 1 from public.posts p where p.id = post_id and p.author_id = (select auth.uid()))
+  );
+
+-- Comments go only through delete_comment ----------------------------------------------------
+-- A plain DELETE was allowed too, and it took other people's replies with it (they cascade)
+-- and left the moderation log's copy behind. delete_comment keeps a parent with replies as a
+-- blank, forgets the text properly, and is what the app calls.
+drop policy "comment authors and post authors delete comments" on public.comments;
+revoke delete on public.comments from authenticated;
+
+-- Views and reads on Friends posts count for friends ----------------------------------------
+-- The app records views with the service role, which has no auth.uid(), so can_view_post said
+-- no to every Friends post and their writers' stats stayed at zero. The app now says who the
+-- reader is; signed out, nobody (public posts only), as before.
+drop function public.record_view(uuid, text, text);
+create function public.record_view(
+  p_post_id uuid, p_viewer text, p_source text default 'direct', p_viewer_id uuid default null
+) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.post_view_events (post_id, viewer, source)
+  select p.id, p_viewer, coalesce(p_source, 'direct') from public.posts p
+  where p.id = p_post_id and public.post_is_live(p)
+    and public.can_view_post(p, coalesce(p_viewer_id, (select auth.uid())))
+  on conflict do nothing;
+  if not found then
+    return false;
+  end if;
+  update public.posts set view_count = view_count + 1 where id = p_post_id;
+  return true;
+end;
+$$;
+revoke execute on function public.record_view(uuid, text, text, uuid) from public, anon, authenticated;
+grant execute on function public.record_view(uuid, text, text, uuid) to service_role;
+
+-- A read is not an edit ---------------------------------------------------------------------
+-- Counting a read bumped updated_at (only views were excluded), so a read moved the post in
+-- the sitemap and anything else that goes by when it last changed.
+drop trigger posts_touch on public.posts;
+create trigger posts_touch before update on public.posts
+  for each row when (
+    old.view_count is not distinct from new.view_count
+    and old.read_count is not distinct from new.read_count
+  )
+  execute function public.touch_updated_at();
+
+-- Sizes ------------------------------------------------------------------------------------
+-- A post's text had no limit at all (the app sends at most a megabyte; the API took anything).
+-- Four megabytes of JSON is far beyond any essay and keeps the search index and the checks
+-- that run on every save within reason.
+alter table public.posts add constraint posts_content_size
+  check (pg_column_size(content) <= 4 * 1024 * 1024);
+alter table public.posts add constraint posts_excerpt_check
+  check (char_length(excerpt) <= 1000);
+alter table public.post_drafts add constraint post_drafts_content_size
+  check (pg_column_size(content) <= 4 * 1024 * 1024);
+
+-- Handles are lower-case, whoever writes them ------------------------------------------------
+-- citext compares without case, so its ~ let "MiXed" through the check; the app lowercases,
+-- the API didn't have to.
+alter table public.profiles drop constraint profiles_handle_check;
+alter table public.profiles add constraint profiles_handle_check
+  check ((handle::text) ~ '^[a-z0-9_-]{3,32}$');
+
+-- Indexes for lookups that scanned whole tables ---------------------------------------------
+-- Reports by what they're about (hiding after reports, closing them, moderators opening a post).
+create index reports_by_target on public.reports (target_type, target_id);
+-- A scheduled post moving or going back to drafts finds its queued emails.
+create index post_email_queue_by_post on public.post_email_queue (post_id) where sent_at is null;
+-- Pending edits by writer (deleting an account, the export).
+create index post_drafts_by_author on public.post_drafts (author_id);
+-- How many follow each topic.
+create index topic_follows_by_topic on public.topic_follows (topic);
+-- Digests and replies emails that are due (claim_digests, claim_activity_emails).
+create index account_settings_digest_due on public.account_settings (digest_next_at)
+  where digest_following or digest_trending;
+create index account_settings_activity_due on public.account_settings (activity_emailed_at nulls first)
+  where email_activity or email_mentions;
+-- Covered by follows_by_followee_time (followee_id, created_at desc).
+drop index if exists public.follows_by_followee;

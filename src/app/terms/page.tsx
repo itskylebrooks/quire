@@ -76,9 +76,10 @@ export default function TermsPage() {
 
       <Part title="Emails">
         <p>
-          Quire emails only people with an account, about what they chose in their settings. Every
-          email Quire sends says why it came and has a one-click way to stop it. Don&apos;t use
-          Quire to send anyone messages they didn&apos;t ask for.
+          Quire emails only people with an account, as their settings say (new-post and reply emails
+          are on for a new account, and either can be switched off). Every email Quire sends says
+          why it came and has a one-click way to stop it. Don&apos;t use Quire to send anyone
+          messages they didn&apos;t ask for.
         </p>
       </Part>
 

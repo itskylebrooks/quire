@@ -134,8 +134,10 @@ export default function PrivacyPage() {
           To provide Quire as you asked (your account, your blog, what you choose to receive):
           that&apos;s the contract between us. To keep it safe (moderation, rate limits, the bot
           check, error reports with personal data removed): our legitimate interest in a service
-          free of abuse. Emails go only where you asked for them, and each one can be stopped with
-          one click.
+          free of abuse. Two kinds of email are on when you join: new posts from blogs you follow,
+          and a daily email about replies you haven&apos;t read. Digests stay off until you switch
+          them on. Change any of them in Settings → Notifications; each email can also be stopped
+          with one click.
         </p>
       </Part>
 

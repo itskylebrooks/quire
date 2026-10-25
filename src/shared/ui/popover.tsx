@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 
 import { usePresence } from './use-presence';
 
@@ -18,6 +18,9 @@ type Props = {
   children: ReactNode;
 };
 
+/** The least room kept between a popover and the sides of the screen. */
+const GUTTER = 16;
+
 /**
  * An animated dropdown positioned against its relatively positioned parent. Dismissal
  * (Escape, outside clicks) stays with the parent, which also wraps the trigger.
@@ -30,9 +33,25 @@ export function Popover({
   children,
 }: Props) {
   const { mounted, state } = usePresence(open, 150);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // A trigger near the side of a phone screen would push it off the edge: slide it sideways
+  // until it fits. `translate` leaves `transform` to the open and close animation.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const parent = el?.offsetParent?.getBoundingClientRect();
+    if (!open || !el || !parent) return;
+    const left = parent.left + el.offsetLeft;
+    const right = left + el.offsetWidth;
+    const max = document.documentElement.clientWidth - GUTTER;
+    const shift = right > max ? Math.max(GUTTER - left, max - right) : Math.max(0, GUTTER - left);
+    el.style.translate = shift ? `${Math.round(shift)}px 0` : '';
+  }, [open, mounted]);
+
   if (!mounted) return null;
   return (
     <div
+      ref={ref}
       role={role}
       data-state={state}
       className={`absolute z-40 rounded-xl border border-line bg-canvas shadow-xl ${PLACEMENT[placement]} ${className}`}

@@ -23,6 +23,7 @@ import { InviteButton } from '@features/invites/invite-dialog';
 import { feedbackAvailable } from '@shared/lib/feedback';
 import { useFeature } from '@shared/ui/features';
 
+import { AboutLinks } from './about-links';
 import { type FeedbackWords, openFeedback } from './feedback';
 
 import { useShell } from './shell-context';
@@ -137,6 +138,7 @@ export function AccountPanel({
           <LogOut size={18} aria-hidden /> {t('signOut')}
         </button>
       </nav>
+      <AboutLinks className="border-t border-line px-5 py-4" onNavigate={closePanel} />
     </HeaderPanel>
   );
 }

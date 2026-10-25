@@ -10,6 +10,8 @@ import type { Profile } from '@features/profiles/types';
 import { blogPath, ownerListPath } from '@shared/lib/paths';
 import { useFeature } from '@shared/ui/features';
 
+import { AboutLinks } from './about-links';
+
 const itemClass = (active: boolean) =>
   `flex items-center gap-3 rounded-lg py-1.5 pl-2 pr-3 text-[17px] transition-colors ${
     active ? 'text-accent' : 'hover:bg-line/50'
@@ -41,7 +43,6 @@ function MenuLink({
  */
 export function AppMenu({ profile }: { profile: Profile }) {
   const t = useTranslations('Shell');
-  const tLegal = useTranslations('Legal');
   const explore = useFeature('explore');
   const stats = useFeature('stats');
   return (
@@ -70,25 +71,7 @@ export function AppMenu({ profile }: { profile: Profile }) {
           </MenuLink>
         )}
       </nav>
-      <nav className="flex flex-col gap-2 pl-2 text-sm text-muted" aria-label={t('aboutQuire')}>
-        <Link href="/about" className="transition-colors hover:text-ink">
-          {t('aboutQuire')}
-        </Link>
-        <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-          <Link href="/terms" className="transition-colors hover:text-ink">
-            {tLegal('terms')}
-          </Link>
-          <Link href="/privacy" className="transition-colors hover:text-ink">
-            {tLegal('privacy')}
-          </Link>
-          <Link href="/rules" className="transition-colors hover:text-ink">
-            {tLegal('rules')}
-          </Link>
-          <Link href="/impressum" className="transition-colors hover:text-ink">
-            {tLegal('impressum')}
-          </Link>
-        </p>
-      </nav>
+      <AboutLinks className="pl-2" />
     </div>
   );
 }

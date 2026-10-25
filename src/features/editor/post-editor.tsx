@@ -476,10 +476,12 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
         {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
         {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
         <div className="mx-auto flex max-w-column flex-wrap items-center gap-1 px-4 py-2">
-          {/* Formatting, always at hand (on a phone, a second row). In a photo post, only what its
-              description shows; images go in an essay's text, a photo post's photos above it. */}
+          {/* Formatting, always at hand (on a phone, in the same row: it scrolls sideways). In a
+              photo post, only what its description shows; images go in an essay's text, a photo
+              post's photos above it. Positioned so that on a phone the link and color pop-ups hang
+              from here, outside the scrolling row that would cut them off. */}
           {editor && (
-            <div className="order-last w-full sm:order-none sm:w-auto">
+            <div className="relative min-w-0 flex-1 sm:flex-none">
               <EditorToolbar
                 editor={editor}
                 linkOpen={linkOpen}
@@ -760,123 +762,139 @@ function EditorToolbar({
     state.align === 'center' ? AlignCenter : state.align === 'right' ? AlignRight : AlignLeft;
 
   return (
-    <div className="flex flex-wrap items-center">
-      <IconButton title={t('bold')} active={state.bold} onClick={() => chain().toggleBold().run()}>
-        <Bold size={18} />
-      </IconButton>
-      <IconButton
-        title={t('italic')}
-        active={state.italic}
-        onClick={() => chain().toggleItalic().run()}
-      >
-        <Italic size={18} />
-      </IconButton>
-      <IconButton
-        title={t('underline')}
-        active={state.underline}
-        onClick={() => chain().toggleUnderline().run()}
-      >
-        <Underline size={18} />
-      </IconButton>
-      <IconButton
-        title={t('strike')}
-        active={state.strike}
-        onClick={() => chain().toggleStrike().run()}
-      >
-        <Strikethrough size={18} />
-      </IconButton>
-      <IconButton title={t('code')} active={state.code} onClick={() => chain().toggleCode().run()}>
-        <Code size={18} />
-      </IconButton>
-      <div ref={linkRef} className="relative">
+    <>
+      {/* On a phone one row that scrolls sideways, fading out at the edge so it's clear there's
+          more; the tools' own wrappers are positioned only on wider screens (see the bar). */}
+      <div className="flex items-center overflow-x-auto pr-6 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-0">
         <IconButton
-          title={t('link')}
-          active={state.link || linkOpen}
-          onClick={() => setLinkOpen(!linkOpen)}
+          title={t('bold')}
+          active={state.bold}
+          onClick={() => chain().toggleBold().run()}
         >
-          <Link2 size={18} />
+          <Bold size={18} />
         </IconButton>
-        <LinkPopover editor={editor} open={linkOpen} onClose={closeLink} />
-      </div>
-      {!photoPost && (
-        <>
-          <span className="mx-1 h-5 w-px bg-line" aria-hidden />
+        <IconButton
+          title={t('italic')}
+          active={state.italic}
+          onClick={() => chain().toggleItalic().run()}
+        >
+          <Italic size={18} />
+        </IconButton>
+        <IconButton
+          title={t('underline')}
+          active={state.underline}
+          onClick={() => chain().toggleUnderline().run()}
+        >
+          <Underline size={18} />
+        </IconButton>
+        <IconButton
+          title={t('strike')}
+          active={state.strike}
+          onClick={() => chain().toggleStrike().run()}
+        >
+          <Strikethrough size={18} />
+        </IconButton>
+        <IconButton
+          title={t('code')}
+          active={state.code}
+          onClick={() => chain().toggleCode().run()}
+        >
+          <Code size={18} />
+        </IconButton>
+        <div ref={linkRef} className="sm:relative">
           <IconButton
-            title={t('blocks.heading2.title')}
-            active={state.heading2}
-            onClick={() => chain().toggleHeading({ level: 2 }).run()}
+            title={t('link')}
+            active={state.link || linkOpen}
+            onClick={() => setLinkOpen(!linkOpen)}
           >
-            <Heading2 size={18} />
+            <Link2 size={18} />
           </IconButton>
-          <IconButton
-            title={t('blocks.heading3.title')}
-            active={state.heading3}
-            onClick={() => chain().toggleHeading({ level: 3 }).run()}
-          >
-            <Heading3 size={18} />
-          </IconButton>
-          <IconButton
-            title={t(`align.${nextAlign}`)}
-            onClick={() => chain().setTextAlign(nextAlign).run()}
-          >
-            <AlignIcon size={18} />
-          </IconButton>
-          <div ref={colorsRef} className="relative">
+          <LinkPopover editor={editor} open={linkOpen} onClose={closeLink} />
+        </div>
+        {!photoPost && (
+          <>
+            <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />
             <IconButton
-              title={t('calloutColor')}
-              active={state.inCallout}
-              onClick={() =>
-                state.inCallout ? setColorsOpen((open) => !open) : chain().setCallout().run()
-              }
+              title={t('blocks.heading2.title')}
+              active={state.heading2}
+              onClick={() => chain().toggleHeading({ level: 2 }).run()}
             >
-              <PaintBucket size={18} />
+              <Heading2 size={18} />
             </IconButton>
-            <Popover open={colorsOpen} placement="bottom-start" className="z-50 w-[220px] p-3">
-              <p className="mb-2 text-xs text-muted">{t('calloutColor')}</p>
-              <div className="grid grid-cols-5 gap-2">
-                {CALLOUT_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    title={t(`colors.${color}`)}
-                    aria-label={t('colorCallout', { color: t(`colors.${color}`) })}
-                    aria-pressed={state.calloutColor === color}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => {
-                      chain().setCallout(color).run();
-                      setColorsOpen(false);
-                    }}
-                    className={`callout-${color} h-7 w-7 rounded-full border-2 ${state.calloutColor === color ? 'border-ink' : 'border-line'}`}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  chain().unsetCallout().run();
-                  setColorsOpen(false);
-                }}
-                className="mt-3 text-xs text-muted hover:text-ink"
+            <IconButton
+              title={t('blocks.heading3.title')}
+              active={state.heading3}
+              onClick={() => chain().toggleHeading({ level: 3 }).run()}
+            >
+              <Heading3 size={18} />
+            </IconButton>
+            <IconButton
+              title={t(`align.${nextAlign}`)}
+              onClick={() => chain().setTextAlign(nextAlign).run()}
+            >
+              <AlignIcon size={18} />
+            </IconButton>
+            <div ref={colorsRef} className="sm:relative">
+              <IconButton
+                title={t('calloutColor')}
+                active={state.inCallout}
+                onClick={() =>
+                  state.inCallout ? setColorsOpen((open) => !open) : chain().setCallout().run()
+                }
               >
-                {t('removeCallout')}
-              </button>
-            </Popover>
-          </div>
-          {onAddImage && (
-            <IconButton title={t('insertImage')} onClick={onAddImage}>
-              <ImagePlus size={18} />
+                <PaintBucket size={18} />
+              </IconButton>
+              <Popover open={colorsOpen} placement="bottom-start" className="z-50 w-[220px] p-3">
+                <p className="mb-2 text-xs text-muted">{t('calloutColor')}</p>
+                <div className="grid grid-cols-5 gap-2">
+                  {CALLOUT_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      title={t(`colors.${color}`)}
+                      aria-label={t('colorCallout', { color: t(`colors.${color}`) })}
+                      aria-pressed={state.calloutColor === color}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        chain().setCallout(color).run();
+                        setColorsOpen(false);
+                      }}
+                      className={`callout-${color} h-7 w-7 rounded-full border-2 ${state.calloutColor === color ? 'border-ink' : 'border-line'}`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    chain().unsetCallout().run();
+                    setColorsOpen(false);
+                  }}
+                  className="mt-3 text-xs text-muted hover:text-ink"
+                >
+                  {t('removeCallout')}
+                </button>
+              </Popover>
+            </div>
+            {onAddImage && (
+              <IconButton title={t('insertImage')} onClick={onAddImage}>
+                <ImagePlus size={18} />
+              </IconButton>
+            )}
+            <IconButton title={t('blockLink')} onClick={copyBlockLink}>
+              <Anchor size={18} />
             </IconButton>
-          )}
-          <IconButton title={t('blockLink')} onClick={copyBlockLink}>
-            <Anchor size={18} />
-          </IconButton>
-        </>
-      )}
-      <IconButton title={t('typography')} onClick={() => applyTypography(editor)}>
-        <Pilcrow size={18} />
-      </IconButton>
-    </div>
+          </>
+        )}
+        <IconButton title={t('typography')} onClick={() => applyTypography(editor)}>
+          <Pilcrow size={18} />
+        </IconButton>
+      </div>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-canvas sm:hidden"
+      />
+    </>
   );
 }
 

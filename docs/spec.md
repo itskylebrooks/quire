@@ -151,10 +151,10 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Autosave about a second after typing stops. Editing a live post works on a private
   copy until the author presses Update. Editing the same post in two places is detected and
   autosave pauses rather than overwrite.
-- **Built** Editor top bar, icons only, as wide as the post's column: the formatting (bold,
-  italic, underline, strike, code, link; in essays also heading, subheading, alignment, callouts,
-  an image, block links; typography cleanup) on the left, preview, delete and publish on the
-  right. On phones the formatting takes a second row. Saving, saved, uploading and the like show
+- **Built** Editor top bar, icons only, as wide as the post's column: the formatting (bold, italic,
+  underline, strike, code, link; in essays also heading, subheading, alignment, callouts, an image,
+  block links; typography cleanup) on the left, preview, delete and publish on the right. On phones
+  the formatting shares the row and scrolls sideways. Saving, saved, uploading and the like show
   quietly beside the writer's name; nothing labels a draft as one.
 - **Built** Publish panel, one column: who can see it (Public or Friends) as a pair side by side;
   the link, feed preview (image and description) and social preview (image, title, description),

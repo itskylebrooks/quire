@@ -120,6 +120,15 @@ export async function prepareImage(
 }
 
 /**
+ * Eight random hex digits for a file name. Not crypto.randomUUID: browsers have it only on
+ * https and localhost, so a phone trying a development server over Wi-Fi couldn't upload.
+ */
+const randomSuffix = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+
+/**
  * Upload to the public images bucket under the user's own folder, with smaller copies beside it
  * unless `sizes` is false (avatars, link previews). Returns its address and size: a Quire
  * /media address for anything in a post (it follows the post's audience, see
@@ -139,7 +148,7 @@ export async function uploadImage(
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: 'signInToUpload' };
 
-  const path = `${auth.user.id}/${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  const path = `${auth.user.id}/${Date.now().toString(36)}-${randomSuffix()}.${ext}`;
   const put = (at: string, file: File) =>
     supabase.storage
       .from('images')

@@ -180,8 +180,16 @@ export function pickImageFiles({ multiple = false } = {}): Promise<File[]> {
     input.type = 'file';
     input.accept = ACCEPT;
     input.multiple = multiple;
-    input.onchange = () => resolve([...(input.files ?? [])]);
-    input.oncancel = () => resolve([]);
+    // In the page while the picker is open, out of sight: Safari on iPhone never tells an input
+    // that isn't in the page which photos were chosen, so nothing would happen.
+    input.hidden = true;
+    const done = (files: File[]) => {
+      input.remove();
+      resolve(files);
+    };
+    input.onchange = () => done([...(input.files ?? [])]);
+    input.oncancel = () => done([]);
+    document.body.append(input);
     input.click();
   });
 }

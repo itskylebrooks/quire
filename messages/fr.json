@@ -448,8 +448,6 @@
     "replies": "{count, plural, one {# réponse} other {# réponses}}",
     "share": "Partager",
     "linkCopied": "Lien copié",
-    "copyLink": "Copier le lien",
-    "shareOn": "Partager sur {name}",
     "undoRepost": "Annuler la recommandation",
     "repostTitle": "Recommander à vos abonnés",
     "reposted": "Recommandé",

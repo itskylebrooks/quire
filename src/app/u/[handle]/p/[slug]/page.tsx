@@ -7,7 +7,7 @@ import { cache } from 'react';
 
 import { RelatedPosts } from '@features/article/related-posts';
 import { AccountGone } from '@features/blog/account-gone';
-import { ShareMenu } from '@features/article/share-menu';
+import { ShareButton } from '@features/article/share-button';
 import { PhotoPostBody } from '@features/photos/photo-post-body';
 import { updatedAt } from '@features/posts/reading-time';
 import { RepostButton } from '@features/reposts/repost-button';
@@ -250,7 +250,7 @@ export default async function PostPage({ params }: Props) {
       {/* A Friends post isn't for passing on: its link opens only for the friends list. */}
       {(post.audience === 'public' || !isOwner) && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {post.audience === 'public' && <ShareMenu title={post.title} />}
+          {post.audience === 'public' && <ShareButton title={post.title} />}
           {repostable && (
             <RepostButton
               postId={post.id}

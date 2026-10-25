@@ -72,10 +72,11 @@ withAll(
 
     // Dropdowns drop in from their trigger.
     await page.goto(`/@${writer.handle}/${post.slug}`);
-    const share = page.getByRole('button', { name: 'Share' });
+    // (Share has no menu: it opens the device's share sheet.)
+    const recommend = page.getByRole('button', { name: 'Recommend' });
     await expectPresence(
       page.locator('.motion-dropup'),
-      () => share.click(),
+      () => recommend.click(),
       () => page.keyboard.press('Escape'),
     );
     const more = page.getByRole('button', { name: 'More', exact: true }).first();

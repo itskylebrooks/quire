@@ -180,10 +180,11 @@ posts or promoted placements, on readers' pages or authors'.
   date after edits, title, body, topics.
 - **Built** Stats line: handle · date and time · views (the author only) · reactions ·
   recommendations · replies, each only when there are any.
-- **Built** Share menu (copy link, Telegram, X, Facebook, VK, WhatsApp) and Recommend (public
-  posts only), optionally with a note. In followers' Following feed the post appears once,
-  "Recommended by Kyle and Anna", however many recommend it, and moves up when someone does.
-  Readers can turn recommendations off (Settings → Notifications → In Quire; on by default).
+- **Built** Share, which opens the device's own share sheet (where there is none, it copies the
+  link), and Recommend (public posts only), optionally with a note. In followers' Following feed the
+  post appears once, "Recommended by Kyle and Anna", however many recommend it, and moves up when
+  someone does. Readers can turn recommendations off (Settings → Notifications → In Quire; on by
+  default).
 - **Built** Reactions: any emoji from a searchable picker; each reader can add several.
 - **Built** Comments: sort by date or likes, one level of replies, likes, edit and delete,
   @mentions (kept by account: they show the person's current handle, and read "deleted account"

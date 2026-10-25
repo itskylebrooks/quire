@@ -377,6 +377,17 @@ html:has([data-scroll-lock]) {
 ::view-transition-old(mobile-nav) {
   display: none;
 }
+/* Safari draws the bar's frosted glass empty while a page change runs (it went see-through for
+   a moment): solid then, without the blur. Beats the bar's inline glass. */
+:root:active-view-transition .mobile-nav-glass {
+  background-color: color-mix(
+    in srgb,
+    rgb(var(--color-ink)) 5%,
+    rgb(var(--color-canvas))
+  ) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 ::view-transition-old(.steady) {
   display: none;
 }

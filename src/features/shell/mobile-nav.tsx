@@ -25,12 +25,12 @@ const INSTANT: Transition = { duration: 0 };
 
 /**
  * On narrow screens the left menu is gone, so the places used most float in a pill at the bottom:
- * Home, Explore, Read later, My blog (drafts are a tab of it; stats are in the account pop-up).
- * The current one sits on a blue capsule. Scrolling down shrinks the pill to its icons; scrolling
- * up or changing page brings the labels back. Not while writing (the editor's own controls need
- * the space), nor on the welcome page (every place here leads back there until it's done).
- * Named for page transitions, so a changing page never paints over it (it used to vanish for
- * the length of each page change).
+ * Read later, Home, Explore, My blog (drafts are a tab of it; stats are in the account pop-up).
+ * The current one sits on a capsule that slides between them. Scrolling down shrinks the pill to
+ * its icons; scrolling up or changing page brings the labels back. Not while writing (the editor's
+ * own controls need the space), nor on the welcome page (every place here leads back there until
+ * it's done). Named for page transitions, so a changing page never paints over it (it used to
+ * vanish for the length of each page change).
  */
 export function MobileNav({ profile }: { profile: Profile }) {
   const t = useTranslations('Shell');
@@ -41,7 +41,9 @@ export function MobileNav({ profile }: { profile: Profile }) {
   if (pathname.startsWith('/write') || pathname.startsWith('/welcome')) return null;
 
   const blog = blogPath(profile.handle);
+  // Home in the middle, under the thumb; Read later to its left.
   const items = [
+    { href: '/saved', icon: Bookmark, label: t('navSaved'), active: pathname.startsWith('/saved') },
     { href: '/', icon: House, label: t('homeFeed'), active: pathname === '/' },
     // Explore only while it's on (@shared/lib/features).
     ...(explore
@@ -54,7 +56,6 @@ export function MobileNav({ profile }: { profile: Profile }) {
           },
         ]
       : []),
-    { href: '/saved', icon: Bookmark, label: t('navSaved'), active: pathname.startsWith('/saved') },
     // Any page of your own blog: its posts, sections, the Drafts tab.
     {
       href: blog,
@@ -64,6 +65,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
     },
   ];
   const size = compact ? COMPACT : EXPANDED;
+  const current = items.findIndex((item) => item.active);
   const spring = still ? INSTANT : SPRING;
   const labelSpring = still ? INSTANT : LABEL_SPRING;
   const label = {
@@ -83,7 +85,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
           transition={spring}
         >
           <m.div
-            className="relative inline-flex items-center overflow-hidden rounded-full border backdrop-blur-md"
+            className="mobile-nav-glass relative inline-flex items-center overflow-hidden rounded-full border backdrop-blur-md"
             // The glass is inline, so a stylesheet the browser holds on to can't leave it out. It
             // carries the page-transition name itself (drawn above the changing page, see
             // globals.css): a named ancestor would wall the blur off from the page behind it.
@@ -106,6 +108,21 @@ export function MobileNav({ profile }: { profile: Profile }) {
             }}
             transition={spring}
           >
+            {/* One capsule that slides to the current place, rather than one per tab that would
+                blink out on the old and grow in on the new. Gone where no tab is current. */}
+            <m.span
+              aria-hidden
+              className="absolute left-0 top-0 rounded-full bg-accent-fill"
+              initial={false}
+              animate={{
+                x: size.padding + Math.max(current, 0) * (size.width + size.gap),
+                y: size.padding,
+                width: size.width,
+                height: size.height,
+                opacity: current < 0 ? 0 : 1,
+              }}
+              transition={spring}
+            />
             {items.map(({ href, icon: Icon, label: text, active }) => (
               <Link
                 key={href}
@@ -125,14 +142,6 @@ export function MobileNav({ profile }: { profile: Profile }) {
                   }}
                   transition={spring}
                 >
-                  {active && (
-                    <m.span
-                      className="absolute inset-0 rounded-full bg-accent-fill"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={spring}
-                    />
-                  )}
                   {/* Two layers that crossfade, so icon and label turn white with the capsule. */}
                   <div className="relative z-10 flex h-full w-full items-center justify-center">
                     {[true, false].map((onCapsule) => (

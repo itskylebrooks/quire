@@ -44,7 +44,7 @@ withAll(
       'aria-current',
       'page',
     );
-    // The bar holds what's used most: Home, Explore, Read later, My blog. Stats is in the account
+    // The bar holds what's used most: Read later, Home, Explore, My blog. Stats is in the account
     // pop-up on phones.
     // (Each label is drawn twice, crossfading with the blue capsule; the names are what count.)
     for (const name of ['Home', 'Explore', 'Read later', 'My blog']) {

@@ -12,6 +12,8 @@ export default defineConfig([
     '.next',
     'next-env.d.ts',
     'src/shared/lib/supabase/database.types.ts',
+    // Other checkouts of Quire that agent sessions work in (ignored by git too).
+    '.claude/worktrees',
   ]),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],

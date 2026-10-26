@@ -94,7 +94,7 @@ select tests.as_nobody();
 
 insert into public.post_view_events (post_id, viewer, viewed_on, source, read) values
   (:'second', 'u:' || :'reader', current_date - 1, 'direct', true),
-  (:'second', 'u:' || :'reader', current_date - 91, 'feed', true),
+  (:'second', 'u:' || :'reader', current_date - 91, 'quire', true),
   (:'second', 'h:abcdefabcdefabcdef', current_date - 91, 'direct', false),
   (:'second', 'u:' || :'other', current_date - 401, 'direct', false);
 select is(public.forget_old_views(), 2, 'two rows older than 90 days are unlinked');
@@ -104,7 +104,7 @@ select is((select count(*) from public.post_view_events where post_id = :'second
   'the recent view still says who');
 select is((select count(*) from public.post_view_events where post_id = :'second' and viewed_on = current_date - 91 and viewer like 'x:%'), 2::bigint,
   'the old ones say nobody');
-select is((select bool_and(read) from public.post_view_events where post_id = :'second' and viewed_on = current_date - 91 and source = 'feed'), true,
+select is((select bool_and(read) from public.post_view_events where post_id = :'second' and viewed_on = current_date - 91 and source = 'quire'), true,
   'what the row counted (a read, where from) is kept');
 select is(public.forget_old_views(), 0, 'running again changes nothing');
 select tests.as_user(:'reader');

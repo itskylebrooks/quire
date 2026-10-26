@@ -9,7 +9,12 @@ import { OPERATOR } from '../../operator';
  * service (Art. 11 and 12). The details come from OPERATOR and show as blanks until filled in.
  */
 export function Impressum() {
-  const name = <Fill value={OPERATOR.name} missing="your full name" />;
+  const name = (
+    <>
+      <Fill value={OPERATOR.name} missing="your full name" />
+      {OPERATOR.alias && OPERATOR.alias !== OPERATOR.name && <> (known as {OPERATOR.alias})</>}
+    </>
+  );
   const address = <Fill value={OPERATOR.address} missing="postal address" />;
   const email = OPERATOR.email ? (
     <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>

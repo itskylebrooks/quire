@@ -10,7 +10,12 @@ import { OPERATOR } from '../../operator';
  * aus OPERATOR und erscheinen als Lücken, bis sie ausgefüllt sind.
  */
 export function Impressum() {
-  const name = <Fill value={OPERATOR.name} missing="vollständiger Name" />;
+  const name = (
+    <>
+      <Fill value={OPERATOR.name} missing="vollständiger Name" />
+      {OPERATOR.alias && OPERATOR.alias !== OPERATOR.name && <> (bekannt als {OPERATOR.alias})</>}
+    </>
+  );
   const address = <Fill value={OPERATOR.address} missing="Postanschrift" />;
   const email = OPERATOR.email ? (
     <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>

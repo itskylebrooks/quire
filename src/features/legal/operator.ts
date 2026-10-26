@@ -7,12 +7,14 @@
  * the contact addresses and the Terms' version from here.
  */
 export const OPERATOR = {
-  /** The person or company legally responsible for Quire. */
-  name: null as string | null,
+  /** The person or company legally responsible for Quire (the legal name; a pen name won't do). */
+  name: 'Kirill Bobrov' as string | null,
+  /** The name the operator is known by publicly, shown beside the legal one when they differ. */
+  alias: 'Kyle Brooks' as string | null,
   /** Postal address (required for an EU operator's privacy policy, and in the Impressum). */
   address: null as string | null,
   /** The email address in the Impressum, for reaching the operator directly (§ 5 DDG). */
-  email: null as string | null,
+  email: 'official@kylebrooks.me' as string | null,
   /** Whose courts and laws apply, e.g. "the laws of Germany". */
   governingLaw: null as string | null,
   /**
@@ -42,7 +44,10 @@ export const OPERATOR = {
    * The data protection authority a reader can complain to: the one for the operator's seat,
    * e.g. "Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit" with its site.
    */
-  authority: null as { name: string; url: string } | null,
+  authority: {
+    name: 'Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit',
+    url: 'https://datenschutz-hamburg.de',
+  } as { name: string; url: string } | null,
   /** Where data lives (e.g. "the EU (Frankfurt)") and how transfers outside the EU are covered. */
   storage: {
     region: null as string | null,

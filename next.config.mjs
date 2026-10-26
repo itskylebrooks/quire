@@ -51,7 +51,6 @@ const nextConfig = {
       { source: '/@:handle/following', destination: '/u/:handle/following' },
       { source: '/@:handle/recommended', destination: '/u/:handle/recommended' },
       { source: '/@:handle/rss', destination: '/u/:handle/rss' },
-      { source: '/@:handle/invite', destination: '/u/:handle/invite' },
       { source: '/@:handle/:slug', destination: '/u/:handle/p/:slug' },
     ];
   },

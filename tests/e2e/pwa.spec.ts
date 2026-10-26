@@ -284,16 +284,21 @@ async function offersInstall(context: BrowserContext) {
     Object.defineProperty(navigator, 'webdriver', { get: () => false });
     // No push card in the way (it has its own test).
     Object.defineProperty(Notification, 'permission', { get: () => 'denied' });
-    window.addEventListener('load', () =>
-      setTimeout(() => {
+    // Offered again every so often, as a browser may: on a cold development server the page
+    // can hydrate (and start listening) well after it loads.
+    window.addEventListener('load', () => {
+      let tries = 0;
+      const timer = setInterval(() => {
+        const asked = (window as unknown as { installAsked?: boolean }).installAsked;
+        if (asked || ++tries > 60) return clearInterval(timer);
         const offer = new Event('beforeinstallprompt') as Event & Record<string, unknown>;
         offer.prompt = async () => {
           (window as unknown as { installAsked: boolean }).installAsked = true;
         };
         offer.userChoice = Promise.resolve({ outcome: 'accepted' });
         window.dispatchEvent(offer);
-      }, 100),
-    );
+      }, 250);
+    });
   });
 }
 

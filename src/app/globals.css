@@ -610,6 +610,20 @@ dialog.modal[data-state='closed']::backdrop {
   @apply block w-full rounded-lg border-0 bg-line/30;
 }
 
+/* Before the reader asks for it: the provider's name, and what loading it sends them. */
+.embed-placeholder {
+  @apply flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-line bg-line/30 px-6 text-center text-ink;
+  max-height: 560px;
+}
+
+.embed-placeholder-button {
+  @apply inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-canvas;
+}
+
+.embed-placeholder-note {
+  @apply max-w-[36ch] text-xs text-muted;
+}
+
 .prose-post .embed figcaption a {
   @apply text-muted;
 }

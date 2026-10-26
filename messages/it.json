@@ -1402,7 +1402,7 @@
   "TermsUpdate": {
     "text": "I Termini sono cambiati. La nuova versione vale dal {date}.",
     "read": "Leggi i Termini",
-    "accept": "Accetta",
+    "accept": "Accetta i Termini",
     "accepting": "Salvataggio…"
   },
   "Contact": {

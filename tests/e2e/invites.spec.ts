@@ -34,6 +34,7 @@ test('a friend joins through an invite link, and the host accepts', async ({ bro
   await page.goto(`/@${host.handle}`);
   await page.getByRole('complementary').getByRole('button', { name: 'Invite friends' }).click();
   await expect(dialog).toBeVisible();
+  await expect(link).toHaveValue(/\/invite\/[A-Za-z0-9_-]{22}$/);
   const invite = await link.inputValue();
   expect(invite).toBe(await page.evaluate(() => navigator.clipboard.readText()));
 

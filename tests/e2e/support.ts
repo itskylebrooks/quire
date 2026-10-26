@@ -5,6 +5,7 @@ import { type BrowserContext, test as base, expect } from '@playwright/test';
 import { createServerClient } from '@supabase/ssr';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 
+import { TERMS_VERSION } from '../../src/features/legal/operator';
 import { FEATURE_COOKIE, type Feature } from '../../src/shared/lib/features';
 import type { Database } from '../../src/shared/lib/supabase/database.types';
 
@@ -34,7 +35,11 @@ export async function createPerson(name: string, { ageDays = 30 } = {}): Promise
   if (error || !data.user) throw error ?? new Error('createUser failed');
   const { error: profileError } = await db
     .from('profiles')
-    .update({ handle, created_at: new Date(Date.now() - ageDays * 86_400_000).toISOString() })
+    .update({
+      handle,
+      created_at: new Date(Date.now() - ageDays * 86_400_000).toISOString(),
+      terms_version: TERMS_VERSION,
+    })
     .eq('id', data.user.id);
   if (profileError) throw profileError;
   return { id: data.user.id, handle, email, password };

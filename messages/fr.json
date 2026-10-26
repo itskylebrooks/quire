@@ -1402,7 +1402,7 @@
   "TermsUpdate": {
     "text": "Les Conditions ont changé. La nouvelle version s’applique à partir du {date}.",
     "read": "Lire les Conditions",
-    "accept": "Accepter",
+    "accept": "Accepter les Conditions",
     "accepting": "Enregistrement…"
   },
   "Contact": {

@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
+import { isLocale } from '@i18n/locales';
+
 import { LEGAL_DRAFT, OPERATOR } from './operator';
+import { type LegalLocale, type LegalPageKey, legalLocaleFor, legalText } from './texts';
 
 /** A blank in the operator's details, shown so it can't be missed. */
 export function Blank({ children }: { children: ReactNode }) {
@@ -28,26 +31,47 @@ export function Part({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-const PAGES = [
+const GOVERNS: Record<LegalLocale, Record<LegalLocale, string>> = {
+  en: {
+    en: 'The English text is the binding one; the German version is a translation.',
+    de: 'The German text is the binding one; this English version is a translation.',
+  },
+  de: {
+    en: 'Verbindlich ist die englische Fassung; diese deutsche Fassung ist eine Übersetzung.',
+    de: 'Verbindlich ist die deutsche Fassung; die englische Fassung ist eine Übersetzung.',
+  },
+};
+
+/** Which language's text governs (OPERATOR.governingText), in the language of the page shown. */
+export function Governs({ locale }: { locale: LegalLocale }) {
+  if (!OPERATOR.governingText) {
+    return (
+      <Blank>
+        {locale === 'de' ? 'welche Sprachfassung verbindlich ist' : 'which language governs'}
+      </Blank>
+    );
+  }
+  return <>{GOVERNS[locale][OPERATOR.governingText]}</>;
+}
+
+const PAGES: ReadonlyArray<{ href: string; key: LegalPageKey }> = [
   { href: '/terms', key: 'terms' },
   { href: '/privacy', key: 'privacy' },
   { href: '/rules', key: 'rules' },
   { href: '/impressum', key: 'impressum' },
-] as const;
+];
 
 /**
  * Terms, Privacy, Content rules and the Impressum share this frame: a title, when it took effect
  * (the Impressum has no date), a draft notice while the texts await review, and links between
- * them. The texts are in English; other interfaces say so.
+ * them. The texts exist in English and German (features/legal/texts); other interface languages
+ * get the English and a note saying so.
  */
-export async function LegalPage({
-  page,
-  children,
-}: {
-  page: (typeof PAGES)[number]['key'];
-  children: ReactNode;
-}) {
+export async function LegalPage({ page }: { page: LegalPageKey }) {
   const [t, locale] = await Promise.all([getTranslations('Legal'), getLocale()]);
+  const textLocale = legalLocaleFor(isLocale(locale) ? locale : 'en');
+  const Text = legalText(textLocale, page);
+  const effective = textLocale === 'de' ? 'Datum des Inkrafttretens' : 'date it takes effect';
   return (
     <main className="mx-auto max-w-[680px] px-6 py-14 text-[16px] leading-relaxed">
       <nav aria-label={t('nav')} className="mb-8 flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -65,7 +89,7 @@ export async function LegalPage({
       <h1 className="display-heading text-[40px] leading-tight">{t(page)}</h1>
       {page !== 'impressum' && (
         <p className="mt-2 text-sm text-muted">
-          {t('effective')} <Fill value={OPERATOR.effective} missing="date it takes effect" />
+          {t('effective')} <Fill value={OPERATOR.effective} missing={effective} />
         </p>
       )}
       {LEGAL_DRAFT && (
@@ -73,12 +97,14 @@ export async function LegalPage({
           {t('draft')}
         </p>
       )}
-      {!locale.startsWith('en') && (
+      {textLocale !== locale && (
         <p className="mt-4 rounded-xl border border-line px-4 py-3 text-sm text-muted">
           {t('englishOnly')}
         </p>
       )}
-      <div lang="en">{children}</div>
+      <div lang={textLocale}>
+        <Text />
+      </div>
     </main>
   );
 }

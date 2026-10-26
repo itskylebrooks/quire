@@ -195,19 +195,38 @@ The pages exist (`/terms`, `/privacy`, `/rules`, `/impressum`), linked from sign
 written in plain English from what Quire actually does. They are drafts: every unknown is
 marked in yellow on the page, and a banner says they aren't in force.
 
+The texts exist in English and German (`src/features/legal/texts/`); the other interface
+languages read the English with a note.
+
 - [ ] Fill in `src/features/legal/operator.ts`: legal name, postal address, the Impressum's
-      email address, governing law, the email provider, the date they take effect. Check the age
-      (16) and contact addresses.
-- [ ] In the Privacy page, fill in where data is stored (pick EU regions in Supabase and the
-      host if readers are mostly in Europe) and the transfer safeguards.
-- [ ] Have a lawyer (or a vetted generator) review all four, then set `LEGAL_DRAFT = false`.
-      For the Impressum, ask whether a phone number or a second way to reach you is needed
-      besides email, and whether Quire's own posts make § 18 (2) MStV apply.
-- [ ] Set up the two mailboxes the pages name: `hello@` (questions, privacy requests,
-      appeals) and `abuse@` (reports from outside the app).
+      email address, governing law and which language's text binds (`governingText`), the email
+      provider and the photo backup store, where data is stored and how transfers outside the EU
+      are covered (pick EU regions in Supabase, the host and Sentry if readers are mostly in
+      Europe), the supervisory authority (for Hamburg: the HmbBfDI), and the date the texts take
+      effect. Check the age (16), the contact addresses and the DSA contact points.
+- [ ] The date in `effective` is also the Terms' version: accounts record which one they
+      accepted, and changing the date asks everyone to accept again (a bar on every page, nothing
+      blocked). Ask the lawyer whether it should block instead, and what applies to someone who
+      never accepts.
+- [ ] Have a lawyer (or a vetted generator) review all eight texts (both languages), then set
+      `LEGAL_DRAFT = false`. For the Impressum, ask whether a phone number or a second way to
+      reach you is needed besides email, and whether Quire's own posts make § 18 (2) MStV apply.
+      Ask whether 16- and 17-year-olds can agree to the Terms on their own, and whether German
+      writers need their own Impressum on their blog (a per-blog Impressum field is the likely
+      answer; not built yet).
+- [ ] Set up the two mailboxes the pages name: `hello@` (questions, privacy requests, appeals,
+      the DSA contact point for users) and `abuse@` (reports from outside the app, the DSA
+      contact point for authorities, `/.well-known/security.txt`). Appeals get a human answer.
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
-      moderators' notices a year, backups 7 days on Supabase Pro, deleted photos 30 days in
-      the photo backup), cookies (session, `quire-locale`, `theme`, `quire-tz`, `quire-handle`, `quire-invite`), and the processors.
+      moderators' notices a year, views linked to a reader 90 days and kept as counts 400,
+      backups 7 days on Supabase Pro, deleted photos 30 days in the photo backup), cookies
+      (session, `quire-locale`, `theme`, `quire-tz`, `quire-handle`, `quire-invite`), the
+      processors, and the embed providers (loaded on a tap only).
+- [ ] Paperwork outside the app: data processing agreements with Vercel, Supabase, Sentry,
+      Cloudflare, the email provider and the backup store; a record of processing activities;
+      a plan for data breaches (72 hours to report); a plan for the worst content (child abuse
+      material, terrorism, threats to life), including the DSA's duty to tell the authorities
+      (Art. 18).
 
 ## 9. First week
 

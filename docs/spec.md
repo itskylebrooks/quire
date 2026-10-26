@@ -23,10 +23,12 @@ posts or promoted placements, on readers' pages or authors'.
   ready but off until their keys are added (docs/sign-in-providers.md).
 - **Built** First sign-in, nothing to skip: a handle (live availability check), a name, whether
   search engines may list the blog (On unless they say otherwise), and "I'm at least 16 years
-  old", all required; while Topics is on, topics too, optional (they fill the Topics feed, and
-  can be followed later on Explore and topic pages). "I'm at least 16" is the Terms'
-  minimum; the database stamps when, and won't release the temporary handle without it. Until
-  it's done, every page leads back to it
+  old and accept the Terms and the Content rules", all required; while Topics is on, topics too,
+  optional (they fill the Topics feed, and can be followed later on Explore and topic pages). 16
+  is the Terms' minimum; the database stamps when it was confirmed and which version of the
+  Terms was accepted when, and won't release the temporary handle without either. When the
+  Terms change, a bar on every page asks to accept the new version. Until the welcome step is
+  done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
 - **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links (set in Settings → Blog). The
@@ -195,7 +197,10 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Views: one per reader per post per day (signed-out readers counted by a keyed
   hash, never stored in clear). A view that reached the end of the post, after about half the
   time it takes to read, also counts as a read (same row, same privacy); reads weigh more than
-  views in the ranked feeds.
+  views in the ranked feeds. After 90 days a view no longer says who (the key becomes a random
+  one); after 400 days the row goes. Counts and totals stay.
+- **Built** Embeds (YouTube, Vimeo, X, Telegram, Spotify) load only when tapped: until then a
+  placeholder names the provider and says what loading sends them.
 
 ## 5. Editor
 
@@ -339,17 +344,23 @@ posts or promoted placements, on readers' pages or authors'.
   follows it to other devices, and is the language of their emails and pushes. Otherwise (and
   signed out) Quire follows the browser's language, else English.
 - Posts are always shown in the language they were written in. See docs/languages.md.
+- **Built** The legal pages (Terms, Privacy, Content rules, Impressum) in English and German;
+  the other interface languages read the English, with a note.
 
 ## 10. Moderation and safety
 
-- **Built** Report posts, comments and blogs; block people (they can't follow you, comment on
+- **Built** Report posts, comments and blogs, for one of the Content rules' reasons; "illegal
+  content" needs a few words on why and a good-faith confirmation (DSA Art. 16). Reporters are
+  told the outcome: acted on, or found in order. Block people (they can't follow you, comment on
   or react to your posts, or reply to your comments anywhere; they drop out of your trending
   and search, and their comments elsewhere are collapsed for you). Settings → Privacy says what
   a block does and has a button, with how many, that opens the blocked accounts in a pop-up;
   Unblock there turns into Undo until the pop-up closes.
 - **Built** Moderators: a queue of reports, hide and restore posts and comments, suspend and
-  lift accounts (for a time or until lifted), and a log of every decision. Posts are hidden
-  automatically after several reports from established accounts, pending review.
+  lift accounts (for a time or until lifted), and a log of every decision. Hiding, removing and
+  suspending name the rule broken and need a reason; the person gets both and how to appeal
+  (DSA Art. 17). Posts are hidden automatically after several reports from established
+  accounts, pending review.
 - **Built** Rate limits on posting, commenting, following and reporting. See
   docs/moderation.md.
 

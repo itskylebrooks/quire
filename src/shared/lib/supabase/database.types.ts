@@ -87,38 +87,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"comment_mentions": {
-                  Row: {
-                    "comment_id": number,"handle": string,"profile_id": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "comment_id": number,"handle": string,"profile_id"?: string | null
-                  }
-                  Update: {
-                    "comment_id"?: number,"handle"?: string,"profile_id"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "comment_mentions_comment_id_fkey"
-      columns: ["comment_id"]
-isOneToOne: false
-      referencedRelation: "comments"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "comment_mentions_profile_id_fkey"
-      columns: ["profile_id"]
-isOneToOne: false
-      referencedRelation: "profile_stats"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "comment_mentions_profile_id_fkey"
-      columns: ["profile_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"comment_likes": {
                   Row: {
                     "comment_id": number,"user_id": string
@@ -146,6 +114,38 @@ isOneToOne: false
     },{
       foreignKeyName: "comment_likes_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comment_mentions": {
+                  Row: {
+                    "comment_id": number,"handle": string,"profile_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment_id": number,"handle": string,"profile_id"?: string | null
+                  }
+                  Update: {
+                    "comment_id"?: number,"handle"?: string,"profile_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comment_mentions_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comment_mentions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comment_mentions_profile_id_fkey"
+      columns: ["profile_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -327,26 +327,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"invite_links": {
-                  Row: {
-                    "created_at": string,"expires_at": string,"profile_id": string,"token_enc": string,"token_hash": string,"uses": number
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"expires_at": string,"profile_id": string,"token_enc": string,"token_hash": string,"uses"?: number
-                  }
-                  Update: {
-                    "created_at"?: string,"expires_at"?: string,"profile_id"?: string,"token_enc"?: string,"token_hash"?: string,"uses"?: number
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "invite_links_profile_id_fkey"
-      columns: ["profile_id"]
-isOneToOne: true
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"handle_history": {
                   Row: {
                     "changed_at": string,"handle": string,"profile_id": string
@@ -369,6 +349,32 @@ isOneToOne: false
       foreignKeyName: "handle_history_profile_id_fkey"
       columns: ["profile_id"]
 isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invite_links": {
+                  Row: {
+                    "created_at": string,"expires_at": string,"profile_id": string,"token_enc": string,"token_hash": string,"uses": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at": string,"profile_id": string,"token_enc": string,"token_hash": string,"uses"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string,"profile_id"?: string,"token_enc"?: string,"token_hash"?: string,"uses"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invite_links_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invite_links_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -799,7 +805,19 @@ isOneToOne: false
                     "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"invited_by"?: string | null,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"terms_accepted_at"?: string | null,"terms_version"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "profiles_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profiles_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"push_subscriptions": {
                   Row: {
@@ -1409,11 +1427,17 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"can_invite":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
 "can_view_post":
 { Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']>,"p_viewer": string }; Returns: boolean
                            },
 "check_friend_request":
 { Args: { "p_from": string,"p_to": string }; Returns: undefined
+                           },
+"check_statement":
+{ Args: { "p_reason": string,"p_restricts": boolean,"p_rule": string }; Returns: undefined
                            },
 "claim_activity_emails":
 { Args: { "p_limit"?: number }; Returns: {
@@ -1458,12 +1482,6 @@ isOneToOne: false
 "fade_slowness":
 { Args: { "p_word_count": number }; Returns: number
                            },
-"forget_old_views":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
-"check_statement":
-{ Args: { "p_reason": string,"p_restricts": boolean,"p_rule": string }; Returns: undefined
-                           },
 "follow_counts":
 { Args: { "p_profile": string }; Returns: {
               "followers": number,"following": number
@@ -1485,6 +1503,9 @@ isOneToOne: false
 "forget_comment_text":
 { Args: { "p_comment": number }; Returns: undefined
                            },
+"forget_old_views":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "get_post_by_slug":
 { Args: { "p_author_id": string,"p_slug": string }; Returns: {
               "announced_at": string | null,
@@ -1501,6 +1522,7 @@ isOneToOne: false
 "is_blank": boolean | null,
 "moderation": string,
 "moderation_reason": string,
+"moderation_rule": string,
 "pin_color": string | null,
 "pinned": boolean,
 "pinned_at": string | null,
@@ -1530,6 +1552,9 @@ isOneToOne: false
       } },
 "handle_status":
 { Args: { "p_handle": string }; Returns: string
+                           },
+"invite_link_inviter":
+{ Args: { "p_hash": string }; Returns: string
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1561,23 +1586,6 @@ isOneToOne: false
 "is_suspended":
 { Args: { "p_user": string }; Returns: boolean
                            },
-"invite_link_inviter":
-{ Args: { "p_hash": string }; Returns: string
-                           },
-"my_invite_link":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "expires_at": string,"token_enc": string,"uses": number
-            }[]
-                           },
-"redeem_invite":
-{ Args: { "p_hash": string }; Returns: string
-                           },
-"set_invite_link":
-{ Args: { "p_enc": string,"p_hash": string }; Returns: string
-                           },
-"can_invite":
-{ Args: { "p_user": string }; Returns: boolean
-                           },
 "join_by_invite":
 { Args: { "p_inviter": string }; Returns: string
                            },
@@ -1603,6 +1611,11 @@ isOneToOne: false
                            },
 "moderator_may_open":
 { Args: { "p": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: boolean
+                           },
+"my_invite_link":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expires_at": string,"token_enc": string,"uses": number
+            }[]
                            },
 "next_digest_at":
 { Args: { "p_after"?: string }; Returns: string
@@ -1674,6 +1687,9 @@ isOneToOne: false
 "record_view":
 { Args: { "p_post_id": string,"p_source"?: string,"p_viewer": string,"p_viewer_id"?: string }; Returns: boolean
                            },
+"redeem_invite":
+{ Args: { "p_hash": string }; Returns: string
+                           },
 "register_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined
                            },
@@ -1735,6 +1751,9 @@ isOneToOne: false
                            },
 "send_friend_request":
 { Args: { "p_to": string }; Returns: string
+                           },
+"set_invite_link":
+{ Args: { "p_enc": string,"p_hash": string }; Returns: string
                            },
 "set_post_sections":
 { Args: { "p_post_id": string,"p_section_ids": (string)[] }; Returns: undefined

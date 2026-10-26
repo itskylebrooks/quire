@@ -57,10 +57,10 @@ select throws_ok(format($$select public.join_by_invite(%L)$$, :'host'), '42501',
   'signed out: not allowed');
 reset role;
 
--- The invite page's address is no post's.
+-- 'invite' stays a reserved slug (it was the invite page's address once).
 select tests.as_user(:'host');
 select throws_ok($$insert into public.posts (author_id, slug, title) values (auth.uid(), 'invite', 'x')$$,
-  '23514', null, 'no post takes /@you/invite');
+  '23514', null, 'no post is called invite');
 
 select * from finish();
 rollback;

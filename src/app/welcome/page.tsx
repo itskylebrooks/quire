@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { INVITE_COOKIE } from '@features/invites/invite';
-import { getInviter } from '@features/invites/queries';
+import { getInviterByToken } from '@features/invites/queries';
 import { INVITE_ONLY } from '@features/legal/operator';
 import { InviteOnlyNotice } from '@features/onboarding/invite-only-notice';
 import { WelcomeForm } from '@features/onboarding/welcome-form';
@@ -42,12 +42,10 @@ export default async function WelcomePage({ searchParams }: Props) {
         .select('slug, name')
         .order('position')
     : { data: [] };
-  // Came through someone's invite link: the step says a request to them will go.
-  const invitedBy = (await cookies()).get(INVITE_COOKIE)?.value;
-  const inviter =
-    invitedBy && /^[0-9a-f-]{36}$/i.test(invitedBy)
-      ? await getInviter(await createSupabaseServerClient(), { id: invitedBy })
-      : null;
+  // Came through someone's invite link: the step says a request to them will go. The link is
+  // checked again here: one that expired or was replaced since "Join Quire" no longer counts.
+  const token = (await cookies()).get(INVITE_COOKIE)?.value;
+  const inviter = await getInviterByToken(await createSupabaseServerClient(), token);
   // Not open to the public yet: without an invite there is nothing to fill in.
   if (INVITE_ONLY && !inviter) return <InviteOnlyNotice />;
 

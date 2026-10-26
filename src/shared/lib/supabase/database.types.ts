@@ -327,6 +327,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"invite_links": {
+                  Row: {
+                    "created_at": string,"expires_at": string,"profile_id": string,"token_enc": string,"token_hash": string,"uses": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at": string,"profile_id": string,"token_enc": string,"token_hash": string,"uses"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string,"profile_id"?: string,"token_enc"?: string,"token_hash"?: string,"uses"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invite_links_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"handle_history": {
                   Row: {
                     "changed_at": string,"handle": string,"profile_id": string
@@ -769,14 +789,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age_confirmed_at": string | null,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"links": (string)[],"notify_new_posts": boolean,"official": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean,"terms_accepted_at": string | null,"terms_version": string | null
+                    "age_confirmed_at": string | null,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"invited_by": string | null,"links": (string)[],"notify_new_posts": boolean,"official": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean,"terms_accepted_at": string | null,"terms_version": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"terms_accepted_at"?: string | null,"terms_version"?: string | null
+                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"invited_by"?: string | null,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"terms_accepted_at"?: string | null,"terms_version"?: string | null
                   }
                   Update: {
-                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"terms_accepted_at"?: string | null,"terms_version"?: string | null
+                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"invited_by"?: string | null,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"terms_accepted_at"?: string | null,"terms_version"?: string | null
                   }
                   Relationships: [
                     
@@ -1539,6 +1559,23 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_suspended":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"invite_link_inviter":
+{ Args: { "p_hash": string }; Returns: string
+                           },
+"my_invite_link":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expires_at": string,"token_enc": string,"uses": number
+            }[]
+                           },
+"redeem_invite":
+{ Args: { "p_hash": string }; Returns: string
+                           },
+"set_invite_link":
+{ Args: { "p_enc": string,"p_hash": string }; Returns: string
+                           },
+"can_invite":
 { Args: { "p_user": string }; Returns: boolean
                            },
 "join_by_invite":

@@ -28,8 +28,11 @@ posts or promoted placements, on readers' pages or authors'.
   is the Terms' minimum; the database stamps when it was confirmed and which version of the
   Terms was accepted when, and won't release the temporary handle without either. When the
   Terms change, a bar on every page asks to accept the new version. While the Impressum has no
-  postal address, Quire is invite-only: without someone's invite link the welcome step offers
-  nothing but Sign out, and the sign-in page says so. Until the welcome step is
+  postal address, Quire is invite-only: without a working invite link the welcome step offers
+  nothing but Sign out, and the sign-in page says so. An invite link (`/invite/<token>`) is one
+  per account, with a random 128-bit token, good for 7 days and 20 joins; "New link" replaces
+  it, which is how one is taken back. The database keeps a hash and an encrypted copy, never
+  the token. Who invited whom is recorded on the profile. Until the welcome step is
   done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.

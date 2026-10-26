@@ -992,7 +992,13 @@
     "copied": "Copied",
     "share": "Share",
     "shareText": "Join me on Quire",
-    "close": "Close"
+    "close": "Close",
+    "validUntil": "Valid until {date} · {uses} of {max} joins.",
+    "newLink": "New link",
+    "newLinkHint": "A new link makes this one stop working.",
+    "loading": "Making your link…",
+    "goneTitle": "This invite link no longer works",
+    "goneText": "It expired, was replaced, or was used twenty times. Ask the person who sent it for a new one."
   },
   "Install": {
     "entry": "Install Quire",

@@ -4,7 +4,11 @@ import { type Person, admin, expect, latestCode, test, testWith } from './suppor
 
 // The real sign-in: an email code read from the local mail catcher, then the welcome step.
 
-type People = { track: (email: string) => void; create: (name: string) => Promise<Person> };
+type People = {
+  track: (email: string) => void;
+  create: (name: string) => Promise<Person>;
+  invite: (person: Person) => Promise<string>;
+};
 
 /**
  * Through the sign-in form with a fresh address, to the welcome step. Quire is invite-only
@@ -17,7 +21,7 @@ async function signUp(page: Page, people: People, next = '/saved', invited = tru
   people.track(email);
   if (invited) {
     const host = await people.create('host');
-    await page.goto(`/@${host.handle}/invite`);
+    await page.goto(await people.invite(host));
     await page.getByRole('button', { name: 'Join Quire' }).click();
     await expect(page).toHaveURL(/\/login\?next=/);
   }

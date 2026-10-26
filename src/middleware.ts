@@ -121,6 +121,7 @@ const BEFORE_HANDLE = [
   '/rules',
   '/impressum',
   '/contact',
+  '/invite',
   '/email',
   '/api',
   '/media',

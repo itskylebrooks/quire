@@ -992,7 +992,13 @@
     "copied": "Kopiert",
     "share": "Teilen",
     "shareText": "Komm zu mir auf Quire",
-    "close": "Schließen"
+    "close": "Schließen",
+    "validUntil": "Gültig bis {date} · {uses} von {max} Beitritten.",
+    "newLink": "Neuer Link",
+    "newLinkHint": "Ein neuer Link macht diesen ungültig.",
+    "loading": "Dein Link entsteht…",
+    "goneTitle": "Dieser Einladungslink funktioniert nicht mehr",
+    "goneText": "Er ist abgelaufen, wurde ersetzt oder zwanzigmal benutzt. Bitte die Person, die ihn geschickt hat, um einen neuen."
   },
   "Install": {
     "entry": "Quire installieren",

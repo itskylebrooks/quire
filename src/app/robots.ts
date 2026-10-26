@@ -25,6 +25,7 @@ export default function robots(): MetadataRoute.Robots {
           '/search',
           '/welcome',
           '/moderation',
+          '/invite/',
           '/offline',
           '/api/',
           '/auth/',

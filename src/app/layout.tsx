@@ -93,7 +93,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {viewer && settled && <TermsUpdateNotice />}
               <PageTransition>{children}</PageTransition>
               {viewer && settled && <MobileNav profile={viewer} />}
-              {viewer && settled && !viewer.official && <InviteDialog handle={viewer.handle} />}
+              {viewer && settled && !viewer.official && <InviteDialog />}
               {viewer && settled && (
                 <PushAsk publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
               )}

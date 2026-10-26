@@ -65,7 +65,8 @@ export function NotificationsPanel() {
       <h2 id={titleId} className="sr-only">
         {t('title')}
       </h2>
-      <div className="border-b border-line px-5 pt-4">
+      {/* The tabs stay put while the list scrolls under them. */}
+      <div className="sticky top-0 z-10 border-b border-line bg-canvas px-5 pt-4">
         <NotificationTabs bar="notifications-panel" current={tab} onSelect={select} />
       </div>
       <div className="p-2">

@@ -233,7 +233,7 @@
     "signOut": "Esci",
     "privacyNote": "Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>.",
     "inviteOnlyTitle": "Solo su invito, per ora",
-    "inviteOnlyText": "Quire apre su invito mentre si prepara. Chiedi a qualcuno su Quire il suo link di invito (quire.blog/@handle/invite), poi accedi di nuovo da lì."
+    "inviteOnlyText": "Per ora Quire apre solo su invito. Chiedi a qualcuno su Quire di mandarti il suo link di invito, poi accedi di nuovo da lì."
   },
   "SignIn": {
     "metaTitle": "Accedi",
@@ -1375,7 +1375,6 @@
     "impressum": "Note legali",
     "nav": "Note legali",
     "effective": "In vigore dal",
-    "draft": "Bozza: questo testo non è ancora stato verificato e non è in vigore.",
     "englishOnly": "Questa pagina è mostrata in inglese; esiste anche in tedesco, ma non ancora nella tua lingua.",
     "agree": "Continuando, accetti i <terms>Termini</terms> e le <rules>Regole sui contenuti</rules>. Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>.",
     "contact": "Contatti"
@@ -1400,7 +1399,8 @@
     "errorNoClientText": "Il feedback non è disponibile al momento."
   },
   "TermsUpdate": {
-    "text": "I Termini sono cambiati. La nuova versione vale dal {date}.",
+    "title": "Abbiamo aggiornato i Termini",
+    "text": "La nuova versione vale dal {date}.",
     "read": "Leggi i Termini",
     "accept": "Accetta i Termini",
     "accepting": "Salvataggio…"

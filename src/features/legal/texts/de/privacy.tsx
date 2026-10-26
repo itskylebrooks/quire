@@ -1,4 +1,4 @@
-import { Fill, Part } from '../../legal-page';
+import { Part } from '../../legal-page';
 import { OPERATOR } from '../../operator';
 
 /**
@@ -28,8 +28,8 @@ export function Privacy() {
 
       <Part title="Wer verantwortlich ist">
         <p>
-          <Fill value={OPERATOR.name} missing="Name des Betreibers" />,{' '}
-          <Fill value={OPERATOR.address} missing="Postanschrift" />, ist für deine Daten auf Quire
+          {OPERATOR.name}
+          {OPERATOR.address && <>, {OPERATOR.address},</>} ist für deine Daten auf Quire
           verantwortlich. Mit jeder Frage oder Anfrage zu deinen Daten schreib an{' '}
           <a href={`mailto:${OPERATOR.privacy}`}>{OPERATOR.privacy}</a>.
         </p>
@@ -151,18 +151,8 @@ export function Privacy() {
         <ul>
           <li>{processors.host}</li>
           <li>{processors.database}</li>
-          <li>
-            <Fill
-              value={processors.email}
-              missing="E-Mail-Anbieter, z. B. Resend (Versand von E-Mails)"
-            />
-          </li>
-          <li>
-            <Fill
-              value={processors.backup}
-              missing="Speicher für die Foto-Sicherung, z. B. Cloudflare, Inc. (nächtliche Kopie der Fotos)"
-            />
-          </li>
+          {processors.email && <li>{processors.email}</li>}
+          {processors.backup && <li>{processors.backup}</li>}
           <li>{processors.botCheck}</li>
           <li>{processors.errors}</li>
           <li>
@@ -176,14 +166,12 @@ export function Privacy() {
           {processors.signIn} arbeiten nicht für uns: Die Anmeldung über sie ist ihr eigener Dienst
           nach ihren eigenen Datenschutzerklärungen.
         </p>
-        <p>
-          Deine Daten werden gespeichert in{' '}
-          <Fill value={storage.region} missing="Speicherort, z. B. der EU (Frankfurt)" />.{' '}
-          <Fill
-            value={storage.transfers}
-            missing="wie Übermittlungen außerhalb der EU abgesichert sind, z. B. EU-US Data Privacy Framework und Standardvertragsklauseln"
-          />
-        </p>
+        {(storage.region || storage.transfers) && (
+          <p>
+            {storage.region && <>Deine Daten werden gespeichert in {storage.region}. </>}
+            {storage.transfers}
+          </p>
+        )}
       </Part>
 
       <Part title="Wozu, und auf welcher Grundlage">
@@ -218,12 +206,7 @@ export function Privacy() {
           </li>
           <li>
             Beschwer dich bei einer Datenschutzaufsichtsbehörde: der an deinem Wohnort oder unserer,{' '}
-            {OPERATOR.authority ? (
-              <a href={OPERATOR.authority.url}>{OPERATOR.authority.name}</a>
-            ) : (
-              <Fill value={null} missing="die Aufsichtsbehörde des Betreibers, mit Link" />
-            )}
-            .
+            <a href={OPERATOR.authority.url}>{OPERATOR.authority.name}</a>.
           </li>
         </ul>
       </Part>

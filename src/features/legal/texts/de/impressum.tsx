@@ -1,34 +1,34 @@
 import Link from 'next/link';
 
-import { Fill, Part } from '../../legal-page';
+import { Part } from '../../legal-page';
 import { OPERATOR } from '../../operator';
 
 /**
  * Wer Quire betreibt, wie es das deutsche Recht von einer aus Deutschland betriebenen Seite
  * verlangt (§ 5 DDG, § 18 Abs. 2 MStV für Quires eigene Beiträge), und die Kontaktstellen, die
  * der Digital Services Act von einem Hostingdienst verlangt (Art. 11 und 12). Die Angaben kommen
- * aus OPERATOR und erscheinen als Lücken, bis sie ausgefüllt sind.
+ * aus OPERATOR; eine, die null ist, wird weggelassen.
  */
 export function Impressum() {
   const name = (
     <>
-      <Fill value={OPERATOR.name} missing="vollständiger Name" />
+      {OPERATOR.name}
       {OPERATOR.alias && OPERATOR.alias !== OPERATOR.name && <> (bekannt als {OPERATOR.alias})</>}
     </>
   );
-  const address = <Fill value={OPERATOR.address} missing="Postanschrift" />;
-  const email = OPERATOR.email ? (
-    <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
-  ) : (
-    <Fill value={null} missing="E-Mail-Adresse" />
-  );
+  const address = OPERATOR.address;
+  const email = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
   return (
     <>
       <Part title="Angaben gemäß § 5 DDG">
         <p>
           {name}
-          <br />
-          {address}
+          {address && (
+            <>
+              <br />
+              {address}
+            </>
+          )}
         </p>
       </Part>
 
@@ -43,7 +43,8 @@ export function Impressum() {
 
       <Part title="Verantwortlich für Inhalte nach § 18 Abs. 2 MStV">
         <p>
-          {name}, {address}
+          {name}
+          {address && <>, {address}</>}
         </p>
       </Part>
 

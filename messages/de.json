@@ -233,7 +233,7 @@
     "signOut": "Abmelden",
     "privacyNote": "Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>.",
     "inviteOnlyTitle": "Vorerst nur auf Einladung",
-    "inviteOnlyText": "Quire öffnet auf Einladung, solange es sich vorbereitet. Bitte jemanden auf Quire um den Einladungslink (quire.blog/@handle/invite) und melde dich darüber noch einmal an."
+    "inviteOnlyText": "Quire ist vorerst nur auf Einladung zugänglich. Bitte jemanden auf Quire um den Einladungslink und melde dich darüber noch einmal an."
   },
   "SignIn": {
     "metaTitle": "Anmelden",
@@ -1375,7 +1375,6 @@
     "impressum": "Impressum",
     "nav": "Rechtliches",
     "effective": "Gültig ab",
-    "draft": "Entwurf: Dieser Text ist noch nicht geprüft und gilt noch nicht.",
     "englishOnly": "Diese Seite gibt es auf Deutsch und Englisch.",
     "agree": "Wenn du fortfährst, akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <rules>Inhaltsregeln</rules>. Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>.",
     "contact": "Kontakt"
@@ -1400,7 +1399,8 @@
     "errorNoClientText": "Feedback ist gerade nicht verfügbar."
   },
   "TermsUpdate": {
-    "text": "Die Nutzungsbedingungen haben sich geändert. Die neue Fassung gilt ab {date}.",
+    "title": "Wir haben die Nutzungsbedingungen aktualisiert",
+    "text": "Die neue Fassung gilt ab dem {date}.",
     "read": "Nutzungsbedingungen lesen",
     "accept": "Nutzungsbedingungen akzeptieren",
     "accepting": "Wird gespeichert…"

@@ -1,4 +1,4 @@
-import { Fill, Part } from '../../legal-page';
+import { Part } from '../../legal-page';
 import { OPERATOR } from '../../operator';
 
 /**
@@ -23,10 +23,10 @@ export function Privacy() {
 
       <Part title="Who is responsible">
         <p>
-          <Fill value={OPERATOR.name} missing="operator's legal name" />,{' '}
-          <Fill value={OPERATOR.address} missing="postal address" />, is responsible for your data
-          on Quire. Write to <a href={`mailto:${OPERATOR.privacy}`}>{OPERATOR.privacy}</a> with any
-          question or request about your data.
+          {OPERATOR.name}
+          {OPERATOR.address && <>, {OPERATOR.address},</>} is responsible for your data on Quire.
+          Write to <a href={`mailto:${OPERATOR.privacy}`}>{OPERATOR.privacy}</a> with any question
+          or request about your data.
         </p>
       </Part>
 
@@ -139,15 +139,8 @@ export function Privacy() {
         <ul>
           <li>{processors.host}</li>
           <li>{processors.database}</li>
-          <li>
-            <Fill value={processors.email} missing="email provider, e.g. Resend (sending email)" />
-          </li>
-          <li>
-            <Fill
-              value={processors.backup}
-              missing="photo backup store, e.g. Cloudflare, Inc. (a nightly copy of photos)"
-            />
-          </li>
+          {processors.email && <li>{processors.email}</li>}
+          {processors.backup && <li>{processors.backup}</li>}
           <li>{processors.botCheck}</li>
           <li>{processors.errors}</li>
           <li>
@@ -160,14 +153,12 @@ export function Privacy() {
           are not working for us: signing in through them is their own service, under their own
           privacy policies.
         </p>
-        <p>
-          Your data is stored in{' '}
-          <Fill value={storage.region} missing="where data is stored, e.g. the EU (Frankfurt)" />.{' '}
-          <Fill
-            value={storage.transfers}
-            missing="how transfers outside the EU are covered, e.g. the EU-US Data Privacy Framework and standard contractual clauses"
-          />
-        </p>
+        {(storage.region || storage.transfers) && (
+          <p>
+            {storage.region && <>Your data is stored in {storage.region}. </>}
+            {storage.transfers}
+          </p>
+        )}
       </Part>
 
       <Part title="Why, and on what basis">
@@ -200,12 +191,7 @@ export function Privacy() {
           </li>
           <li>
             Complain to a data protection authority: the one where you live, or ours,{' '}
-            {OPERATOR.authority ? (
-              <a href={OPERATOR.authority.url}>{OPERATOR.authority.name}</a>
-            ) : (
-              <Fill value={null} missing="the operator's supervisory authority, with a link" />
-            )}
-            .
+            <a href={OPERATOR.authority.url}>{OPERATOR.authority.name}</a>.
           </li>
         </ul>
       </Part>

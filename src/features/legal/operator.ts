@@ -1,27 +1,30 @@
 /**
- * Who runs Quire, for the Terms, the Privacy policy, the Content rules and the Impressum. Fill in
- * every null and have the texts reviewed before opening sign-ups (docs/launch.md §8); until then
- * the pages show what's missing and say they're a draft.
+ * Who runs Quire, for the Terms, the Privacy policy, the Content rules and the Impressum. A detail
+ * left null is left out of the texts, not shown as a blank: fill in the rest as it's decided
+ * (docs/launch.md §8).
  *
  * Plain constants only: the notifications panel and the welcome step (client components) read
  * the contact addresses and the Terms' version from here.
  */
 export const OPERATOR = {
   /** The person or company legally responsible for Quire (the legal name; a pen name won't do). */
-  name: 'Kirill Bobrov' as string | null,
+  name: 'Kirill Bobrov',
   /** The name the operator is known by publicly, shown beside the legal one when they differ. */
   alias: 'Kyle Brooks' as string | null,
-  /** Postal address (required for an EU operator's privacy policy, and in the Impressum). */
+  /**
+   * Postal address: required for an EU operator's privacy policy, and in the Impressum before
+   * Quire opens to the public.
+   */
   address: null as string | null,
   /** The email address in the Impressum, for reaching the operator directly (§ 5 DDG). */
-  email: 'official@kylebrooks.me' as string | null,
+  email: 'official@kylebrooks.me',
   /** Whose courts and laws apply, in each language the texts exist in. */
   governingLaw: {
     en: 'the laws of Germany',
     de: 'das Recht der Bundesrepublik Deutschland',
-  } as { en: string; de: string } | null,
+  },
   /** Which language's text governs when the versions differ; the other says it's a translation. */
-  governingText: 'de' as 'de' | 'en' | null,
+  governingText: 'de' as 'de' | 'en',
   /** General questions and appeals against moderation. */
   contact: 'hello@quire.blog',
   /** Privacy requests: access, deletion, objection. */
@@ -43,7 +46,7 @@ export const OPERATOR = {
   /** The youngest age at which someone may have an account. */
   minimumAge: 16,
   /** When the current versions took effect (YYYY-MM-DD). */
-  effective: null as string | null,
+  effective: '2026-10-26',
   /**
    * The data protection authority a reader can complain to: the one for the operator's seat,
    * e.g. "Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit" with its site.
@@ -51,7 +54,7 @@ export const OPERATOR = {
   authority: {
     name: 'Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit',
     url: 'https://datenschutz-hamburg.de',
-  } as { name: string; url: string } | null,
+  },
   /** Where data lives (e.g. "the EU (Frankfurt)") and how transfers outside the EU are covered. */
   storage: {
     region: null as string | null,
@@ -72,17 +75,15 @@ export const OPERATOR = {
   },
 };
 
-/** True until the texts are reviewed and every blank above is filled in. */
-export const LEGAL_DRAFT = true;
-
 /**
- * While the Impressum has no postal address, Quire is not open to the public: a new account
- * needs an invite link from someone already on Quire. Fill in the address and this lifts.
+ * Quire opens by invitation for now: a new account needs an invite link from someone already on
+ * Quire; signing in to an existing account works as usual. Set to false to open sign-ups, once
+ * the Impressum has its postal address.
  */
-export const INVITE_ONLY = OPERATOR.address === null;
+export const INVITE_ONLY = true;
 
 /**
  * The version of the Terms an account accepts, recorded on its profile: the date the current
  * texts took effect. When that date changes, everyone is asked to accept the new version.
  */
-export const TERMS_VERSION = OPERATOR.effective ?? 'draft';
+export const TERMS_VERSION = OPERATOR.effective;

@@ -1,33 +1,33 @@
 import Link from 'next/link';
 
-import { Fill, Part } from '../../legal-page';
+import { Part } from '../../legal-page';
 import { OPERATOR } from '../../operator';
 
 /**
  * Who runs Quire, as German law asks of a site run from Germany (§ 5 DDG, and § 18 (2) MStV for
  * Quire's own posts), and the points of contact the Digital Services Act asks of a hosting
- * service (Art. 11 and 12). The details come from OPERATOR and show as blanks until filled in.
+ * service (Art. 11 and 12). The details come from OPERATOR; one left null is left out.
  */
 export function Impressum() {
   const name = (
     <>
-      <Fill value={OPERATOR.name} missing="your full name" />
+      {OPERATOR.name}
       {OPERATOR.alias && OPERATOR.alias !== OPERATOR.name && <> (known as {OPERATOR.alias})</>}
     </>
   );
-  const address = <Fill value={OPERATOR.address} missing="postal address" />;
-  const email = OPERATOR.email ? (
-    <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
-  ) : (
-    <Fill value={null} missing="email address" />
-  );
+  const address = OPERATOR.address;
+  const email = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
   return (
     <>
       <Part title="Information according to § 5 DDG">
         <p>
           {name}
-          <br />
-          {address}
+          {address && (
+            <>
+              <br />
+              {address}
+            </>
+          )}
         </p>
       </Part>
 
@@ -42,7 +42,8 @@ export function Impressum() {
 
       <Part title="Responsible for content according to § 18 (2) MStV">
         <p>
-          {name}, {address}
+          {name}
+          {address && <>, {address}</>}
         </p>
       </Part>
 

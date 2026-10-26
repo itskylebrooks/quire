@@ -233,7 +233,7 @@
     "signOut": "Cerrar sesión",
     "privacyNote": "Cómo trata Quire tus datos: <privacy>Privacidad</privacy>.",
     "inviteOnlyTitle": "Solo por invitación, por ahora",
-    "inviteOnlyText": "Quire abre por invitación mientras se prepara. Pide a alguien de Quire su enlace de invitación (quire.blog/@su-handle/invite) y vuelve a iniciar sesión desde ahí."
+    "inviteOnlyText": "Por ahora Quire abre solo por invitación. Pide a alguien de Quire que te envíe su enlace de invitación y vuelve a iniciar sesión desde ahí."
   },
   "SignIn": {
     "metaTitle": "Iniciar sesión",
@@ -1375,7 +1375,6 @@
     "impressum": "Aviso legal",
     "nav": "Legal",
     "effective": "En vigor desde",
-    "draft": "Borrador: este texto aún no se ha revisado y no está en vigor.",
     "englishOnly": "Esta página se muestra en inglés; también existe en alemán, pero aún no en tu idioma.",
     "agree": "Al continuar, aceptas los <terms>Términos</terms> y las <rules>Normas de contenido</rules>. Cómo trata Quire tus datos: <privacy>Privacidad</privacy>.",
     "contact": "Contacto"
@@ -1400,7 +1399,8 @@
     "errorNoClientText": "Los comentarios no están disponibles ahora."
   },
   "TermsUpdate": {
-    "text": "Los Términos han cambiado. La nueva versión se aplica desde el {date}.",
+    "title": "Hemos actualizado los Términos",
+    "text": "La nueva versión se aplica desde el {date}.",
     "read": "Leer los Términos",
     "accept": "Aceptar los Términos",
     "accepting": "Guardando…"

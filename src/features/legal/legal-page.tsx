@@ -4,20 +4,8 @@ import type { ReactNode } from 'react';
 
 import { isLocale } from '@i18n/locales';
 
-import { LEGAL_DRAFT, OPERATOR } from './operator';
+import { OPERATOR } from './operator';
 import { type LegalLocale, type LegalPageKey, legalLocaleFor, legalText } from './texts';
-
-/** A blank in the operator's details, shown so it can't be missed. */
-export function Blank({ children }: { children: ReactNode }) {
-  return (
-    <mark className="rounded bg-amber-200/60 px-1 text-ink dark:bg-amber-400/25">[{children}]</mark>
-  );
-}
-
-/** An operator detail, or a visible blank while it's missing. */
-export function Fill({ value, missing }: { value: string | null; missing: string }) {
-  return value ? <>{value}</> : <Blank>{missing}</Blank>;
-}
 
 /** A section of a legal page. */
 export function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -44,13 +32,6 @@ const GOVERNS: Record<LegalLocale, Record<LegalLocale, string>> = {
 
 /** Which language's text governs (OPERATOR.governingText), in the language of the page shown. */
 export function Governs({ locale }: { locale: LegalLocale }) {
-  if (!OPERATOR.governingText) {
-    return (
-      <Blank>
-        {locale === 'de' ? 'welche Sprachfassung verbindlich ist' : 'which language governs'}
-      </Blank>
-    );
-  }
   return <>{GOVERNS[locale][OPERATOR.governingText]}</>;
 }
 
@@ -63,15 +44,17 @@ const PAGES: ReadonlyArray<{ href: string; key: LegalPageKey }> = [
 
 /**
  * Terms, Privacy, Content rules and the Impressum share this frame: a title, when it took effect
- * (the Impressum has no date), a draft notice while the texts await review, and links between
- * them. The texts exist in English and German (features/legal/texts); other interface languages
+ * (the Impressum has no date), and links between them. The texts exist in English and German (features/legal/texts); other interface languages
  * get the English and a note saying so.
  */
 export async function LegalPage({ page }: { page: LegalPageKey }) {
   const [t, locale] = await Promise.all([getTranslations('Legal'), getLocale()]);
   const textLocale = legalLocaleFor(isLocale(locale) ? locale : 'en');
   const Text = legalText(textLocale, page);
-  const effective = textLocale === 'de' ? 'Datum des Inkrafttretens' : 'date it takes effect';
+  const effective = new Date(OPERATOR.effective).toLocaleDateString(locale, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  });
   return (
     <main className="mx-auto max-w-[680px] px-6 py-14 text-[16px] leading-relaxed">
       <nav aria-label={t('nav')} className="mb-8 flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -89,12 +72,7 @@ export async function LegalPage({ page }: { page: LegalPageKey }) {
       <h1 className="display-heading text-[40px] leading-tight">{t(page)}</h1>
       {page !== 'impressum' && (
         <p className="mt-2 text-sm text-muted">
-          {t('effective')} <Fill value={OPERATOR.effective} missing={effective} />
-        </p>
-      )}
-      {LEGAL_DRAFT && (
-        <p role="note" className="mt-6 rounded-xl border border-amber-500/50 px-4 py-3 text-sm">
-          {t('draft')}
+          {t('effective')} {effective}
         </p>
       )}
       {textLocale !== locale && (

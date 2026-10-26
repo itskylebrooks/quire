@@ -233,7 +233,7 @@
     "signOut": "Se déconnecter",
     "privacyNote": "Comment Quire traite vos données : <privacy>Confidentialité</privacy>.",
     "inviteOnlyTitle": "Sur invitation, pour l’instant",
-    "inviteOnlyText": "Quire ouvre sur invitation le temps de se préparer. Demandez à quelqu’un sur Quire son lien d’invitation (quire.blog/@son-handle/invite), puis reconnectez-vous par ce lien."
+    "inviteOnlyText": "Quire ouvre sur invitation pour l’instant. Demandez à quelqu’un sur Quire de vous envoyer son lien d’invitation, puis reconnectez-vous par ce lien."
   },
   "SignIn": {
     "metaTitle": "Connexion",
@@ -1375,7 +1375,6 @@
     "impressum": "Mentions légales",
     "nav": "Mentions légales",
     "effective": "En vigueur depuis le",
-    "draft": "Brouillon : ce texte n’a pas encore été relu et n’est pas en vigueur.",
     "englishOnly": "Cette page est affichée en anglais ; elle existe aussi en allemand, mais pas encore dans votre langue.",
     "agree": "En continuant, vous acceptez les <terms>Conditions</terms> et les <rules>Règles de contenu</rules>. Ce que Quire fait de vos données : <privacy>Confidentialité</privacy>.",
     "contact": "Contact"
@@ -1400,7 +1399,8 @@
     "errorNoClientText": "Les avis ne sont pas disponibles pour le moment."
   },
   "TermsUpdate": {
-    "text": "Les Conditions ont changé. La nouvelle version s’applique à partir du {date}.",
+    "title": "Nous avons mis à jour les Conditions",
+    "text": "La nouvelle version s’applique à partir du {date}.",
     "read": "Lire les Conditions",
     "accept": "Accepter les Conditions",
     "accepting": "Enregistrement…"

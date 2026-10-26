@@ -1,20 +1,19 @@
 import Link from 'next/link';
 
-import { Fill, Governs, Part } from '../../legal-page';
+import { Governs, Part } from '../../legal-page';
 import { OPERATOR } from '../../operator';
 
-/** Die Nutzungsbedingungen: ein Entwurf in einfachen Worten, bis er geprüft ist (features/legal/operator.ts). */
+/** Die Nutzungsbedingungen, in einfachen Worten. Die Angaben zum Betreiber: features/legal/operator.ts. */
 export function Terms() {
   return (
     <>
       <Part title="Wer wir sind">
         <p>
-          Quire (quire.blog) wird betrieben von{' '}
-          <Fill value={OPERATOR.name} missing="Name des Betreibers" />,{' '}
-          <Fill value={OPERATOR.address} missing="Postanschrift" />. Diese Bedingungen sind die
-          Vereinbarung zwischen dir und uns, wenn du Quire nutzt, mit oder ohne Konto. Du
-          akzeptierst sie, wenn du dein Blog einrichtest, und jedes Mal, wenn wir dich bitten, eine
-          neue Fassung zu akzeptieren. <Governs locale="de" />
+          Quire (quire.blog) wird betrieben von {OPERATOR.name}
+          {OPERATOR.address && <>, {OPERATOR.address}</>}. Diese Bedingungen sind die Vereinbarung
+          zwischen dir und uns, wenn du Quire nutzt, mit oder ohne Konto. Du akzeptierst sie, wenn
+          du dein Blog einrichtest, und jedes Mal, wenn wir dich bitten, eine neue Fassung zu
+          akzeptieren. <Governs locale="de" />
         </p>
       </Part>
 
@@ -117,13 +116,9 @@ export function Terms() {
 
       <Part title="Recht und Kontakt">
         <p>
-          Für diese Bedingungen gilt{' '}
-          <Fill
-            value={OPERATOR.governingLaw?.de ?? null}
-            missing="anwendbares Recht, z. B. das Recht der Bundesrepublik Deutschland"
-          />
-          . Bist du Verbraucher, schützt dich daneben das zwingende Recht des Landes, in dem du
-          wohnst. Fragen: <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a>.
+          Für diese Bedingungen gilt {OPERATOR.governingLaw.de}. Bist du Verbraucher, schützt dich
+          daneben das zwingende Recht des Landes, in dem du wohnst. Fragen:{' '}
+          <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a>.
         </p>
       </Part>
     </>

@@ -1,8 +1,15 @@
-import { ALL_FEATURES, createPost, expect, test, testWith } from './support';
+import { OPERATOR, TERMS_VERSION } from '../../src/features/legal/operator';
+
+import { ALL_FEATURES, admin, createPost, expect, test, testWith } from './support';
 
 // What a signed-out visitor sees, and what stays out of their reach.
 
 const withAll = testWith(...ALL_FEATURES);
+/** When the Terms took effect, as the legal pages and the Terms bar show it in English. */
+const effectiveDate = new Date(OPERATOR.effective).toLocaleDateString('en', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 
 withAll('home, a post, its blog, RSS and topics work signed out', async ({ page, people }) => {
   const writer = await people.create('pub-writer');
@@ -129,11 +136,13 @@ test('Terms, Privacy and Content rules: open to all, linked from sign-in and Abo
   await page.getByRole('link', { name: 'Terms' }).click();
   await expect(page).toHaveURL(/\/terms$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Terms' })).toBeVisible();
-  // Linked to each other, and marked as a draft until reviewed (features/legal/operator.ts).
+  // Linked to each other, final: the date they took effect, and no draft notice or blanks.
   const legal = page.getByRole('navigation', { name: 'Legal' });
   await legal.getByRole('link', { name: 'Privacy' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText('Draft');
+  await expect(page.getByText(`In effect from ${effectiveDate}`)).toBeVisible();
+  await expect(page.getByRole('note')).toHaveCount(0);
+  await expect(page.getByRole('main')).not.toContainText('[');
   await legal.getByRole('link', { name: 'Content rules' }).click();
   await expect(page.getByRole('heading', { name: 'Not allowed' })).toBeVisible();
 
@@ -143,7 +152,32 @@ test('Terms, Privacy and Content rules: open to all, linked from sign-in and Abo
   ).toHaveAttribute('href', '/privacy');
 });
 
-test('the Impressum: open to all, beside the other legal pages, with blanks to fill in', async ({
+test('the Terms bar: after the Terms change, read them or accept them in one tap', async ({
+  browser,
+  people,
+}) => {
+  const person = await people.create('pub-terms');
+  // As if they had accepted an earlier version.
+  await admin().from('profiles').update({ terms_version: 'earlier' }).eq('id', person.id);
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await people.signIn(context, person);
+  const page = await context.newPage();
+  await page.goto('/');
+  const bar = page.getByRole('status').filter({ hasText: 'We’ve updated the Terms' });
+  await expect(bar).toContainText(`The new version applies from ${effectiveDate}.`);
+  await expect(bar.getByRole('link', { name: 'Read the Terms' })).toHaveAttribute('href', '/terms');
+  await bar.getByRole('button', { name: 'Accept the Terms' }).click();
+  await expect(bar).toHaveCount(0);
+  const { data } = await admin()
+    .from('profiles')
+    .select('terms_version')
+    .eq('id', person.id)
+    .single();
+  expect(data!.terms_version).toBe(TERMS_VERSION);
+  await context.close();
+});
+
+test('the Impressum: open to all, beside the other legal pages, with what is filled in', async ({
   page,
   browser,
   people,
@@ -160,9 +194,9 @@ test('the Impressum: open to all, beside the other legal pages, with blanks to f
     page.getByRole('heading', { name: 'Information according to § 5 DDG' }),
   ).toBeVisible();
   // What features/legal/operator.ts has: the legal name with the public one, the email, the
-  // contact form; what it lacks shows as a blank.
+  // contact form; what it lacks is left out, not shown as a blank.
   await expect(page.getByText('Kirill Bobrov (known as Kyle Brooks)').first()).toBeVisible();
-  await expect(page.getByText('[postal address]').first()).toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText('[');
   await expect(page.getByRole('link', { name: 'official@kylebrooks.me' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'contact form' })).toHaveAttribute(
     'href',

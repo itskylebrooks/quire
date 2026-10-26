@@ -196,24 +196,24 @@ Session replay is off.
 Quire hosts other people's writing and moderates it, so before opening sign-ups:
 
 The pages exist (`/terms`, `/privacy`, `/rules`, `/impressum`), linked from sign-in, About and the menu,
-written in plain English from what Quire actually does. They are drafts: every unknown is
-marked in yellow on the page, and a banner says they aren't in force.
+written in plain English from what Quire actually does. They are in force from 2026-10-26, with
+no draft notice; a detail still unknown in `operator.ts` is left out of the text, not shown as
+a blank, and appears as soon as it's filled in.
 
 The texts exist in English and German (`src/features/legal/texts/`); the other interface
 languages read the English with a note.
 
-- [ ] Fill in `src/features/legal/operator.ts`: legal name, postal address, the Impressum's
-      email address, governing law and which language's text binds (`governingText`), the email
-      provider and the photo backup store, where data is stored and how transfers outside the EU
-      are covered (pick EU regions in Supabase, the host and Sentry if readers are mostly in
-      Europe), the supervisory authority (for Hamburg: the HmbBfDI), and the date the texts take
-      effect. Check the age (16), the contact addresses and the DSA contact points.
+- [ ] Fill in what's still null in `src/features/legal/operator.ts`: the postal address, the
+      email provider and the photo backup store (once chosen, §2 and §6), where data is stored
+      and how transfers outside the EU are covered (pick EU regions in Supabase, the host and
+      Sentry if readers are mostly in Europe). Until then the Privacy page names neither, which
+      is a gap: fill them in before the first real email or backup.
 - [ ] The date in `effective` is also the Terms' version: accounts record which one they
       accepted, and changing the date asks everyone to accept again (a bar on every page, nothing
       blocked). Ask the lawyer whether it should block instead, and what applies to someone who
       never accepts.
-- [ ] Have a lawyer (or a vetted generator) review all eight texts (both languages), then set
-      `LEGAL_DRAFT = false`. For the Impressum, ask whether a phone number or a second way to
+- [ ] Have a lawyer (or a vetted generator) review all eight texts (both languages); if they
+      change, move `effective` to the new date. For the Impressum, ask whether a phone number or a second way to
       reach you is needed besides email, and whether Quire's own posts make § 18 (2) MStV apply.
       Ask whether 16- and 17-year-olds can agree to the Terms on their own, and whether German
       writers need their own Impressum on their blog (a per-blog Impressum field is the likely
@@ -224,12 +224,12 @@ languages read the English with a note.
       `/.well-known/security.txt`) and `privacy@` (data requests). The Impressum's own address
       (`official@kylebrooks.me`) also receives the contact form (`/contact`). Appeals get a
       human answer.
-- [ ] **Quire stays invite-only until the Impressum has a postal address** (a forwarding
-      address service or the home address: decide, then fill in `address`). Until then a new
-      account needs someone's invite link (a secret one: 7 days, 20 joins, remade from the
-      Invite friends dialog); the welcome step and the sign-in page say so (`INVITE_ONLY` in
-      operator.ts follows the blank). Don't open sign-ups before. Your own first link: sign in,
-      Invite friends, copy.
+- [ ] **Quire is invite-only for now** (`INVITE_ONLY = true` in operator.ts): a new account
+      needs someone's invite link (a secret one: 7 days, 20 joins, remade from the Invite friends
+      dialog); the welcome step and the sign-in page say so. Open sign-ups (set it to `false`)
+      only once the Impressum has a postal address (a forwarding address service or the home
+      address: decide, then fill in `address`). Your own first link: sign in, Invite friends,
+      copy.
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
       moderators' notices a year, views linked to a reader 90 days and kept as counts 400,
       backups 7 days on Supabase Pro, deleted photos 30 days in the photo backup), cookies

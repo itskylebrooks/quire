@@ -27,8 +27,8 @@ posts or promoted placements, on readers' pages or authors'.
   optional (they fill the Topics feed, and can be followed later on Explore and topic pages). 16
   is the Terms' minimum; the database stamps when it was confirmed and which version of the
   Terms was accepted when, and won't release the temporary handle without either. When the
-  Terms change, a bar on every page asks to accept the new version. While the Impressum has no
-  postal address, Quire is invite-only: without a working invite link the welcome step offers
+  Terms change, a bar on every page asks to accept the new version. Quire is invite-only for now
+  (one switch, `INVITE_ONLY`): without a working invite link the welcome step offers
   nothing but Sign out, and the sign-in page says so. An invite link (`/invite/<token>`) is one
   per account, with a random 128-bit token, good for 7 days and 20 joins; "New link" replaces
   it, which is how one is taken back. The database keeps a hash and an encrypted copy, never
@@ -84,8 +84,8 @@ posts or promoted placements, on readers' pages or authors'.
   sides of you, What we promise (no ads, no videos, no AI, feeds you chose, your writing stays
   yours), Made for writing and reading, Who makes it. In all six languages.
 - **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,
-  linked from sign-in ("By continuing, you accept…"), About and the menu. Drafts until
-  reviewed: the operator's details live in one file and blanks show on the page.
+  linked from sign-in ("By continuing, you accept…"), About and the menu. In force from
+  2026-10-26; the operator's details live in one file, and one not yet known is left out.
 - **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several. A section can
   be Friends-only (a lock in Settings and in the menu): it shows, and opens, only for the writer
   and their friends. It may hold public posts and Friends posts alike; a public post in it stays
@@ -383,7 +383,7 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Header, everywhere: the wordmark (home), New post, New photo post, Notifications, the
   account button. No search button: search is on Explore.
 - **Built** Legal pages: Terms, Privacy, Content rules and the Impressum (`/impressum`: name,
-  postal address and email of who runs Quire, per § 5 DDG; blanks until filled in), linked to
+  postal address and email of who runs Quire, per § 5 DDG; the address once filled in), linked to
   each other and from the About page, the side menu's footer and the foot of the account panel
   (so a signed-in reader reaches them from any page, on a phone too).
 - **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later, Stats,

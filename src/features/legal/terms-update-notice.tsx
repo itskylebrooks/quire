@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { formatPostDate } from '@shared/lib/format-date';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
 import { OPERATOR, TERMS_VERSION } from './operator';
@@ -22,11 +21,14 @@ export async function TermsUpdateNotice() {
     .maybeSingle();
   if (!data || data.terms_version === TERMS_VERSION) return null;
   const [t, locale] = await Promise.all([getTranslations('TermsUpdate'), getLocale()]);
-  const effective = OPERATOR.effective
-    ? formatPostDate(new Date(OPERATOR.effective), { locale })
-    : TERMS_VERSION;
+  // Always the full date: "applies from today" reads oddly once it's tomorrow.
+  const effective = new Date(OPERATOR.effective).toLocaleDateString(locale, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  });
   return (
     <TermsUpdateBar
+      title={t('title')}
       text={t('text', { date: effective })}
       read={t('read')}
       accept={t('accept')}

@@ -21,7 +21,9 @@ describe('legal texts', () => {
   });
 
   it('version the Terms by the date they took effect', () => {
-    expect(TERMS_VERSION).toBe(OPERATOR.effective ?? 'draft');
+    expect(TERMS_VERSION).toBe(OPERATOR.effective);
+    expect(OPERATOR.effective).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(Number.isNaN(new Date(OPERATOR.effective).getTime())).toBe(false);
     // The database accepts letters, digits, dots and dashes, 40 characters at most.
     expect(TERMS_VERSION).toMatch(/^[0-9A-Za-z.-]{1,40}$/);
   });

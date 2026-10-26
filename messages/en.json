@@ -233,7 +233,7 @@
     "signOut": "Sign out",
     "privacyNote": "How Quire handles your data: <privacy>Privacy</privacy>.",
     "inviteOnlyTitle": "Invite only, for now",
-    "inviteOnlyText": "Quire opens by invitation while it gets ready. Ask someone on Quire for their invite link (quire.blog/@their-handle/invite), then sign in again through it."
+    "inviteOnlyText": "Quire opens by invitation for now. Ask someone on Quire to send you their invite link, then sign in again through it."
   },
   "SignIn": {
     "metaTitle": "Sign in",
@@ -1375,7 +1375,6 @@
     "impressum": "Impressum",
     "nav": "Legal",
     "effective": "In effect from",
-    "draft": "Draft: this text hasn’t been reviewed yet and isn’t in force.",
     "englishOnly": "This page is shown in English; it also exists in German, but not yet in your language.",
     "agree": "By continuing, you accept the <terms>Terms</terms> and the <rules>Content rules</rules>. How Quire handles your data: <privacy>Privacy</privacy>.",
     "contact": "Contact"
@@ -1400,7 +1399,8 @@
     "errorNoClientText": "Feedback isn’t available right now."
   },
   "TermsUpdate": {
-    "text": "The Terms have changed. The new version applies from {date}.",
+    "title": "We’ve updated the Terms",
+    "text": "The new version applies from {date}.",
     "read": "Read the Terms",
     "accept": "Accept the Terms",
     "accepting": "Saving…"

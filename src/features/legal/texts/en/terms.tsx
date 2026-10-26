@@ -1,20 +1,18 @@
 import Link from 'next/link';
 
-import { Fill, Governs, Part } from '../../legal-page';
+import { Governs, Part } from '../../legal-page';
 import { OPERATOR } from '../../operator';
 
-/** The Terms of Service. A draft in plain words until it's reviewed (features/legal/operator.ts). */
+/** The Terms of Service, in plain words. The operator's details: features/legal/operator.ts. */
 export function Terms() {
   return (
     <>
       <Part title="Who we are">
         <p>
-          Quire (quire.blog) is run by{' '}
-          <Fill value={OPERATOR.name} missing="operator's legal name" />
-          , <Fill value={OPERATOR.address} missing="postal address" />. These terms are the
-          agreement between you and us when you use Quire, with or without an account. You accept
-          them when you set up your blog, and whenever we ask you to accept a new version.{' '}
-          <Governs locale="en" />
+          Quire (quire.blog) is run by {OPERATOR.name}
+          {OPERATOR.address && <>, {OPERATOR.address}</>}. These terms are the agreement between you
+          and us when you use Quire, with or without an account. You accept them when you set up
+          your blog, and whenever we ask you to accept a new version. <Governs locale="en" />
         </p>
       </Part>
 
@@ -110,13 +108,8 @@ export function Terms() {
 
       <Part title="Law and contact">
         <p>
-          These terms are governed by{' '}
-          <Fill
-            value={OPERATOR.governingLaw?.en ?? null}
-            missing="governing law, e.g. the laws of Germany"
-          />
-          . If you are a consumer, the law of your country of residence that cannot be contracted
-          away still protects you. Questions:{' '}
+          These terms are governed by {OPERATOR.governingLaw.en}. If you are a consumer, the law of
+          your country of residence that cannot be contracted away still protects you. Questions:{' '}
           <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a>.
         </p>
       </Part>

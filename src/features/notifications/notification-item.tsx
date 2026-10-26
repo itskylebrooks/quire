@@ -7,6 +7,8 @@ import { type ReactNode, useState } from 'react';
 
 import type { FriendState } from '@features/friends/queries';
 
+import { OPERATOR } from '@features/legal/operator';
+import { CONTENT_RULES, type ContentRule } from '@features/moderation/schema';
 import { profileName } from '@features/profiles/types';
 import { formatPostDate } from '@shared/lib/format-date';
 import { blogPath, postPath } from '@shared/lib/paths';
@@ -18,8 +20,13 @@ import {
   type AppNotification,
   NOTIFICATION_TABS,
   type NotificationTab,
-  isModerationKind,
+  isQuireNotice,
+  isReportOutcome,
+  isRestrictionKind,
 } from './types';
+
+const isRule = (value: string | null): value is ContentRule =>
+  (CONTENT_RULES as readonly string[]).includes(value ?? '');
 
 type Translate = ReturnType<typeof useTranslations<'Notifications'>>;
 
@@ -27,7 +34,12 @@ const GROUPED_KINDS = ['follow', 'repost', 'reaction', 'comment_like'] as const;
 const isGroupedKind = (kind: string): kind is (typeof GROUPED_KINDS)[number] =>
   (GROUPED_KINDS as readonly string[]).includes(kind);
 
-function describe(n: AppNotification, t: Translate): { text: ReactNode; href: string } {
+function describe(
+  n: AppNotification,
+  t: Translate,
+  /** For report outcomes: "post", "comment" or "blog", in the reader's language. */
+  target: string,
+): { text: ReactNode; href: string } {
   const who = (chunks: ReactNode) => <b className="font-semibold">{chunks}</b>;
   const post = (chunks: ReactNode) => <span className="italic">{chunks}</span>;
   const values = {
@@ -49,9 +61,16 @@ function describe(n: AppNotification, t: Translate): { text: ReactNode; href: st
         })
       : n.kind === 'friend_request' && n.invited
         ? t.rich('invitedRequest', values)
-        : t.rich(`kinds.${n.kind}`, values);
+        : isReportOutcome(n.kind)
+          ? t.rich(`kinds.${n.kind}`, { ...values, target })
+          : t.rich(`kinds.${n.kind}`, values);
 
   switch (n.kind) {
+    case 'report_resolved':
+      // What was acted on is hidden now; the rules say what happens next.
+      return { text, href: '/rules' };
+    case 'report_dismissed':
+      return { text, href: n.post ? postHref : '/rules' };
     case 'follow':
     case 'friend_request':
     case 'friend_accepted':
@@ -80,9 +99,16 @@ export function NotificationItem({
   onNavigate?: () => void;
 }) {
   const t = useTranslations('Notifications');
+  const tRules = useTranslations('Moderation.reasons');
+  const tKinds = useTranslations('Moderation.kinds');
   const locale = useLocale();
   const timeZone = useTimeZone();
-  const described = describe(notification, t);
+  const target = notification.target;
+  const described = describe(
+    notification,
+    t,
+    target === 'post' || target === 'comment' || target === 'profile' ? tKinds(target) : '',
+  );
   const href = described.href;
   // A request to answer, right here. Once answered the entry is gone from the database too:
   // declined, it goes from the list; accepted, it says so, with nothing left to press.
@@ -115,7 +141,7 @@ export function NotificationItem({
         choice ? 'pb-12' : ''
       }`}
     >
-      {isModerationKind(notification.kind) ? (
+      {isQuireNotice(notification.kind) ? (
         <span
           aria-hidden
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-line/70 text-muted"
@@ -142,9 +168,19 @@ export function NotificationItem({
             <span className="ml-1.5">{notification.emojis.join(' ')}</span>
           )}
         </span>
+        {isRule(notification.rule) && (
+          <span className="mt-1 block text-sm text-muted">
+            {t('rule', { rule: tRules(notification.rule) })}
+          </span>
+        )}
         {notification.reason && (
           <span className="mt-1 block text-sm text-muted">
             {t('reason', { reason: notification.reason })}
+          </span>
+        )}
+        {isRestrictionKind(notification.kind) && (
+          <span className="mt-1 block text-sm text-muted">
+            {t('appeal', { email: OPERATOR.contact })}
           </span>
         )}
         {notification.commentSnippet && (

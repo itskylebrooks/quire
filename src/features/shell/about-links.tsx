@@ -40,6 +40,9 @@ export function AboutLinks({
         <Link href="/impressum" className={link} onClick={onNavigate}>
           {tLegal('impressum')}
         </Link>
+        <Link href="/contact" className={link} onClick={onNavigate}>
+          {tLegal('contact')}
+        </Link>
       </p>
     </nav>
   );

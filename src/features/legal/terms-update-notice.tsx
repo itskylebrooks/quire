@@ -1,0 +1,36 @@
+import { getLocale, getTranslations } from 'next-intl/server';
+
+import { formatPostDate } from '@shared/lib/format-date';
+import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
+
+import { OPERATOR, TERMS_VERSION } from './operator';
+import { TermsUpdateBar } from './terms-update-bar';
+
+/**
+ * Shown on every page to an account that accepted an earlier version of the Terms (or none):
+ * what changed is a tap away, and accepting is an act, not silence. Nothing is blocked
+ * meanwhile; whether it should be is the lawyer's call (docs/launch.md §8).
+ */
+export async function TermsUpdateNotice() {
+  const viewerId = await getViewerId();
+  if (!viewerId) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from('profiles')
+    .select('terms_version')
+    .eq('id', viewerId)
+    .maybeSingle();
+  if (!data || data.terms_version === TERMS_VERSION) return null;
+  const [t, locale] = await Promise.all([getTranslations('TermsUpdate'), getLocale()]);
+  const effective = OPERATOR.effective
+    ? formatPostDate(new Date(OPERATOR.effective), { locale })
+    : TERMS_VERSION;
+  return (
+    <TermsUpdateBar
+      text={t('text', { date: effective })}
+      read={t('read')}
+      accept={t('accept')}
+      accepting={t('accepting')}
+    />
+  );
+}

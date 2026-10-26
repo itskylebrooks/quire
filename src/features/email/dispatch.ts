@@ -129,6 +129,8 @@ export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatch
     .lt('created_at', days(30))
     .not('kind', 'in', `(${MODERATION_KINDS.join(',')})`);
   await admin.from('notifications').delete().lt('created_at', days(365));
+  // Reading history: who read what is forgotten after 90 days (the counts stay for a year).
+  await admin.rpc('forget_old_views');
 
   return result;
 }

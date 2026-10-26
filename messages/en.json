@@ -69,7 +69,9 @@
       "account_suspended": "Your account was suspended",
       "account_restored": "Your account is active again",
       "friend_request": "<who>{name}</who> wants to be friends",
-      "friend_accepted": "<who>{name}</who> accepted your friend request"
+      "friend_accepted": "<who>{name}</who> accepted your friend request",
+      "report_resolved": "Thanks for your report about a {target}: moderators acted on it",
+      "report_dismissed": "Moderators looked at the {target} you reported and found nothing against the rules"
     },
     "emptyTab": "Nothing here yet.",
     "tabs": {
@@ -84,7 +86,9 @@
       "repost": "{others, plural, =0 {<who>{name}</who> and <who>{second}</who> recommended <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> and # other recommended <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> and # others recommended <post>{title}</post>}}",
       "reaction": "{others, plural, =0 {<who>{name}</who> and <who>{second}</who> reacted to <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> and # other reacted to <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> and # others reacted to <post>{title}</post>}}",
       "comment_like": "{others, plural, =0 {<who>{name}</who> and <who>{second}</who> liked your comment on <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> and # other liked your comment on <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> and # others liked your comment on <post>{title}</post>}}"
-    }
+    },
+    "rule": "Rule: {rule}",
+    "appeal": "To appeal, write to {email}."
   },
   "Errors": {
     "signIn": "Sign in first.",
@@ -191,7 +195,21 @@
     "imageHeic": "This browser can’t read HEIC photos. Save it as JPEG first (on a Mac: open it in Preview, then File → Export).",
     "imageUnreadable": "This image couldn’t be read. Try saving it as JPEG or PNG.",
     "descriptionFirst": "Write a sentence or so about the photos first.",
-    "photosFirst": "Add photos first."
+    "photosFirst": "Add photos first.",
+    "illegalDetails": "Say in a few words why it’s illegal.",
+    "goodFaithNeeded": "Confirm that the report is made in good faith.",
+    "reasonNeeded": "A reason is needed: the person affected sees it.",
+    "ruleNeeded": "Choose the rule it breaks.",
+    "termsNeeded": "Accept the Terms and the Content rules to continue.",
+    "contactName": "Say who you are.",
+    "contactEmail": "That email address doesn’t look right.",
+    "contactMessage": "Write a few words at least.",
+    "contactMessageLong": "That message is too long (5,000 characters at most).",
+    "contactFailed": "The message couldn’t be sent. Try again, or write by email.",
+    "contactUnavailable": "The form isn’t set up yet. Write by email instead.",
+    "contactLimit": "That’s a lot of messages. Wait an hour, or write by email.",
+    "contactBotCheck": "The bot check didn’t pass. Try again.",
+    "inviteOnly": "Quire is invite-only for now. Come back through someone’s invite link."
   },
   "Welcome": {
     "metaTitle": "Welcome",
@@ -208,11 +226,14 @@
     "topicsPicked": "{count} picked",
     "searchable": "Show my blog in search engines",
     "searchableNote": "Search engines like Google can list your public posts. Quire blocks AI crawlers everywhere, but anything public on the web can still be copied by bots that ignore the rules.",
-    "ageConfirm": "I’m at least {age} years old.",
+    "ageConfirm": "I’m at least {age} years old and accept the <terms>Terms</terms> and the <rules>Content rules</rules>.",
     "saving": "Saving…",
     "continue": "Continue",
     "invitedBy": "We’ll ask {name} to be friends.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "privacyNote": "How Quire handles your data: <privacy>Privacy</privacy>.",
+    "inviteOnlyTitle": "Invite only, for now",
+    "inviteOnlyText": "Quire opens by invitation while it gets ready. Ask someone on Quire for their invite link (quire.blog/@their-handle/invite), then sign in again through it."
   },
   "SignIn": {
     "metaTitle": "Sign in",
@@ -229,7 +250,8 @@
     "signIn": "Sign in",
     "tooMany": "Too many attempts. Wait a minute and try again.",
     "sendFailed": "We couldn’t send the code. Check the address and try again.",
-    "wrongCode": "That code is wrong or has expired."
+    "wrongCode": "That code is wrong or has expired.",
+    "inviteOnly": "Quire is invite-only for now: new accounts come through an invite link from someone on Quire. Signing in to an existing account works as usual."
   },
   "Topics": {
     "names": {
@@ -371,7 +393,9 @@
     "until": "<b>Your account is suspended</b> until {date, date, long}.",
     "indefinite": "<b>Your account is suspended</b>.",
     "limits": "You can read, export your data or delete your account, but not publish, comment, react or follow.",
-    "reason": "Reason: “{reason}”"
+    "reason": "Reason: “{reason}”",
+    "rule": "Rule: {rule}.",
+    "appeal": "To appeal, write to {email}."
   },
   "Home": {
     "following": "Following",
@@ -462,7 +486,9 @@
     "saveNamed": "Read later: {title}",
     "saveTitle": "Keep it to read later",
     "unsaveTitle": "Remove from Read later",
-    "friendsNote": "Friends only"
+    "friendsNote": "Friends only",
+    "rule": "Rule: {rule}.",
+    "appeal": "To appeal, write to {email}."
   },
   "Comments": {
     "leaveComment": "Leave a comment",
@@ -507,7 +533,7 @@
   "Moderation": {
     "chooseReason": "Choose a reason.",
     "thanks": "Thanks for telling us",
-    "thanksText": "We will look into it. The author is not told who reported them.",
+    "thanksText": "We will look into it and tell you what we decide. The author is not told who reported them.",
     "close": "Close",
     "reportTitle": "Report {subject}",
     "reason": "Reason",
@@ -522,6 +548,7 @@
       "sexual": "Sexual content",
       "violence": "Violence or threats",
       "impersonation": "Pretending to be someone else",
+      "illegal": "Illegal content",
       "other": "Something else"
     },
     "blockTitle": "Block @{handle}?",
@@ -585,7 +612,17 @@
     "lift": "Lift",
     "liftTitle": "Lift @{handle}'s suspension?",
     "liftText": "Their blog becomes visible again and they can take part as before.",
-    "liftConfirm": "Lift suspension"
+    "liftConfirm": "Lift suspension",
+    "illegalWhy": "Why is it illegal? Name the law if you know it.",
+    "goodFaith": "I believe in good faith that this report is accurate and complete.",
+    "illegalDetails": "Say in a few words why it’s illegal.",
+    "goodFaithNeeded": "Confirm that the report is made in good faith.",
+    "outcomeNote": "You’ll be told what moderators decide. The author isn’t told who reported them.",
+    "rule": "Rule it breaks",
+    "chooseRule": "Choose the rule it breaks.",
+    "reasonNeeded": "Say why; the person affected sees it.",
+    "reasonHintRequired": "(required; the person affected sees this)",
+    "statementNote": "The notice they get names the rule, your reason and how to appeal."
   },
   "ModerationPage": {
     "title": "Moderation",
@@ -955,7 +992,13 @@
     "copied": "Copied",
     "share": "Share",
     "shareText": "Join me on Quire",
-    "close": "Close"
+    "close": "Close",
+    "validUntil": "Valid until {date} · {uses} of {max} joins.",
+    "newLink": "New link",
+    "newLinkHint": "A new link makes this one stop working.",
+    "loading": "Making your link…",
+    "goneTitle": "This invite link no longer works",
+    "goneText": "It expired, was replaced, or was used twenty times. Ask the person who sent it for a new one."
   },
   "Install": {
     "entry": "Install Quire",
@@ -1278,12 +1321,16 @@
     "comment_restored": "Your comment on “{title}” is back",
     "account_suspended": "Your account was suspended",
     "account_restored": "Your account is active again",
-    "testBody": "Notifications work on this device."
+    "testBody": "Notifications work on this device.",
+    "report_resolved": "Thanks for your report: moderators acted on it",
+    "report_dismissed": "Moderators looked at what you reported and found nothing against the rules"
   },
   "PostBody": {
     "contents": "Contents",
     "embedTitle": "{name} embed",
-    "openOn": "Open on {name}"
+    "openOn": "Open on {name}",
+    "loadEmbed": "Load from {name}",
+    "embedNote": "Loading it sends your network address to {name}, which may set cookies."
   },
   "Stats": {
     "title": "Stats",
@@ -1329,8 +1376,9 @@
     "nav": "Legal",
     "effective": "In effect from",
     "draft": "Draft: this text hasn’t been reviewed yet and isn’t in force.",
-    "englishOnly": "This page is available in English only.",
-    "agree": "By continuing, you accept the <terms>Terms</terms> and the <rules>Content rules</rules>. How Quire handles your data: <privacy>Privacy</privacy>."
+    "englishOnly": "This page is shown in English; it also exists in German, but not yet in your language.",
+    "agree": "By continuing, you accept the <terms>Terms</terms> and the <rules>Content rules</rules>. How Quire handles your data: <privacy>Privacy</privacy>.",
+    "contact": "Contact"
   },
   "Feedback": {
     "formTitle": "Send feedback",
@@ -1350,5 +1398,22 @@
     "errorTimeoutText": "That took too long. Check your connection and try again.",
     "errorForbiddenText": "Feedback can’t be sent from here right now.",
     "errorNoClientText": "Feedback isn’t available right now."
+  },
+  "TermsUpdate": {
+    "text": "The Terms have changed. The new version applies from {date}.",
+    "read": "Read the Terms",
+    "accept": "Accept the Terms",
+    "accepting": "Saving…"
+  },
+  "Contact": {
+    "title": "Contact",
+    "lead": "Write to <mail>{email}</mail>, or use this form; it reaches the same mailbox. Your name, address and message go to us as an email and are kept nowhere else (<privacy>Privacy</privacy>).",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send",
+    "sending": "Sending…",
+    "sentTitle": "Sent",
+    "sentText": "Thanks. The answer comes from {email}."
   }
 }

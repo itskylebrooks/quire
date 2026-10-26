@@ -69,7 +69,9 @@
       "account_suspended": "Il tuo account è stato sospeso",
       "account_restored": "Il tuo account è di nuovo attivo",
       "friend_request": "<who>{name}</who> vuole diventare tuo amico",
-      "friend_accepted": "<who>{name}</who> ha accettato la tua richiesta di amicizia"
+      "friend_accepted": "<who>{name}</who> ha accettato la tua richiesta di amicizia",
+      "report_resolved": "Grazie per la segnalazione ({target}): i moderatori sono intervenuti",
+      "report_dismissed": "I moderatori hanno esaminato la tua segnalazione ({target}) e non hanno trovato violazioni delle regole"
     },
     "emptyTab": "Ancora niente qui.",
     "tabs": {
@@ -84,7 +86,9 @@
       "repost": "{others, plural, =0 {<who>{name}</who> e <who>{second}</who> consigliano <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> e un’altra persona consigliano <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> e altre # persone consigliano <post>{title}</post>}}",
       "reaction": "{others, plural, =0 {<who>{name}</who> e <who>{second}</who> hanno reagito a <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> e un’altra persona hanno reagito a <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> e altre # persone hanno reagito a <post>{title}</post>}}",
       "comment_like": "{others, plural, =0 {A <who>{name}</who> e <who>{second}</who> piace il tuo commento su <post>{title}</post>} one {A <who>{name}</who>, <who>{second}</who> e un’altra persona piace il tuo commento su <post>{title}</post>} other {A <who>{name}</who>, <who>{second}</who> e altre # persone piace il tuo commento su <post>{title}</post>}}"
-    }
+    },
+    "rule": "Regola: {rule}",
+    "appeal": "Per fare ricorso, scrivi a {email}."
   },
   "Errors": {
     "signIn": "Prima accedi.",
@@ -191,7 +195,21 @@
     "imageHeic": "Questo browser non legge le foto HEIC. Salvala prima in JPEG (su Mac: aprila in Anteprima, poi File → Esporta).",
     "imageUnreadable": "Impossibile leggere l’immagine. Prova a salvarla in JPEG o PNG.",
     "descriptionFirst": "Scrivi prima almeno una frase sulle foto.",
-    "photosFirst": "Aggiungi prima le foto."
+    "photosFirst": "Aggiungi prima le foto.",
+    "illegalDetails": "Spiega in poche parole perché è illegale.",
+    "goodFaithNeeded": "Conferma che la segnalazione è fatta in buona fede.",
+    "reasonNeeded": "Serve un motivo: la persona interessata lo vedrà.",
+    "ruleNeeded": "Scegli la regola violata.",
+    "termsNeeded": "Accetta i Termini e le Regole sui contenuti per continuare.",
+    "contactName": "Di’ chi sei.",
+    "contactEmail": "Questo indirizzo e-mail non sembra corretto.",
+    "contactMessage": "Scrivi almeno qualche parola.",
+    "contactMessageLong": "Il messaggio è troppo lungo (al massimo 5.000 caratteri).",
+    "contactFailed": "Il messaggio non è stato inviato. Riprova, o scrivi per e-mail.",
+    "contactUnavailable": "Il modulo non è ancora attivo. Scrivi per e-mail.",
+    "contactLimit": "Sono molti messaggi. Aspetta un’ora, o scrivi per e-mail.",
+    "contactBotCheck": "Il controllo anti-bot non è passato. Riprova.",
+    "inviteOnly": "Per ora Quire è solo su invito. Torna attraverso il link di invito di qualcuno."
   },
   "Welcome": {
     "metaTitle": "Benvenuto",
@@ -208,11 +226,14 @@
     "topicsPicked": "{count} scelti",
     "searchable": "Mostra il mio blog nei motori di ricerca",
     "searchableNote": "I motori di ricerca come Google possono mostrare i tuoi post pubblici. Quire blocca ovunque i crawler di IA, ma tutto ciò che è pubblico sul web può comunque essere copiato da bot che ignorano le regole.",
-    "ageConfirm": "Ho almeno {age} anni.",
+    "ageConfirm": "Ho almeno {age} anni e accetto i <terms>Termini</terms> e le <rules>Regole sui contenuti</rules>.",
     "saving": "Salvataggio…",
     "continue": "Continua",
     "invitedBy": "Chiederemo a {name} di diventare amici.",
-    "signOut": "Esci"
+    "signOut": "Esci",
+    "privacyNote": "Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>.",
+    "inviteOnlyTitle": "Solo su invito, per ora",
+    "inviteOnlyText": "Quire apre su invito mentre si prepara. Chiedi a qualcuno su Quire il suo link di invito (quire.blog/@handle/invite), poi accedi di nuovo da lì."
   },
   "SignIn": {
     "metaTitle": "Accedi",
@@ -229,7 +250,8 @@
     "signIn": "Accedi",
     "tooMany": "Troppi tentativi. Aspetta un minuto e riprova.",
     "sendFailed": "Impossibile inviare il codice. Controlla l’indirizzo e riprova.",
-    "wrongCode": "Il codice è sbagliato o scaduto."
+    "wrongCode": "Il codice è sbagliato o scaduto.",
+    "inviteOnly": "Per ora Quire è solo su invito: i nuovi account nascono dal link di invito di qualcuno su Quire. L’accesso a un account esistente funziona come sempre."
   },
   "Topics": {
     "names": {
@@ -371,7 +393,9 @@
     "until": "<b>Il tuo account è sospeso</b> fino al {date, date, long}.",
     "indefinite": "<b>Il tuo account è sospeso</b>.",
     "limits": "Puoi leggere, esportare i tuoi dati o eliminare l’account, ma non pubblicare, commentare, reagire o seguire.",
-    "reason": "Motivo: «{reason}»"
+    "reason": "Motivo: «{reason}»",
+    "rule": "Regola: {rule}.",
+    "appeal": "Per fare ricorso, scrivi a {email}."
   },
   "Home": {
     "following": "Seguiti",
@@ -462,7 +486,9 @@
     "saveNamed": "Leggi dopo: {title}",
     "saveTitle": "Tieni da parte per leggerlo dopo",
     "unsaveTitle": "Rimuovi da «Da leggere»",
-    "friendsNote": "Solo per gli amici"
+    "friendsNote": "Solo per gli amici",
+    "rule": "Regola: {rule}.",
+    "appeal": "Per fare ricorso, scrivi a {email}."
   },
   "Comments": {
     "leaveComment": "Lascia un commento",
@@ -507,7 +533,7 @@
   "Moderation": {
     "chooseReason": "Scegli un motivo.",
     "thanks": "Grazie per la segnalazione",
-    "thanksText": "Ce ne occuperemo. L’autore non saprà chi l’ha segnalato.",
+    "thanksText": "Lo esamineremo e ti diremo cosa decidiamo. All’autore non viene detto chi l’ha segnalato.",
     "close": "Chiudi",
     "reportTitle": "Segnala {subject}",
     "reason": "Motivo",
@@ -522,6 +548,7 @@
       "sexual": "Contenuti sessuali",
       "violence": "Violenza o minacce",
       "impersonation": "Si spaccia per qualcun altro",
+      "illegal": "Contenuto illegale",
       "other": "Altro"
     },
     "blockTitle": "Bloccare @{handle}?",
@@ -585,7 +612,17 @@
     "lift": "Revoca",
     "liftTitle": "Revocare la sospensione di @{handle}?",
     "liftText": "Il suo blog torna visibile e può partecipare come prima.",
-    "liftConfirm": "Revoca sospensione"
+    "liftConfirm": "Revoca sospensione",
+    "illegalWhy": "Perché è illegale? Indica la legge, se la conosci.",
+    "goodFaith": "Ritengo in buona fede che questa segnalazione sia accurata e completa.",
+    "illegalDetails": "Spiega in poche parole perché è illegale.",
+    "goodFaithNeeded": "Conferma che la segnalazione è fatta in buona fede.",
+    "outcomeNote": "Saprai cosa decidono i moderatori. All’autore non viene detto chi l’ha segnalato.",
+    "rule": "Regola violata",
+    "chooseRule": "Scegli la regola violata.",
+    "reasonNeeded": "Indica un motivo; la persona interessata lo vedrà.",
+    "reasonHintRequired": "(obbligatorio; la persona interessata lo vedrà)",
+    "statementNote": "L’avviso che riceve indica la regola, il tuo motivo e come fare ricorso."
   },
   "ModerationPage": {
     "title": "Moderazione",
@@ -955,7 +992,13 @@
     "copied": "Copiato",
     "share": "Condividi",
     "shareText": "Raggiungimi su Quire",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "validUntil": "Valido fino al {date} · {uses} di {max} iscrizioni.",
+    "newLink": "Nuovo link",
+    "newLinkHint": "Un nuovo link rende questo inutilizzabile.",
+    "loading": "Creazione del tuo link…",
+    "goneTitle": "Questo link di invito non funziona più",
+    "goneText": "È scaduto, è stato sostituito o è stato usato venti volte. Chiedine uno nuovo a chi te l’ha mandato."
   },
   "Install": {
     "entry": "Installa Quire",
@@ -1278,12 +1321,16 @@
     "comment_restored": "Il tuo commento su «{title}» è tornato",
     "account_suspended": "Il tuo account è stato sospeso",
     "account_restored": "Il tuo account è di nuovo attivo",
-    "testBody": "Le notifiche funzionano su questo dispositivo."
+    "testBody": "Le notifiche funzionano su questo dispositivo.",
+    "report_resolved": "Grazie per la segnalazione: i moderatori sono intervenuti",
+    "report_dismissed": "I moderatori hanno esaminato la tua segnalazione e non hanno trovato violazioni delle regole"
   },
   "PostBody": {
     "contents": "Indice",
     "embedTitle": "Contenuto incorporato: {name}",
-    "openOn": "Apri su {name}"
+    "openOn": "Apri su {name}",
+    "loadEmbed": "Carica da {name}",
+    "embedNote": "Caricandolo, il tuo indirizzo di rete viene inviato a {name}, che può impostare cookie."
   },
   "Stats": {
     "title": "Statistiche",
@@ -1329,8 +1376,9 @@
     "nav": "Note legali",
     "effective": "In vigore dal",
     "draft": "Bozza: questo testo non è ancora stato verificato e non è in vigore.",
-    "englishOnly": "Questa pagina è disponibile solo in inglese.",
-    "agree": "Continuando, accetti i <terms>Termini</terms> e le <rules>Regole sui contenuti</rules>. Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>."
+    "englishOnly": "Questa pagina è mostrata in inglese; esiste anche in tedesco, ma non ancora nella tua lingua.",
+    "agree": "Continuando, accetti i <terms>Termini</terms> e le <rules>Regole sui contenuti</rules>. Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>.",
+    "contact": "Contatti"
   },
   "Feedback": {
     "formTitle": "Invia un feedback",
@@ -1350,5 +1398,22 @@
     "errorTimeoutText": "Ci ha messo troppo. Controlla la connessione e riprova.",
     "errorForbiddenText": "Al momento non è possibile inviare feedback da qui.",
     "errorNoClientText": "Il feedback non è disponibile al momento."
+  },
+  "TermsUpdate": {
+    "text": "I Termini sono cambiati. La nuova versione vale dal {date}.",
+    "read": "Leggi i Termini",
+    "accept": "Accetta i Termini",
+    "accepting": "Salvataggio…"
+  },
+  "Contact": {
+    "title": "Contatti",
+    "lead": "Scrivi a <mail>{email}</mail> o usa questo modulo; arriva alla stessa casella. Nome, indirizzo e messaggio ci arrivano come e-mail e non vengono conservati altrove (<privacy>Privacy</privacy>).",
+    "name": "Nome",
+    "email": "E-mail",
+    "message": "Messaggio",
+    "send": "Invia",
+    "sending": "Invio…",
+    "sentTitle": "Inviato",
+    "sentText": "Grazie. La risposta arriverà da {email}."
   }
 }

@@ -12,7 +12,7 @@ export const isModerator = cache(async (): Promise<boolean> => {
   return data === true;
 });
 
-export type Suspension = { until: string | null; reason: string };
+export type Suspension = { until: string | null; reason: string; rule: string };
 
 /** The signed-in user's own suspension, if one is in force. Cached per request. */
 export const getOwnSuspension = cache(async (): Promise<Suspension | null> => {
@@ -21,11 +21,11 @@ export const getOwnSuspension = cache(async (): Promise<Suspension | null> => {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from('suspensions')
-    .select('until, reason')
+    .select('until, reason, rule')
     .eq('profile_id', viewerId)
     .maybeSingle();
   if (!data || (data.until && Date.parse(data.until) <= Date.now())) return null;
-  return { until: data.until, reason: data.reason };
+  return { until: data.until, reason: data.reason, rule: data.rule };
 });
 
 /** Whether a blog's owner is suspended (shown on their blog). */

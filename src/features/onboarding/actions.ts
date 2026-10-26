@@ -5,7 +5,9 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { fail, failHandle, failIssue } from '@i18n/fail';
 
-import { INVITE_COOKIE } from '@features/invites/invite';
+import { INVITE_COOKIE, isInviteToken } from '@features/invites/invite';
+import { hashInviteToken } from '@features/invites/token';
+import { INVITE_ONLY, TERMS_VERSION } from '@features/legal/operator';
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
 import { TOPIC_SLUG } from '@features/topics/types';
 import type { ActionResult } from '@shared/lib/action-result';
@@ -34,7 +36,8 @@ const Choice = z.object({
 
 /**
  * The first-sign-in step: a handle, a name, whether search engines may list the blog, and that
- * the person is at least 16, all required; topics if they like. Then on to where they were going.
+ * the person is at least 16 and accepts the Terms (one checkbox, both recorded), all required;
+ * topics if they like. Then on to where they were going.
  */
 export async function chooseHandle(
   input: z.input<typeof Choice>,
@@ -44,6 +47,14 @@ export async function chooseHandle(
   if (!parsed.success) return await failIssue(parsed.error.issues);
   const { supabase, userId } = await signedInClient();
   if (!userId) return await fail('signIn');
+  // Not open to the public yet: only someone who came through a working invite link gets a
+  // blog. The link is checked now, not when it was clicked: one that expired, was replaced or
+  // was used up in between no longer counts.
+  const jar = await cookies();
+  const token = jar.get(INVITE_COOKIE)?.value;
+  const hash = isInviteToken(token) ? hashInviteToken(token) : null;
+  const invited = !!hash && !!(await supabase.rpc('invite_link_inviter', { p_hash: hash })).data;
+  if (INVITE_ONLY && !invited) return await fail('inviteOnly');
   const { error } = await supabase
     .from('profiles')
     // An empty name leaves any existing one alone.
@@ -51,8 +62,9 @@ export async function chooseHandle(
       handle: parsed.data.handle,
       display_name: parsed.data.displayName,
       searchable: parsed.data.searchable,
-      // The database stamps the time (guard_age_confirmed); any date sent is replaced.
+      // The database stamps the times (guard_age_confirmed, guard_terms_accepted).
       age_confirmed_at: new Date().toISOString(),
+      terms_version: TERMS_VERSION,
     })
     .eq('id', userId);
   if (error) return failHandle(error, 'saveTryAgain');
@@ -63,15 +75,12 @@ export async function chooseHandle(
       { onConflict: 'user_id,topic', ignoreDuplicates: true },
     );
   }
-  // Joined through someone's invite link: ask them to be friends (and follow them). A block or a
-  // suspension can refuse it; getting started shouldn't wait on that.
-  const jar = await cookies();
-  const inviter = jar.get(INVITE_COOKIE)?.value;
-  if (inviter) {
+  // Joined through someone's invite link: count the join, record who invited, and ask them to
+  // be friends (and follow them). A block, a suspension or a link used up a moment ago can
+  // refuse it; getting started shouldn't wait on that.
+  if (token) {
     jar.delete(INVITE_COOKIE);
-    if (z.string().uuid().safeParse(inviter).success && inviter !== userId) {
-      await supabase.rpc('join_by_invite', { p_inviter: inviter });
-    }
+    if (hash) await supabase.rpc('redeem_invite', { p_hash: hash });
   }
   redirect(safeNextPath(next));
 }

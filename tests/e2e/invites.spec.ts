@@ -1,7 +1,7 @@
 import { admin, expect, latestCode, test } from './support';
 
-// Invite links (/@you/invite): joining through one follows you and asks to be your friend; you
-// accept it like any request. The link itself grants nothing.
+// Invite links (/invite/<token>): one per account, a week, twenty joins; joining through one
+// follows you and asks to be your friend; you accept it like any request.
 
 test('a friend joins through an invite link, and the host accepts', async ({ browser, people }) => {
   const host = await people.create('inv-host');
@@ -24,15 +24,19 @@ test('a friend joins through an invite link, and the host accepts', async ({ bro
     .click();
   const dialog = page.getByRole('dialog', { name: 'Invite friends' });
   const link = dialog.getByRole('textbox', { name: 'Your invite link' });
-  await expect(link).toHaveValue(new RegExp(`/@${host.handle}/invite$`));
+  await expect(link).toHaveValue(/\/invite\/[A-Za-z0-9_-]{22}$/);
+  await expect(dialog.getByText(/Valid until .* · 0 of 20 joins/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Copy link' }).click();
   await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/invite$/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/invite\//);
   await dialog.getByRole('button', { name: 'Close' }).click();
+  // The same link again on the blog: it isn't remade on every opening.
   await page.goto(`/@${host.handle}`);
   await page.getByRole('complementary').getByRole('button', { name: 'Invite friends' }).click();
   await expect(dialog).toBeVisible();
+  await expect(link).toHaveValue(/\/invite\/[A-Za-z0-9_-]{22}$/);
   const invite = await link.inputValue();
+  expect(invite).toBe(await page.evaluate(() => navigator.clipboard.readText()));
 
   // Someone new opens it: who invites, what joining does, the way in.
   const stamp = Date.now().toString(36);
@@ -56,7 +60,7 @@ test('a friend joins through an invite link, and the host accepts', async ({ bro
   await guest.getByRole('textbox', { name: /Handle/ }).fill(`invited-${stamp}`);
   await expect(guest.getByText('is yours to take')).toBeVisible();
   await guest.getByRole('textbox', { name: 'Name' }).fill('June Guest');
-  await guest.getByRole('checkbox', { name: 'I’m at least 16 years old.' }).check();
+  await guest.getByRole('checkbox', { name: /I’m at least 16 years old/ }).check();
   await guest.getByRole('button', { name: 'Continue' }).click();
   await expect(guest).toHaveURL(new RegExp(`/@${host.handle}$`));
   await expect(guest.getByRole('button', { name: 'Requested' })).toBeVisible();
@@ -87,10 +91,28 @@ test('an account opening someone’s invite link goes to their blog', async ({ b
   const context = await browser.newContext();
   await people.signIn(context, reader);
   const page = await context.newPage();
-  await page.goto(`/@${host.handle}/invite`);
+  await page.goto(await people.invite(host));
   await expect(page).toHaveURL(new RegExp(`/@${host.handle}$`));
   await expect(page.getByRole('button', { name: 'Add friend' })).toBeVisible();
-  // No such person: no page.
-  expect((await page.goto('/@nobody-here-at-all/invite'))?.status()).toBe(404);
   await context.close();
+});
+
+test('a link that was replaced, or never existed, says so', async ({ browser, people }) => {
+  const host = await people.create('inv-host3');
+  const old = await people.invite(host);
+  const page = await browser.newPage();
+  await page.goto(old);
+  await expect(page.getByRole('button', { name: 'Join Quire' })).toBeVisible();
+  // A new link replaces the old one.
+  await people.invite(host);
+  await page.goto(old);
+  await expect(
+    page.getByRole('heading', { name: 'This invite link no longer works' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Join Quire' })).toHaveCount(0);
+  await page.goto('/invite/no-such-token-at-all-x');
+  await expect(
+    page.getByRole('heading', { name: 'This invite link no longer works' }),
+  ).toBeVisible();
+  await page.close();
 });

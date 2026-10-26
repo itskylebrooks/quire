@@ -134,13 +134,14 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
         onClose={() => setDialog(null)}
         onDone={() => router.refresh()}
         danger
+        withRule
         title={item.targetType === 'post' ? t('hidePostTitle') : t('removeCommentTitle')}
         description={item.targetType === 'post' ? t('hidePostQueueText') : t('removeCommentText')}
         confirmLabel={item.targetType === 'post' ? t('hidePost') : t('removeComment')}
-        onConfirm={(reason) =>
+        onConfirm={(reason, _days, _comments, rule) =>
           item.targetType === 'post'
-            ? moderatePost(item.targetId, true, reason)
-            : moderateComment(Number(item.targetId), true, reason)
+            ? moderatePost(item.targetId, true, reason, rule)
+            : moderateComment(Number(item.targetId), true, reason, rule)
         }
       />
       <ModeratorDialog
@@ -163,11 +164,12 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
           onDone={() => router.refresh()}
           danger
           withDuration
+          withRule
           title={t('suspendTitle', { handle: author.handle })}
           description={t('suspendQueueText')}
           confirmLabel={t('suspend')}
-          onConfirm={(reason, days, removeComments) =>
-            suspendAccount(author.id, days, reason, removeComments)
+          onConfirm={(reason, days, removeComments, rule) =>
+            suspendAccount(author.id, days, reason, removeComments, rule)
           }
         />
       )}

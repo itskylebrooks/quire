@@ -39,7 +39,7 @@ select ok(not public.is_reserved_handle('acquired-taste'), 'nor acquired-taste')
 select gen_random_uuid() as newcomer \gset
 insert into auth.users (id, email) values (:'newcomer', 'of-newcomer@tests.quire');
 select tests.as_user(:'newcomer');
-update public.profiles set handle = 'of-newcomer', age_confirmed_at = now() where id = auth.uid();
+update public.profiles set handle = 'of-newcomer', age_confirmed_at = now(), terms_version = '2026-11-01' where id = auth.uid();
 select ok(exists (select 1 from public.follows where follower_id = auth.uid() and followee_id = :'team'),
   'a new account follows Quire once it has a handle');
 select lives_ok(format($$delete from public.follows where follower_id = auth.uid() and followee_id = %L$$, :'team'),

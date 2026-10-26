@@ -1,14 +1,30 @@
 import type { Page } from '@playwright/test';
 
-import { admin, expect, latestCode, test, testWith } from './support';
+import { type Person, admin, expect, latestCode, test, testWith } from './support';
 
 // The real sign-in: an email code read from the local mail catcher, then the welcome step.
 
-/** Through the sign-in form with a fresh address, to the welcome step. */
-async function signUp(page: Page, people: { track: (email: string) => void }, next = '/saved') {
+type People = {
+  track: (email: string) => void;
+  create: (name: string) => Promise<Person>;
+  invite: (person: Person) => Promise<string>;
+};
+
+/**
+ * Through the sign-in form with a fresh address, to the welcome step. Quire is invite-only
+ * until the Impressum has an address (features/legal/operator.ts), so the way in starts at
+ * someone's invite link; the sign-in itself then goes where `next` says.
+ */
+async function signUp(page: Page, people: People, next = '/saved', invited = true) {
   const stamp = Date.now().toString(36);
   const email = `newcomer-${stamp}@e2e.quire.test`;
   people.track(email);
+  if (invited) {
+    const host = await people.create('host');
+    await page.goto(await people.invite(host));
+    await page.getByRole('button', { name: 'Join Quire' }).click();
+    await expect(page).toHaveURL(/\/login\?next=/);
+  }
   await page.goto(`/login?next=${next}`);
   await page.getByPlaceholder('Email').fill(email);
   await page.getByRole('button', { name: 'Send code' }).click();
@@ -18,6 +34,19 @@ async function signUp(page: Page, people: { track: (email: string) => void }, ne
   await expect(page).toHaveURL(/\/welcome/);
   return stamp;
 }
+
+test('without an invite, a new person gets no further than the welcome step', async ({
+  page,
+  people,
+}) => {
+  await signUp(page, people, '/saved', false);
+  await expect(page.getByRole('heading', { name: 'Invite only, for now' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: /Handle/ })).toHaveCount(0);
+  await page.goto('/saved');
+  await expect(page).toHaveURL(/\/welcome/);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: /Account:/ })).toHaveCount(0);
+});
 
 test('a new person signs in with an email code, and must pick a handle and name first', async ({
   page,
@@ -53,20 +82,22 @@ test('a new person signs in with an email code, and must pick a handle and name 
   const search = page.getByRole('radiogroup', { name: 'Show my blog in search engines' });
   await expect(search.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
   await search.getByRole('radio', { name: 'Off' }).click();
-  // And the Terms' minimum age, confirmed.
+  // And the Terms' minimum age, confirmed, with the Terms accepted in the same stroke.
   await expect(go).toBeDisabled();
-  await page.getByRole('checkbox', { name: 'I’m at least 16 years old.' }).check();
+  await page.getByRole('checkbox', { name: /I’m at least 16 years old/ }).check();
   await go.click();
 
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.getByRole('button', { name: `Account: New Person` })).toBeVisible();
   const { data } = await admin()
     .from('profiles')
-    .select('id, display_name, searchable, age_confirmed_at')
+    .select('id, display_name, searchable, age_confirmed_at, terms_version, terms_accepted_at')
     .eq('handle', `new-${stamp}`)
     .single();
   expect(data).toMatchObject({ display_name: 'New Person', searchable: false });
   expect(data!.age_confirmed_at).not.toBeNull();
+  expect(data!.terms_version).not.toBeNull();
+  expect(data!.terms_accepted_at).not.toBeNull();
   const { count } = await admin()
     .from('topic_follows')
     .select('*', { count: 'exact', head: true })
@@ -81,7 +112,7 @@ testWith('topics')(
     await page.getByRole('textbox', { name: /Handle/ }).fill(`topics-${stamp}`);
     await expect(page.getByText(`quire.blog/@topics-${stamp} is yours to take.`)).toBeVisible();
     await page.getByRole('textbox', { name: 'Name' }).fill('Topic Person');
-    await page.getByRole('checkbox', { name: 'I’m at least 16 years old.' }).check();
+    await page.getByRole('checkbox', { name: /I’m at least 16 years old/ }).check();
     // Ready without any: they're optional.
     await expect(page.getByText('Optional. Pick any you like, now or later.')).toBeVisible();
     const go = page.getByRole('button', { name: 'Continue' });

@@ -43,7 +43,7 @@ export async function reportContent(input: ReportInput): Promise<ActionResult> {
   if (!userId) return fail('signIn');
   const parsed = ReportSchema.safeParse(input);
   if (!parsed.success) return await failIssue(parsed.error.issues);
-  const { targetType, targetId, reason, details } = parsed.data;
+  const { targetType, targetId, reason, details, goodFaith } = parsed.data;
 
   const owner = await ownerOf(supabase, targetType, targetId);
   if (!owner) return await fail('gone');
@@ -55,6 +55,7 @@ export async function reportContent(input: ReportInput): Promise<ActionResult> {
     target_id: targetId,
     reason,
     details,
+    good_faith: goodFaith,
   });
   // Reporting the same thing twice is fine: the first report stands.
   if (!error || error.code === '23505') {

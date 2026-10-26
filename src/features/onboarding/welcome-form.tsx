@@ -1,8 +1,9 @@
 'use client';
 
 import { UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState, useTransition } from 'react';
+import { type ReactNode, useEffect, useState, useTransition } from 'react';
 
 import { signOut } from '@features/auth/actions';
 import { HANDLE_STATUS_ERROR, type HandleStatus } from '@features/profiles/handle';
@@ -10,6 +11,16 @@ import { sortTopics, type Topic, useTopicName } from '@features/topics/types';
 import { OnOff } from '@shared/ui/on-off';
 
 import { checkHandle, chooseHandle } from './actions';
+
+/** A link to a legal page that opens beside the form, so the step isn't lost. */
+const legalLink = (href: string) =>
+  function LegalLink(chunks: ReactNode) {
+    return (
+      <Link href={href} target="_blank" rel="noopener" className="underline hover:text-ink">
+        {chunks}
+      </Link>
+    );
+  };
 
 export function WelcomeForm({
   next,
@@ -165,7 +176,10 @@ export function WelcomeForm({
         </div>
         <p className="text-xs text-muted">{t('searchableNote')}</p>
       </div>
-      {/* The Terms' minimum age; the database won't let the handle go through without it. */}
+      {/*
+        The Terms' minimum age and the Terms themselves, in one active step; the database won't
+        let the handle go through without either, and records which version was accepted.
+      */}
       <label className="flex items-start gap-3 text-sm">
         <input
           type="checkbox"
@@ -173,8 +187,17 @@ export function WelcomeForm({
           onChange={(event) => setAdult(event.target.checked)}
           className="mt-0.5 h-4 w-4 shrink-0 accent-accent-fill"
         />
-        <span>{t('ageConfirm', { age: 16 })}</span>
+        <span>
+          {t.rich('ageConfirm', {
+            age: 16,
+            terms: legalLink('/terms'),
+            rules: legalLink('/rules'),
+          })}
+        </span>
       </label>
+      <p className="text-xs text-muted">
+        {t.rich('privacyNote', { privacy: legalLink('/privacy') })}
+      </p>
       {error && (
         <p role="alert" className="text-sm text-danger error-mark">
           {error}

@@ -431,10 +431,13 @@ function CommentItem({
                   onClose={() => setDialog(null)}
                   onDone={() => router.refresh()}
                   danger
+                  withRule
                   title={t('removeTitle')}
                   description={t('removeDescription')}
                   confirmLabel={t('removeConfirm')}
-                  onConfirm={(reason) => moderateComment(comment.id, true, reason)}
+                  onConfirm={(reason, _days, _comments, rule) =>
+                    moderateComment(comment.id, true, reason, rule)
+                  }
                 />
               )}
               {canReport && (

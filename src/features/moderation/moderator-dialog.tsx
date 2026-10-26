@@ -7,6 +7,8 @@ import { useId, useState, useTransition } from 'react';
 import type { ActionResult } from '@shared/lib/action-result';
 import { Modal } from '@shared/ui/modal';
 
+import { CONTENT_RULES, type ContentRule } from './schema';
+
 export type SuspendDays = 1 | 7 | 30 | null;
 
 type Props = {
@@ -18,7 +20,18 @@ type Props = {
   danger?: boolean;
   /** Ask how long (suspensions). */
   withDuration?: boolean;
-  onConfirm: (reason: string, days: SuspendDays, removeComments: boolean) => Promise<ActionResult>;
+  /**
+   * A decision that restricts someone: it names the rule it rests on and needs a reason, and the
+   * person affected sees both (the statement of reasons). Without it, the reason is optional and
+   * goes to the log only.
+   */
+  withRule?: boolean;
+  onConfirm: (
+    reason: string,
+    days: SuspendDays,
+    removeComments: boolean,
+    rule: ContentRule | null,
+  ) => Promise<ActionResult>;
   onDone?: () => void;
 };
 
@@ -48,11 +61,13 @@ function ModeratorForm({
   confirmLabel,
   danger,
   withDuration,
+  withRule,
   onConfirm,
   onDone,
 }: Props & { titleId: string }) {
   const t = useTranslations('Moderation');
   const [reason, setReason] = useState('');
+  const [rule, setRule] = useState<ContentRule | null>(null);
   const [days, setDays] = useState<SuspendDays>(7);
   const [removeComments, setRemoveComments] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,8 +75,16 @@ function ModeratorForm({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (withRule && !rule) {
+      setError(t('chooseRule'));
+      return;
+    }
+    if (withRule && !reason.trim()) {
+      setError(t('reasonNeeded'));
+      return;
+    }
     startTransition(async () => {
-      const result = await onConfirm(reason, days, removeComments);
+      const result = await onConfirm(reason, days, removeComments, withRule ? rule : null);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -70,6 +93,11 @@ function ModeratorForm({
       onDone?.();
     });
   };
+
+  const chip = (on: boolean) =>
+    `cursor-pointer rounded-full border px-3 py-1 text-sm ${
+      on ? 'border-accent text-accent' : 'border-line text-muted'
+    }`;
 
   return (
     <form onSubmit={submit} className="rounded-2xl border border-line bg-canvas p-6 shadow-2xl">
@@ -81,12 +109,7 @@ function ModeratorForm({
         <fieldset className="mt-4 flex flex-wrap gap-2">
           <legend className="mb-2 text-sm font-medium">{t('howLong')}</legend>
           {DURATIONS.map((value) => (
-            <label
-              key={value ?? 'lifted'}
-              className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${
-                days === value ? 'border-accent text-accent' : 'border-line text-muted'
-              }`}
-            >
+            <label key={value ?? 'lifted'} className={chip(days === value)}>
               <input
                 type="radio"
                 name="days"
@@ -110,9 +133,29 @@ function ModeratorForm({
           {t('alsoRemoveComments')}
         </label>
       )}
+      {withRule && (
+        <fieldset className="mt-4 flex flex-wrap gap-2">
+          <legend className="mb-2 text-sm font-medium">{t('rule')}</legend>
+          {CONTENT_RULES.map((value) => (
+            <label key={value} className={chip(rule === value)}>
+              <input
+                type="radio"
+                name="rule"
+                className="sr-only"
+                checked={rule === value}
+                onChange={() => {
+                  setRule(value);
+                  setError(null);
+                }}
+              />
+              {t(`reasons.${value}`)}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <label className="mt-4 block text-sm">
         <span className="font-medium">{t('reason')}</span>{' '}
-        <span className="text-muted">{t('reasonHint')}</span>
+        <span className="text-muted">{withRule ? t('reasonHintRequired') : t('reasonHint')}</span>
         <textarea
           value={reason}
           onChange={(event) => setReason(event.target.value)}
@@ -122,6 +165,7 @@ function ModeratorForm({
           className="mt-1 w-full resize-none rounded-lg border border-line bg-transparent px-3 py-2 text-[15px] outline-none focus:border-ink/60"
         />
       </label>
+      {withRule && <p className="mt-2 text-xs text-muted">{t('statementNote')}</p>}
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger error-mark">
           {error}

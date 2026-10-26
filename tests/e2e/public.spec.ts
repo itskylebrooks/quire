@@ -159,10 +159,16 @@ test('the Impressum: open to all, beside the other legal pages, with blanks to f
   await expect(
     page.getByRole('heading', { name: 'Information according to § 5 DDG' }),
   ).toBeVisible();
-  // Until features/legal/operator.ts is filled in, the blanks show.
-  await expect(page.getByText('[your full name]').first()).toBeVisible();
+  // What features/legal/operator.ts has: the legal name with the public one, the email, the
+  // contact form; what it lacks shows as a blank.
+  await expect(page.getByText('Kirill Bobrov (known as Kyle Brooks)').first()).toBeVisible();
   await expect(page.getByText('[postal address]').first()).toBeVisible();
-  await expect(page.getByText('[email address]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'official@kylebrooks.me' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'contact form' })).toHaveAttribute(
+    'href',
+    '/contact',
+  );
+  await expect(page.getByRole('heading', { name: /Digital Services Act/ })).toBeVisible();
   // No "in effect from" date: it isn't an agreement.
   await expect(page.getByText('In effect from')).toHaveCount(0);
   // Linked from the other legal pages, and listed for search engines.

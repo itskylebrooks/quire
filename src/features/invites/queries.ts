@@ -6,6 +6,9 @@ import { toProfile } from '@features/profiles/to-profile';
 import type { Profile } from '@features/profiles/types';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
+import { isInviteToken } from './invite';
+import { hashInviteToken } from './token';
+
 const COLUMNS = 'id, handle, display_name, bio, avatar_url, official';
 
 /**
@@ -23,4 +26,16 @@ export async function getInviter(
   if (!data || data.official || isPlaceholderHandle(data.handle)) return null;
   if (await isSuspended(data.id)) return null;
   return toProfile(data);
+}
+
+/** Who a link's token is from, if the link still works (the database decides). */
+export async function getInviterByToken(
+  supabase: ServerSupabase,
+  token: unknown,
+): Promise<Profile | null> {
+  if (!isInviteToken(token)) return null;
+  const { data: id } = await supabase.rpc('invite_link_inviter', {
+    p_hash: hashInviteToken(token),
+  });
+  return id ? getInviter(supabase, { id }) : null;
 }

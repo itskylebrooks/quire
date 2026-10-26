@@ -120,7 +120,7 @@ export type Post = PostSummary & {
   content: JSONContent;
   settings: PublishSettings;
   /** Only ever set for the author: readers can't open a moderated post at all. */
-  moderation?: { state: 'pending' | 'removed'; reason: string };
+  moderation?: { state: 'pending' | 'removed'; reason: string; rule: string };
   /** The writer lets search engines list their blog. */
   authorSearchable: boolean;
 };

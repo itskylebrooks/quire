@@ -1,9 +1,11 @@
+import crypto from 'node:crypto';
 import { existsSync } from 'node:fs';
 
 import { type BrowserContext, test as base, expect } from '@playwright/test';
 import { createServerClient } from '@supabase/ssr';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 
+import { TERMS_VERSION } from '../../src/features/legal/operator';
 import { FEATURE_COOKIE, type Feature } from '../../src/shared/lib/features';
 import type { Database } from '../../src/shared/lib/supabase/database.types';
 
@@ -33,10 +35,30 @@ export async function createPerson(name: string, { ageDays = 30 } = {}): Promise
   if (error || !data.user) throw error ?? new Error('createUser failed');
   const { error: profileError } = await db
     .from('profiles')
-    .update({ handle, created_at: new Date(Date.now() - ageDays * 86_400_000).toISOString() })
+    .update({
+      handle,
+      created_at: new Date(Date.now() - ageDays * 86_400_000).toISOString(),
+      terms_version: TERMS_VERSION,
+    })
     .eq('id', data.user.id);
   if (profileError) throw profileError;
   return { id: data.user.id, handle, email, password };
+}
+
+/** A working invite link of this person, made directly: the path to open. */
+export async function createInvite(person: Person): Promise<string> {
+  const token = crypto.randomBytes(16).toString('base64url');
+  const { error } = await admin()
+    .from('invite_links')
+    .upsert({
+      profile_id: person.id,
+      token_hash: crypto.createHash('sha256').update(`quire-invite:${token}`).digest('hex'),
+      token_enc: 'made-by-a-test',
+      expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      uses: 0,
+    });
+  if (error) throw error;
+  return `/invite/${token}`;
 }
 
 /** Sign a person in for this browser context: the same cookies the app sets after sign-in. */
@@ -139,6 +161,8 @@ export const test = base.extend<{
     create: (name: string, options?: { ageDays?: number }) => Promise<Person>;
     signIn: (context: BrowserContext, person: Person) => Promise<void>;
     track: (email: string) => void;
+    /** A working invite link of this person, as a path to open. */
+    invite: (person: Person) => Promise<string>;
   };
   /** Features to switch on (`topics`) or off (`!topics`) for this test's browsers. */
   features: FeatureSwitch[];
@@ -181,6 +205,7 @@ export const test = base.extend<{
       },
       signIn: (context, person) => signIn(context, person, baseURL!),
       track: (email) => emails.push(email),
+      invite: createInvite,
     });
     const db = admin();
     if (emails.length > 0) {

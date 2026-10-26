@@ -33,20 +33,34 @@ test('report, hide, restore, suspend and lift', async ({ browser, people }) => {
   const item = modPage.getByRole('listitem').filter({ hasText: 'Questionable deals inside' });
   await expect(item).toContainText('Links to a shady shop');
   await item.getByRole('button', { name: 'Hide post' }).click();
+  // A decision that restricts someone names the rule and says why (the statement of reasons).
+  await modPage.getByRole('alertdialog').getByRole('button', { name: 'Hide post' }).click();
+  await expect(modPage.getByRole('alertdialog').getByRole('alert')).toHaveText(
+    'Choose the rule it breaks.',
+  );
+  await modPage.getByRole('alertdialog').getByText('Spam or scam').click();
   await modPage.getByRole('alertdialog').getByRole('textbox').fill('Undisclosed advertising');
   await modPage.getByRole('alertdialog').getByRole('button', { name: 'Hide post' }).click();
   await expect(item).toHaveCount(0);
 
-  // Readers can't open it; its author can, and sees why.
+  // Readers can't open it; its author can, and sees the rule, the reason and how to appeal.
   expect((await readerPage.goto(`/@${writer.handle}/${post.slug}`))?.status()).toBe(404);
   const writerContext = await browser.newContext();
   await people.signIn(writerContext, writer);
   const writerPage = await writerContext.newPage();
   await writerPage.goto(`/@${writer.handle}/${post.slug}`);
   await expect(writerPage.getByText('Moderators hid this post.')).toBeVisible();
+  await expect(writerPage.getByText('Rule: Spam or scam.')).toBeVisible();
   await expect(writerPage.getByText('Undisclosed advertising')).toBeVisible();
+  await expect(writerPage.getByText('To appeal, write to hello@quire.blog.')).toBeVisible();
   await writerPage.goto('/notifications');
   await expect(writerPage.getByText('Moderators hid your post')).toBeVisible();
+  await expect(writerPage.getByText('Rule: Spam or scam')).toBeVisible();
+  // The reporter hears the outcome.
+  await readerPage.goto('/notifications');
+  await expect(
+    readerPage.getByText('Thanks for your report about a post: moderators acted on it'),
+  ).toBeVisible();
 
   // The moderator restores it from the Hidden tab.
   await modPage.goto('/moderation?tab=hidden');
@@ -64,6 +78,7 @@ test('report, hide, restore, suspend and lift', async ({ browser, people }) => {
   await modPage.getByRole('button', { name: 'More' }).click();
   await modPage.getByRole('button', { name: `Suspend @${reader.handle}` }).click();
   await modPage.getByRole('alertdialog').getByText('1 day', { exact: true }).click();
+  await modPage.getByRole('alertdialog').getByText('Harassment or bullying').click();
   await modPage.getByRole('alertdialog').getByRole('textbox').fill('Cooling off');
   await modPage.getByRole('alertdialog').getByRole('button', { name: 'Suspend' }).click();
   // Done once the dialog closes (checking only for what's absent would pass before it's saved).
@@ -75,7 +90,9 @@ test('report, hide, restore, suspend and lift', async ({ browser, people }) => {
 
   await readerPage.goto(`/@${writer.handle}/${post.slug}`);
   await expect(readerPage.getByText('Your account is suspended')).toBeVisible();
+  await expect(readerPage.getByText('Rule: Harassment or bullying.')).toBeVisible();
   await expect(readerPage.getByText('Cooling off')).toBeVisible();
+  await expect(readerPage.getByText('To appeal, write to hello@quire.blog.')).toBeVisible();
   await readerPage.getByRole('textbox', { name: 'New comment' }).fill('Still here');
   await readerPage.getByRole('button', { name: 'Send comment' }).click();
   await expect(

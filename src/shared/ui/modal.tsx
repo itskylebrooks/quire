@@ -44,8 +44,10 @@ export function Modal({
     const dialog = ref.current;
     if (!mounted || !dialog) return;
     if (!dialog.open) dialog.showModal();
-    // showModal() focuses the first focusable element; a form can name a better one.
-    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    // showModal() focuses the first focusable element, and Safari rings it even after a tap
+    // (the first tab of the follow lists, say). The dialog itself takes focus instead, Tab moves
+    // into it; a form can name a better place with data-autofocus.
+    (dialog.querySelector<HTMLElement>('[data-autofocus]') ?? dialog).focus();
     return () => {
       if (dialog.open) dialog.close();
     };
@@ -57,6 +59,7 @@ export function Modal({
       ref={ref}
       role={role}
       aria-labelledby={labelledBy}
+      tabIndex={-1}
       data-state={state}
       onCancel={(event) => {
         event.preventDefault(); // Keep it mounted so the closing animation can run.
@@ -72,7 +75,7 @@ export function Modal({
         fullscreen
           ? 'modal-dark !m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden'
           : 'max-h-[90vh] w-[calc(100%-2rem)] overflow-visible'
-      } bg-transparent p-0 text-ink ${className}`}
+      } bg-transparent p-0 text-ink outline-none ${className}`}
     >
       {children}
     </dialog>

@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { isLocale } from '@i18n/locales';
 
+import { LegalTabs } from './legal-tabs';
 import { OPERATOR } from './operator';
 import { type LegalLocale, type LegalPageKey, legalLocaleFor, legalText } from './texts';
 
@@ -43,9 +43,10 @@ const PAGES: ReadonlyArray<{ href: string; key: LegalPageKey }> = [
 ];
 
 /**
- * Terms, Privacy, Content rules and the Impressum share this frame: a title, when it took effect
- * (the Impressum has no date), and links between them. The texts exist in English and German (features/legal/texts); other interface languages
- * get the English and a note saying so.
+ * Terms, Privacy, Content rules and the Impressum share this frame: tabs between them under the
+ * header, a title, and when it took effect (the Impressum has no date). The texts exist in
+ * English and German (features/legal/texts); other interface languages get the English and a
+ * note saying so.
  */
 export async function LegalPage({ page }: { page: LegalPageKey }) {
   const [t, locale] = await Promise.all([getTranslations('Legal'), getLocale()]);
@@ -56,33 +57,31 @@ export async function LegalPage({ page }: { page: LegalPageKey }) {
     timeZone: 'UTC',
   });
   return (
-    <main className="mx-auto max-w-[680px] px-6 py-14 text-[16px] leading-relaxed">
-      <nav aria-label={t('nav')} className="mb-8 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        {PAGES.map((item) => (
-          <Link
-            key={item.key}
-            href={item.href}
-            aria-current={item.key === page ? 'page' : undefined}
-            className={item.key === page ? 'font-medium' : 'text-muted hover:text-ink'}
-          >
-            {t(item.key)}
-          </Link>
-        ))}
-      </nav>
-      <h1 className="display-heading text-[40px] leading-tight">{t(page)}</h1>
-      {page !== 'impressum' && (
-        <p className="mt-2 text-sm text-muted">
-          {t('effective')} {effective}
-        </p>
-      )}
-      {textLocale !== locale && (
-        <p className="mt-4 rounded-xl border border-line px-4 py-3 text-sm text-muted">
-          {t('englishOnly')}
-        </p>
-      )}
-      <div lang={textLocale}>
-        <Text />
-      </div>
-    </main>
+    <>
+      <LegalTabs
+        label={t('nav')}
+        items={PAGES.map((item) => ({
+          href: item.href,
+          title: t(item.key),
+          current: item.key === page,
+        }))}
+      />
+      <main className="mx-auto max-w-[680px] px-5 pb-16 pt-8 text-[16px] leading-relaxed sm:px-6 sm:pt-12">
+        <h1 className="display-heading text-[40px] leading-tight">{t(page)}</h1>
+        {page !== 'impressum' && (
+          <p className="mt-2 text-sm text-muted">
+            {t('effective')} {effective}
+          </p>
+        )}
+        {textLocale !== locale && (
+          <p className="mt-4 rounded-xl border border-line px-4 py-3 text-sm text-muted">
+            {t('englishOnly')}
+          </p>
+        )}
+        <div lang={textLocale}>
+          <Text />
+        </div>
+      </main>
+    </>
   );
 }

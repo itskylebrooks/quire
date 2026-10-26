@@ -374,7 +374,8 @@ posts or promoted placements, on readers' pages or authors'.
   place sits on a capsule that slides from one to the next; My blog stays lit on any page of your
   blog. Scrolling down shrinks it to its icons, scrolling up or changing page brings the labels
   back, all on springs (instant under "reduce motion"). It keeps its place during page transitions.
-  Not while writing, nor on the welcome step. (From Ritus.)
+  Not while writing, nor on the welcome step, and it steps aside while a text field has focus
+  (the keyboard is up). (From Ritus.)
 - **Built** Account pop-up: the person (a link to their blog), Stats (phones only; desktop has
   it in the sidebar), Settings, Moderation for moderators, Send feedback, Sign out. Send feedback
   opens Sentry's feedback form in Quire's colors and language: a message and an optional

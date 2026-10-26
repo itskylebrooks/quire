@@ -5,6 +5,7 @@ import { LazyMotion, type Transition, m, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 import type { Profile } from '@features/profiles/types';
 import { blogPath } from '@shared/lib/paths';
@@ -23,6 +24,29 @@ const SPRING: Transition = { type: 'spring', damping: 22, stiffness: 280, mass: 
 const LABEL_SPRING: Transition = { type: 'spring', damping: 18, stiffness: 240, mass: 0.6 };
 const INSTANT: Transition = { duration: 0 };
 
+/** Where typing happens: on a phone, the keyboard is up while one of these has focus. */
+const FIELD =
+  'input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea,select,[contenteditable="true"]';
+
+/** Whether a text field has focus (a comment, a search, a setting). */
+function useTyping(): boolean {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const onIn = (event: FocusEvent) =>
+      setTyping(event.target instanceof Element && event.target.matches(FIELD));
+    // Leaving one field for another keeps it hidden; leaving for anything else brings it back.
+    const onOut = (event: FocusEvent) =>
+      setTyping(event.relatedTarget instanceof Element && event.relatedTarget.matches(FIELD));
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+    };
+  }, []);
+  return typing;
+}
+
 /**
  * On narrow screens the left menu is gone, so the places used most float in a pill at the bottom:
  * Read later, Home, Explore, My blog (drafts are a tab of it; stats are in the account pop-up).
@@ -36,6 +60,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
   const t = useTranslations('Shell');
   const pathname = usePathname();
   const compact = useCompactOnScroll(pathname);
+  const typing = useTyping();
   const still = useReducedMotion();
   const explore = useFeature('explore');
   if (pathname.startsWith('/write') || pathname.startsWith('/welcome')) return null;
@@ -78,10 +103,12 @@ export function MobileNav({ profile }: { profile: Profile }) {
   return (
     <LazyMotion features={loadFeatures} strict>
       <div className="fixed bottom-4 left-1/2 z-40 w-max -translate-x-1/2 select-none pb-[env(safe-area-inset-bottom)] min-[1025px]:hidden">
+        {/* While typing it steps aside: it would sit on the keyboard, over what's being written. */}
         <m.nav
           aria-label={t('yourQuire')}
+          inert={typing}
           initial={false}
-          animate={{ y: compact ? 4 : -4 }}
+          animate={{ y: typing ? 96 : compact ? 4 : -4, opacity: typing ? 0 : 1 }}
           transition={spring}
         >
           <m.div

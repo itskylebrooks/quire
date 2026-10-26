@@ -11,6 +11,8 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/api/**/*.test.ts'],
     setupFiles: ['tests/api/setup.ts'],
+    // Stops the run, saying how to fix it, when the local database is missing a migration.
+    globalSetup: ['scripts/check-migrations.mjs'],
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,

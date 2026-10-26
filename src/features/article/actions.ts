@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { z } from 'zod';
 
 import { allow, clientAddress } from '@shared/lib/rate-limit';
+import { reportError } from '@shared/lib/report-error';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 import { signedInClient } from '@shared/lib/supabase/server';
 
@@ -46,13 +47,16 @@ export async function recordView(
       .maybeSingle();
     if (!post || post.author_id === userId) return;
   }
-  await admin.rpc('record_view', {
+  const { error } = await admin.rpc('record_view', {
     p_post_id: id.data,
     p_viewer: viewerKey({ userId, ip, userAgent, secret }),
     p_source: viewSource(typeof referrer === 'string' ? referrer : '', from),
     // The service role has no identity of its own: who may see the post is decided by this.
     p_viewer_id: userId ?? undefined,
   });
+  // The reader never hears of it, so the log has to: a database a migration behind answers
+  // PGRST202 (no function with these arguments) and every view goes uncounted.
+  if (error) reportError('record-view', error, { code: error.code, post: id.data });
 }
 
 /**
@@ -71,8 +75,9 @@ export async function recordRead(postId: unknown): Promise<void> {
   if (!(await allow('reads', PER_MINUTE, 60_000))) return;
   const ip = (await clientAddress()) ?? 'unknown';
   const { userId } = await signedInClient();
-  await admin.rpc('record_read', {
+  const { error } = await admin.rpc('record_read', {
     p_post_id: id.data,
     p_viewer: viewerKey({ userId, ip, userAgent, secret }),
   });
+  if (error) reportError('record-read', error, { code: error.code, post: id.data });
 }

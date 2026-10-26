@@ -153,7 +153,8 @@ Session replay is off.
 - [ ] Confirm daily backups are on in Supabase (Pro plan: daily, 7 days; PITR if you want
       point-in-time).
 - [ ] Do one restore drill: restore yesterday's backup into a scratch project, run
-      `pnpm test:db` against it, note how long it took. Repeat twice a year.
+      `supabase test db --db-url <its connection string>` against it (`pnpm test:db` checks
+      the local database first), note how long it took. Repeat twice a year.
 - [ ] Photos aren't in the database backup. `.github/workflows/photo-backup.yml` copies both
       buckets (`images`, and `post-images` for Friends posts) every night to a separate store.
       Photos deleted since the last run are kept 30 days under `deleted/<date>/`, then removed,

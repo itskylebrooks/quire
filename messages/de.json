@@ -200,7 +200,16 @@
     "goodFaithNeeded": "Bestätige, dass die Meldung in gutem Glauben erfolgt.",
     "reasonNeeded": "Ein Grund ist nötig: Die betroffene Person sieht ihn.",
     "ruleNeeded": "Wähle die Regel, gegen die verstoßen wird.",
-    "termsNeeded": "Akzeptiere die Nutzungsbedingungen und die Inhaltsregeln, um fortzufahren."
+    "termsNeeded": "Akzeptiere die Nutzungsbedingungen und die Inhaltsregeln, um fortzufahren.",
+    "contactName": "Sag, wer du bist.",
+    "contactEmail": "Diese E-Mail-Adresse sieht nicht richtig aus.",
+    "contactMessage": "Schreib wenigstens ein paar Worte.",
+    "contactMessageLong": "Die Nachricht ist zu lang (höchstens 5.000 Zeichen).",
+    "contactFailed": "Die Nachricht konnte nicht gesendet werden. Versuch es noch einmal oder schreib per E-Mail.",
+    "contactUnavailable": "Das Formular ist noch nicht eingerichtet. Schreib stattdessen per E-Mail.",
+    "contactLimit": "Das sind viele Nachrichten. Warte eine Stunde oder schreib per E-Mail.",
+    "contactBotCheck": "Die Bot-Prüfung ist fehlgeschlagen. Versuch es noch einmal.",
+    "inviteOnly": "Quire ist vorerst nur auf Einladung zugänglich. Komm über den Einladungslink einer Person zurück."
   },
   "Welcome": {
     "metaTitle": "Willkommen",
@@ -222,7 +231,9 @@
     "continue": "Weiter",
     "invitedBy": "Wir fragen {name}, ob ihr Freunde werdet.",
     "signOut": "Abmelden",
-    "privacyNote": "Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>."
+    "privacyNote": "Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>.",
+    "inviteOnlyTitle": "Vorerst nur auf Einladung",
+    "inviteOnlyText": "Quire öffnet auf Einladung, solange es sich vorbereitet. Bitte jemanden auf Quire um den Einladungslink (quire.blog/@handle/invite) und melde dich darüber noch einmal an."
   },
   "SignIn": {
     "metaTitle": "Anmelden",
@@ -239,7 +250,8 @@
     "signIn": "Anmelden",
     "tooMany": "Zu viele Versuche. Warte eine Minute und versuch es dann noch einmal.",
     "sendFailed": "Der Code konnte nicht gesendet werden. Prüfe die Adresse und versuch es noch einmal.",
-    "wrongCode": "Der Code ist falsch oder abgelaufen."
+    "wrongCode": "Der Code ist falsch oder abgelaufen.",
+    "inviteOnly": "Quire ist vorerst nur auf Einladung zugänglich: Neue Konten entstehen über den Einladungslink einer Person auf Quire. Die Anmeldung mit einem bestehenden Konto geht wie gewohnt."
   },
   "Topics": {
     "names": {
@@ -1359,7 +1371,8 @@
     "effective": "Gültig ab",
     "draft": "Entwurf: Dieser Text ist noch nicht geprüft und gilt noch nicht.",
     "englishOnly": "Diese Seite gibt es auf Deutsch und Englisch.",
-    "agree": "Wenn du fortfährst, akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <rules>Inhaltsregeln</rules>. Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>."
+    "agree": "Wenn du fortfährst, akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <rules>Inhaltsregeln</rules>. Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>.",
+    "contact": "Kontakt"
   },
   "Feedback": {
     "formTitle": "Feedback senden",
@@ -1385,5 +1398,16 @@
     "read": "Nutzungsbedingungen lesen",
     "accept": "Akzeptieren",
     "accepting": "Wird gespeichert…"
+  },
+  "Contact": {
+    "title": "Kontakt",
+    "lead": "Schreib an <mail>{email}</mail> oder nutze dieses Formular; es erreicht dasselbe Postfach. Dein Name, deine Adresse und deine Nachricht gehen als E-Mail an uns und werden nirgends sonst gespeichert (<privacy>Datenschutz</privacy>).",
+    "name": "Name",
+    "email": "E-Mail",
+    "message": "Nachricht",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "sentTitle": "Gesendet",
+    "sentText": "Danke. Die Antwort kommt von {email}."
   }
 }

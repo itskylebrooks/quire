@@ -1,14 +1,26 @@
 import type { Page } from '@playwright/test';
 
-import { admin, expect, latestCode, test, testWith } from './support';
+import { type Person, admin, expect, latestCode, test, testWith } from './support';
 
 // The real sign-in: an email code read from the local mail catcher, then the welcome step.
 
-/** Through the sign-in form with a fresh address, to the welcome step. */
-async function signUp(page: Page, people: { track: (email: string) => void }, next = '/saved') {
+type People = { track: (email: string) => void; create: (name: string) => Promise<Person> };
+
+/**
+ * Through the sign-in form with a fresh address, to the welcome step. Quire is invite-only
+ * until the Impressum has an address (features/legal/operator.ts), so the way in starts at
+ * someone's invite link; the sign-in itself then goes where `next` says.
+ */
+async function signUp(page: Page, people: People, next = '/saved', invited = true) {
   const stamp = Date.now().toString(36);
   const email = `newcomer-${stamp}@e2e.quire.test`;
   people.track(email);
+  if (invited) {
+    const host = await people.create('host');
+    await page.goto(`/@${host.handle}/invite`);
+    await page.getByRole('button', { name: 'Join Quire' }).click();
+    await expect(page).toHaveURL(/\/login\?next=/);
+  }
   await page.goto(`/login?next=${next}`);
   await page.getByPlaceholder('Email').fill(email);
   await page.getByRole('button', { name: 'Send code' }).click();
@@ -18,6 +30,19 @@ async function signUp(page: Page, people: { track: (email: string) => void }, ne
   await expect(page).toHaveURL(/\/welcome/);
   return stamp;
 }
+
+test('without an invite, a new person gets no further than the welcome step', async ({
+  page,
+  people,
+}) => {
+  await signUp(page, people, '/saved', false);
+  await expect(page.getByRole('heading', { name: 'Invite only, for now' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: /Handle/ })).toHaveCount(0);
+  await page.goto('/saved');
+  await expect(page).toHaveURL(/\/welcome/);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: /Account:/ })).toHaveCount(0);
+});
 
 test('a new person signs in with an email code, and must pick a handle and name first', async ({
   page,

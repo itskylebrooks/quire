@@ -200,7 +200,16 @@
     "goodFaithNeeded": "Conferma che la segnalazione è fatta in buona fede.",
     "reasonNeeded": "Serve un motivo: la persona interessata lo vedrà.",
     "ruleNeeded": "Scegli la regola violata.",
-    "termsNeeded": "Accetta i Termini e le Regole sui contenuti per continuare."
+    "termsNeeded": "Accetta i Termini e le Regole sui contenuti per continuare.",
+    "contactName": "Di’ chi sei.",
+    "contactEmail": "Questo indirizzo e-mail non sembra corretto.",
+    "contactMessage": "Scrivi almeno qualche parola.",
+    "contactMessageLong": "Il messaggio è troppo lungo (al massimo 5.000 caratteri).",
+    "contactFailed": "Il messaggio non è stato inviato. Riprova, o scrivi per e-mail.",
+    "contactUnavailable": "Il modulo non è ancora attivo. Scrivi per e-mail.",
+    "contactLimit": "Sono molti messaggi. Aspetta un’ora, o scrivi per e-mail.",
+    "contactBotCheck": "Il controllo anti-bot non è passato. Riprova.",
+    "inviteOnly": "Per ora Quire è solo su invito. Torna attraverso il link di invito di qualcuno."
   },
   "Welcome": {
     "metaTitle": "Benvenuto",
@@ -222,7 +231,9 @@
     "continue": "Continua",
     "invitedBy": "Chiederemo a {name} di diventare amici.",
     "signOut": "Esci",
-    "privacyNote": "Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>."
+    "privacyNote": "Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>.",
+    "inviteOnlyTitle": "Solo su invito, per ora",
+    "inviteOnlyText": "Quire apre su invito mentre si prepara. Chiedi a qualcuno su Quire il suo link di invito (quire.blog/@handle/invite), poi accedi di nuovo da lì."
   },
   "SignIn": {
     "metaTitle": "Accedi",
@@ -239,7 +250,8 @@
     "signIn": "Accedi",
     "tooMany": "Troppi tentativi. Aspetta un minuto e riprova.",
     "sendFailed": "Impossibile inviare il codice. Controlla l’indirizzo e riprova.",
-    "wrongCode": "Il codice è sbagliato o scaduto."
+    "wrongCode": "Il codice è sbagliato o scaduto.",
+    "inviteOnly": "Per ora Quire è solo su invito: i nuovi account nascono dal link di invito di qualcuno su Quire. L’accesso a un account esistente funziona come sempre."
   },
   "Topics": {
     "names": {
@@ -1359,7 +1371,8 @@
     "effective": "In vigore dal",
     "draft": "Bozza: questo testo non è ancora stato verificato e non è in vigore.",
     "englishOnly": "Questa pagina è mostrata in inglese; esiste anche in tedesco, ma non ancora nella tua lingua.",
-    "agree": "Continuando, accetti i <terms>Termini</terms> e le <rules>Regole sui contenuti</rules>. Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>."
+    "agree": "Continuando, accetti i <terms>Termini</terms> e le <rules>Regole sui contenuti</rules>. Come Quire tratta i tuoi dati: <privacy>Privacy</privacy>.",
+    "contact": "Contatti"
   },
   "Feedback": {
     "formTitle": "Invia un feedback",
@@ -1385,5 +1398,16 @@
     "read": "Leggi i Termini",
     "accept": "Accetta",
     "accepting": "Salvataggio…"
+  },
+  "Contact": {
+    "title": "Contatti",
+    "lead": "Scrivi a <mail>{email}</mail> o usa questo modulo; arriva alla stessa casella. Nome, indirizzo e messaggio ci arrivano come e-mail e non vengono conservati altrove (<privacy>Privacy</privacy>).",
+    "name": "Nome",
+    "email": "E-mail",
+    "message": "Messaggio",
+    "send": "Invia",
+    "sending": "Invio…",
+    "sentTitle": "Inviato",
+    "sentText": "Grazie. La risposta arriverà da {email}."
   }
 }

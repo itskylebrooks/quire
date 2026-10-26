@@ -119,7 +119,7 @@ export function Terms() {
         <p>
           Für diese Bedingungen gilt{' '}
           <Fill
-            value={OPERATOR.governingLaw}
+            value={OPERATOR.governingLaw?.de ?? null}
             missing="anwendbares Recht, z. B. das Recht der Bundesrepublik Deutschland"
           />
           . Bist du Verbraucher, schützt dich daneben das zwingende Recht des Landes, in dem du

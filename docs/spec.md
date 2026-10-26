@@ -27,7 +27,9 @@ posts or promoted placements, on readers' pages or authors'.
   optional (they fill the Topics feed, and can be followed later on Explore and topic pages). 16
   is the Terms' minimum; the database stamps when it was confirmed and which version of the
   Terms was accepted when, and won't release the temporary handle without either. When the
-  Terms change, a bar on every page asks to accept the new version. Until the welcome step is
+  Terms change, a bar on every page asks to accept the new version. While the Impressum has no
+  postal address, Quire is invite-only: without someone's invite link the welcome step offers
+  nothing but Sign out, and the sign-in page says so. Until the welcome step is
   done, every page leads back to it
   (`/welcome`); the account's temporary handle has no blog page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
@@ -345,7 +347,9 @@ posts or promoted placements, on readers' pages or authors'.
   signed out) Quire follows the browser's language, else English.
 - Posts are always shown in the language they were written in. See docs/languages.md.
 - **Built** The legal pages (Terms, Privacy, Content rules, Impressum) in English and German;
-  the other interface languages read the English, with a note.
+  the other interface languages read the English, with a note. A contact form (`/contact`)
+  beside the Impressum's email: the message goes to that mailbox as an email, nothing is
+  stored; a hidden field, a rate limit and the bot check keep scripts out.
 
 ## 10. Moderation and safety
 

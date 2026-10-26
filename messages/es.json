@@ -200,7 +200,16 @@
     "goodFaithNeeded": "Confirma que la denuncia se hace de buena fe.",
     "reasonNeeded": "Hace falta un motivo: la persona afectada lo verá.",
     "ruleNeeded": "Elige la regla que incumple.",
-    "termsNeeded": "Acepta los Términos y las Reglas de contenido para continuar."
+    "termsNeeded": "Acepta los Términos y las Reglas de contenido para continuar.",
+    "contactName": "Di quién eres.",
+    "contactEmail": "Esa dirección de correo no parece correcta.",
+    "contactMessage": "Escribe al menos unas palabras.",
+    "contactMessageLong": "El mensaje es demasiado largo (5.000 caracteres como máximo).",
+    "contactFailed": "No se pudo enviar el mensaje. Inténtalo de nuevo o escribe por correo.",
+    "contactUnavailable": "El formulario aún no está listo. Escribe por correo.",
+    "contactLimit": "Son muchos mensajes. Espera una hora o escribe por correo.",
+    "contactBotCheck": "La comprobación antibots no pasó. Inténtalo de nuevo.",
+    "inviteOnly": "Por ahora Quire es solo por invitación. Vuelve a través del enlace de invitación de alguien."
   },
   "Welcome": {
     "metaTitle": "Bienvenida",
@@ -222,7 +231,9 @@
     "continue": "Continuar",
     "invitedBy": "Le pediremos a {name} que seáis amigos.",
     "signOut": "Cerrar sesión",
-    "privacyNote": "Cómo trata Quire tus datos: <privacy>Privacidad</privacy>."
+    "privacyNote": "Cómo trata Quire tus datos: <privacy>Privacidad</privacy>.",
+    "inviteOnlyTitle": "Solo por invitación, por ahora",
+    "inviteOnlyText": "Quire abre por invitación mientras se prepara. Pide a alguien de Quire su enlace de invitación (quire.blog/@su-handle/invite) y vuelve a iniciar sesión desde ahí."
   },
   "SignIn": {
     "metaTitle": "Iniciar sesión",
@@ -239,7 +250,8 @@
     "signIn": "Iniciar sesión",
     "tooMany": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     "sendFailed": "No pudimos enviar el código. Revisa la dirección e inténtalo de nuevo.",
-    "wrongCode": "El código no es correcto o ha caducado."
+    "wrongCode": "El código no es correcto o ha caducado.",
+    "inviteOnly": "Por ahora Quire es solo por invitación: las cuentas nuevas llegan por el enlace de invitación de alguien de Quire. Iniciar sesión en una cuenta existente funciona como siempre."
   },
   "Topics": {
     "names": {
@@ -1359,7 +1371,8 @@
     "effective": "En vigor desde",
     "draft": "Borrador: este texto aún no se ha revisado y no está en vigor.",
     "englishOnly": "Esta página se muestra en inglés; también existe en alemán, pero aún no en tu idioma.",
-    "agree": "Al continuar, aceptas los <terms>Términos</terms> y las <rules>Normas de contenido</rules>. Cómo trata Quire tus datos: <privacy>Privacidad</privacy>."
+    "agree": "Al continuar, aceptas los <terms>Términos</terms> y las <rules>Normas de contenido</rules>. Cómo trata Quire tus datos: <privacy>Privacidad</privacy>.",
+    "contact": "Contacto"
   },
   "Feedback": {
     "formTitle": "Enviar comentarios",
@@ -1385,5 +1398,16 @@
     "read": "Leer los Términos",
     "accept": "Aceptar",
     "accepting": "Guardando…"
+  },
+  "Contact": {
+    "title": "Contacto",
+    "lead": "Escribe a <mail>{email}</mail> o usa este formulario; llega al mismo buzón. Tu nombre, dirección y mensaje nos llegan como correo y no se guardan en ningún otro sitio (<privacy>Privacidad</privacy>).",
+    "name": "Nombre",
+    "email": "Correo",
+    "message": "Mensaje",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sentTitle": "Enviado",
+    "sentText": "Gracias. La respuesta llegará desde {email}."
   }
 }

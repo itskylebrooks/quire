@@ -15,17 +15,21 @@ export const OPERATOR = {
   address: null as string | null,
   /** The email address in the Impressum, for reaching the operator directly (§ 5 DDG). */
   email: 'official@kylebrooks.me' as string | null,
-  /** Whose courts and laws apply, e.g. "the laws of Germany". */
-  governingLaw: null as string | null,
-  /**
-   * Which language's text governs when the versions differ: 'de' or 'en'. The lawyer decides;
-   * for an operator in Germany under German law it is usually the German one.
-   */
-  governingText: null as 'de' | 'en' | null,
-  /** General questions, privacy requests, appeals against moderation. */
+  /** Whose courts and laws apply, in each language the texts exist in. */
+  governingLaw: {
+    en: 'the laws of Germany',
+    de: 'das Recht der Bundesrepublik Deutschland',
+  } as { en: string; de: string } | null,
+  /** Which language's text governs when the versions differ; the other says it's a translation. */
+  governingText: 'de' as 'de' | 'en' | null,
+  /** General questions and appeals against moderation. */
   contact: 'hello@quire.blog',
+  /** Privacy requests: access, deletion, objection. */
+  privacy: 'privacy@quire.blog',
   /** Reports from outside the app: abuse, illegal content, copyright. */
   abuse: 'abuse@quire.blog',
+  /** The contact form, the second way to reach the operator besides the Impressum's email. */
+  contactForm: '/contact',
   /**
    * Points of contact under the Digital Services Act: for authorities of the member states, the
    * Commission and the Board (Art. 11), and for the people who use Quire (Art. 12), with the
@@ -70,6 +74,12 @@ export const OPERATOR = {
 
 /** True until the texts are reviewed and every blank above is filled in. */
 export const LEGAL_DRAFT = true;
+
+/**
+ * While the Impressum has no postal address, Quire is not open to the public: a new account
+ * needs an invite link from someone already on Quire. Fill in the address and this lifts.
+ */
+export const INVITE_ONLY = OPERATOR.address === null;
 
 /**
  * The version of the Terms an account accepts, recorded on its profile: the date the current

@@ -200,7 +200,16 @@
     "goodFaithNeeded": "Confirmez que le signalement est fait de bonne foi.",
     "reasonNeeded": "Une raison est nécessaire : la personne concernée la verra.",
     "ruleNeeded": "Choisissez la règle enfreinte.",
-    "termsNeeded": "Acceptez les Conditions et les Règles de contenu pour continuer."
+    "termsNeeded": "Acceptez les Conditions et les Règles de contenu pour continuer.",
+    "contactName": "Dites qui vous êtes.",
+    "contactEmail": "Cette adresse e-mail ne semble pas correcte.",
+    "contactMessage": "Écrivez au moins quelques mots.",
+    "contactMessageLong": "Ce message est trop long (5 000 caractères au plus).",
+    "contactFailed": "Le message n’a pas pu être envoyé. Réessayez, ou écrivez par e-mail.",
+    "contactUnavailable": "Le formulaire n’est pas encore en place. Écrivez par e-mail.",
+    "contactLimit": "Cela fait beaucoup de messages. Attendez une heure, ou écrivez par e-mail.",
+    "contactBotCheck": "La vérification anti-robot a échoué. Réessayez.",
+    "inviteOnly": "Quire est sur invitation pour l’instant. Revenez par le lien d’invitation de quelqu’un."
   },
   "Welcome": {
     "metaTitle": "Bienvenue",
@@ -222,7 +231,9 @@
     "continue": "Continuer",
     "invitedBy": "Nous demanderons à {name} de devenir votre ami.",
     "signOut": "Se déconnecter",
-    "privacyNote": "Comment Quire traite vos données : <privacy>Confidentialité</privacy>."
+    "privacyNote": "Comment Quire traite vos données : <privacy>Confidentialité</privacy>.",
+    "inviteOnlyTitle": "Sur invitation, pour l’instant",
+    "inviteOnlyText": "Quire ouvre sur invitation le temps de se préparer. Demandez à quelqu’un sur Quire son lien d’invitation (quire.blog/@son-handle/invite), puis reconnectez-vous par ce lien."
   },
   "SignIn": {
     "metaTitle": "Connexion",
@@ -239,7 +250,8 @@
     "signIn": "Se connecter",
     "tooMany": "Trop de tentatives. Attendez une minute et réessayez.",
     "sendFailed": "Impossible d’envoyer le code. Vérifiez l’adresse et réessayez.",
-    "wrongCode": "Ce code est incorrect ou a expiré."
+    "wrongCode": "Ce code est incorrect ou a expiré.",
+    "inviteOnly": "Quire est sur invitation pour l’instant : les nouveaux comptes passent par le lien d’invitation de quelqu’un sur Quire. La connexion à un compte existant fonctionne comme d’habitude."
   },
   "Topics": {
     "names": {
@@ -1359,7 +1371,8 @@
     "effective": "En vigueur depuis le",
     "draft": "Brouillon : ce texte n’a pas encore été relu et n’est pas en vigueur.",
     "englishOnly": "Cette page est affichée en anglais ; elle existe aussi en allemand, mais pas encore dans votre langue.",
-    "agree": "En continuant, vous acceptez les <terms>Conditions</terms> et les <rules>Règles de contenu</rules>. Ce que Quire fait de vos données : <privacy>Confidentialité</privacy>."
+    "agree": "En continuant, vous acceptez les <terms>Conditions</terms> et les <rules>Règles de contenu</rules>. Ce que Quire fait de vos données : <privacy>Confidentialité</privacy>.",
+    "contact": "Contact"
   },
   "Feedback": {
     "formTitle": "Envoyer un avis",
@@ -1385,5 +1398,16 @@
     "read": "Lire les Conditions",
     "accept": "Accepter",
     "accepting": "Enregistrement…"
+  },
+  "Contact": {
+    "title": "Contact",
+    "lead": "Écrivez à <mail>{email}</mail> ou utilisez ce formulaire ; il arrive dans la même boîte. Votre nom, votre adresse et votre message nous parviennent par e-mail et ne sont conservés nulle part ailleurs (<privacy>Confidentialité</privacy>).",
+    "name": "Nom",
+    "email": "E-mail",
+    "message": "Message",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sentTitle": "Envoyé",
+    "sentText": "Merci. La réponse viendra de {email}."
   }
 }

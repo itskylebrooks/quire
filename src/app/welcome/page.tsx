@@ -5,6 +5,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { INVITE_COOKIE } from '@features/invites/invite';
 import { getInviter } from '@features/invites/queries';
+import { INVITE_ONLY } from '@features/legal/operator';
+import { InviteOnlyNotice } from '@features/onboarding/invite-only-notice';
 import { WelcomeForm } from '@features/onboarding/welcome-form';
 import { isPlaceholderHandle } from '@features/profiles/handle';
 import { profileName } from '@features/profiles/types';
@@ -46,6 +48,8 @@ export default async function WelcomePage({ searchParams }: Props) {
     invitedBy && /^[0-9a-f-]{36}$/i.test(invitedBy)
       ? await getInviter(await createSupabaseServerClient(), { id: invitedBy })
       : null;
+  // Not open to the public yet: without an invite there is nothing to fill in.
+  if (INVITE_ONLY && !inviter) return <InviteOnlyNotice />;
 
   return (
     <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4 py-10">

@@ -120,6 +120,7 @@ const BEFORE_HANDLE = [
   '/privacy',
   '/rules',
   '/impressum',
+  '/contact',
   '/email',
   '/api',
   '/media',

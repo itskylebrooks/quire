@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { getAuthProviders } from '@features/auth/providers';
+import { INVITE_ONLY } from '@features/legal/operator';
 import { SignInForm } from '@features/auth/sign-in-form';
 import { getViewerId } from '@shared/lib/supabase/server';
 import { safeNextPath } from '@shared/lib/safe-next';
@@ -33,6 +34,14 @@ export default async function LoginPage({ searchParams }: Props) {
         {error === 'oauth' && (
           <p role="alert" className="mb-4 text-center text-sm text-danger error-mark">
             {t('oauthFailed')}
+          </p>
+        )}
+        {INVITE_ONLY && (
+          <p
+            role="note"
+            className="mb-6 rounded-xl border border-line px-4 py-3 text-sm text-muted"
+          >
+            {t('inviteOnly')}
           </p>
         )}
         <SignInForm next={safeNextPath(next)} providers={providers} />

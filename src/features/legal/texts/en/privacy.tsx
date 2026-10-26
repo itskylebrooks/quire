@@ -25,8 +25,8 @@ export function Privacy() {
         <p>
           <Fill value={OPERATOR.name} missing="operator's legal name" />,{' '}
           <Fill value={OPERATOR.address} missing="postal address" />, is responsible for your data
-          on Quire. Write to <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a> with any
-          question or request.
+          on Quire. Write to <a href={`mailto:${OPERATOR.privacy}`}>{OPERATOR.privacy}</a> with any
+          question or request about your data.
         </p>
       </Part>
 
@@ -65,6 +65,11 @@ export function Privacy() {
             <strong>Feedback you send</strong> (from the account menu): your words, a screenshot if
             you add one, the page you were on, your account ID and language, so we can follow up.
             Our error tracker keeps it for 90 days at most.
+          </li>
+          <li>
+            <strong>Messages through the contact form:</strong> your name, email address and message
+            go to us as an email and are answered from our mailbox; Quire itself keeps nothing of
+            them.
           </li>
           <li>
             <strong>Moderation:</strong> reports (with your explanation and, for illegal content,
@@ -191,7 +196,7 @@ export function Privacy() {
           <li>Correct your profile and settings at any time.</li>
           <li>
             Ask us about, object to, or restrict how your data is used:{' '}
-            <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a>.
+            <a href={`mailto:${OPERATOR.privacy}`}>{OPERATOR.privacy}</a>.
           </li>
           <li>
             Complain to a data protection authority: the one where you live, or ours,{' '}

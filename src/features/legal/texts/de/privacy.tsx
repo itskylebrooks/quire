@@ -30,8 +30,8 @@ export function Privacy() {
         <p>
           <Fill value={OPERATOR.name} missing="Name des Betreibers" />,{' '}
           <Fill value={OPERATOR.address} missing="Postanschrift" />, ist für deine Daten auf Quire
-          verantwortlich. Mit jeder Frage oder Anfrage schreib an{' '}
-          <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a>.
+          verantwortlich. Mit jeder Frage oder Anfrage zu deinen Daten schreib an{' '}
+          <a href={`mailto:${OPERATOR.privacy}`}>{OPERATOR.privacy}</a>.
         </p>
       </Part>
 
@@ -71,6 +71,11 @@ export function Privacy() {
             <strong>Feedback, das du schickst</strong> (aus dem Kontomenü): deine Worte, ein
             Screenshot, falls du einen anlegst, die Seite, auf der du warst, deine Konto-ID und
             Sprache, damit wir nachfragen können. Unser Fehlerdienst behält es höchstens 90 Tage.
+          </li>
+          <li>
+            <strong>Nachrichten über das Kontaktformular:</strong> Dein Name, deine E-Mail-Adresse
+            und deine Nachricht gehen als E-Mail an uns und werden aus unserem Postfach beantwortet;
+            Quire selbst behält nichts davon.
           </li>
           <li>
             <strong>Moderation:</strong> Meldungen (mit deiner Begründung und, bei rechtswidrigen
@@ -209,7 +214,7 @@ export function Privacy() {
           <li>Berichtige dein Profil und deine Einstellungen jederzeit.</li>
           <li>
             Frag uns, widersprich oder lass die Nutzung deiner Daten einschränken:{' '}
-            <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a>.
+            <a href={`mailto:${OPERATOR.privacy}`}>{OPERATOR.privacy}</a>.
           </li>
           <li>
             Beschwer dich bei einer Datenschutzaufsichtsbehörde: der an deinem Wohnort oder unserer,{' '}

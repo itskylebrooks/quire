@@ -32,7 +32,12 @@ export function Impressum() {
       </Part>
 
       <Part title="Contact">
-        <p>Email: {email}</p>
+        <p>
+          Email: {email}
+          <br />
+          Or use the <Link href={OPERATOR.contactForm}>contact form</Link>; it reaches the same
+          mailbox.
+        </p>
       </Part>
 
       <Part title="Responsible for content according to § 18 (2) MStV">

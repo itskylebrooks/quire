@@ -111,9 +111,12 @@ export function Terms() {
       <Part title="Law and contact">
         <p>
           These terms are governed by{' '}
-          <Fill value={OPERATOR.governingLaw} missing="governing law, e.g. the laws of Germany" />.
-          If you are a consumer, the law of your country of residence that cannot be contracted away
-          still protects you. Questions:{' '}
+          <Fill
+            value={OPERATOR.governingLaw?.en ?? null}
+            missing="governing law, e.g. the laws of Germany"
+          />
+          . If you are a consumer, the law of your country of residence that cannot be contracted
+          away still protects you. Questions:{' '}
           <a href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a>.
         </p>
       </Part>

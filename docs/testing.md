@@ -15,6 +15,10 @@ need Chromium once: `pnpm exec playwright install chromium`.
 
 CI (`.github/workflows/ci.yml`) runs all of them on every push to `main` and on pull requests.
 
+The database, API and browser tests first check that the local database has every migration in
+`supabase/migrations` (`scripts/check-migrations.mjs`), and stop with the fix when it doesn't:
+`pnpm bootstrap` (or `supabase migration up`) after pulling. `pnpm dev` only warns.
+
 ## Database tests (pgTAP)
 
 Most of Quire's security lives in the database: row-level security, column grants, and

@@ -10,6 +10,8 @@ const baseURL =
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Stops the run, saying how to fix it, when the local database is missing a migration.
+  globalSetup: './scripts/check-migrations.mjs',
   timeout: 90_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,

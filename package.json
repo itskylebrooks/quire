@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "node scripts/check-migrations.mjs --warn && next dev --turbopack",
     "bootstrap": "node scripts/setup.mjs",
     "build": "next build",
     "start": "next start",
@@ -24,7 +24,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
-    "test:db": "supabase test db",
+    "test:db": "node scripts/check-migrations.mjs && supabase test db",
     "test:api": "vitest run --config vitest.api.config.ts",
     "test:e2e": "playwright test",
     "test:all": "pnpm test && pnpm test:db && pnpm test:api && pnpm test:e2e",

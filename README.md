@@ -111,6 +111,7 @@ Why it changed, when that isn't obvious. Wrapped at 100 columns.
 | `supabase/tests`, `tests`            | Database, unit, API and browser tests                                       |
 | `scripts/seed*.ts`                   | Six sample blogs, long and short posts, photo posts                         |
 | `scripts/setup.mjs`                  | `pnpm bootstrap`                                                            |
+| `scripts/check-migrations.mjs`       | Stops the tests when the local database is missing a migration              |
 
 ## Deploying
 

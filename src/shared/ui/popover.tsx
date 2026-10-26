@@ -36,7 +36,8 @@ export function Popover({
   const ref = useRef<HTMLDivElement>(null);
 
   // A trigger near the side of a phone screen would push it off the edge: slide it sideways
-  // until it fits. `translate` leaves `transform` to the open and close animation.
+  // until it fits. `translate` leaves `transform` to the open and close animation. One that opens
+  // downward near the bottom of the screen opens upward instead, if there's room there.
   useLayoutEffect(() => {
     const el = ref.current;
     const parent = el?.offsetParent?.getBoundingClientRect();
@@ -46,7 +47,18 @@ export function Popover({
     const max = document.documentElement.clientWidth - GUTTER;
     const shift = right > max ? Math.max(GUTTER - left, max - right) : Math.max(0, GUTTER - left);
     el.style.translate = shift ? `${Math.round(shift)}px 0` : '';
-  }, [open, mounted]);
+
+    if (!placement.startsWith('bottom')) return;
+    const height = el.offsetHeight + 8; // with its margin
+    const roomBelow = window.innerHeight - parent.bottom - GUTTER;
+    const roomAbove = parent.top - GUTTER - 50; // below the header
+    const up = height > roomBelow && height <= roomAbove;
+    el.style.top = up ? 'auto' : '';
+    el.style.bottom = up ? '100%' : '';
+    el.style.marginTop = up ? '0' : '';
+    el.style.marginBottom = up ? '0.5rem' : '';
+    el.style.transformOrigin = up ? 'bottom' : '';
+  }, [open, mounted, placement]);
 
   if (!mounted) return null;
   return (

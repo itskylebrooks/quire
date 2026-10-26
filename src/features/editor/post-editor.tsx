@@ -126,6 +126,8 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   const [panelOpen, setPanelOpen] = useState(false);
   const [longPost, setLongPost] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  useInVisibleArea(barRef);
   const [deleting, setDeleting] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -183,6 +185,10 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
       }),
     ],
     editorProps: {
+      // The line being written stays clear of the header and the formatting bar above it (on an
+      // iPhone with the keyboard up, the bar alone) rather than scrolling in under them.
+      scrollThreshold: { top: TOP_BARS, bottom: 24, left: 0, right: 0 },
+      scrollMargin: { top: TOP_BARS + 16, bottom: 32, left: 0, right: 0 },
       handleKeyDown: (_view, event) => {
         if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault();
@@ -472,7 +478,10 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
 
   return (
     <div>
-      <div className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur">
+      <div
+        ref={barRef}
+        className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur"
+      >
         {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
         {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
         <div className="mx-auto flex max-w-column flex-wrap items-center gap-1 px-4 py-2">
@@ -642,6 +651,52 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
       </Modal>
     </div>
   );
+}
+
+/** The site header and the editor's bar under it, together (px). */
+const TOP_BARS = 112;
+
+/**
+ * Keeps a bar at the top of what's actually on screen. With the keyboard up, Safari on iPhone
+ * moves the visible area down the page instead of shrinking the page, and a sticky bar stays
+ * behind at the page's top, out of sight: the formatting was out of reach while typing. This
+ * moves it down by as much, and back when the keyboard goes. Browsers disagree on whether
+ * positions are measured from the page's top or from what's visible, so a fixed marker at the
+ * page's top says which.
+ */
+function useInVisibleArea(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const view = window.visualViewport;
+    const el = ref.current;
+    if (!view || !el) return;
+    const marker = document.createElement('div');
+    marker.setAttribute('aria-hidden', 'true');
+    marker.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;pointer-events:none';
+    document.body.append(marker);
+    let frame = 0;
+    const place = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const shift = Number(el.dataset.shift ?? 0);
+        const visibleTop = marker.getBoundingClientRect().top + view.offsetTop;
+        const top = el.getBoundingClientRect().top - shift;
+        const next = Math.max(0, Math.round(visibleTop - top));
+        if (next === shift) return;
+        el.dataset.shift = String(next);
+        el.style.transform = next ? `translateY(${next}px)` : '';
+      });
+    };
+    view.addEventListener('resize', place);
+    view.addEventListener('scroll', place);
+    window.addEventListener('scroll', place, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      marker.remove();
+      view.removeEventListener('resize', place);
+      view.removeEventListener('scroll', place);
+      window.removeEventListener('scroll', place);
+    };
+  }, [ref]);
 }
 
 function IconButton({

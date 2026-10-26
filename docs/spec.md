@@ -155,8 +155,9 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Editor top bar, icons only, as wide as the post's column: the formatting (bold, italic,
   underline, strike, code, link; in essays also heading, subheading, alignment, callouts, an image,
   block links; typography cleanup) on the left, preview, delete and publish on the right. On phones
-  the formatting shares the row and scrolls sideways. Saving, saved, uploading and the like show
-  quietly beside the writer's name; nothing labels a draft as one.
+  the formatting shares the row and scrolls sideways, and stays at the top of the screen while the
+  keyboard is up. Saving, saved, uploading and the like show quietly beside the writer's name;
+  nothing labels a draft as one.
 - **Built** Publish panel, one column: who can see it (Public or Friends) as a pair side by side;
   the link, feed preview (image and description) and social preview (image, title, description),
   only for long posts (a photo post or a short one is shown whole); up to three topics, in

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -38,12 +38,21 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbf9f5' },
-    { media: '(prefers-color-scheme: dark)', color: '#1e1e1e' },
-  ],
-};
+/**
+ * Safari on iPhone and iPad zooms the page into any text field smaller than 16px when it's
+ * focused, and leaves it zoomed. maximum-scale=1 stops that; there it doesn't stop pinching to
+ * zoom (Safari ignores it for that), but other browsers would obey it, so only Apple's get it.
+ */
+export async function generateViewport(): Promise<Viewport> {
+  const agent = (await headers()).get('user-agent') ?? '';
+  return {
+    themeColor: [
+      { media: '(prefers-color-scheme: light)', color: '#fbf9f5' },
+      { media: '(prefers-color-scheme: dark)', color: '#1e1e1e' },
+    ],
+    ...(/\b(iPhone|iPad|iPod)\b/.test(agent) ? { maximumScale: 1 } : {}),
+  };
+}
 
 /** The fonts nearly every page needs first; other subsets load on demand. */
 const PRELOADED_FONTS = [

@@ -1,7 +1,10 @@
 /**
- * Who runs Quire, for the Terms, the Privacy policy, the Content rules and the Impressum. Fill in every null and
- * have the texts reviewed before opening sign-ups (docs/launch.md §8); until then the pages show
- * what's missing and say they're a draft.
+ * Who runs Quire, for the Terms, the Privacy policy, the Content rules and the Impressum. Fill in
+ * every null and have the texts reviewed before opening sign-ups (docs/launch.md §8); until then
+ * the pages show what's missing and say they're a draft.
+ *
+ * Plain constants only: the notifications panel and the welcome step (client components) read
+ * the contact addresses and the Terms' version from here.
  */
 export const OPERATOR = {
   /** The person or company legally responsible for Quire. */
@@ -12,24 +15,59 @@ export const OPERATOR = {
   email: null as string | null,
   /** Whose courts and laws apply, e.g. "the laws of Germany". */
   governingLaw: null as string | null,
+  /**
+   * Which language's text governs when the versions differ: 'de' or 'en'. The lawyer decides;
+   * for an operator in Germany under German law it is usually the German one.
+   */
+  governingText: null as 'de' | 'en' | null,
   /** General questions, privacy requests, appeals against moderation. */
   contact: 'hello@quire.blog',
   /** Reports from outside the app: abuse, illegal content, copyright. */
   abuse: 'abuse@quire.blog',
+  /**
+   * Points of contact under the Digital Services Act: for authorities of the member states, the
+   * Commission and the Board (Art. 11), and for the people who use Quire (Art. 12), with the
+   * languages they can write in.
+   */
+  dsa: {
+    authorities: 'abuse@quire.blog',
+    users: 'hello@quire.blog',
+    languages: 'English and German',
+  },
   /** The youngest age at which someone may have an account. */
   minimumAge: 16,
   /** When the current versions took effect (YYYY-MM-DD). */
   effective: null as string | null,
+  /**
+   * The data protection authority a reader can complain to: the one for the operator's seat,
+   * e.g. "Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit" with its site.
+   */
+  authority: null as { name: string; url: string } | null,
+  /** Where data lives (e.g. "the EU (Frankfurt)") and how transfers outside the EU are covered. */
+  storage: {
+    region: null as string | null,
+    transfers: null as string | null,
+  },
   /** Where photos, emails and errors are handled; the policy names each processor. */
   processors: {
     host: 'Vercel Inc. (hosting)',
     database: 'Supabase Inc. (database, sign-in, photo storage)',
     email: null as string | null,
+    /** The nightly copy of photos (docs/launch.md §6), e.g. "Cloudflare, Inc. (R2)". */
+    backup: null as string | null,
     botCheck: 'Cloudflare, Inc. (bot check on sign-in)',
     errors:
       'Functional Software, Inc. (Sentry: error reports with personal data removed, and feedback you send)',
+    /** Sign-in through them is their own service, under their own privacy policies. */
+    signIn: 'Google LLC and Apple Inc. (sign-in, if you choose it)',
   },
 };
 
 /** True until the texts are reviewed and every blank above is filled in. */
 export const LEGAL_DRAFT = true;
+
+/**
+ * The version of the Terms an account accepts, recorded on its profile: the date the current
+ * texts took effect. When that date changes, everyone is asked to accept the new version.
+ */
+export const TERMS_VERSION = OPERATOR.effective ?? 'draft';

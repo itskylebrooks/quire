@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { fail, failHandle, failIssue } from '@i18n/fail';
 
 import { INVITE_COOKIE } from '@features/invites/invite';
+import { TERMS_VERSION } from '@features/legal/operator';
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
 import { TOPIC_SLUG } from '@features/topics/types';
 import type { ActionResult } from '@shared/lib/action-result';
@@ -34,7 +35,8 @@ const Choice = z.object({
 
 /**
  * The first-sign-in step: a handle, a name, whether search engines may list the blog, and that
- * the person is at least 16, all required; topics if they like. Then on to where they were going.
+ * the person is at least 16 and accepts the Terms (one checkbox, both recorded), all required;
+ * topics if they like. Then on to where they were going.
  */
 export async function chooseHandle(
   input: z.input<typeof Choice>,
@@ -51,8 +53,9 @@ export async function chooseHandle(
       handle: parsed.data.handle,
       display_name: parsed.data.displayName,
       searchable: parsed.data.searchable,
-      // The database stamps the time (guard_age_confirmed); any date sent is replaced.
+      // The database stamps the times (guard_age_confirmed, guard_terms_accepted).
       age_confirmed_at: new Date().toISOString(),
+      terms_version: TERMS_VERSION,
     })
     .eq('id', userId);
   if (error) return failHandle(error, 'saveTryAgain');

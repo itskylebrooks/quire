@@ -11,6 +11,7 @@ import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 import { FeaturesProvider } from '@shared/ui/features';
 import { isPlaceholderHandle } from '@features/profiles/handle';
 import { getViewer } from '@features/profiles/viewer';
+import { TermsUpdateNotice } from '@features/legal/terms-update-notice';
 import { SuspensionNotice } from '@features/moderation/suspension-notice';
 import { PushAsk } from '@features/push/push-ask';
 import { InstallAsk } from '@features/pwa/install';
@@ -89,6 +90,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {viewer && <PanelFromAddress />}
               <SiteHeader />
               <SuspensionNotice />
+              {viewer && settled && <TermsUpdateNotice />}
               <PageTransition>{children}</PageTransition>
               {viewer && settled && <MobileNav profile={viewer} />}
               {viewer && settled && !viewer.official && <InviteDialog handle={viewer.handle} />}

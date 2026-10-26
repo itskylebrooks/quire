@@ -56,7 +56,7 @@ test('a friend joins through an invite link, and the host accepts', async ({ bro
   await guest.getByRole('textbox', { name: /Handle/ }).fill(`invited-${stamp}`);
   await expect(guest.getByText('is yours to take')).toBeVisible();
   await guest.getByRole('textbox', { name: 'Name' }).fill('June Guest');
-  await guest.getByRole('checkbox', { name: 'I’m at least 16 years old.' }).check();
+  await guest.getByRole('checkbox', { name: /I’m at least 16 years old/ }).check();
   await guest.getByRole('button', { name: 'Continue' }).click();
   await expect(guest).toHaveURL(new RegExp(`/@${host.handle}$`));
   await expect(guest.getByRole('button', { name: 'Requested' })).toBeVisible();

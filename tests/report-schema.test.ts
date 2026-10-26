@@ -49,4 +49,21 @@ describe('ReportSchema', () => {
     });
     expect(parsed.details).toBe('spaced');
   });
+
+  it('a notice of illegal content says why, in good faith', () => {
+    const report = (extra: object) =>
+      ReportSchema.safeParse({ targetType: 'post', targetId: post, reason: 'illegal', ...extra });
+    const firstIssue = (extra: object) => {
+      const result = report(extra);
+      return result.success ? null : result.error.issues[0]?.message;
+    };
+    expect(firstIssue({})).toBe('illegalDetails');
+    expect(firstIssue({ details: 'short', goodFaith: true })).toBe('illegalDetails');
+    expect(firstIssue({ details: 'Copies my whole essay' })).toBe('goodFaithNeeded');
+    expect(report({ details: 'Copies my whole essay', goodFaith: true }).success).toBe(true);
+    // Other reasons need neither.
+    expect(
+      ReportSchema.safeParse({ targetType: 'post', targetId: post, reason: 'spam' }).success,
+    ).toBe(true);
+  });
 });

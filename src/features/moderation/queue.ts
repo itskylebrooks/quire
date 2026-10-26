@@ -160,6 +160,7 @@ export type LogEntry = {
   targetType: string;
   targetId: string;
   reason: string;
+  rule: string;
   createdAt: string;
   moderator: Profile | null;
   /** Kept when the moderator's account is gone. */
@@ -170,7 +171,7 @@ export async function getLog(queue: Db): Promise<LogEntry[]> {
   const { data } = await queue
     .from('moderation_actions')
     .select(
-      `id, action, target_type, target_id, reason, created_at, moderator_handle, moderator:profiles!moderation_actions_moderator_id_fkey(${PROFILE})`,
+      `id, action, target_type, target_id, reason, rule, created_at, moderator_handle, moderator:profiles!moderation_actions_moderator_id_fkey(${PROFILE})`,
     )
     .order('created_at', { ascending: false })
     .limit(100);
@@ -180,6 +181,7 @@ export async function getLog(queue: Db): Promise<LogEntry[]> {
     targetType: row.target_type,
     targetId: row.target_id,
     reason: row.reason,
+    rule: row.rule,
     createdAt: row.created_at,
     moderator: row.moderator ? toProfile(row.moderator) : null,
     moderatorHandle: row.moderator_handle,
@@ -190,13 +192,16 @@ export type SuspensionEntry = {
   profile: Profile;
   until: string | null;
   reason: string;
+  rule: string;
   since: string;
 };
 
 export async function getSuspensions(queue: Db): Promise<SuspensionEntry[]> {
   const { data } = await queue
     .from('suspensions')
-    .select(`until, reason, created_at, profile:profiles!suspensions_profile_id_fkey(${PROFILE})`)
+    .select(
+      `until, reason, rule, created_at, profile:profiles!suspensions_profile_id_fkey(${PROFILE})`,
+    )
     .order('created_at', { ascending: false })
     .limit(200);
   return (data ?? []).flatMap((row) =>
@@ -206,6 +211,7 @@ export async function getSuspensions(queue: Db): Promise<SuspensionEntry[]> {
             profile: toProfile(row.profile),
             until: row.until,
             reason: row.reason,
+            rule: row.rule,
             since: row.created_at,
           },
         ]

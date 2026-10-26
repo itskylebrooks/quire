@@ -565,7 +565,13 @@ export async function getReadablePost(
     content: row.content as JSONContent,
     authorSearchable: author.searchable,
     ...(row.moderation === 'pending' || row.moderation === 'removed'
-      ? { moderation: { state: row.moderation, reason: row.moderation_reason } }
+      ? {
+          moderation: {
+            state: row.moderation,
+            reason: row.moderation_reason,
+            rule: row.moderation_rule,
+          },
+        }
       : {}),
     settings: toSettings(
       row,

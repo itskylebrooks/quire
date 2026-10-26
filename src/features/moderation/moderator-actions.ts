@@ -8,10 +8,18 @@ import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
 
+import { CONTENT_RULES, type ContentRule } from './schema';
+
 // Every action runs as the signed-in moderator; the database checks the role and records the
 // decision. These only validate input and translate errors.
 
 const Reason = z.string().trim().max(500, 'reasonTooLong').default('');
+/**
+ * A decision that restricts someone (hiding, removing, suspending) is a statement of reasons:
+ * it names the rule it rests on and says why, and the person affected sees both.
+ */
+const Statement = z.string().trim().min(1, 'reasonNeeded').max(500, 'reasonTooLong');
+const Rule = z.enum(CONTENT_RULES, { message: 'ruleNeeded' });
 const Uuid = z.string().uuid();
 const CommentId = z.number().int().positive();
 
@@ -35,7 +43,9 @@ async function run(
             ? 'futureTime'
             : /No such/.test(error.message)
               ? 'gone'
-              : 'tryAgain',
+              : /reason is needed/.test(error.message)
+                ? 'reasonNeeded'
+                : 'tryAgain',
     );
   }
   revalidatePath('/moderation');
@@ -43,56 +53,68 @@ async function run(
   return { ok: true };
 }
 
+/** Hide a post (with the rule it breaks and why) or restore it. */
 export async function moderatePost(
   postId: string,
   hide: boolean,
   reason = '',
+  rule: ContentRule | null = null,
 ): Promise<ActionResult> {
-  const args = z
-    .object({ postId: Uuid, hide: z.boolean(), reason: Reason })
-    .safeParse({ postId, hide, reason });
+  const args = (
+    hide
+      ? z.object({ postId: Uuid, hide: z.literal(true), reason: Statement, rule: Rule })
+      : z.object({ postId: Uuid, hide: z.literal(false), reason: Reason, rule: z.null() })
+  ).safeParse({ postId, hide, reason, rule: hide ? rule : null });
   if (!args.success) return await failIssue(args.error.issues);
   return run((supabase) =>
     supabase.rpc('moderate_post', {
       p_post: args.data.postId,
       p_hide: args.data.hide,
       p_reason: args.data.reason,
+      p_rule: args.data.rule ?? '',
     }),
   );
 }
 
+/** Remove a comment (with the rule it breaks and why) or restore it. */
 export async function moderateComment(
   commentId: number,
   remove: boolean,
   reason = '',
+  rule: ContentRule | null = null,
 ): Promise<ActionResult> {
-  const args = z
-    .object({ commentId: CommentId, remove: z.boolean(), reason: Reason })
-    .safeParse({ commentId, remove, reason });
+  const args = (
+    remove
+      ? z.object({ commentId: CommentId, remove: z.literal(true), reason: Statement, rule: Rule })
+      : z.object({ commentId: CommentId, remove: z.literal(false), reason: Reason, rule: z.null() })
+  ).safeParse({ commentId, remove, reason, rule: remove ? rule : null });
   if (!args.success) return await failIssue(args.error.issues);
   return run((supabase) =>
     supabase.rpc('moderate_comment', {
       p_comment: args.data.commentId,
       p_remove: args.data.remove,
       p_reason: args.data.reason,
+      p_rule: args.data.rule ?? '',
     }),
   );
 }
 
-/** Suspend for a number of days, or until lifted (null). */
+/** Suspend for a number of days, or until lifted (null), naming the rule broken and why. */
 export async function suspendAccount(
   profileId: string,
   days: number | null,
   reason = '',
   removeComments = false,
+  rule: ContentRule | null = null,
 ): Promise<ActionResult> {
   const args = z
     .object({
       profileId: Uuid,
       days: z.union([z.literal(1), z.literal(7), z.literal(30), z.null()]),
-      reason: Reason,
+      reason: Statement,
+      rule: Rule,
     })
-    .safeParse({ profileId, days, reason });
+    .safeParse({ profileId, days, reason, rule });
   if (!args.success) return await failIssue(args.error.issues);
   const until =
     args.data.days === null
@@ -104,6 +126,7 @@ export async function suspendAccount(
       p_until: until as string,
       p_reason: args.data.reason,
       p_remove_comments: removeComments === true,
+      p_rule: args.data.rule,
     }),
   );
 }

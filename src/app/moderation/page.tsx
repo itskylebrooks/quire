@@ -14,6 +14,7 @@ import { RankButton } from '@features/moderation/rank-button';
 import { RestoreButton } from '@features/moderation/restore-button';
 import { QueueItemCard } from '@features/moderation/queue-item';
 import { isModerator } from '@features/moderation/roles';
+import { CONTENT_RULES, type ContentRule } from '@features/moderation/schema';
 import { UnsuspendButton } from '@features/moderation/unsuspend-button';
 import { profileName } from '@features/profiles/types';
 import { features } from '@shared/lib/features-server';
@@ -46,6 +47,8 @@ const ACTIONS = [
 ] as const;
 const isAction = (action: string): action is (typeof ACTIONS)[number] =>
   (ACTIONS as readonly string[]).includes(action);
+const isRule = (rule: string): rule is ContentRule =>
+  (CONTENT_RULES as readonly string[]).includes(rule);
 
 export default async function ModerationPage({ searchParams }: Props) {
   // Not a moderator: the page doesn't exist for you.
@@ -56,8 +59,9 @@ export default async function ModerationPage({ searchParams }: Props) {
   const tabs: Tab[] = TABS.filter((value) => value !== 'ranking' || on.trending || on.topics);
   const tab = tabs.find((value) => value === tabParam) ?? 'queue';
   const timeZone = await getTimeZone();
-  const [t, locale, format] = await Promise.all([
+  const [t, tRules, locale, format] = await Promise.all([
     getTranslations('ModerationPage'),
+    getTranslations('Moderation.reasons'),
     getLocale(),
     getFormatter(),
   ]);
@@ -148,6 +152,7 @@ export default async function ModerationPage({ searchParams }: Props) {
                           date: format.dateTime(new Date(entry.until), { dateStyle: 'medium' }),
                         })
                       : t('untilLifted')}
+                    {isRule(entry.rule) && <> · {tRules(entry.rule)}</>}
                     {entry.reason && <> · {entry.reason}</>}
                   </span>
                 </Link>
@@ -237,6 +242,7 @@ export default async function ModerationPage({ searchParams }: Props) {
                     : entry.targetType}{' '}
                   {entry.targetId.slice(0, 8)})
                 </span>
+                {isRule(entry.rule) && <span className="text-muted"> · {tRules(entry.rule)}</span>}
                 {entry.reason && <span className="text-muted"> · “{entry.reason}”</span>}
                 <span className="block text-xs text-muted" suppressHydrationWarning>
                   {formatPostDate(new Date(entry.createdAt), { locale, timeZone })}

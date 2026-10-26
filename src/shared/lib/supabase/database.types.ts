@@ -355,14 +355,14 @@ isOneToOne: false
                   ]
                 },"moderation_actions": {
                   Row: {
-                    "action": string,"created_at": string,"id": number,"moderator_handle": string | null,"moderator_id": string | null,"reason": string,"snapshot": Json | null,"target_id": string,"target_type": string
+                    "action": string,"created_at": string,"id": number,"moderator_handle": string | null,"moderator_id": string | null,"reason": string,"rule": string,"snapshot": Json | null,"target_id": string,"target_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"created_at"?: string,"id"?: never,"moderator_handle"?: string | null,"moderator_id"?: string | null,"reason"?: string,"snapshot"?: Json | null,"target_id": string,"target_type": string
+                    "action": string,"created_at"?: string,"id"?: never,"moderator_handle"?: string | null,"moderator_id"?: string | null,"reason"?: string,"rule"?: string,"snapshot"?: Json | null,"target_id": string,"target_type": string
                   }
                   Update: {
-                    "action"?: string,"created_at"?: string,"id"?: never,"moderator_handle"?: string | null,"moderator_id"?: string | null,"reason"?: string,"snapshot"?: Json | null,"target_id"?: string,"target_type"?: string
+                    "action"?: string,"created_at"?: string,"id"?: never,"moderator_handle"?: string | null,"moderator_id"?: string | null,"reason"?: string,"rule"?: string,"snapshot"?: Json | null,"target_id"?: string,"target_type"?: string
                   }
                   Relationships: [
                     {
@@ -743,14 +743,14 @@ isOneToOne: false
                   ]
                 },"posts": {
                   Row: {
-                    "announced_at": string | null,"audience": string,"author_id": string,"comments_enabled": boolean,"content": NonNullable<Json>,"created_at": string,"edited_at": string | null,"excerpt": string,"format": string,"id": string,"imported_from": string | null,"is_blank": boolean | null,"moderation": string,"moderation_reason": string,"pin_color": string | null,"pinned": boolean,"pinned_at": string | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"ranked": boolean,"reactions_enabled": boolean,"read_count": number,"scheduled_at": string | null,"search_vector": unknown,"slug": string,"social_description": string | null,"social_image_url": string | null,"social_title": string | null,"status": string,"title": string,"updated_at": string,"view_count": number,"word_count": number,"moderator_may_open": boolean | null,"post_is_listed": boolean | null,"post_is_live": boolean | null,"post_visible_to_me": boolean | null
+                    "announced_at": string | null,"audience": string,"author_id": string,"comments_enabled": boolean,"content": NonNullable<Json>,"created_at": string,"edited_at": string | null,"excerpt": string,"format": string,"id": string,"imported_from": string | null,"is_blank": boolean | null,"moderation": string,"moderation_reason": string,"moderation_rule": string,"pin_color": string | null,"pinned": boolean,"pinned_at": string | null,"preview_description": string | null,"preview_image_url": string | null,"published_at": string | null,"ranked": boolean,"reactions_enabled": boolean,"read_count": number,"scheduled_at": string | null,"search_vector": unknown,"slug": string,"social_description": string | null,"social_image_url": string | null,"social_title": string | null,"status": string,"title": string,"updated_at": string,"view_count": number,"word_count": number,"moderator_may_open": boolean | null,"post_is_listed": boolean | null,"post_is_live": boolean | null,"post_visible_to_me": boolean | null
                   }
                   ComputedFields: "moderator_may_open" | "post_is_listed" | "post_is_live" | "post_visible_to_me"
                   Insert: {
-                    "announced_at"?: string | null,"audience"?: string,"author_id": string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean,"reactions_enabled"?: boolean,"read_count"?: number,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug": string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
+                    "announced_at"?: string | null,"audience"?: string,"author_id": string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"moderation_rule"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean,"reactions_enabled"?: boolean,"read_count"?: number,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug": string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
                   }
                   Update: {
-                    "announced_at"?: string | null,"audience"?: string,"author_id"?: string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean,"reactions_enabled"?: boolean,"read_count"?: number,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
+                    "announced_at"?: string | null,"audience"?: string,"author_id"?: string,"comments_enabled"?: boolean,"content"?: NonNullable<Json>,"created_at"?: string,"edited_at"?: string | null,"excerpt"?: string,"format"?: string,"id"?: string,"imported_from"?: string | null,"is_blank"?: never,"moderation"?: string,"moderation_reason"?: string,"moderation_rule"?: string,"pin_color"?: string | null,"pinned"?: boolean,"pinned_at"?: string | null,"preview_description"?: string | null,"preview_image_url"?: string | null,"published_at"?: string | null,"ranked"?: boolean,"reactions_enabled"?: boolean,"read_count"?: number,"scheduled_at"?: string | null,"search_vector"?: unknown,"slug"?: string,"social_description"?: string | null,"social_image_url"?: string | null,"social_title"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"view_count"?: number,"word_count"?: number
                   }
                   Relationships: [
                     {
@@ -769,14 +769,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age_confirmed_at": string | null,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"links": (string)[],"notify_new_posts": boolean,"official": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean
+                    "age_confirmed_at": string | null,"avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"handle": string,"id": string,"links": (string)[],"notify_new_posts": boolean,"official": boolean,"push_kinds": (string)[],"searchable": boolean,"show_author": boolean,"show_follows": boolean,"show_sections": boolean,"terms_accepted_at": string | null,"terms_version": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean
+                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle": string,"id": string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"terms_accepted_at"?: string | null,"terms_version"?: string | null
                   }
                   Update: {
-                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean
+                    "age_confirmed_at"?: string | null,"avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"handle"?: string,"id"?: string,"links"?: (string)[],"notify_new_posts"?: boolean,"official"?: boolean,"push_kinds"?: (string)[],"searchable"?: boolean,"show_author"?: boolean,"show_follows"?: boolean,"show_sections"?: boolean,"terms_accepted_at"?: string | null,"terms_version"?: string | null
                   }
                   Relationships: [
                     
@@ -865,14 +865,14 @@ isOneToOne: false
                   ]
                 },"reports": {
                   Row: {
-                    "created_at": string,"details": string,"id": number,"reason": string,"reporter_id": string,"status": string,"target_id": string,"target_type": string
+                    "created_at": string,"details": string,"good_faith": boolean,"id": number,"reason": string,"reporter_id": string,"status": string,"target_id": string,"target_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"details"?: string,"id"?: never,"reason": string,"reporter_id": string,"status"?: string,"target_id": string,"target_type": string
+                    "created_at"?: string,"details"?: string,"good_faith"?: boolean,"id"?: never,"reason": string,"reporter_id": string,"status"?: string,"target_id": string,"target_type": string
                   }
                   Update: {
-                    "created_at"?: string,"details"?: string,"id"?: never,"reason"?: string,"reporter_id"?: string,"status"?: string,"target_id"?: string,"target_type"?: string
+                    "created_at"?: string,"details"?: string,"good_faith"?: boolean,"id"?: never,"reason"?: string,"reporter_id"?: string,"status"?: string,"target_id"?: string,"target_type"?: string
                   }
                   Relationships: [
                     {
@@ -1057,14 +1057,14 @@ isOneToOne: false
                   ]
                 },"suspensions": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"profile_id": string,"reason": string,"until": string | null
+                    "created_at": string,"created_by": string | null,"profile_id": string,"reason": string,"rule": string,"until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"profile_id": string,"reason"?: string,"until"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"profile_id": string,"reason"?: string,"rule"?: string,"until"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"profile_id"?: string,"reason"?: string,"until"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"profile_id"?: string,"reason"?: string,"rule"?: string,"until"?: string | null
                   }
                   Relationships: [
                     {
@@ -1438,6 +1438,12 @@ isOneToOne: false
 "fade_slowness":
 { Args: { "p_word_count": number }; Returns: number
                            },
+"forget_old_views":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"check_statement":
+{ Args: { "p_reason": string,"p_restricts": boolean,"p_rule": string }; Returns: undefined
+                           },
 "follow_counts":
 { Args: { "p_profile": string }; Returns: {
               "followers": number,"following": number
@@ -1548,10 +1554,10 @@ isOneToOne: false
 { Args: { "p_owner": string,"p_path": string }; Returns: boolean
                            },
 "moderate_comment":
-{ Args: { "p_comment": number,"p_reason"?: string,"p_remove": boolean }; Returns: undefined
+{ Args: { "p_comment": number,"p_reason"?: string,"p_remove": boolean,"p_rule"?: string }; Returns: undefined
                            },
 "moderate_post":
-{ Args: { "p_hide": boolean,"p_post": string,"p_reason"?: string }; Returns: undefined
+{ Args: { "p_hide": boolean,"p_post": string,"p_reason"?: string,"p_rule"?: string }; Returns: undefined
                            },
 "moderation_queue":
 { Args: { "p_limit"?: number }; Returns: {
@@ -1573,7 +1579,7 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_comment"?: number,"p_emoji"?: string,"p_kind": string,"p_post"?: string,"p_recipient": string }; Returns: undefined
                            },
 "notify_moderation":
-{ Args: { "p_comment": number,"p_kind": string,"p_post": string,"p_reason": string,"p_recipient": string }; Returns: undefined
+{ Args: { "p_comment": number,"p_kind": string,"p_post": string,"p_reason": string,"p_recipient": string,"p_rule"?: string }; Returns: undefined
                            },
 "open_post_source":
 { Args: { "p_post": string }; Returns: {
@@ -1708,13 +1714,13 @@ isOneToOne: false
             }[]
                            },
 "suspend_account":
-{ Args: { "p_reason"?: string,"p_remove_comments"?: boolean,"p_until": string,"p_user": string }; Returns: undefined
+{ Args: { "p_reason"?: string,"p_remove_comments"?: boolean,"p_rule"?: string,"p_until": string,"p_user": string }; Returns: undefined
                            },
 "suspended_among":
 { Args: { "p_users": (string)[] }; Returns: string[]
                            },
 "take_down_comment":
-{ Args: { "p_action": string,"p_comment": number,"p_moderator": string,"p_reason": string,"p_state": string }; Returns: string
+{ Args: { "p_action": string,"p_comment": number,"p_moderator": string,"p_reason": string,"p_rule"?: string,"p_state": string }; Returns: string
                            },
 "topic_posts":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_sort"?: string,"p_topic": string }; Returns: {

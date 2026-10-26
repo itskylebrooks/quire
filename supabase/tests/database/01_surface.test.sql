@@ -100,11 +100,11 @@ select set_eq(
     'post_drafts:authenticated:UPDATE:content,title',
     'posts:authenticated:INSERT:author_id,content,format,imported_from,slug,title',
     'posts:authenticated:UPDATE:audience,comments_enabled,content,excerpt,pin_color,pinned,preview_description,preview_image_url,reactions_enabled,scheduled_at,slug,social_description,social_image_url,social_title,status,title',
-    'profiles:authenticated:UPDATE:age_confirmed_at,avatar_url,bio,display_name,handle,links,notify_new_posts,push_kinds,searchable,show_author,show_follows,show_sections',
+    'profiles:authenticated:UPDATE:age_confirmed_at,avatar_url,bio,display_name,handle,links,notify_new_posts,push_kinds,searchable,show_author,show_follows,show_sections,terms_version',
     'reactions:authenticated:INSERT:emoji,post_id,user_id',
-    'reports:authenticated:INSERT:details,reason,reporter_id,target_id,target_type',
+    'reports:authenticated:INSERT:details,good_faith,reason,reporter_id,target_id,target_type',
     'reposts:authenticated:INSERT:comment,post_id,user_id',
-    'suspensions:authenticated:SELECT:created_at,profile_id,reason,until',
+    'suspensions:authenticated:SELECT:created_at,profile_id,reason,rule,until',
     'topic_follows:authenticated:INSERT:topic,user_id'
   ],
   'column privileges (where there is no table-wide grant) are exactly these'

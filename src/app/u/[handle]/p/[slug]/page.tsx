@@ -15,8 +15,10 @@ import { getRepostState } from '@features/reposts/queries';
 import { SaveButton } from '@features/saved/save-button';
 import { isSaved } from '@features/saved/queries';
 import { isRetiredHandle, redirectIfRenamed } from '@features/profiles/old-handles';
+import { OPERATOR } from '@features/legal/operator';
 import { ModerationMenu } from '@features/moderation/moderation-menu';
 import { isModerator } from '@features/moderation/roles';
+import { CONTENT_RULES, type ContentRule } from '@features/moderation/schema';
 import { getTopicName } from '@features/topics/topic-names';
 import { topicPath } from '@features/topics/types';
 import { feature } from '@shared/lib/features-server';
@@ -87,19 +89,31 @@ export default async function PostPage({ params }: Props) {
     notFound();
   }
 
-  const [supabase, viewer, moderator, t, tCard, locale, format, topicName, showTopics, timeZone] =
-    await Promise.all([
-      createSupabaseServerClient(),
-      getViewer(),
-      isModerator(),
-      getTranslations('Article'),
-      getTranslations('PostCard'),
-      getLocale(),
-      getFormatter(),
-      getTopicName(),
-      feature('topics'),
-      getTimeZone(),
-    ]);
+  const [
+    supabase,
+    viewer,
+    moderator,
+    t,
+    tCard,
+    tRules,
+    locale,
+    format,
+    topicName,
+    showTopics,
+    timeZone,
+  ] = await Promise.all([
+    createSupabaseServerClient(),
+    getViewer(),
+    isModerator(),
+    getTranslations('Article'),
+    getTranslations('PostCard'),
+    getTranslations('Moderation.reasons'),
+    getLocale(),
+    getFormatter(),
+    getTopicName(),
+    feature('topics'),
+    getTimeZone(),
+  ]);
   const [blogRow, reactions, comments, following, related, blocking, reposts, saved] =
     await Promise.all([
       getProfileByHandle(supabase, handle),
@@ -197,7 +211,13 @@ export default async function PostPage({ params }: Props) {
             {post.moderation.state === 'removed' ? t('moderatedRemoved') : t('moderatedPending')}
           </b>{' '}
           {isOwner ? t('onlyYou') : t('youModerate')}
+          {(CONTENT_RULES as readonly string[]).includes(post.moderation.rule) && (
+            <> {t('rule', { rule: tRules(post.moderation.rule as ContentRule) })}</>
+          )}
           {post.moderation.reason && <> {t('reason', { reason: post.moderation.reason })}</>}
+          {isOwner && post.moderation.state === 'removed' && (
+            <> {t('appeal', { email: OPERATOR.contact })}</>
+          )}
         </div>
       )}
       {post.photos ? (

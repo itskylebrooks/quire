@@ -98,6 +98,7 @@ export function ModerationMenu({
           onDone={() => router.refresh()}
           danger
           withDuration={target.type !== 'post'}
+          withRule
           title={
             target.type === 'post'
               ? t('hidePostTitle')
@@ -105,10 +106,10 @@ export function ModerationMenu({
           }
           description={target.type === 'post' ? t('hidePostText') : t('suspendText')}
           confirmLabel={target.type === 'post' ? t('hidePost') : t('suspend')}
-          onConfirm={(reason, days, removeComments) =>
+          onConfirm={(reason, days, removeComments, rule) =>
             target.type === 'post'
-              ? moderatePost(target.id, true, reason)
-              : suspendAccount(profile.id, days, reason, removeComments)
+              ? moderatePost(target.id, true, reason, rule)
+              : suspendAccount(profile.id, days, reason, removeComments, rule)
           }
         />
       )}

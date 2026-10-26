@@ -69,7 +69,9 @@
       "account_suspended": "Tu cuenta ha sido suspendida",
       "account_restored": "Tu cuenta vuelve a estar activa",
       "friend_request": "<who>{name}</who> quiere ser tu amigo",
-      "friend_accepted": "<who>{name}</who> aceptó tu solicitud de amistad"
+      "friend_accepted": "<who>{name}</who> aceptó tu solicitud de amistad",
+      "report_resolved": "Gracias por tu denuncia ({target}): los moderadores han actuado",
+      "report_dismissed": "Los moderadores revisaron tu denuncia ({target}) y no encontraron nada contrario a las reglas"
     },
     "emptyTab": "Todavía no hay nada aquí.",
     "tabs": {
@@ -84,7 +86,9 @@
       "repost": "{others, plural, =0 {<who>{name}</who> y <who>{second}</who> recomiendan <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> y # persona más recomiendan <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> y # personas más recomiendan <post>{title}</post>}}",
       "reaction": "{others, plural, =0 {<who>{name}</who> y <who>{second}</who> reaccionaron a <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> y # persona más reaccionaron a <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> y # personas más reaccionaron a <post>{title}</post>}}",
       "comment_like": "{others, plural, =0 {A <who>{name}</who> y <who>{second}</who> les gustó tu comentario en <post>{title}</post>} one {A <who>{name}</who>, <who>{second}</who> y # persona más les gustó tu comentario en <post>{title}</post>} other {A <who>{name}</who>, <who>{second}</who> y # personas más les gustó tu comentario en <post>{title}</post>}}"
-    }
+    },
+    "rule": "Regla: {rule}",
+    "appeal": "Para apelar, escribe a {email}."
   },
   "Errors": {
     "signIn": "Primero inicia sesión.",
@@ -191,7 +195,12 @@
     "imageHeic": "Este navegador no puede abrir fotos HEIC. Guárdala antes como JPEG (en Mac: ábrela en Vista Previa y elige Archivo → Exportar).",
     "imageUnreadable": "No se pudo leer la imagen. Prueba a guardarla como JPEG o PNG.",
     "descriptionFirst": "Escribe primero al menos una frase sobre las fotos.",
-    "photosFirst": "Añade fotos primero."
+    "photosFirst": "Añade fotos primero.",
+    "illegalDetails": "Explica en pocas palabras por qué es ilegal.",
+    "goodFaithNeeded": "Confirma que la denuncia se hace de buena fe.",
+    "reasonNeeded": "Hace falta un motivo: la persona afectada lo verá.",
+    "ruleNeeded": "Elige la regla que incumple.",
+    "termsNeeded": "Acepta los Términos y las Reglas de contenido para continuar."
   },
   "Welcome": {
     "metaTitle": "Bienvenida",
@@ -208,11 +217,12 @@
     "topicsPicked": "{count} elegidos",
     "searchable": "Mostrar mi blog en los buscadores",
     "searchableNote": "Los buscadores como Google pueden mostrar tus publicaciones públicas. Quire bloquea en todas partes los rastreadores de IA, pero todo lo público en la web puede ser copiado por bots que ignoran las normas.",
-    "ageConfirm": "Tengo al menos {age} años.",
+    "ageConfirm": "Tengo al menos {age} años y acepto los <terms>Términos</terms> y las <rules>Reglas de contenido</rules>.",
     "saving": "Guardando…",
     "continue": "Continuar",
     "invitedBy": "Le pediremos a {name} que seáis amigos.",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "privacyNote": "Cómo trata Quire tus datos: <privacy>Privacidad</privacy>."
   },
   "SignIn": {
     "metaTitle": "Iniciar sesión",
@@ -371,7 +381,9 @@
     "until": "<b>Tu cuenta está suspendida</b> hasta el {date, date, long}.",
     "indefinite": "<b>Tu cuenta está suspendida</b>.",
     "limits": "Puedes leer, exportar tus datos o eliminar tu cuenta, pero no publicar, comentar, reaccionar ni seguir.",
-    "reason": "Motivo: «{reason}»"
+    "reason": "Motivo: «{reason}»",
+    "rule": "Regla: {rule}.",
+    "appeal": "Para apelar, escribe a {email}."
   },
   "Home": {
     "following": "Siguiendo",
@@ -462,7 +474,9 @@
     "saveNamed": "Leer después: {title}",
     "saveTitle": "Guardar para leer después",
     "unsaveTitle": "Quitar de «Para leer después»",
-    "friendsNote": "Solo para amigos"
+    "friendsNote": "Solo para amigos",
+    "rule": "Regla: {rule}.",
+    "appeal": "Para apelar, escribe a {email}."
   },
   "Comments": {
     "leaveComment": "Deja un comentario",
@@ -507,7 +521,7 @@
   "Moderation": {
     "chooseReason": "Elige un motivo.",
     "thanks": "Gracias por avisarnos",
-    "thanksText": "Lo revisaremos. El autor no sabrá quién lo denunció.",
+    "thanksText": "Lo revisaremos y te diremos qué decidimos. Al autor no se le dice quién lo denunció.",
     "close": "Cerrar",
     "reportTitle": "Denunciar {subject}",
     "reason": "Motivo",
@@ -522,6 +536,7 @@
       "sexual": "Contenido sexual",
       "violence": "Violencia o amenazas",
       "impersonation": "Se hace pasar por otra persona",
+      "illegal": "Contenido ilegal",
       "other": "Otra cosa"
     },
     "blockTitle": "¿Bloquear a @{handle}?",
@@ -585,7 +600,17 @@
     "lift": "Levantar",
     "liftTitle": "¿Levantar la suspensión de @{handle}?",
     "liftText": "Su blog vuelve a estar visible y puede participar como antes.",
-    "liftConfirm": "Levantar suspensión"
+    "liftConfirm": "Levantar suspensión",
+    "illegalWhy": "¿Por qué es ilegal? Nombra la ley si la conoces.",
+    "goodFaith": "Creo de buena fe que esta denuncia es exacta y completa.",
+    "illegalDetails": "Explica en pocas palabras por qué es ilegal.",
+    "goodFaithNeeded": "Confirma que la denuncia se hace de buena fe.",
+    "outcomeNote": "Sabrás lo que decidan los moderadores. Al autor no se le dice quién lo denunció.",
+    "rule": "Regla incumplida",
+    "chooseRule": "Elige la regla que incumple.",
+    "reasonNeeded": "Indica un motivo; la persona afectada lo verá.",
+    "reasonHintRequired": "(obligatorio; la persona afectada lo verá)",
+    "statementNote": "El aviso que recibe nombra la regla, tu motivo y cómo apelar."
   },
   "ModerationPage": {
     "title": "Moderación",
@@ -1278,12 +1303,16 @@
     "comment_restored": "Tu comentario en «{title}» ha vuelto",
     "account_suspended": "Tu cuenta ha sido suspendida",
     "account_restored": "Tu cuenta vuelve a estar activa",
-    "testBody": "Las notificaciones funcionan en este dispositivo."
+    "testBody": "Las notificaciones funcionan en este dispositivo.",
+    "report_resolved": "Gracias por tu denuncia: los moderadores han actuado",
+    "report_dismissed": "Los moderadores revisaron tu denuncia y no encontraron nada contrario a las reglas"
   },
   "PostBody": {
     "contents": "Índice",
     "embedTitle": "Contenido insertado: {name}",
-    "openOn": "Abrir en {name}"
+    "openOn": "Abrir en {name}",
+    "loadEmbed": "Cargar desde {name}",
+    "embedNote": "Al cargarlo, tu dirección de red se envía a {name}, que puede guardar cookies."
   },
   "Stats": {
     "title": "Estadísticas",
@@ -1329,7 +1358,7 @@
     "nav": "Legal",
     "effective": "En vigor desde",
     "draft": "Borrador: este texto aún no se ha revisado y no está en vigor.",
-    "englishOnly": "Esta página solo está disponible en inglés.",
+    "englishOnly": "Esta página se muestra en inglés; también existe en alemán, pero aún no en tu idioma.",
     "agree": "Al continuar, aceptas los <terms>Términos</terms> y las <rules>Normas de contenido</rules>. Cómo trata Quire tus datos: <privacy>Privacidad</privacy>."
   },
   "Feedback": {
@@ -1350,5 +1379,11 @@
     "errorTimeoutText": "Tardó demasiado. Comprueba tu conexión e inténtalo de nuevo.",
     "errorForbiddenText": "Ahora mismo no se pueden enviar comentarios desde aquí.",
     "errorNoClientText": "Los comentarios no están disponibles ahora."
+  },
+  "TermsUpdate": {
+    "text": "Los Términos han cambiado. La nueva versión se aplica desde el {date}.",
+    "read": "Leer los Términos",
+    "accept": "Aceptar",
+    "accepting": "Guardando…"
   }
 }

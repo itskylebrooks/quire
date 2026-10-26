@@ -69,7 +69,9 @@
       "account_suspended": "Dein Konto wurde gesperrt",
       "account_restored": "Dein Konto ist wieder aktiv",
       "friend_request": "<who>{name}</who> möchte mit dir befreundet sein",
-      "friend_accepted": "<who>{name}</who> hat deine Freundschaftsanfrage angenommen"
+      "friend_accepted": "<who>{name}</who> hat deine Freundschaftsanfrage angenommen",
+      "report_resolved": "Danke für deine Meldung ({target}): Die Moderation hat gehandelt",
+      "report_dismissed": "Die Moderation hat sich deine Meldung ({target}) angesehen und keinen Regelverstoß gefunden"
     },
     "emptyTab": "Hier ist noch nichts.",
     "tabs": {
@@ -84,7 +86,9 @@
       "repost": "{others, plural, =0 {<who>{name}</who> und <who>{second}</who> empfehlen <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> und eine weitere Person empfehlen <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> und # weitere Personen empfehlen <post>{title}</post>}}",
       "reaction": "{others, plural, =0 {<who>{name}</who> und <who>{second}</who> haben auf <post>{title}</post> reagiert} one {<who>{name}</who>, <who>{second}</who> und eine weitere Person haben auf <post>{title}</post> reagiert} other {<who>{name}</who>, <who>{second}</who> und # weitere Personen haben auf <post>{title}</post> reagiert}}",
       "comment_like": "{others, plural, =0 {<who>{name}</who> und <who>{second}</who> gefällt dein Kommentar zu <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> und einer weiteren Person gefällt dein Kommentar zu <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> und # weiteren Personen gefällt dein Kommentar zu <post>{title}</post>}}"
-    }
+    },
+    "rule": "Regel: {rule}",
+    "appeal": "Für einen Einspruch schreib an {email}."
   },
   "Errors": {
     "signIn": "Melde dich zuerst an.",
@@ -191,7 +195,12 @@
     "imageHeic": "Dieser Browser kann HEIC-Fotos nicht öffnen. Speichere das Foto zuerst als JPEG (auf dem Mac: in Vorschau öffnen, dann Ablage → Exportieren).",
     "imageUnreadable": "Das Bild ließ sich nicht lesen. Speichere es als JPEG oder PNG und versuche es erneut.",
     "descriptionFirst": "Schreib zuerst einen Satz zu den Fotos.",
-    "photosFirst": "Füge zuerst Fotos hinzu."
+    "photosFirst": "Füge zuerst Fotos hinzu.",
+    "illegalDetails": "Beschreibe in ein paar Worten, warum es rechtswidrig ist.",
+    "goodFaithNeeded": "Bestätige, dass die Meldung in gutem Glauben erfolgt.",
+    "reasonNeeded": "Ein Grund ist nötig: Die betroffene Person sieht ihn.",
+    "ruleNeeded": "Wähle die Regel, gegen die verstoßen wird.",
+    "termsNeeded": "Akzeptiere die Nutzungsbedingungen und die Inhaltsregeln, um fortzufahren."
   },
   "Welcome": {
     "metaTitle": "Willkommen",
@@ -208,11 +217,12 @@
     "topicsPicked": "{count} ausgewählt",
     "searchable": "Mein Blog in Suchmaschinen anzeigen",
     "searchableNote": "Suchmaschinen wie Google können deine öffentlichen Beiträge anzeigen. Quire sperrt KI-Crawler überall, doch alles Öffentliche im Netz kann trotzdem von Bots kopiert werden, die sich nicht an Regeln halten.",
-    "ageConfirm": "Ich bin mindestens {age} Jahre alt.",
+    "ageConfirm": "Ich bin mindestens {age} Jahre alt und akzeptiere die <terms>Nutzungsbedingungen</terms> und die <rules>Inhaltsregeln</rules>.",
     "saving": "Wird gespeichert …",
     "continue": "Weiter",
     "invitedBy": "Wir fragen {name}, ob ihr Freunde werdet.",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "privacyNote": "Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>."
   },
   "SignIn": {
     "metaTitle": "Anmelden",
@@ -371,7 +381,9 @@
     "until": "<b>Dein Konto ist gesperrt</b> bis {date, date, long}.",
     "indefinite": "<b>Dein Konto ist gesperrt</b>.",
     "limits": "Du kannst lesen, deine Daten exportieren oder dein Konto löschen, aber nicht veröffentlichen, kommentieren, reagieren oder folgen.",
-    "reason": "Grund: „{reason}“"
+    "reason": "Grund: „{reason}“",
+    "rule": "Regel: {rule}.",
+    "appeal": "Für einen Einspruch schreib an {email}."
   },
   "Home": {
     "following": "Gefolgt",
@@ -462,7 +474,9 @@
     "saveNamed": "Später lesen: {title}",
     "saveTitle": "Für später zurücklegen",
     "unsaveTitle": "Aus „Später lesen“ entfernen",
-    "friendsNote": "Nur für Freunde"
+    "friendsNote": "Nur für Freunde",
+    "rule": "Regel: {rule}.",
+    "appeal": "Für einen Einspruch schreib an {email}."
   },
   "Comments": {
     "leaveComment": "Schreib einen Kommentar",
@@ -507,7 +521,7 @@
   "Moderation": {
     "chooseReason": "Wähle einen Grund.",
     "thanks": "Danke für den Hinweis",
-    "thanksText": "Wir sehen es uns an. Die Person erfährt nicht, wer sie gemeldet hat.",
+    "thanksText": "Wir sehen es uns an und sagen dir, was wir entscheiden. Wer gemeldet hat, erfährt die Person nicht.",
     "close": "Schließen",
     "reportTitle": "{subject} melden",
     "reason": "Grund",
@@ -522,6 +536,7 @@
       "sexual": "Sexuelle Inhalte",
       "violence": "Gewalt oder Drohungen",
       "impersonation": "Gibt sich als jemand anderes aus",
+      "illegal": "Rechtswidriger Inhalt",
       "other": "Etwas anderes"
     },
     "blockTitle": "@{handle} blockieren?",
@@ -585,7 +600,17 @@
     "lift": "Aufheben",
     "liftTitle": "Sperre von @{handle} aufheben?",
     "liftText": "Der Blog wird wieder sichtbar und die Person kann wie vorher mitmachen.",
-    "liftConfirm": "Sperre aufheben"
+    "liftConfirm": "Sperre aufheben",
+    "illegalWhy": "Warum ist es rechtswidrig? Nenne das Gesetz, wenn du es kennst.",
+    "goodFaith": "Ich bin in gutem Glauben davon überzeugt, dass diese Meldung richtig und vollständig ist.",
+    "illegalDetails": "Beschreibe in ein paar Worten, warum es rechtswidrig ist.",
+    "goodFaithNeeded": "Bestätige, dass die Meldung in gutem Glauben erfolgt.",
+    "outcomeNote": "Du erfährst, was die Moderation entscheidet. Wer gemeldet hat, erfährt die Person nicht.",
+    "rule": "Verstoß gegen",
+    "chooseRule": "Wähle die Regel, gegen die verstoßen wird.",
+    "reasonNeeded": "Nenne einen Grund; die betroffene Person sieht ihn.",
+    "reasonHintRequired": "(erforderlich; die betroffene Person sieht das)",
+    "statementNote": "Die Mitteilung nennt die Regel, deinen Grund und wie man Einspruch einlegt."
   },
   "ModerationPage": {
     "title": "Moderation",
@@ -1278,12 +1303,16 @@
     "comment_restored": "Dein Kommentar zu „{title}“ ist wieder da",
     "account_suspended": "Dein Konto wurde gesperrt",
     "account_restored": "Dein Konto ist wieder aktiv",
-    "testBody": "Benachrichtigungen funktionieren auf diesem Gerät."
+    "testBody": "Benachrichtigungen funktionieren auf diesem Gerät.",
+    "report_resolved": "Danke für deine Meldung: Die Moderation hat gehandelt",
+    "report_dismissed": "Die Moderation hat sich deine Meldung angesehen und keinen Regelverstoß gefunden"
   },
   "PostBody": {
     "contents": "Inhalt",
     "embedTitle": "Eingebettet: {name}",
-    "openOn": "Auf {name} öffnen"
+    "openOn": "Auf {name} öffnen",
+    "loadEmbed": "Von {name} laden",
+    "embedNote": "Beim Laden erhält {name} deine Netzwerkadresse und kann Cookies setzen."
   },
   "Stats": {
     "title": "Statistik",
@@ -1329,7 +1358,7 @@
     "nav": "Rechtliches",
     "effective": "Gültig ab",
     "draft": "Entwurf: Dieser Text ist noch nicht geprüft und gilt noch nicht.",
-    "englishOnly": "Diese Seite gibt es nur auf Englisch.",
+    "englishOnly": "Diese Seite gibt es auf Deutsch und Englisch.",
     "agree": "Wenn du fortfährst, akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <rules>Inhaltsregeln</rules>. Wie Quire mit deinen Daten umgeht: <privacy>Datenschutz</privacy>."
   },
   "Feedback": {
@@ -1350,5 +1379,11 @@
     "errorTimeoutText": "Das hat zu lange gedauert. Prüfe deine Verbindung und versuche es noch einmal.",
     "errorForbiddenText": "Feedback kann gerade nicht von hier gesendet werden.",
     "errorNoClientText": "Feedback ist gerade nicht verfügbar."
+  },
+  "TermsUpdate": {
+    "text": "Die Nutzungsbedingungen haben sich geändert. Die neue Fassung gilt ab {date}.",
+    "read": "Nutzungsbedingungen lesen",
+    "accept": "Akzeptieren",
+    "accepting": "Wird gespeichert…"
   }
 }

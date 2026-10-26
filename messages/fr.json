@@ -69,7 +69,9 @@
       "account_suspended": "Votre compte a été suspendu",
       "account_restored": "Votre compte est de nouveau actif",
       "friend_request": "<who>{name}</who> souhaite devenir votre ami",
-      "friend_accepted": "<who>{name}</who> a accepté votre demande d’ami"
+      "friend_accepted": "<who>{name}</who> a accepté votre demande d’ami",
+      "report_resolved": "Merci pour votre signalement ({target}) : les modérateurs ont agi",
+      "report_dismissed": "Les modérateurs ont examiné votre signalement ({target}) et n’ont rien trouvé de contraire aux règles"
     },
     "emptyTab": "Rien pour l’instant.",
     "tabs": {
@@ -84,7 +86,9 @@
       "repost": "{others, plural, =0 {<who>{name}</who> et <who>{second}</who> recommandent <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> et # autre personne recommandent <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> et # autres personnes recommandent <post>{title}</post>}}",
       "reaction": "{others, plural, =0 {<who>{name}</who> et <who>{second}</who> ont réagi à <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> et # autre personne ont réagi à <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> et # autres personnes ont réagi à <post>{title}</post>}}",
       "comment_like": "{others, plural, =0 {<who>{name}</who> et <who>{second}</who> ont aimé votre commentaire sur <post>{title}</post>} one {<who>{name}</who>, <who>{second}</who> et # autre personne ont aimé votre commentaire sur <post>{title}</post>} other {<who>{name}</who>, <who>{second}</who> et # autres personnes ont aimé votre commentaire sur <post>{title}</post>}}"
-    }
+    },
+    "rule": "Règle : {rule}",
+    "appeal": "Pour faire appel, écrivez à {email}."
   },
   "Errors": {
     "signIn": "Connectez-vous d’abord.",
@@ -191,7 +195,12 @@
     "imageHeic": "Ce navigateur ne sait pas lire les photos HEIC. Enregistrez-la d’abord en JPEG (sur Mac : ouvrez-la dans Aperçu, puis Fichier → Exporter).",
     "imageUnreadable": "Impossible de lire cette image. Essayez de l’enregistrer en JPEG ou PNG.",
     "descriptionFirst": "Écrivez d’abord au moins une phrase sur les photos.",
-    "photosFirst": "Ajoutez d’abord des photos."
+    "photosFirst": "Ajoutez d’abord des photos.",
+    "illegalDetails": "Expliquez en quelques mots pourquoi c’est illicite.",
+    "goodFaithNeeded": "Confirmez que le signalement est fait de bonne foi.",
+    "reasonNeeded": "Une raison est nécessaire : la personne concernée la verra.",
+    "ruleNeeded": "Choisissez la règle enfreinte.",
+    "termsNeeded": "Acceptez les Conditions et les Règles de contenu pour continuer."
   },
   "Welcome": {
     "metaTitle": "Bienvenue",
@@ -208,11 +217,12 @@
     "topicsPicked": "{count} choisis",
     "searchable": "Afficher mon blog dans les moteurs de recherche",
     "searchableNote": "Les moteurs de recherche comme Google peuvent référencer vos articles publics. Quire bloque partout les robots d’IA, mais tout ce qui est public sur le web peut quand même être copié par des robots qui ignorent les règles.",
-    "ageConfirm": "J’ai au moins {age} ans.",
+    "ageConfirm": "J’ai au moins {age} ans et j’accepte les <terms>Conditions</terms> et les <rules>Règles de contenu</rules>.",
     "saving": "Enregistrement…",
     "continue": "Continuer",
     "invitedBy": "Nous demanderons à {name} de devenir votre ami.",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "privacyNote": "Comment Quire traite vos données : <privacy>Confidentialité</privacy>."
   },
   "SignIn": {
     "metaTitle": "Connexion",
@@ -371,7 +381,9 @@
     "until": "<b>Votre compte est suspendu</b> jusqu’au {date, date, long}.",
     "indefinite": "<b>Votre compte est suspendu</b>.",
     "limits": "Vous pouvez lire, exporter vos données ou supprimer votre compte, mais pas publier, commenter, réagir ni suivre.",
-    "reason": "Motif : « {reason} »"
+    "reason": "Motif : « {reason} »",
+    "rule": "Règle : {rule}.",
+    "appeal": "Pour faire appel, écrivez à {email}."
   },
   "Home": {
     "following": "Abonnements",
@@ -462,7 +474,9 @@
     "saveNamed": "Lire plus tard : {title}",
     "saveTitle": "Garder pour lire plus tard",
     "unsaveTitle": "Retirer de « À lire plus tard »",
-    "friendsNote": "Réservé aux amis"
+    "friendsNote": "Réservé aux amis",
+    "rule": "Règle : {rule}.",
+    "appeal": "Pour faire appel, écrivez à {email}."
   },
   "Comments": {
     "leaveComment": "Laisser un commentaire",
@@ -507,7 +521,7 @@
   "Moderation": {
     "chooseReason": "Choisissez un motif.",
     "thanks": "Merci de nous l’avoir signalé",
-    "thanksText": "Nous allons examiner cela. L’auteur ne saura pas qui l’a signalé.",
+    "thanksText": "Nous allons examiner cela et vous dire ce que nous décidons. L’auteur ne sait pas qui l’a signalé.",
     "close": "Fermer",
     "reportTitle": "Signaler {subject}",
     "reason": "Motif",
@@ -522,6 +536,7 @@
       "sexual": "Contenu sexuel",
       "violence": "Violence ou menaces",
       "impersonation": "Usurpation d’identité",
+      "illegal": "Contenu illicite",
       "other": "Autre chose"
     },
     "blockTitle": "Bloquer @{handle} ?",
@@ -585,7 +600,17 @@
     "lift": "Lever",
     "liftTitle": "Lever la suspension de @{handle} ?",
     "liftText": "Son blog redevient visible et cette personne peut participer comme avant.",
-    "liftConfirm": "Lever la suspension"
+    "liftConfirm": "Lever la suspension",
+    "illegalWhy": "Pourquoi est-ce illicite ? Nommez la loi si vous la connaissez.",
+    "goodFaith": "Je crois de bonne foi que ce signalement est exact et complet.",
+    "illegalDetails": "Expliquez en quelques mots pourquoi c’est illicite.",
+    "goodFaithNeeded": "Confirmez que le signalement est fait de bonne foi.",
+    "outcomeNote": "Vous saurez ce que les modérateurs décident. L’auteur ne sait pas qui l’a signalé.",
+    "rule": "Règle enfreinte",
+    "chooseRule": "Choisissez la règle enfreinte.",
+    "reasonNeeded": "Donnez une raison ; la personne concernée la verra.",
+    "reasonHintRequired": "(obligatoire ; la personne concernée le verra)",
+    "statementNote": "L’avis qu’elle reçoit nomme la règle, votre raison et comment faire appel."
   },
   "ModerationPage": {
     "title": "Modération",
@@ -1278,12 +1303,16 @@
     "comment_restored": "Votre commentaire sur « {title} » est de retour",
     "account_suspended": "Votre compte a été suspendu",
     "account_restored": "Votre compte est de nouveau actif",
-    "testBody": "Les notifications fonctionnent sur cet appareil."
+    "testBody": "Les notifications fonctionnent sur cet appareil.",
+    "report_resolved": "Merci pour votre signalement : les modérateurs ont agi",
+    "report_dismissed": "Les modérateurs ont examiné votre signalement et n’ont rien trouvé de contraire aux règles"
   },
   "PostBody": {
     "contents": "Sommaire",
     "embedTitle": "Contenu intégré : {name}",
-    "openOn": "Ouvrir sur {name}"
+    "openOn": "Ouvrir sur {name}",
+    "loadEmbed": "Charger depuis {name}",
+    "embedNote": "Le chargement envoie votre adresse réseau à {name}, qui peut déposer des cookies."
   },
   "Stats": {
     "title": "Statistiques",
@@ -1329,7 +1358,7 @@
     "nav": "Mentions légales",
     "effective": "En vigueur depuis le",
     "draft": "Brouillon : ce texte n’a pas encore été relu et n’est pas en vigueur.",
-    "englishOnly": "Cette page n’existe qu’en anglais.",
+    "englishOnly": "Cette page est affichée en anglais ; elle existe aussi en allemand, mais pas encore dans votre langue.",
     "agree": "En continuant, vous acceptez les <terms>Conditions</terms> et les <rules>Règles de contenu</rules>. Ce que Quire fait de vos données : <privacy>Confidentialité</privacy>."
   },
   "Feedback": {
@@ -1350,5 +1379,11 @@
     "errorTimeoutText": "C’était trop long. Vérifiez votre connexion et réessayez.",
     "errorForbiddenText": "Impossible d’envoyer un avis d’ici pour le moment.",
     "errorNoClientText": "Les avis ne sont pas disponibles pour le moment."
+  },
+  "TermsUpdate": {
+    "text": "Les Conditions ont changé. La nouvelle version s’applique à partir du {date}.",
+    "read": "Lire les Conditions",
+    "accept": "Accepter",
+    "accepting": "Enregistrement…"
   }
 }

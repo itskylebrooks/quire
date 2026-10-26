@@ -12,9 +12,9 @@ const snippet = (text: string) => {
   return flat.length > SNIPPET_LENGTH ? `${flat.slice(0, SNIPPET_LENGTH).trimEnd()}…` : flat;
 };
 
-function reasonOf(data: unknown): string | null {
-  const reason = (data as { reason?: unknown } | null)?.reason;
-  return typeof reason === 'string' && reason.trim() ? reason.trim() : null;
+function textOf(data: unknown, key: 'reason' | 'rule' | 'target'): string | null {
+  const value = (data as Record<string, unknown> | null)?.[key];
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 /**
@@ -88,7 +88,9 @@ export async function getNotifications(
             ? snippet(row.comment.body)
             : null,
         emoji: row.emoji,
-        reason: reasonOf(row.data),
+        reason: textOf(row.data, 'reason'),
+        rule: textOf(row.data, 'rule'),
+        target: textOf(row.data, 'target'),
         invited: (row.data as { invited?: unknown } | null)?.invited === true,
       },
     ];

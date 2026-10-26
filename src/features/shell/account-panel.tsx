@@ -66,7 +66,7 @@ export function AccountPanel({
   const item = 'flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-line/50';
 
   return (
-    <HeaderPanel open={panel === 'account'} onClose={closePanel} labelledBy={titleId} width={256}>
+    <HeaderPanel open={panel === 'account'} onClose={closePanel} labelledBy={titleId} width={232}>
       {/* The person: a link to their blog, which is where their posts, drafts and lists live. */}
       <Link
         href={blogPath(profile.handle)}
@@ -138,7 +138,7 @@ export function AccountPanel({
           <LogOut size={18} aria-hidden /> {t('signOut')}
         </button>
       </nav>
-      <AboutLinks className="border-t border-line px-5 py-4" onNavigate={closePanel} />
+      <AboutLinks centered className="border-t border-line px-4 py-4" onNavigate={closePanel} />
     </HeaderPanel>
   );
 }

@@ -367,6 +367,9 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   useEffect(growTitle, [title, growTitle]);
   useEffect(() => {
     window.addEventListener('resize', growTitle);
+    // Measured before the display font arrives, the field fits the fallback font's narrower
+    // lines and clips the real ones; once more when the fonts are in.
+    void document.fonts?.ready.then(growTitle);
     return () => window.removeEventListener('resize', growTitle);
   }, [growTitle]);
 
@@ -510,15 +513,16 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           <IconButton title={t('deletePost')} onClick={() => setConfirmDelete(true)}>
             <Trash2 size={18} />
           </IconButton>
+          {/* A named pill, not a lone arrow: it says what it does. */}
           <button
             type="button"
             onClick={openPanel}
             disabled={!editor || saveState === 'saving'}
             title={t('publishShortcut')}
-            aria-label={t('publish')}
-            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent-fill text-on-accent disabled:opacity-60"
+            className="ml-1 flex h-8 items-center gap-1 rounded-full bg-accent-fill pl-3 pr-2.5 text-sm font-medium text-on-accent disabled:opacity-60"
           >
-            <ArrowUp size={18} />
+            {t('publish')}
+            <ArrowUp size={16} aria-hidden />
           </button>
         </div>
       </div>

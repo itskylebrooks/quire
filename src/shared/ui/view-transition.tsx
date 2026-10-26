@@ -74,3 +74,34 @@ export function Steady({ name, children }: { name: string; children: ReactNode }
     </ViewTransition>
   );
 }
+
+/**
+ * Marks the page while a view transition runs (`data-view-transition` on <html>), so styles can
+ * change for its length. Safari doesn't know `:active-view-transition`, and a rule naming it is
+ * dropped whole there. Every transition goes through `document.startViewTransition` (React's
+ * too), so this wraps it; transitions that overlap keep the mark until the last one ends.
+ */
+export function useMarkViewTransitions() {
+  React.useEffect(() => {
+    const start = document.startViewTransition;
+    if (typeof start !== 'function') return;
+    const root = document.documentElement;
+    let running = 0;
+    document.startViewTransition = function (this: Document, ...args) {
+      const transition = start.apply(this, args);
+      running += 1;
+      root.dataset.viewTransition = '';
+      void transition.finished
+        .catch(() => {})
+        .finally(() => {
+          running -= 1;
+          if (running === 0) delete root.dataset.viewTransition;
+        });
+      return transition;
+    } as typeof document.startViewTransition;
+    return () => {
+      document.startViewTransition = start;
+      delete root.dataset.viewTransition;
+    };
+  }, []);
+}

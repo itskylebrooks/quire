@@ -374,12 +374,19 @@ html:has([data-scroll-lock]) {
 ::view-transition-new(mobile-nav) {
   animation: none;
 }
+/* On top of the incoming page too: Safari stacks a layer only the new page has (the page coming
+   in) above one both pages have (the bar), so the new page's text showed through it. */
+::view-transition-group(mobile-nav) {
+  z-index: 1;
+}
 ::view-transition-old(mobile-nav) {
   display: none;
 }
 /* Safari draws the bar's frosted glass empty while a page change runs (it went see-through for
-   a moment): solid then, without the blur. Beats the bar's inline glass. */
-:root:active-view-transition .mobile-nav-glass {
+   a moment): solid then, without the blur. Beats the bar's inline glass. The mark is set by
+   useMarkViewTransitions (view-transition.tsx): Safari has no :active-view-transition, and a
+   rule naming it would be dropped there. */
+:root[data-view-transition] .mobile-nav-glass {
   background-color: color-mix(
     in srgb,
     rgb(var(--color-ink)) 5%,

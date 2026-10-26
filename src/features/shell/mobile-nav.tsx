@@ -11,6 +11,7 @@ import type { Profile } from '@features/profiles/types';
 import { blogPath } from '@shared/lib/paths';
 import { useFeature } from '@shared/ui/features';
 import { useCompactOnScroll } from '@shared/ui/use-compact-on-scroll';
+import { useMarkViewTransitions } from '@shared/ui/view-transition';
 
 // The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
 const COMPACT = { width: 56, gap: 6, padding: 6, height: 44 };
@@ -23,6 +24,8 @@ const loadFeatures = () => import('./motion-features').then((mod) => mod.default
 const SPRING: Transition = { type: 'spring', damping: 22, stiffness: 280, mass: 0.8 };
 const LABEL_SPRING: Transition = { type: 'spring', damping: 18, stiffness: 240, mass: 0.6 };
 const INSTANT: Transition = { duration: 0 };
+/** The capsule's fade between places. */
+const FADE: Transition = { duration: 0.18, ease: 'easeOut' };
 
 /** Where typing happens: on a phone, the keyboard is up while one of these has focus. */
 const FIELD =
@@ -50,10 +53,10 @@ function useTyping(): boolean {
 /**
  * On narrow screens the left menu is gone, so the places used most float in a pill at the bottom:
  * Read later, Home, Explore, My blog (drafts are a tab of it; stats are in the account pop-up).
- * The current one sits on a capsule that slides between them. Scrolling down shrinks the pill to
- * its icons; scrolling up or changing page brings the labels back. Not while writing (the editor's
- * own controls need the space), nor on the welcome page (every place here leads back there until
- * it's done). Named for page transitions, so a changing page never paints over it (it used to
+ * The current one sits on a capsule, which fades from one place to the next. Scrolling down
+ * shrinks the pill to its icons; scrolling up or changing page brings the labels back. Not while
+ * writing (the editor's own controls need the space), nor on the welcome page (every place here
+ * leads back there until it's done). Named for page transitions, so a changing page never paints over it (it used to
  * vanish for the length of each page change).
  */
 export function MobileNav({ profile }: { profile: Profile }) {
@@ -63,6 +66,8 @@ export function MobileNav({ profile }: { profile: Profile }) {
   const typing = useTyping();
   const still = useReducedMotion();
   const explore = useFeature('explore');
+  // For the solid glass while pages change (globals.css).
+  useMarkViewTransitions();
   if (pathname.startsWith('/write') || pathname.startsWith('/welcome')) return null;
 
   const blog = blogPath(profile.handle);
@@ -90,7 +95,6 @@ export function MobileNav({ profile }: { profile: Profile }) {
     },
   ];
   const size = compact ? COMPACT : EXPANDED;
-  const current = items.findIndex((item) => item.active);
   const spring = still ? INSTANT : SPRING;
   const labelSpring = still ? INSTANT : LABEL_SPRING;
   const label = {
@@ -135,21 +139,24 @@ export function MobileNav({ profile }: { profile: Profile }) {
             }}
             transition={spring}
           >
-            {/* One capsule that slides to the current place, rather than one per tab that would
-                blink out on the old and grow in on the new. Gone where no tab is current. */}
-            <m.span
-              aria-hidden
-              className="absolute left-0 top-0 rounded-full bg-accent-fill"
-              initial={false}
-              animate={{
-                x: size.padding + Math.max(current, 0) * (size.width + size.gap),
-                y: size.padding,
-                width: size.width,
-                height: size.height,
-                opacity: current < 0 ? 0 : 1,
-              }}
-              transition={spring}
-            />
+            {/* A capsule under the current place. It fades out where it was and in where it is,
+                rather than sliding across; the spring only fits it when the pill shrinks. */}
+            {items.map(({ href, active }, index) => (
+              <m.span
+                key={href}
+                aria-hidden
+                className="absolute left-0 top-0 rounded-full bg-accent-fill"
+                initial={false}
+                animate={{
+                  x: size.padding + index * (size.width + size.gap),
+                  y: size.padding,
+                  width: size.width,
+                  height: size.height,
+                  opacity: active ? 1 : 0,
+                }}
+                transition={{ ...spring, opacity: still ? INSTANT : FADE }}
+              />
+            ))}
             {items.map(({ href, icon: Icon, label: text, active }) => (
               <Link
                 key={href}

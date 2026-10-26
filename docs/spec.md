@@ -47,7 +47,8 @@ posts or promoted placements, on readers' pages or authors'.
     "…" menu (report, block), about text, links (each a short address, `instagram.com/mira`,
     with one link icon; no logos), counters
     (Followers, Following, Posts), the blog menu, and the RSS link. The writer sees it as
-    readers do: new posts start from the header.
+    readers do: new posts start from the header. On a phone it sits above the posts, kept
+    short: the name beside the avatar and the blog menu on one line.
   - Main column: tabs **Posts**, **Recommended** (`/@handle/recommended`, posts by others the
     writer recommended, each with their note but no "Recommended by", since whose blog it is
     says that; on every blog, with "Nothing recommended yet." while empty) and, for the writer

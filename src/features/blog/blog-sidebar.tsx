@@ -57,17 +57,21 @@ export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
   );
 
   return (
-    <aside className="px-6 py-8 md:sticky md:top-[50px] md:self-start">
+    <aside className="px-6 pb-3 pt-6 md:sticky md:top-[50px] md:self-start md:py-8">
       {/* The "…" menu (report, block) sits beside the avatar, leaving the buttons below a row of
-          their own. */}
+          their own. On a phone the name sits beside the avatar too, so the posts start sooner. */}
       <div className="flex items-start justify-between">
-        <Avatar profile={profile} size={88} />
+        <div className="flex min-w-0 items-center gap-4 md:block">
+          <Avatar profile={profile} size={88} />
+          <div className="min-w-0 md:mt-4">
+            <h1 className="flex items-center gap-1.5 text-[22px] font-bold leading-tight">
+              {profileName(profile)} <OfficialMark profile={profile} size={20} />
+            </h1>
+            {profile.displayName && <p className="text-muted">@{profile.handle}</p>}
+          </div>
+        </div>
         {!viewer.isOwner && menu}
       </div>
-      <h1 className="mt-4 flex items-center gap-1.5 text-[22px] font-bold leading-tight">
-        {profileName(profile)} <OfficialMark profile={profile} size={20} />
-      </h1>
-      {profile.displayName && <p className="text-muted">@{profile.handle}</p>}
 
       {/* Your own blog: where you'd follow someone, a way to bring people you know. */}
       {viewer.isOwner && !profile.official && (
@@ -132,7 +136,11 @@ export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
         <span>{t.rich('posts', { count: stats.posts, b: bold })}</span>
       </div>
 
-      <nav className="mt-7 flex flex-col gap-2 text-sm" aria-label={t('blogNav')}>
+      {/* On a phone, one line that wraps; beside the posts, a column. */}
+      <nav
+        className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm md:mt-7 md:flex-col md:flex-nowrap"
+        aria-label={t('blogNav')}
+      >
         <Link href={blogPath(profile.handle)} className={itemClass(!active.section)}>
           {t('allPosts')}
         </Link>
@@ -153,7 +161,7 @@ export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
       </nav>
       <a
         href={`${blogPath(profile.handle)}/rss`}
-        className="mt-6 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-ink"
+        className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-ink md:mt-6"
       >
         <Rss size={13} aria-hidden /> {t('rss')}
       </a>

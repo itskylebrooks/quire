@@ -11,11 +11,11 @@ language plpgsql security definer set search_path = '' as $$
 declare
   unlinked int;
 begin
+  delete from public.post_view_events where viewed_on < current_date - 400;
   update public.post_view_events
   set viewer = 'x:' || gen_random_uuid()::text
   where viewed_on < current_date - 90 and viewer not like 'x:%';
   get diagnostics unlinked = row_count;
-  delete from public.post_view_events where viewed_on < current_date - 400;
   return unlinked;
 end;
 $$;

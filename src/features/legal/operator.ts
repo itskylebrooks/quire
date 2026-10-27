@@ -65,7 +65,9 @@ export const OPERATOR = {
   processors: {
     host: 'Vercel Inc. (hosting)',
     database: 'Supabase Inc. (database, sign-in, photo storage)',
-    email: null as string | null,
+    email:
+      'Plus Five Five, Inc. (Resend: sign-in codes and notification emails, sent from the EU)' as
+        string | null,
     /** The nightly copy of photos (docs/launch.md §6), e.g. "Cloudflare, Inc. (R2)". */
     backup: null as string | null,
     botCheck: 'Cloudflare, Inc. (bot check on sign-in)',

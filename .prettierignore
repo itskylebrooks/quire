@@ -9,3 +9,5 @@ pnpm-lock.yaml
 src/shared/lib/supabase/database.types.ts
 # Exports from other services, kept exactly as they arrive.
 tests/fixtures/
+# Local Claude Code files (launch configs, worktrees), not part of the project.
+.claude

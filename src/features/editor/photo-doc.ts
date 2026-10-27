@@ -1,5 +1,7 @@
 import type { JSONContent } from '@tiptap/core';
 
+import { variantUrl } from '@shared/lib/image-variants';
+
 /**
  * A post's photos live in one gallery block at the start of its document; everything after is
  * its text. A post with a gallery is a photo post (shown as a carousel, the text under it as its
@@ -17,6 +19,12 @@ export type Photo = {
 };
 
 export const MAX_PHOTOS = 20;
+/** The longest alt text a photo takes. */
+export const MAX_ALT = 500;
+
+/** A smaller copy of a photo when one exists (thumbnails, the editor's preview). */
+export const copyOf = (photo: Photo, width: number) =>
+  photo.variants.includes(width) ? variantUrl(photo.src, width) : photo.src;
 export const GALLERY = 'gallery';
 
 let nextKey = 0;

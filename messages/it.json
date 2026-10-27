@@ -1219,8 +1219,6 @@
     "moveLeft": "Sposta a sinistra",
     "moveRight": "Sposta a destra",
     "remove": "Rimuovi foto",
-    "addAlt": "Aggiungi testo alternativo",
-    "editAlt": "Modifica testo alternativo",
     "altPlaceholder": "Cosa c’è nella foto, per chi non può vederla",
     "altLabel": "Testo alternativo della foto {number}"
   },
@@ -1283,6 +1281,8 @@
     "community": "Comunità",
     "allowComments": "Consenti commenti",
     "allowReactions": "Consenti reazioni",
+    "altText": "Testo alternativo",
+    "altTextHint": "Letto ad alta voce a chi non può vedere le foto. Senza, si ascolta la descrizione.",
     "uploading": "Caricamento…",
     "images": {
       "card": {

@@ -1219,8 +1219,6 @@
     "moveLeft": "Move left",
     "moveRight": "Move right",
     "remove": "Remove photo",
-    "addAlt": "Add alt text",
-    "editAlt": "Edit alt text",
     "altPlaceholder": "What’s in the photo, for people who can’t see it",
     "altLabel": "Alt text for photo {number}"
   },
@@ -1283,6 +1281,8 @@
     "community": "Community",
     "allowComments": "Allow comments",
     "allowReactions": "Allow reactions",
+    "altText": "Alt text",
+    "altTextHint": "Read aloud to people who can’t see the photos. Without it, they hear the description.",
     "uploading": "Uploading…",
     "images": {
       "card": {

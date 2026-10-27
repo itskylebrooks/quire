@@ -252,9 +252,9 @@ posts or promoted placements, on readers' pages or authors'.
   each with alt text.
 - **Built** The photo composer shows that same frame, so its height holds while moving between
   photos and it's plain that the first photo sets the shape. Along the photo's bottom edge: a
-  "1/3" counter on the left; move left, move right, alt text (a dot while it's missing) and
-  delete as icons on the right. Below, all the photos as a strip to pick from and reorder by
-  dragging.
+  "1/3" counter on the left; move left, move right and delete as icons on the right. Below, all
+  the photos as a strip to pick from and reorder by dragging. Alt text is the last group of the
+  publish panel, folded away: each photo with a field beside it.
 - **Built** A photo post needs a title, a photo and about a sentence on them to go out: 30
   characters, spaces not counted (the database checks it too, when a post goes out or its text
   changes). Once writing begins, under the description (fading in, and out when there's

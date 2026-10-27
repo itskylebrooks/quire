@@ -648,6 +648,13 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
         sections={sections}
         topics={topics}
         longPost={longPost}
+        photos={photoPost ? photosRef.current : undefined}
+        onAlt={(key, alt) => composerRef.current?.setAlt(key, alt)}
+        flush={async () => {
+          clearTimeout(timer.current);
+          await save();
+          return !dirty.current && !conflictRef.current;
+        }}
         onClose={() => setPanelOpen(false)}
         onDone={({ status: next, url, version: nextVersion, settings: saved }) => {
           setPanelOpen(false);

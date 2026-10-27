@@ -1219,8 +1219,6 @@
     "moveLeft": "Nach links",
     "moveRight": "Nach rechts",
     "remove": "Foto entfernen",
-    "addAlt": "Alt-Text hinzufügen",
-    "editAlt": "Alt-Text bearbeiten",
     "altPlaceholder": "Was auf dem Foto ist, für Menschen, die es nicht sehen können",
     "altLabel": "Alt-Text für Foto {number}"
   },
@@ -1283,6 +1281,8 @@
     "community": "Austausch",
     "allowComments": "Kommentare erlauben",
     "allowReactions": "Reaktionen erlauben",
+    "altText": "Alt-Text",
+    "altTextHint": "Wird Menschen vorgelesen, die die Fotos nicht sehen können. Ohne ihn hören sie die Beschreibung.",
     "uploading": "Wird hochgeladen …",
     "images": {
       "card": {

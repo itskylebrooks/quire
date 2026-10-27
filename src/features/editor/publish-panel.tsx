@@ -4,6 +4,7 @@ import {
   ArrowUp,
   CalendarClock,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -17,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useId, useState, useTransition } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from 'react';
 
 import { SLUG_PATTERN } from '@features/posts/schema';
 import type { PostStatus, PublishSettings, Section } from '@features/posts/types';
@@ -30,6 +31,7 @@ import { OnOff } from '@shared/ui/on-off';
 import { usePresence } from '@shared/ui/use-presence';
 
 import { checkSlug, publishPost, unschedulePost } from './actions';
+import { MAX_ALT, type Photo, copyOf } from './photo-doc';
 
 type Props = {
   open: boolean;
@@ -45,6 +47,12 @@ type Props = {
    * ones are shown whole, so they keep the link they were given and need no previews.
    */
   longPost: boolean;
+  /** A photo post's photos, for their alt text (the last group, folded away). */
+  photos?: Photo[];
+  /** A photo's alt text changed. */
+  onAlt?: (key: string, alt: string) => void;
+  /** Stores the editor's latest (the alt text) before publishing; false if it couldn't. */
+  flush?: () => Promise<boolean>;
   onClose: () => void;
   onDone: (result: {
     status: PostStatus;
@@ -75,11 +83,16 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
     defaultSlug,
     handle,
     longPost,
+    photos = [],
+    onAlt,
+    flush,
     onClose,
     onDone,
     titleId,
   } = props;
   const t = useTranslations('Publish');
+  const tPhoto = useTranslations('PhotoPost');
+  const tEditor = useTranslations('Editor');
   const tFriends = useTranslations('Friends');
   const topicName = useTopicName();
   const showTopics = useFeature('topics');
@@ -93,6 +106,10 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
   const [slugState, setSlugState] = useState<'ok' | 'taken' | 'invalid' | 'checking'>('ok');
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [alts, setAlts] = useState(() => new Map(photos.map((photo) => [photo.key, photo.alt])));
+  const [altsOpen, setAltsOpen] = useState(false);
+  // Alt text lives in the post itself, so a change has to be stored before publishing it.
+  const altsChanged = useRef(false);
 
   const set = <K extends keyof PublishSettings>(key: K, value: PublishSettings[K]) =>
     setS((current) => ({ ...current, [key]: value }));
@@ -128,6 +145,10 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
   const submit = () =>
     startTransition(async () => {
       setError(null);
+      if (altsChanged.current && flush && !(await flush())) {
+        setError(tEditor('notSaved'));
+        return;
+      }
       const result = await publishPost(postId, s);
       if (!result.ok) setError(result.error);
       else onDone({ status: s.status, url: result.url, version: result.version, settings: s });
@@ -455,6 +476,54 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
             />
           </div>
         </Group>
+
+        {/* Alt text, last and folded away: for the few who write it, out of everyone else's way.
+            Without it a photo is passed over, and a screen reader goes on to the description. */}
+        {photos.length > 0 && (
+          <section>
+            <button
+              type="button"
+              aria-expanded={altsOpen}
+              onClick={() => setAltsOpen((open) => !open)}
+              className="flex w-full items-center justify-between text-left text-[15px] font-semibold"
+            >
+              {t('altText')}
+              <ChevronDown
+                size={16}
+                aria-hidden
+                className={`text-muted transition-transform ${altsOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+            {altsOpen && (
+              <div className="motion-reveal mt-2.5 space-y-2.5">
+                <p className="text-xs text-muted">{t('altTextHint')}</p>
+                {photos.map((photo, i) => (
+                  <div key={photo.key} className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- uploads live on Supabase Storage */}
+                    <img
+                      src={copyOf(photo, 640)}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                    />
+                    <input
+                      value={alts.get(photo.key) ?? ''}
+                      maxLength={MAX_ALT}
+                      onChange={(event) => {
+                        const alt = event.target.value;
+                        setAlts((map) => new Map(map).set(photo.key, alt));
+                        altsChanged.current = true;
+                        onAlt?.(photo.key, alt);
+                      }}
+                      placeholder={tPhoto('altPlaceholder')}
+                      aria-label={tPhoto('altLabel', { number: i + 1 })}
+                      className="min-w-0 flex-1 rounded-lg border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       {/* When it goes out, at the bottom beside the button: Schedule on the left (a picker rises

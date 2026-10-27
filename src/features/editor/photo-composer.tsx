@@ -1,25 +1,19 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Captions, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type DragEvent, type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 import { PhotoSlide } from '@features/photos/photo-carousel';
-import { variantUrl } from '@shared/lib/image-variants';
 import { looksLikeImage, pickImageFiles, uploadImage } from '@shared/lib/upload-image';
 
 import { takePendingPhotos } from './pending-photos';
-import { MAX_PHOTOS, type Photo, carouselRatio, frameStyle, photoKey } from './photo-doc';
+import { MAX_PHOTOS, type Photo, carouselRatio, copyOf, frameStyle, photoKey } from './photo-doc';
 
-const MAX_ALT = 500;
 /** Uploads running at once: fast enough, and gentle on a phone's connection. */
 const PARALLEL = 3;
 /** What a thumbnail carries while it's dragged to a new place. */
 const DRAG_TYPE = 'application/x-quire-photo';
-
-/** A smaller copy of a photo when one exists (thumbnails, the editor's preview). */
-const copyOf = (photo: Photo, width: number) =>
-  photo.variants.includes(width) ? variantUrl(photo.src, width) : photo.src;
 
 /** A picked photo still uploading: shown at once from the device's copy, with a spinner. */
 type Uploading = { key: string; url: string; width: number | null; height: number | null };
@@ -39,6 +33,8 @@ export type PhotoComposerHandle = {
   pick: () => Promise<void>;
   /** Upload and add image files (pasted or dropped into the text). */
   add: (files: File[]) => Promise<void>;
+  /** A photo's alt text, set in the publish panel. */
+  setAlt: (key: string, alt: string) => void;
 };
 
 /**
@@ -46,7 +42,8 @@ export type PhotoComposerHandle = {
  * be dropped on it too); then the chosen photo in the frame readers will see (the first photo's
  * shape), with what can be done to it on the photo itself, and below it all the photos as a strip
  * to pick from and reorder (by dragging, or with the arrows, which also work on touch screens).
- * The post's text is their description. Every change goes to `onChange`.
+ * The post's text is their description; alt text is set in the publish panel. Every change goes
+ * to `onChange`.
  */
 export function PhotoComposer({
   initial,
@@ -65,7 +62,6 @@ export function PhotoComposer({
   const [error, setError] = useState<string | null>(null);
   const [fileOver, setFileOver] = useState(false);
   const [dragged, setDragged] = useState<string | null>(null);
-  const [altOpen, setAltOpen] = useState(false);
   // The newest list, for uploads that finish after more edits.
   const latest = useRef(photos);
 
@@ -154,7 +150,9 @@ export function PhotoComposer({
   };
 
   const pick = async () => add(await pickImageFiles({ multiple: true }));
-  useImperativeHandle(ref, () => ({ pick, add }));
+  const setAlt = (key: string, alt: string) =>
+    update(latest.current.map((photo) => (photo.key === key ? { ...photo, alt } : photo)));
+  useImperativeHandle(ref, () => ({ pick, add, setAlt }));
   // Photos picked with the camera button before this post opened.
   useEffect(() => {
     const files = takePendingPhotos();
@@ -168,7 +166,6 @@ export function PhotoComposer({
   // Icon buttons on the photo, on a dark pill so they read on any picture.
   const tool =
     'relative flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent';
-  const altLabel = currentPhoto?.alt ? t('editAlt') : t('addAlt');
   // A photo still uploading: blurred (on the photo itself), under a clear turning ring. Both are
   // styled inline, with the ring's keyframes alongside, so they never wait on a stylesheet.
   const blurred = { filter: 'blur(14px)', transform: 'scale(1.08)' } as const;
@@ -289,23 +286,6 @@ export function PhotoComposer({
                 )}
                 <button
                   type="button"
-                  className={`${tool} ${altOpen ? 'bg-white/20' : ''}`}
-                  onClick={() => setAltOpen((open) => !open)}
-                  aria-expanded={altOpen}
-                  aria-label={altLabel}
-                  title={altLabel}
-                >
-                  <Captions size={16} />
-                  {/* A photo without a description for people who can't see it. */}
-                  {!current.alt && (
-                    <span
-                      aria-hidden
-                      className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-400"
-                    />
-                  )}
-                </button>
-                <button
-                  type="button"
                   className={tool}
                   onClick={() => remove(current.key)}
                   aria-label={t('remove')}
@@ -316,25 +296,6 @@ export function PhotoComposer({
               </div>
             )}
           </div>
-          {altOpen && currentPhoto && (
-            <input
-              autoFocus
-              value={current.alt}
-              maxLength={MAX_ALT}
-              onChange={(event) =>
-                update(
-                  latest.current.map((photo) =>
-                    photo.key === current.key ? { ...photo, alt: event.target.value } : photo,
-                  ),
-                )
-              }
-              onKeyDown={(event) => event.key === 'Enter' && setAltOpen(false)}
-              placeholder={t('altPlaceholder')}
-              aria-label={t('altLabel', { number: index + 1 })}
-              className="motion-reveal w-full rounded-lg border border-line bg-transparent px-3 py-1.5 text-sm outline-none focus:border-accent"
-            />
-          )}
-
           {/* All photos in order: pick one, drag one to a new place. */}
           {/* Padded (and pulled back out by as much), so the chosen photo's ring isn't clipped. */}
           <ol className="-mx-1 flex gap-2 overflow-x-auto p-1" aria-label={t('order')}>
@@ -366,10 +327,7 @@ export function PhotoComposer({
               >
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelected(photo.key);
-                    setAltOpen(false);
-                  }}
+                  onClick={() => setSelected(photo.key)}
                   aria-current={photo.key === current.key ? 'true' : undefined}
                   aria-label={t('photoNumber', { number: i + 1, count: shown.length })}
                   aria-busy={photo.pending || undefined}

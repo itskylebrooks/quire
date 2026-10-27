@@ -1219,8 +1219,6 @@
     "moveLeft": "Vers la gauche",
     "moveRight": "Vers la droite",
     "remove": "Retirer la photo",
-    "addAlt": "Ajouter un texte alternatif",
-    "editAlt": "Modifier le texte alternatif",
     "altPlaceholder": "Ce que montre la photo, pour qui ne peut pas la voir",
     "altLabel": "Texte alternatif de la photo {number}"
   },
@@ -1283,6 +1281,8 @@
     "community": "Échanges",
     "allowComments": "Autoriser les commentaires",
     "allowReactions": "Autoriser les réactions",
+    "altText": "Texte alternatif",
+    "altTextHint": "Lu à voix haute pour qui ne peut pas voir les photos. Sans lui, on entend la description.",
     "uploading": "Envoi…",
     "images": {
       "card": {

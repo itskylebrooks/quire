@@ -59,8 +59,6 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   // Formatting for the words, no image button: the photos are above.
   await expect(page.getByRole('button', { name: 'Bold' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Insert an image' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Add alt text' }).click();
-  await page.getByRole('textbox', { name: 'Alt text for photo 1' }).fill('A red fishing boat');
   // The post's text is the photos' description.
   await page.locator('.ProseMirror').click();
   // About a sentence is needed (30 characters, spaces aside): a ring fills as it's written, beside
@@ -101,11 +99,15 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
     'aria-current',
     'true',
   );
-  await expect(page.getByRole('img', { name: 'A red fishing boat' })).toBeVisible();
   await expect(page.getByText('Draft saved')).toBeVisible();
+  // Nothing about alt text on the photo: it's the last thing in the publish panel, folded away.
+  await expect(page.getByRole('textbox', { name: 'Alt text for photo 1' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Publish' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Publish now' }).click();
+  const panel = page.getByRole('dialog');
+  await panel.getByRole('button', { name: 'Alt text' }).click();
+  await panel.getByRole('textbox', { name: 'Alt text for photo 1' }).fill('A red fishing boat');
+  await panel.getByRole('button', { name: 'Publish now' }).click();
   await expect(page).toHaveURL(new RegExp(`/@${writer.handle}/[A-Za-z0-9_-]+$`));
   const postUrl = page.url();
 

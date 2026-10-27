@@ -162,8 +162,9 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Editor top bar, icons only, as wide as the post's column: the formatting (bold, italic,
   underline, strike, code, link; in essays also heading, subheading, alignment, callouts, an image,
   block links; typography cleanup) on the left, preview, delete and publish on the right. On phones
-  the formatting moves to a bar at the bottom in place of the bottom nav, one row that scrolls
-  sideways and sits just above the keyboard while it's up; scrolling down slides the header and the
+  the formatting moves to a floating capsule at the bottom, like the bottom nav and in its place,
+  with thumb-sized buttons: one row that scrolls sideways and sits just above the keyboard while
+  it's up; the page doesn't bounce when pulled past its ends while writing; scrolling down slides the header and the
   top bar up and the formatting bar down, together, and scrolling up brings them back (the
   formatting stays while typing). Saving, saved, uploading and the like show quietly beside the writer's name;
   nothing labels a draft as one.
@@ -252,7 +253,8 @@ posts or promoted placements, on readers' pages or authors'.
   each with alt text.
 - **Built** The photo composer shows that same frame, so its height holds while moving between
   photos and it's plain that the first photo sets the shape; the photos swipe sideways in it, as
-  for readers, and one picked in the strip slides in. Along the photo's bottom edge: a
+  for readers, and one picked in the strip slides in. Moving a photo with the arrows leaves it in
+  view and slides its thumbnail to the new place. Along the photo's bottom edge: a
   "1/3" counter on the left; move left, move right and delete as icons on the right. Below, all
   the photos as a strip to pick from and reorder by dragging. Alt text is the last group of the
   publish panel, folded away: each photo with a field beside it.

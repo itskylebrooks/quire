@@ -26,7 +26,15 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import type { EditablePost, PostStatus, PublishSettings, Section } from '@features/posts/types';
 import type { Topic } from '@features/topics/types';
@@ -57,7 +65,7 @@ import { BlockAnchors } from './block-anchors';
 import { EmbedNode } from './embed';
 import { FigureImage } from './figure-image';
 import { LinkPopover } from './link-popover';
-import { TOP_BARS, useAboveKeyboard, useScrollingDown } from './phone-bars';
+import { KEYBOARD_MIN, TOP_BARS, useAboveKeyboard, useScrollingDown } from './phone-bars';
 import { CALLOUT_COLORS, type CalloutColor } from './callout-colors';
 import { PublishPanel } from './publish-panel';
 import { BLOCK_ITEMS, type BlockId } from './slash-items';
@@ -270,6 +278,14 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
       delete root.dataset.editorBars;
     };
   }, [scrollingDown]);
+  // While writing, the page doesn't bounce when pulled past its top or end (globals.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.writing = '';
+    return () => {
+      delete root.dataset.writing;
+    };
+  }, []);
   // How much a photo post's description has, for the count of what it still needs to go out.
   const [descriptionChars, setDescriptionChars] = useState(() => textChars(parts.body));
   useEffect(() => {
@@ -547,17 +563,21 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
         </div>
       </div>
 
-      {/* On a phone the formatting sits at the bottom, under the thumbs, in the bottom bar's place
-          (the bar steps aside while writing), and above the keyboard while it's up. One row that
-          scrolls sideways; the link and color pop-ups open upward from it. */}
+      {/* On a phone the formatting floats at the bottom, under the thumbs, in a capsule like the
+          bottom bar's and in its place (the bar steps aside while writing), with buttons a thumb
+          can hit; above the keyboard while it's up. One row that scrolls sideways; the link and
+          color pop-ups open upward from it. */}
       {editor && phone && (
         <div
           ref={toolsRef}
           inert={toolsHidden}
           data-hidden={toolsHidden || undefined}
-          className="editor-tools fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]"
+          className="editor-tools pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]"
         >
-          <div className="relative px-2 py-1">
+          <div
+            className="pointer-events-auto relative min-w-0 max-w-full rounded-full border px-1 py-0.5"
+            style={GLASS}
+          >
             <EditorToolbar
               editor={editor}
               linkOpen={linkOpen}
@@ -725,8 +745,6 @@ const PHONE_TOOLS = 56;
  * the visible area when the page is pulled past its end (the bounce), and following that dropped
  * the bar below the header with a gap above it, where it stayed.
  */
-/** How much shorter than the window the visible area must be to mean a keyboard is up (px). */
-const KEYBOARD_MIN = 120;
 
 function useInVisibleArea(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
   useEffect(() => {
@@ -770,6 +788,18 @@ function useInVisibleArea(ref: React.RefObject<HTMLElement | null>, enabled: boo
   }, [ref, enabled]);
 }
 
+/** The floating capsule's frosted glass, as the bottom bar's (mobile-nav.tsx). */
+const GLASS = {
+  backgroundColor: 'color-mix(in srgb, rgb(var(--color-ink)) 5%, rgb(var(--color-canvas) / 0.82))',
+  borderColor: 'rgb(var(--color-line) / 0.6)',
+  boxShadow: '0 10px 30px rgb(0 0 0 / 0.14)',
+  WebkitBackdropFilter: 'blur(12px)',
+  backdropFilter: 'blur(12px)',
+} as const;
+
+/** Thumb-sized buttons (44pt), in the phone's formatting capsule. */
+const LargeButtons = createContext(false);
+
 function IconButton({
   title,
   onClick,
@@ -783,6 +813,7 @@ function IconButton({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const large = useContext(LargeButtons);
   return (
     <button
       type="button"
@@ -792,7 +823,9 @@ function IconButton({
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()} // Keep the editor selection.
       onClick={onClick}
-      className={`rounded-md p-2 hover:bg-line/50 hover:text-ink disabled:opacity-40 ${active ? 'text-ink' : 'text-muted'}`}
+      className={`hover:bg-line/50 hover:text-ink disabled:opacity-40 ${active ? 'text-ink' : 'text-muted'} ${
+        large ? 'shrink-0 rounded-full p-3 [&_svg]:h-5 [&_svg]:w-5' : 'rounded-md p-2'
+      }`}
     >
       {children}
     </button>
@@ -893,145 +926,158 @@ function EditorToolbar({
   return (
     <>
       {/* On a phone one row that scrolls sideways, fading out at the edge so it's clear there's
-          more; the tools' own wrappers are positioned only on wider screens (see the bar). */}
-      <div className="flex items-center overflow-x-auto pr-6 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-0">
-        <IconButton
-          title={t('bold')}
-          active={state.bold}
-          onClick={() => chain().toggleBold().run()}
+          more (an essay's tools don't fit); the tools' own wrappers are positioned only on wider
+          screens (see the bar). */}
+      <LargeButtons.Provider value={upward}>
+        <div
+          className={`flex items-center overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-0 ${
+            upward
+              ? photoPost
+                ? ''
+                : 'pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)]'
+              : 'pr-6'
+          }`}
         >
-          <Bold size={18} />
-        </IconButton>
-        <IconButton
-          title={t('italic')}
-          active={state.italic}
-          onClick={() => chain().toggleItalic().run()}
-        >
-          <Italic size={18} />
-        </IconButton>
-        <IconButton
-          title={t('underline')}
-          active={state.underline}
-          onClick={() => chain().toggleUnderline().run()}
-        >
-          <Underline size={18} />
-        </IconButton>
-        <IconButton
-          title={t('strike')}
-          active={state.strike}
-          onClick={() => chain().toggleStrike().run()}
-        >
-          <Strikethrough size={18} />
-        </IconButton>
-        <IconButton
-          title={t('code')}
-          active={state.code}
-          onClick={() => chain().toggleCode().run()}
-        >
-          <Code size={18} />
-        </IconButton>
-        <div ref={linkRef} className="sm:relative">
           <IconButton
-            title={t('link')}
-            active={state.link || linkOpen}
-            onClick={() => setLinkOpen(!linkOpen)}
+            title={t('bold')}
+            active={state.bold}
+            onClick={() => chain().toggleBold().run()}
           >
-            <Link2 size={18} />
+            <Bold size={18} />
           </IconButton>
-          <LinkPopover
-            editor={editor}
-            open={linkOpen}
-            onClose={closeLink}
-            placement={upward ? 'top-start' : 'bottom-start'}
-          />
-        </div>
-        {!photoPost && (
-          <>
-            <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />
+          <IconButton
+            title={t('italic')}
+            active={state.italic}
+            onClick={() => chain().toggleItalic().run()}
+          >
+            <Italic size={18} />
+          </IconButton>
+          <IconButton
+            title={t('underline')}
+            active={state.underline}
+            onClick={() => chain().toggleUnderline().run()}
+          >
+            <Underline size={18} />
+          </IconButton>
+          <IconButton
+            title={t('strike')}
+            active={state.strike}
+            onClick={() => chain().toggleStrike().run()}
+          >
+            <Strikethrough size={18} />
+          </IconButton>
+          <IconButton
+            title={t('code')}
+            active={state.code}
+            onClick={() => chain().toggleCode().run()}
+          >
+            <Code size={18} />
+          </IconButton>
+          <div ref={linkRef} className="sm:relative">
             <IconButton
-              title={t('blocks.heading2.title')}
-              active={state.heading2}
-              onClick={() => chain().toggleHeading({ level: 2 }).run()}
+              title={t('link')}
+              active={state.link || linkOpen}
+              onClick={() => setLinkOpen(!linkOpen)}
             >
-              <Heading2 size={18} />
+              <Link2 size={18} />
             </IconButton>
-            <IconButton
-              title={t('blocks.heading3.title')}
-              active={state.heading3}
-              onClick={() => chain().toggleHeading({ level: 3 }).run()}
-            >
-              <Heading3 size={18} />
-            </IconButton>
-            <IconButton
-              title={t(`align.${nextAlign}`)}
-              onClick={() => chain().setTextAlign(nextAlign).run()}
-            >
-              <AlignIcon size={18} />
-            </IconButton>
-            <div ref={colorsRef} className="sm:relative">
+            <LinkPopover
+              editor={editor}
+              open={linkOpen}
+              onClose={closeLink}
+              placement={upward ? 'top-start' : 'bottom-start'}
+            />
+          </div>
+          {!photoPost && (
+            <>
+              <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />
               <IconButton
-                title={t('calloutColor')}
-                active={state.inCallout}
-                onClick={() =>
-                  state.inCallout ? setColorsOpen((open) => !open) : chain().setCallout().run()
-                }
+                title={t('blocks.heading2.title')}
+                active={state.heading2}
+                onClick={() => chain().toggleHeading({ level: 2 }).run()}
               >
-                <PaintBucket size={18} />
+                <Heading2 size={18} />
               </IconButton>
-              <Popover
-                open={colorsOpen}
-                placement={upward ? 'top-start' : 'bottom-start'}
-                className="z-50 w-[220px] p-3"
+              <IconButton
+                title={t('blocks.heading3.title')}
+                active={state.heading3}
+                onClick={() => chain().toggleHeading({ level: 3 }).run()}
               >
-                <p className="mb-2 text-xs text-muted">{t('calloutColor')}</p>
-                <div className="grid grid-cols-5 gap-2">
-                  {CALLOUT_COLORS.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      title={t(`colors.${color}`)}
-                      aria-label={t('colorCallout', { color: t(`colors.${color}`) })}
-                      aria-pressed={state.calloutColor === color}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => {
-                        chain().setCallout(color).run();
-                        setColorsOpen(false);
-                      }}
-                      className={`callout-${color} h-7 w-7 rounded-full border-2 ${state.calloutColor === color ? 'border-ink' : 'border-line'}`}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => {
-                    chain().unsetCallout().run();
-                    setColorsOpen(false);
-                  }}
-                  className="mt-3 text-xs text-muted hover:text-ink"
+                <Heading3 size={18} />
+              </IconButton>
+              <IconButton
+                title={t(`align.${nextAlign}`)}
+                onClick={() => chain().setTextAlign(nextAlign).run()}
+              >
+                <AlignIcon size={18} />
+              </IconButton>
+              <div ref={colorsRef} className="sm:relative">
+                <IconButton
+                  title={t('calloutColor')}
+                  active={state.inCallout}
+                  onClick={() =>
+                    state.inCallout ? setColorsOpen((open) => !open) : chain().setCallout().run()
+                  }
                 >
-                  {t('removeCallout')}
-                </button>
-              </Popover>
-            </div>
-            {onAddImage && (
-              <IconButton title={t('insertImage')} onClick={onAddImage}>
-                <ImagePlus size={18} />
+                  <PaintBucket size={18} />
+                </IconButton>
+                <Popover
+                  open={colorsOpen}
+                  placement={upward ? 'top-start' : 'bottom-start'}
+                  className="z-50 w-[220px] p-3"
+                >
+                  <p className="mb-2 text-xs text-muted">{t('calloutColor')}</p>
+                  <div className="grid grid-cols-5 gap-2">
+                    {CALLOUT_COLORS.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        title={t(`colors.${color}`)}
+                        aria-label={t('colorCallout', { color: t(`colors.${color}`) })}
+                        aria-pressed={state.calloutColor === color}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => {
+                          chain().setCallout(color).run();
+                          setColorsOpen(false);
+                        }}
+                        className={`callout-${color} h-7 w-7 rounded-full border-2 ${state.calloutColor === color ? 'border-ink' : 'border-line'}`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      chain().unsetCallout().run();
+                      setColorsOpen(false);
+                    }}
+                    className="mt-3 text-xs text-muted hover:text-ink"
+                  >
+                    {t('removeCallout')}
+                  </button>
+                </Popover>
+              </div>
+              {onAddImage && (
+                <IconButton title={t('insertImage')} onClick={onAddImage}>
+                  <ImagePlus size={18} />
+                </IconButton>
+              )}
+              <IconButton title={t('blockLink')} onClick={copyBlockLink}>
+                <Anchor size={18} />
               </IconButton>
-            )}
-            <IconButton title={t('blockLink')} onClick={copyBlockLink}>
-              <Anchor size={18} />
-            </IconButton>
-          </>
-        )}
-        <IconButton title={t('typography')} onClick={() => applyTypography(editor)}>
-          <Pilcrow size={18} />
-        </IconButton>
-      </div>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-canvas sm:hidden"
-      />
+            </>
+          )}
+          <IconButton title={t('typography')} onClick={() => applyTypography(editor)}>
+            <Pilcrow size={18} />
+          </IconButton>
+        </div>
+      </LargeButtons.Provider>
+      {!upward && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-canvas sm:hidden"
+        />
+      )}
     </>
   );
 }

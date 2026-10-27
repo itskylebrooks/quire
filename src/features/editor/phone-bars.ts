@@ -5,6 +5,9 @@ import { type RefObject, useEffect, useRef, useState } from 'react';
 /** The site header and the editor's bar under it, together (px). */
 export const TOP_BARS = 112;
 
+/** How much shorter than the window the visible area must be to mean a keyboard is up (px). */
+export const KEYBOARD_MIN = 120;
+
 /** How far the page must move one way before the bars follow (px): a twitch isn't a scroll. */
 const HIDE_AFTER = 16;
 const SHOW_AFTER = 24;
@@ -55,8 +58,12 @@ export function useScrollingDown(enabled: boolean): boolean {
 /**
  * Keeps a bar fixed at the bottom of the screen just above the keyboard. Safari on iPhone leaves
  * the page's bottom (where a fixed bar sits) behind the keyboard and shows a shorter area of the
- * page above it, so the bar is lifted by the difference, and loses the room it keeps for the home
- * indicator, which the keyboard covers. `translate`, so `transform` stays free for hiding it.
+ * page above it, so the bar is lifted by the difference, and keeps only a little of the room it
+ * keeps for the home indicator, which the keyboard covers. `translate`, so `transform` stays free
+ * for hiding it.
+ *
+ * Only while a keyboard is up: Safari also reports the visible area moving when the page is pulled
+ * past its top or end (the bounce), and following that made the bar jump about.
  */
 export function useAboveKeyboard(ref: RefObject<HTMLElement | null>, enabled: boolean) {
   useEffect(() => {
@@ -67,9 +74,13 @@ export function useAboveKeyboard(ref: RefObject<HTMLElement | null>, enabled: bo
     const place = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const covered = Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop));
+        const keyboard = window.innerHeight - view.height > KEYBOARD_MIN;
+        const top = Math.max(0, view.offsetTop);
+        const covered = keyboard
+          ? Math.max(0, Math.round(window.innerHeight - view.height - top))
+          : 0;
         el.style.translate = covered ? `0 -${covered}px` : '';
-        el.style.paddingBottom = covered ? '0px' : '';
+        el.style.paddingBottom = covered ? '8px' : '';
       });
     };
     place();

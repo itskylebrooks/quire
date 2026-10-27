@@ -412,6 +412,14 @@ html:has([data-scroll-lock]) {
     transform: translateY(calc(-100% - 50px));
   }
 }
+/* And the page holds still when pulled past its top or end: Safari's bounce dragged the header and
+   the floating formatting bar along with the text. */
+@media (max-width: 639px) {
+  :root[data-writing],
+  :root[data-writing] body {
+    overscroll-behavior-y: none;
+  }
+}
 .editor-tools {
   transition: transform 260ms var(--ease-out);
 }

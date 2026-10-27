@@ -57,7 +57,8 @@ export const OPERATOR = {
   },
   /** Where data lives (e.g. "the EU (Frankfurt)") and how transfers outside the EU are covered. */
   storage: {
-    region: null as string | null,
+    /** Read in both languages ("Your data is stored in…", "Deine Daten werden gespeichert in…"). */
+    region: 'Frankfurt am Main (EU)' as string | null,
     transfers: null as string | null,
   },
   /** Where photos, emails and errors are handled; the policy names each processor. */

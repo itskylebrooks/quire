@@ -204,10 +204,10 @@ The texts exist in English and German (`src/features/legal/texts/`); the other i
 languages read the English with a note.
 
 - [ ] Fill in what's still null in `src/features/legal/operator.ts`: the postal address, the
-      email provider and the photo backup store (once chosen, §2 and §6), where data is stored
-      and how transfers outside the EU are covered (pick EU regions in Supabase, the host and
-      Sentry if readers are mostly in Europe). Until then the Privacy page names neither, which
-      is a gap: fill them in before the first real email or backup.
+      email provider and the photo backup store (once chosen, §2 and §6), and how transfers
+      outside the EU are covered (where data is stored is set: Supabase in Frankfurt; pick EU
+      regions for the host and Sentry too). Until then the Privacy page names none of these,
+      which is a gap: fill them in before the first real email or backup.
 - [ ] The date in `effective` is also the Terms' version: accounts record which one they
       accepted, and changing the date asks everyone to accept again (a bar on every page, nothing
       blocked). Ask the lawyer whether it should block instead, and what applies to someone who

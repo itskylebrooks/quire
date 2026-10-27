@@ -194,7 +194,6 @@
     "notShared": "This draft isn’t shared.",
     "imageHeic": "This browser can’t read HEIC photos. Save it as JPEG first (on a Mac: open it in Preview, then File → Export).",
     "imageUnreadable": "This image couldn’t be read. Try saving it as JPEG or PNG.",
-    "descriptionFirst": "Write a sentence or so about the photos first.",
     "photosFirst": "Add photos first.",
     "illegalDetails": "Say in a few words why it’s illegal.",
     "goodFaithNeeded": "Confirm that the report is made in good faith.",
@@ -1061,21 +1060,6 @@
       "p5": "What made you reach for the camera?",
       "p6": "Caption it like a postcard home"
     },
-    "descriptionPrompts": {
-      "p1": "Your photos are waiting for a caption. Patiently. Mostly.",
-      "p2": "A picture is worth a thousand words. We only need a few.",
-      "p3": "Tell us where this was before we start guessing.",
-      "p4": "The photos look great. They’d still like a few words.",
-      "p5": "What happened just before? Or just after?",
-      "p6": "Even a cat would have more to say about this.",
-      "p7": "One sentence. Your future self will thank you.",
-      "p8": "Spill the story behind the shot.",
-      "p9": "Describe it like you’re telling a friend over coffee.",
-      "p10": "What’s just outside the frame? We’re curious.",
-      "p11": "Almost a postcard. It just needs a line on the back.",
-      "p12": "Say something nice. The photos can hear you."
-    },
-    "descriptionProgress": "How much the description says",
     "bodyLabel": "Post body",
     "retrying": "Not saved yet. Retrying…",
     "saving": "Saving…",
@@ -1282,7 +1266,7 @@
     "allowComments": "Allow comments",
     "allowReactions": "Allow reactions",
     "altText": "Alt text",
-    "altTextHint": "Read aloud to people who can’t see the photos. Without it, they hear the description.",
+    "altTextHint": "Read aloud to people who can’t see the photos.",
     "uploading": "Uploading…",
     "images": {
       "card": {

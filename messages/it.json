@@ -194,7 +194,6 @@
     "notShared": "Questa bozza non è condivisa.",
     "imageHeic": "Questo browser non legge le foto HEIC. Salvala prima in JPEG (su Mac: aprila in Anteprima, poi File → Esporta).",
     "imageUnreadable": "Impossibile leggere l’immagine. Prova a salvarla in JPEG o PNG.",
-    "descriptionFirst": "Scrivi prima almeno una frase sulle foto.",
     "photosFirst": "Aggiungi prima le foto.",
     "illegalDetails": "Spiega in poche parole perché è illegale.",
     "goodFaithNeeded": "Conferma che la segnalazione è fatta in buona fede.",
@@ -1061,21 +1060,6 @@
       "p5": "Cosa ti ha fatto prendere la macchina fotografica?",
       "p6": "Scrivilo come su una cartolina"
     },
-    "descriptionPrompts": {
-      "p1": "Le tue foto aspettano una didascalia. Con pazienza. Quasi.",
-      "p2": "Un’immagine vale più di mille parole. A noi ne bastano poche.",
-      "p3": "Dicci dov’era, prima che iniziamo a tirare a indovinare.",
-      "p4": "Le foto sono bellissime. Qualche parola però la gradirebbero.",
-      "p5": "Cosa è successo subito prima? O subito dopo?",
-      "p6": "Perfino un gatto avrebbe di più da dire.",
-      "p7": "Una frase. Il te del futuro ti ringrazierà.",
-      "p8": "Racconta la storia dietro lo scatto.",
-      "p9": "Descrivila come la racconteresti a un amico davanti a un caffè.",
-      "p10": "Cosa c’è appena fuori dall’inquadratura? Siamo curiosi.",
-      "p11": "Quasi una cartolina. Manca solo una riga sul retro.",
-      "p12": "Di’ loro qualcosa di carino. Le foto ti sentono."
-    },
-    "descriptionProgress": "Quanto dice già la descrizione",
     "bodyLabel": "Testo del post",
     "retrying": "Non ancora salvato. Nuovo tentativo…",
     "saving": "Salvataggio…",
@@ -1282,7 +1266,7 @@
     "allowComments": "Consenti commenti",
     "allowReactions": "Consenti reazioni",
     "altText": "Testo alternativo",
-    "altTextHint": "Letto ad alta voce a chi non può vedere le foto. Senza, si ascolta la descrizione.",
+    "altTextHint": "Letto ad alta voce a chi non può vedere le foto.",
     "uploading": "Caricamento…",
     "images": {
       "card": {

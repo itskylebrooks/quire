@@ -259,12 +259,8 @@ posts or promoted placements, on readers' pages or authors'.
   "1/3" counter on the left; move left, move right and delete as icons on the right. Below, all
   the photos as a strip to pick from and reorder by dragging. Alt text is the last group of the
   publish panel, folded away: each photo with a field beside it.
-- **Built** A photo post needs a title, a photo and about a sentence on them to go out: 30
-  characters, spaces not counted (the database checks it too, when a post goes out or its text
-  changes). Once writing begins, under the description (fading in, and out when there's
-  enough): a ring filling as it's written and a playful
-  nudge (one of twelve, picked at random each time: "Even a cat would have more to say about
-  this.").
+- **Built** A photo post needs a title and a photo to go out (the database checks it too); words
+  under the photos are optional, and nothing counts them.
 - **Built** Short text posts (no headings, images or embeds; about a minute to read) show whole
   in feeds; longer ones show their opening.
 - **Built** Typography cleanup: quotes, dashes, ellipses and non-breaking spaces, for Russian

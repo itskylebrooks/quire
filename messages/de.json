@@ -194,7 +194,6 @@
     "notShared": "Dieser Entwurf ist nicht geteilt.",
     "imageHeic": "Dieser Browser kann HEIC-Fotos nicht öffnen. Speichere das Foto zuerst als JPEG (auf dem Mac: in Vorschau öffnen, dann Ablage → Exportieren).",
     "imageUnreadable": "Das Bild ließ sich nicht lesen. Speichere es als JPEG oder PNG und versuche es erneut.",
-    "descriptionFirst": "Schreib zuerst einen Satz zu den Fotos.",
     "photosFirst": "Füge zuerst Fotos hinzu.",
     "illegalDetails": "Beschreibe in ein paar Worten, warum es rechtswidrig ist.",
     "goodFaithNeeded": "Bestätige, dass die Meldung in gutem Glauben erfolgt.",
@@ -1061,21 +1060,6 @@
       "p5": "Warum hast du zur Kamera gegriffen?",
       "p6": "Schreib es wie auf eine Postkarte nach Hause"
     },
-    "descriptionPrompts": {
-      "p1": "Deine Fotos warten auf eine Bildunterschrift. Geduldig. Meistens.",
-      "p2": "Ein Bild sagt mehr als tausend Worte. Uns reichen ein paar.",
-      "p3": "Erzähl, wo das war, bevor wir anfangen zu raten.",
-      "p4": "Die Fotos sind toll. Ein paar Worte hätten sie trotzdem gern.",
-      "p5": "Was ist kurz davor passiert? Oder kurz danach?",
-      "p6": "Selbst eine Katze hätte dazu mehr zu sagen.",
-      "p7": "Ein Satz. Dein zukünftiges Ich wird es dir danken.",
-      "p8": "Raus mit der Geschichte hinter dem Bild.",
-      "p9": "Beschreib es, als würdest du es beim Kaffee erzählen.",
-      "p10": "Was ist gleich neben dem Bild? Wir sind neugierig.",
-      "p11": "Fast eine Postkarte. Fehlt nur noch eine Zeile auf der Rückseite.",
-      "p12": "Sag etwas Nettes. Die Fotos hören zu."
-    },
-    "descriptionProgress": "Wie viel die Beschreibung schon sagt",
     "bodyLabel": "Beitragstext",
     "retrying": "Noch nicht gespeichert. Neuer Versuch …",
     "saving": "Wird gespeichert …",
@@ -1282,7 +1266,7 @@
     "allowComments": "Kommentare erlauben",
     "allowReactions": "Reaktionen erlauben",
     "altText": "Alt-Text",
-    "altTextHint": "Wird Menschen vorgelesen, die die Fotos nicht sehen können. Ohne ihn hören sie die Beschreibung.",
+    "altTextHint": "Wird Menschen vorgelesen, die die Fotos nicht sehen können.",
     "uploading": "Wird hochgeladen …",
     "images": {
       "card": {

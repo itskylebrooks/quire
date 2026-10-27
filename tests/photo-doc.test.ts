@@ -8,7 +8,6 @@ import {
   photoPostFromDoc,
   plainText,
   splitPost,
-  textChars,
 } from '@features/editor/photo-doc';
 import { imageSize, variantUrl, variantWidthsFor } from '@shared/lib/image-variants';
 
@@ -152,20 +151,5 @@ describe('image sizes', () => {
     expect(
       imageSize({ width: 800, height: 600, variants: [640, 1280] }, 'https://s.test/a.jpg').srcSet,
     ).toBe('https://s.test/a-640w.jpg 640w, https://s.test/a.jpg 800w');
-  });
-});
-
-describe('textChars: how much a photo description says', () => {
-  it('counts characters, spaces of every kind left out, the way the database does', () => {
-    const doc = docFromPhotoPost({
-      description: 'Cold\u00a0and bright.\nBoats in,\u202fgulls after.',
-      photos: [photo('a.jpg')],
-    });
-    // "Coldandbright." (14) + "Boatsin,gullsafter." (19); the photos' alt text isn't counted.
-    expect(textChars(doc)).toBe(33);
-  });
-
-  it('counts an emoji as one, as Postgres does', () => {
-    expect(textChars(docFromPhotoPost({ description: 'Sea 🌊', photos: [] }))).toBe(4);
   });
 });

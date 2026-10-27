@@ -194,7 +194,6 @@
     "notShared": "Este borrador no está compartido.",
     "imageHeic": "Este navegador no puede abrir fotos HEIC. Guárdala antes como JPEG (en Mac: ábrela en Vista Previa y elige Archivo → Exportar).",
     "imageUnreadable": "No se pudo leer la imagen. Prueba a guardarla como JPEG o PNG.",
-    "descriptionFirst": "Escribe primero al menos una frase sobre las fotos.",
     "photosFirst": "Añade fotos primero.",
     "illegalDetails": "Explica en pocas palabras por qué es ilegal.",
     "goodFaithNeeded": "Confirma que la denuncia se hace de buena fe.",
@@ -1061,21 +1060,6 @@
       "p5": "¿Qué te hizo sacar la cámara?",
       "p6": "Escríbelo como una postal"
     },
-    "descriptionPrompts": {
-      "p1": "Tus fotos esperan su pie de foto. Con paciencia. Casi.",
-      "p2": "Una imagen vale más que mil palabras. Nos bastan unas pocas.",
-      "p3": "Cuéntanos dónde fue antes de que empecemos a adivinar.",
-      "p4": "Las fotos son preciosas. Aun así, agradecerían unas palabras.",
-      "p5": "¿Qué pasó justo antes? ¿O justo después?",
-      "p6": "Hasta un gato tendría más que decir.",
-      "p7": "Una frase. Tu yo del futuro te lo agradecerá.",
-      "p8": "Cuenta la historia detrás de la foto.",
-      "p9": "Descríbela como si se la contaras a un amigo tomando un café.",
-      "p10": "¿Qué hay justo fuera del encuadre? Tenemos curiosidad.",
-      "p11": "Casi una postal. Solo falta una línea por detrás.",
-      "p12": "Diles algo bonito. Las fotos te oyen."
-    },
-    "descriptionProgress": "Cuánto dice ya la descripción",
     "bodyLabel": "Texto de la publicación",
     "retrying": "Aún no se ha guardado. Reintentando…",
     "saving": "Guardando…",
@@ -1282,7 +1266,7 @@
     "allowComments": "Permitir comentarios",
     "allowReactions": "Permitir reacciones",
     "altText": "Texto alternativo",
-    "altTextHint": "Se lee en voz alta a quien no puede ver las fotos. Sin él, se oye la descripción.",
+    "altTextHint": "Se lee en voz alta a quien no puede ver las fotos.",
     "uploading": "Subiendo…",
     "images": {
       "card": {

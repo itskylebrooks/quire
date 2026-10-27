@@ -61,13 +61,9 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   await expect(page.getByRole('button', { name: 'Insert an image' })).toHaveCount(0);
   // The post's text is the photos' description.
   await page.locator('.ProseMirror').click();
-  // About a sentence is needed (30 characters, spaces aside): a ring fills as it's written, beside
-  // a question to get it going.
-  // (Only once writing has begun: before that, the placeholder asks on its own.)
-  const nudge = page.getByRole('progressbar', { name: 'How much the description says' });
-  await expect(nudge).toHaveCount(0);
+  // Words are optional: nothing counts them or asks for more.
   await page.keyboard.type('Cold and bright.');
-  await expect(nudge).toHaveAttribute('aria-valuenow', '14');
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
   await page.keyboard.press('Shift+Enter');
   await page.keyboard.type('Boats in, gulls after.');
   // A description is text: the / menu offers lists, nothing else (photos go up top).
@@ -83,8 +79,6 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   await page.getByRole('button', { name: 'Bold' }).click();
   await expect(page.locator('.ProseMirror strong').last()).toContainText('Boats in, gulls after.');
   await page.keyboard.press('End');
-
-  await expect(nudge).toHaveCount(0);
 
   // Reorder with the arrows on the photo: the gulls go first...
   await order.getByRole('button', { name: 'Photo 2 of 2' }).click();
@@ -162,7 +156,7 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   await context.close();
 });
 
-test('a photo post needs photos and a sentence before it goes out; HEIC gets a clear message', async ({
+test('a photo post needs a title and photos, words are optional; HEIC gets a clear message', async ({
   browser,
   people,
 }) => {
@@ -204,7 +198,7 @@ test('a photo post needs photos and a sentence before it goes out; HEIC gets a c
     page.getByText('This browser can’t read HEIC photos.', { exact: false }),
   ).toBeVisible();
 
-  // A photo, but no words about it: not yet.
+  // A photo and a title, no words under it: that's enough to go out.
   await addPhotos(page, 'Add photos', [[page, 'quiet.jpg', 800, 600, '#777777']]);
   await expect(page.getByRole('button', { name: 'Photo 1 of 1' })).toHaveAttribute(
     'aria-current',
@@ -213,22 +207,8 @@ test('a photo post needs photos and a sentence before it goes out; HEIC gets a c
   await expect(page.getByText('Draft saved')).toBeVisible();
   await page.getByRole('button', { name: 'Publish' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Publish now' }).click();
-  await expect(
-    page.getByRole('dialog').getByText('Write a sentence or so about the photos first.'),
-  ).toBeVisible();
-  // A word isn't a sentence either.
-  await page.keyboard.press('Escape');
-  await page.locator('.ProseMirror').click();
-  await page.keyboard.type('Quiet.');
-  await expect(
-    page.getByRole('progressbar', { name: 'How much the description says' }),
-  ).toHaveAttribute('aria-valuenow', '6');
-  await expect(page.getByText('Draft saved')).toBeVisible();
-  await page.getByRole('button', { name: 'Publish' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Publish now' }).click();
-  await expect(
-    page.getByRole('dialog').getByText('Write a sentence or so about the photos first.'),
-  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/@${writer.handle}/[A-Za-z0-9_-]+$`));
+  await expect(page.getByRole('heading', { name: 'Nothing yet', level: 1 })).toBeVisible();
   await context.close();
 });
 

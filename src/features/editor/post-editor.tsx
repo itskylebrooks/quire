@@ -48,12 +48,11 @@ import { looksLikeImage, pickImageFile, uploadImage } from '@shared/lib/upload-i
 import { imageAttrs } from './block-commands';
 
 import { PhotoComposer, type PhotoComposerHandle } from './photo-composer';
-import { MIN_DESCRIPTION_CHARS, type Photo, joinPost, splitPost, textChars } from './photo-doc';
+import { type Photo, joinPost, splitPost } from './photo-doc';
 import { Avatar } from '@features/profiles/avatar';
 import { Modal } from '@shared/ui/modal';
 import { useDismiss } from '@shared/ui/use-dismiss';
 import { PHONE, useMediaQuery } from '@shared/ui/use-media-query';
-import { usePresence } from '@shared/ui/use-presence';
 import { useTyping } from '@shared/ui/use-typing';
 
 import { deletePost, saveDraft } from './actions';
@@ -286,17 +285,6 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
       delete root.dataset.writing;
     };
   }, []);
-  // How much a photo post's description has, for the count of what it still needs to go out.
-  const [descriptionChars, setDescriptionChars] = useState(() => textChars(parts.body));
-  useEffect(() => {
-    if (!editor || !photoPost) return;
-    const count = () => setDescriptionChars(textChars(editor.getJSON()));
-    editor.on('update', count);
-    return () => {
-      editor.off('update', count);
-    };
-  }, [editor, photoPost]);
-
   const save = useCallback(async () => {
     if (conflictRef.current) return;
     const editor = editorRef.current;
@@ -645,13 +633,6 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           <PhotoComposer ref={composerRef} initial={parts.photos} onChange={changePhotos} />
         )}
         <EditorContent editor={editor} />
-        {/* Only once writing has begun: before that, the placeholder already asks. */}
-        {photoPost && editor && (
-          <DescriptionNudge
-            chars={descriptionChars}
-            show={descriptionChars > 0 && descriptionChars < MIN_DESCRIPTION_CHARS}
-          />
-        )}
       </main>
       <SlashMenuPopup store={menuStore} />
 
@@ -1068,61 +1049,5 @@ function EditorToolbar({
         />
       )}
     </>
-  );
-}
-
-/** How many prompts there are (Editor.descriptionPrompts.p1…p12, in every language). */
-const PROMPTS = 12;
-
-/**
- * Under a photo post's description until it says enough to go out: a ring that fills as it's
- * written, and a playful nudge (a different one each time, picked once rather than on every key).
- * Only on the device, so the server never renders a different nudge to disagree with.
- */
-function DescriptionNudge({ chars, show }: { chars: number; show: boolean }) {
-  const t = useTranslations('Editor');
-  // Picked once for the visit, so it stays the same each time it comes back.
-  const [prompt] = useState(() => 1 + Math.floor(Math.random() * PROMPTS));
-  // Fades in once writing begins, and out when there's enough (or the text is cleared).
-  const { mounted, state } = usePresence(show, 200);
-  if (!mounted) return null;
-  const share = Math.min(1, chars / MIN_DESCRIPTION_CHARS);
-  const radius = 7;
-  const around = 2 * Math.PI * radius;
-  return (
-    <p
-      data-state={state}
-      className="mt-3 flex items-start gap-2 text-sm text-muted"
-      // Inline, so the fade never waits on a stylesheet.
-      style={{ opacity: state === 'open' ? 1 : 0, transition: 'opacity 200ms ease-out' }}
-    >
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 18 18"
-        role="progressbar"
-        aria-label={t('descriptionProgress')}
-        aria-valuemin={0}
-        aria-valuemax={MIN_DESCRIPTION_CHARS}
-        aria-valuenow={Math.min(chars, MIN_DESCRIPTION_CHARS)}
-        className="mt-px shrink-0 -rotate-90"
-      >
-        <circle cx="9" cy="9" r={radius} fill="none" strokeWidth="2" className="stroke-line" />
-        <circle
-          cx="9"
-          cy="9"
-          r={radius}
-          fill="none"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray={around}
-          strokeDashoffset={around * (1 - share)}
-          className="stroke-accent transition-[stroke-dashoffset] duration-200"
-        />
-      </svg>
-      <span className="text-ink/80">
-        {t(`descriptionPrompts.p${prompt}` as 'descriptionPrompts.p1')}
-      </span>
-    </p>
   );
 }

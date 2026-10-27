@@ -105,22 +105,6 @@ export function plainText(doc: JSONContent): string {
     .join('\n\n');
 }
 
-/**
- * A photo post's description needs about a sentence, so a carousel isn't sent out with "k" under
- * it: this many characters, spaces not counted. The database checks the same (posts_say_enough).
- */
-export const MIN_DESCRIPTION_CHARS = 30;
-const SPACES = /[\s\u00a0\u2007\u202f\u200b\ufeff]/gu;
-
-/** The characters in a document's text, spaces not counted (code points, as Postgres counts). */
-export function textChars(doc: JSONContent): number {
-  const walk = (node: JSONContent): number =>
-    node.type === 'text'
-      ? [...(node.text ?? '').replace(SPACES, '')].length
-      : (node.content ?? []).reduce((sum, child) => sum + walk(child), 0);
-  return walk(doc);
-}
-
 /** A photo post as feeds show it: its photos, and its text as the description. */
 export function photoPostFromDoc(doc: JSONContent): { description: string; photos: Photo[] } {
   const { photos, body } = splitPost(doc);

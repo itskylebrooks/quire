@@ -1,6 +1,6 @@
 -- Photo posts: started as one (the type never changes), their photos a gallery block at the
--- start; one goes out only with a title, photos and words; cards learn about the photos without
--- reading the whole post.
+-- start; one goes out only with a title and photos (words are optional); cards learn about the
+-- photos without reading the whole post.
 begin;
 \ir ../helpers.psql
 select no_plan();
@@ -29,33 +29,19 @@ update public.posts set content = '{"type":"doc","content":[
   where id = :'one';
 select throws_ok(format($$update public.posts set content = jsonb_set(content, '{content}', content->'content' || '[{"type":"image","attrs":{"src":"/media/x/c.jpg"}}]') where id = %L$$, :'one'),
   '23514', null, 'a photo post''s pictures are its photos, not images in the text');
+update public.posts set title = '' where id = :'one';
 select throws_ok(format($$update public.posts set status = 'published' where id = %L$$, :'one'),
-  '23514', null, 'not without some words about them');
-
-update public.posts set content = jsonb_set(content, '{content}', content->'content' ||
-  '[{"type":"paragraph","content":[{"type":"text","text":"Morning at the docks."}]}]'::jsonb), title = ''
-  where id = :'one';
-select throws_ok(format($$update public.posts set status = 'published' where id = %L$$, :'one'),
-  '23514', null, 'nor without a title');
+  '23514', null, 'not without a title');
 update public.posts set title = 'Harbour' where id = :'one';
-select throws_ok(format($$update public.posts set status = 'published' where id = %L$$, :'one'),
-  '23514', null, 'nor with a few words: it takes about a sentence (30 characters, spaces aside)');
-update public.posts set content = jsonb_set(content, '{content,1,content,0,text}',
-  '"Morning at the docks, before the gulls."') where id = :'one';
 select lives_ok(format($$update public.posts set status = 'published' where id = %L$$, :'one'),
-  'with a title, photos and a sentence it goes out');
+  'with a title and photos it goes out: words under them are up to the writer');
 select throws_ok(format($$update public.posts set format = 'text' where id = %L$$, :'one'),
   '42501', null, 'nobody sets the format by hand');
-select throws_ok(format($$update public.posts set content = jsonb_set(content, '{content,1,content,0,text}', '"Docks."') where id = %L$$, :'one'),
-  '23514', null, 'a live photo post''s text can''t shrink below a sentence either');
-reset role;
--- A post that went out before the rule keeps working: pinning or renaming it doesn't touch its text.
-alter table public.posts disable trigger posts_say_enough;
-update public.posts set content = jsonb_set(content, '{content,1,content,0,text}', '"Docks."')
-  where id = :'one';
-alter table public.posts enable trigger posts_say_enough;
-select lives_ok(format($$update public.posts set pinned = true, title = 'Harbour, again' where id = %L$$, :'one'),
-  'pinning or renaming an older photo post with a short description works');
+select lives_ok(format($$update public.posts set content = jsonb_set(content, '{content}', content->'content' ||
+  '[{"type":"paragraph","content":[{"type":"text","text":"Docks."}]}]'::jsonb) where id = %L$$, :'one'),
+  'a live photo post takes a few words, however few');
+select throws_ok(format($$update public.posts set title = ' ' where id = %L$$, :'one'),
+  '23514', null, 'but a live one keeps its title');
 reset role;
 select tests.as_nobody();
 

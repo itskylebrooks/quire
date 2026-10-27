@@ -194,7 +194,6 @@
     "notShared": "Ce brouillon n’est pas partagé.",
     "imageHeic": "Ce navigateur ne sait pas lire les photos HEIC. Enregistrez-la d’abord en JPEG (sur Mac : ouvrez-la dans Aperçu, puis Fichier → Exporter).",
     "imageUnreadable": "Impossible de lire cette image. Essayez de l’enregistrer en JPEG ou PNG.",
-    "descriptionFirst": "Écrivez d’abord au moins une phrase sur les photos.",
     "photosFirst": "Ajoutez d’abord des photos.",
     "illegalDetails": "Expliquez en quelques mots pourquoi c’est illicite.",
     "goodFaithNeeded": "Confirmez que le signalement est fait de bonne foi.",
@@ -1061,21 +1060,6 @@
       "p5": "Qu’est-ce qui vous a donné envie de photographier ?",
       "p6": "Légendez-les comme une carte postale"
     },
-    "descriptionPrompts": {
-      "p1": "Vos photos attendent leur légende. Patiemment. Enfin, presque.",
-      "p2": "Une image vaut mille mots. Quelques-uns suffiront.",
-      "p3": "Dites-nous où c’était avant qu’on se mette à deviner.",
-      "p4": "Les photos sont superbes. Quelques mots leur feraient quand même plaisir.",
-      "p5": "Que s’est-il passé juste avant ? Ou juste après ?",
-      "p6": "Même un chat en dirait plus.",
-      "p7": "Une phrase. Votre vous du futur vous remerciera.",
-      "p8": "Racontez l’histoire derrière la photo.",
-      "p9": "Décrivez-la comme à un ami autour d’un café.",
-      "p10": "Qu’y a-t-il juste hors du cadre ? On est curieux.",
-      "p11": "Presque une carte postale. Il ne manque qu’un mot au dos.",
-      "p12": "Dites-leur quelque chose de gentil. Les photos vous entendent."
-    },
-    "descriptionProgress": "Où en est la description",
     "bodyLabel": "Texte de l’article",
     "retrying": "Pas encore enregistré. Nouvel essai…",
     "saving": "Enregistrement…",
@@ -1282,7 +1266,7 @@
     "allowComments": "Autoriser les commentaires",
     "allowReactions": "Autoriser les réactions",
     "altText": "Texte alternatif",
-    "altTextHint": "Lu à voix haute pour qui ne peut pas voir les photos. Sans lui, on entend la description.",
+    "altTextHint": "Lu à voix haute pour qui ne peut pas voir les photos.",
     "uploading": "Envoi…",
     "images": {
       "card": {

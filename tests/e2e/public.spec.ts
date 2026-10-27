@@ -223,5 +223,13 @@ test('the Impressum: open to all, beside the other legal pages, with what is fil
     .getByRole('link', { name: 'Impressum' })
     .click();
   await expect(own).toHaveURL(/\/impressum$/);
+  // On a phone, from the foot of Settings: the account pop-up only leads to About.
+  await own.setViewportSize({ width: 390, height: 844 });
+  await own.goto('/settings');
+  await own
+    .getByRole('navigation', { name: 'About Quire' })
+    .getByRole('link', { name: 'Impressum' })
+    .click();
+  await expect(own).toHaveURL(/\/impressum$/);
   await context.close();
 });

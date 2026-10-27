@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { SettingsNav } from '@features/settings/settings-nav';
+import { AboutLinks } from '@features/shell/about-links';
 import { Steady } from '@shared/ui/view-transition';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,6 +21,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
           <div className="sticky top-[74px]">
             <p className="mb-3 px-2 text-sm font-medium text-muted">{t('title')}</p>
             <SettingsNav />
+            <AboutLinks className="mt-10 px-2" />
           </div>
         </Steady>
       </aside>

@@ -6,10 +6,10 @@ import { useTranslations } from 'next-intl';
 const link = 'transition-colors hover:text-ink';
 
 /**
- * About Quire and the four legal pages, small and quiet: under the home page's side menu on wide
- * screens, and at the foot of the account panel everywhere else, so a signed-in reader can always
- * reach the Impressum (centered there, a small footer under the menu). (Signed out, the header's
- * About leads to them.)
+ * About Quire and the legal pages, small and quiet: under the home page's side menu on wide
+ * screens, and under the sections of Settings (centered on a phone), so a signed-in reader is
+ * never more than two taps from the Impressum: account pop-up, Settings, Impressum. (Signed out,
+ * the header's About leads to them.)
  */
 export function AboutLinks({
   className = '',

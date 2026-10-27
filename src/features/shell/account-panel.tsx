@@ -23,7 +23,6 @@ import { InviteButton } from '@features/invites/invite-dialog';
 import { feedbackAvailable } from '@shared/lib/feedback';
 import { useFeature } from '@shared/ui/features';
 
-import { AboutLinks } from './about-links';
 import { type FeedbackWords, openFeedback } from './feedback';
 
 import { useShell } from './shell-context';
@@ -138,7 +137,12 @@ export function AccountPanel({
           <LogOut size={18} aria-hidden /> {t('signOut')}
         </button>
       </nav>
-      <AboutLinks centered className="border-t border-line px-4 py-4" onNavigate={closePanel} />
+      {/* The legal pages are at the foot of Settings (and of About), one step further. */}
+      <div className="border-t border-line px-4 py-3 text-center text-sm text-muted">
+        <Link href="/about" className="transition-colors hover:text-ink" onClick={closePanel}>
+          {t('aboutQuire')}
+        </Link>
+      </div>
     </HeaderPanel>
   );
 }

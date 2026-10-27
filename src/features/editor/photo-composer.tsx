@@ -39,9 +39,10 @@ export type PhotoComposerHandle = {
 
 /**
  * A photo post's photos, in the composer: until there are any, an "Add photos" button (photos can
- * be dropped on it too); then the chosen photo in the frame readers will see (the first photo's
- * shape), with what can be done to it on the photo itself, and below it all the photos as a strip
- * to pick from and reorder (by dragging, or with the arrows, which also work on touch screens).
+ * be dropped on it too); then the photos in the frame readers will see (the first photo's shape),
+ * to swipe between, with what can be done to the one in view on the photo itself, and below it
+ * all the photos as a strip to pick from and reorder (by dragging, or with the arrows, which also
+ * work on touch screens).
  * The post's text is their description; alt text is set in the publish panel. Every change goes
  * to `onChange`.
  */
@@ -81,6 +82,41 @@ export function PhotoComposer({
   );
   const current = shown[index];
   const currentPhoto = current && !current.pending ? photos[index] : undefined;
+
+  // The chosen photo in view: slid in when it's picked in the strip or moved, at once on opening
+  // (and under "reduce motion"). One chosen by swiping is already there, so nothing moves then;
+  // and while a photo slides in, the ones it passes on the way don't count as chosen.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const placed = useRef(false);
+  const swiped = useRef(false);
+  const sliding = useRef<{ to: number; until: number } | null>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const still = !placed.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    placed.current = true;
+    if (swiped.current) {
+      swiped.current = false;
+      return;
+    }
+    const left = index * row.clientWidth;
+    if (Math.abs(row.scrollLeft - left) < 2) return;
+    sliding.current = still ? null : { to: index, until: Date.now() + 800 };
+    row.scrollTo({ left, behavior: still ? 'instant' : 'smooth' });
+  }, [index, shown.length]);
+  const onSwipe = (row: HTMLDivElement) => {
+    const at = Math.round(row.scrollLeft / Math.max(1, row.clientWidth));
+    const slide = sliding.current;
+    if (slide && Date.now() < slide.until) {
+      if (at === slide.to) sliding.current = null;
+      return;
+    }
+    sliding.current = null;
+    const key = shown[at]?.key;
+    if (!key || key === current?.key) return;
+    swiped.current = true;
+    setSelected(key);
+  };
 
   const moveTo = (key: string, to: number) => {
     const list = [...latest.current];
@@ -232,24 +268,39 @@ export function PhotoComposer({
             className="relative overflow-hidden rounded-xl bg-line/40"
             style={frameStyle(carouselRatio(shown[0]))}
           >
+            {/* All the photos side by side, to swipe between like a reader does (they snap into
+                place); the one in view is the chosen one, and choosing one in the strip slides
+                it in. Pinned to the frame's edges, as in the reader's carousel. */}
             <div
-              key={current.key}
-              className="motion-appear absolute inset-0 flex items-center justify-center"
-              style={current.pending ? blurred : undefined}
+              ref={rowRef}
+              onScroll={(event) => onSwipe(event.currentTarget)}
+              className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              <PhotoSlide
-                photo={{
-                  src: current.url,
-                  srcSet: undefined,
-                  alt: current.alt,
-                  width: current.width,
-                  height: current.height,
-                }}
-                eager
-                cover={current.pending}
-              />
+              {shown.map((photo) => (
+                <div
+                  key={photo.key}
+                  className="relative h-full w-full shrink-0 snap-center snap-always overflow-hidden"
+                >
+                  <div
+                    className="absolute inset-0 flex items-center justify-center"
+                    style={photo.pending ? blurred : undefined}
+                  >
+                    <PhotoSlide
+                      photo={{
+                        src: photo.url,
+                        srcSet: undefined,
+                        alt: photo.alt,
+                        width: photo.width,
+                        height: photo.height,
+                      }}
+                      eager={photo.key === current.key}
+                      cover={photo.pending}
+                    />
+                  </div>
+                  {photo.pending && spinner(44)}
+                </div>
+              ))}
             </div>
-            {current.pending && spinner(44)}
             <span
               aria-hidden
               className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium tabular-nums text-white"

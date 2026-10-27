@@ -251,7 +251,8 @@ posts or promoted placements, on readers' pages or authors'.
   filled with the colors of its own edges. Up to 20 photos,
   each with alt text.
 - **Built** The photo composer shows that same frame, so its height holds while moving between
-  photos and it's plain that the first photo sets the shape. Along the photo's bottom edge: a
+  photos and it's plain that the first photo sets the shape; the photos swipe sideways in it, as
+  for readers, and one picked in the strip slides in. Along the photo's bottom edge: a
   "1/3" counter on the left; move left, move right and delete as icons on the right. Below, all
   the photos as a strip to pick from and reorder by dragging. Alt text is the last group of the
   publish panel, folded away: each photo with a field beside it.

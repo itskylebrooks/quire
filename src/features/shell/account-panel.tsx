@@ -137,12 +137,6 @@ export function AccountPanel({
           <LogOut size={18} aria-hidden /> {t('signOut')}
         </button>
       </nav>
-      {/* The legal pages are at the foot of Settings (and of About), one step further. */}
-      <div className="border-t border-line px-4 py-3 text-center text-sm text-muted">
-        <Link href="/about" className="transition-colors hover:text-ink" onClick={closePanel}>
-          {t('aboutQuire')}
-        </Link>
-      </div>
     </HeaderPanel>
   );
 }

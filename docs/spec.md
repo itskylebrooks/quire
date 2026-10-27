@@ -390,9 +390,9 @@ posts or promoted placements, on readers' pages or authors'.
   account button. No search button: search is on Explore.
 - **Built** Legal pages: Terms, Privacy, Content rules and the Impressum (`/impressum`: name,
   postal address and email of who runs Quire, per § 5 DDG; the address once filled in), linked to
-  each other and from the About page, the side menu's footer and the foot of Settings (the account
-  pop-up keeps only About Quire, so a signed-in reader is two taps from them on any page, on a
-  phone too).
+  each other and from the About page, the side menu's footer and the foot of Settings, with About
+  Quire (the account pop-up leads to Settings, so a signed-in reader is two taps from them on any
+  page, on a phone too).
 - **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later, Stats,
   with About at the bottom. What you use while reading; nothing the header already has.
 - **Built** On phones and tablets (below 1025px), a floating glass pill at the bottom with what's

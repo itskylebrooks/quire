@@ -186,7 +186,7 @@ test('Settings on a phone: a list of sections, each on its own page', async ({
   const page = await context.newPage();
   await page.goto('/settings');
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  await page.getByRole('link', { name: 'Privacy' }).click();
+  await page.getByRole('link', { name: 'Privacy', exact: true }).click();
   await expect(page).toHaveURL(/\/settings\/privacy$/);
   await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
 

@@ -35,7 +35,8 @@ export function AboutLinks({
           {tLegal('terms')}
         </Link>
         <Link href="/privacy" className={link} onClick={onNavigate}>
-          {tLegal('privacy')}
+          {/* In full: on Settings it sits under the Privacy settings. */}
+          {tLegal('privacyPolicy')}
         </Link>
         <Link href="/rules" className={link} onClick={onNavigate}>
           {tLegal('rules')}

@@ -67,7 +67,7 @@ test('signed in: the language picked in Settings follows the account', async ({
   await people.signIn(elsewhere, person);
   const other = await elsewhere.newPage();
   await other.goto('/settings/blog');
-  await expect(other.getByRole('link', { name: 'Confidentialité' })).toBeVisible();
+  await expect(other.getByRole('link', { name: 'Confidentialité', exact: true })).toBeVisible();
   await expect(other.locator('html')).toHaveAttribute('lang', 'fr');
 
   // Errors from the server speak it too.

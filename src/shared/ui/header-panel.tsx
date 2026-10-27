@@ -10,6 +10,8 @@ type Props = {
   labelledBy: string;
   /** Panel width in px. */
   width?: number;
+  /** A plain panel instead of glass: for a long list that scrolls inside it (notifications). */
+  solid?: boolean;
   children: ReactNode;
 };
 
@@ -18,7 +20,14 @@ type Props = {
  * dimming) and rising into place. Escape or a click outside closes it, and focus moves into the
  * panel and back to the trigger.
  */
-export function HeaderPanel({ open, onClose, labelledBy, width = 380, children }: Props) {
+export function HeaderPanel({
+  open,
+  onClose,
+  labelledBy,
+  width = 380,
+  solid = false,
+  children,
+}: Props) {
   const { mounted, state } = usePresence(open, 200);
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -58,7 +67,9 @@ export function HeaderPanel({ open, onClose, labelledBy, width = 380, children }
         tabIndex={-1}
         data-state={state}
         style={{ width: `min(${width}px, calc(100vw - 24px))` }}
-        className="glass glass-thick motion-panel absolute right-3 top-3 max-h-[calc(100vh-74px)] overflow-y-auto rounded-3xl border outline-none"
+        className={`motion-panel absolute right-3 top-3 max-h-[calc(100vh-74px)] overflow-y-auto rounded-3xl border outline-none ${
+          solid ? 'border-line bg-canvas [box-shadow:var(--shadow-float)]' : 'glass glass-thick'
+        }`}
       >
         {children}
       </div>

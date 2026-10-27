@@ -345,13 +345,13 @@ export function PhotoComposer({
             </div>
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium tabular-nums text-white"
+              className="pointer-events-none absolute bottom-2.5 left-2.5 glass-dark rounded-full px-2 py-0.5 text-xs font-medium tabular-nums text-white"
             >
               {index + 1}/{shown.length}
             </span>
             {/* Nothing to do with a photo until it's up. */}
             {currentPhoto && (
-              <div className="absolute bottom-2.5 right-2.5 flex items-center rounded-full bg-black/55 p-0.5 text-white backdrop-blur-sm">
+              <div className="absolute bottom-2.5 right-2.5 glass-dark flex items-center rounded-full p-0.5 text-white">
                 {photos.length > 1 && (
                   <>
                     <button

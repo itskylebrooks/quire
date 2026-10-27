@@ -58,7 +58,7 @@ export function HeaderPanel({ open, onClose, labelledBy, width = 380, children }
         tabIndex={-1}
         data-state={state}
         style={{ width: `min(${width}px, calc(100vw - 24px))` }}
-        className="motion-panel absolute right-3 top-3 max-h-[calc(100vh-74px)] overflow-y-auto rounded-3xl border border-line bg-canvas outline-none [box-shadow:var(--shadow-float)]"
+        className="glass glass-thick motion-panel absolute right-3 top-3 max-h-[calc(100vh-74px)] overflow-y-auto rounded-3xl border outline-none"
       >
         {children}
       </div>

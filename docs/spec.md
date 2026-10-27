@@ -166,7 +166,8 @@ posts or promoted placements, on readers' pages or authors'.
   with thumb-sized buttons: one row that scrolls sideways and sits just above the keyboard while
   it's up; the page doesn't bounce when pulled past its ends while writing; scrolling down slides the header and the
   top bar up and the formatting bar down, together, and scrolling up brings them back (the
-  formatting stays while typing). Saving, saved, uploading and the like show quietly beside the writer's name;
+  formatting stays while typing). What's on (bold, a link…) is filled in the accent's soft color.
+  Saving, saved, uploading and the like show quietly beside the writer's name;
   nothing labels a draft as one.
 - **Built** Publish panel, one column: who can see it (Public or Friends) as a pair side by side;
   the link, feed preview (image and description) and social preview (image, title, description),

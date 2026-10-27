@@ -10,7 +10,6 @@ import { blogPath } from '@shared/lib/paths';
 import { useFeature } from '@shared/ui/features';
 import { useCompactOnScroll } from '@shared/ui/use-compact-on-scroll';
 import { useTyping } from '@shared/ui/use-typing';
-import { useMarkViewTransitions } from '@shared/ui/view-transition';
 
 // The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
 const COMPACT = { width: 56, gap: 6, padding: 6, height: 44 };
@@ -42,8 +41,6 @@ export function MobileNav({ profile }: { profile: Profile }) {
   const typing = useTyping();
   const still = useReducedMotion();
   const explore = useFeature('explore');
-  // For the solid glass while pages change (globals.css).
-  useMarkViewTransitions();
   if (pathname.startsWith('/write') || pathname.startsWith('/welcome')) return null;
 
   const blog = blogPath(profile.handle);
@@ -92,19 +89,10 @@ export function MobileNav({ profile }: { profile: Profile }) {
           transition={spring}
         >
           <m.div
-            className="mobile-nav-glass relative inline-flex items-center overflow-hidden rounded-full border backdrop-blur-md"
-            // The glass is inline, so a stylesheet the browser holds on to can't leave it out. It
-            // carries the page-transition name itself (drawn above the changing page, see
-            // globals.css): a named ancestor would wall the blur off from the page behind it.
-            style={{
-              viewTransitionName: 'mobile-nav',
-              backgroundColor:
-                'color-mix(in srgb, rgb(var(--color-ink)) 5%, rgb(var(--color-canvas) / 0.82))',
-              borderColor: 'rgb(var(--color-line) / 0.6)',
-              boxShadow: '0 10px 30px rgb(0 0 0 / 0.14)',
-              WebkitBackdropFilter: 'blur(12px)',
-              backdropFilter: 'blur(12px)',
-            }}
+            className="glass relative inline-flex items-center overflow-hidden rounded-full border"
+            // The glass (globals.css) carries the page-transition name itself (drawn above the
+            // changing page): a named ancestor would wall the blur off from the page behind it.
+            style={{ viewTransitionName: 'mobile-nav' }}
             initial={false}
             animate={{
               gap: size.gap,

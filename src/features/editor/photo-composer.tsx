@@ -2,7 +2,15 @@
 
 import { ArrowLeft, ArrowRight, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type DragEvent, type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {
+  type DragEvent,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { PhotoSlide } from '@features/photos/photo-carousel';
 import { looksLikeImage, pickImageFiles, uploadImage } from '@shared/lib/upload-image';
@@ -14,6 +22,8 @@ import { MAX_PHOTOS, type Photo, carouselRatio, copyOf, frameStyle, photoKey } f
 const PARALLEL = 3;
 /** What a thumbnail carries while it's dragged to a new place. */
 const DRAG_TYPE = 'application/x-quire-photo';
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A picked photo still uploading: shown at once from the device's copy, with a spinner. */
 type Uploading = { key: string; url: string; width: number | null; height: number | null };
@@ -83,18 +93,22 @@ export function PhotoComposer({
   const current = shown[index];
   const currentPhoto = current && !current.pending ? photos[index] : undefined;
 
-  // The chosen photo in view: slid in when it's picked in the strip or moved, at once on opening
-  // (and under "reduce motion"). One chosen by swiping is already there, so nothing moves then;
-  // and while a photo slides in, the ones it passes on the way don't count as chosen.
+  // The chosen photo in view: slid in when it's picked in the strip, at once on opening, when it's
+  // moved (it stays put on screen; its thumbnail shows the move) and under "reduce motion". One
+  // chosen by swiping is already there, so nothing moves then; and while a photo slides in, the
+  // ones it passes on the way don't count as chosen. Before paint, so a move never flashes the
+  // photo that took its place.
   const rowRef = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
+  const moved = useRef(false);
   const swiped = useRef(false);
   const sliding = useRef<{ to: number; until: number } | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const row = rowRef.current;
     if (!row) return;
-    const still = !placed.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = !placed.current || moved.current || reducedMotion();
     placed.current = true;
+    moved.current = false;
     if (swiped.current) {
       swiped.current = false;
       return;
@@ -104,6 +118,33 @@ export function PhotoComposer({
     sliding.current = still ? null : { to: index, until: Date.now() + 800 };
     row.scrollTo({ left, behavior: still ? 'instant' : 'smooth' });
   }, [index, shown.length]);
+  // Thumbnails glide to their new places when the order changes (a move, a drag, a removal),
+  // from where each one was drawn before.
+  const stripRef = useRef<HTMLOListElement>(null);
+  const thumbLefts = useRef(new Map<string, number>());
+  const order = shown.map((photo) => photo.key).join();
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    const lefts = new Map<string, number>();
+    if (!strip) {
+      thumbLefts.current = lefts;
+      return;
+    }
+    const still = reducedMotion();
+    for (const item of strip.querySelectorAll<HTMLElement>('li[data-key]')) {
+      const key = item.dataset.key!;
+      const left = item.offsetLeft;
+      lefts.set(key, left);
+      const before = thumbLefts.current.get(key);
+      if (still || before === undefined || before === left) continue;
+      item.animate([{ transform: `translateX(${before - left}px)` }, { transform: 'none' }], {
+        duration: 260,
+        easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      });
+    }
+    thumbLefts.current = lefts;
+  }, [order]);
+
   const onSwipe = (row: HTMLDivElement) => {
     const at = Math.round(row.scrollLeft / Math.max(1, row.clientWidth));
     const slide = sliding.current;
@@ -124,6 +165,7 @@ export function PhotoComposer({
     if (from < 0 || to < 0 || to >= list.length || from === to) return;
     const [photo] = list.splice(from, 1);
     list.splice(to, 0, photo!);
+    moved.current = true;
     update(list);
   };
   const remove = (key: string) => {
@@ -349,10 +391,15 @@ export function PhotoComposer({
           </div>
           {/* All photos in order: pick one, drag one to a new place. */}
           {/* Padded (and pulled back out by as much), so the chosen photo's ring isn't clipped. */}
-          <ol className="-mx-1 flex gap-2 overflow-x-auto p-1" aria-label={t('order')}>
+          <ol
+            ref={stripRef}
+            className="-mx-1 flex gap-2 overflow-x-auto p-1"
+            aria-label={t('order')}
+          >
             {shown.map((photo, i) => (
               <li
                 key={photo.key}
+                data-key={photo.key}
                 draggable={!photo.pending}
                 onDragStart={(event) => {
                   event.dataTransfer.setData(DRAG_TYPE, photo.key);

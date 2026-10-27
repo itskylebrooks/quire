@@ -481,10 +481,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
 
   return (
     <div>
-      <div
-        ref={barRef}
-        className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur"
-      >
+      <div ref={barRef} className="sticky top-[50px] z-40 border-b border-line bg-canvas">
         {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
         {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
         <div className="mx-auto flex max-w-column flex-wrap items-center gap-1 px-4 py-2">

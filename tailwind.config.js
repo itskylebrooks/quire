@@ -15,6 +15,9 @@ const TEXT_FONT = ['Literata', 'Iowan Old Style', 'Georgia', 'serif'];
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./src/**/*.{js,ts,jsx,tsx}'],
+  // `hover:` only where something can hover (a mouse, a trackpad). A phone keeps a tapped button
+  // "hovered" until the next tap elsewhere, which left a highlight on it that read as selected.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       // Interface in the system font (`sans`, the default), reading text in Literata Light (`serif`),

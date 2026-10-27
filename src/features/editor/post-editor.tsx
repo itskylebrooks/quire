@@ -481,10 +481,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
 
   return (
     <div>
-      <div
-        ref={barRef}
-        className="sticky top-[50px] z-40 border-b border-line bg-canvas/95 backdrop-blur"
-      >
+      <div ref={barRef} className="sticky top-[50px] z-40 border-b border-line bg-canvas">
         {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
         {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
         <div className="mx-auto flex max-w-column flex-wrap items-center gap-1 px-4 py-2">
@@ -667,7 +664,14 @@ const TOP_BARS = 112;
  * moves it down by as much, and back when the keyboard goes. Browsers disagree on whether
  * positions are measured from the page's top or from what's visible, so a fixed marker at the
  * page's top says which.
+ *
+ * Only while a keyboard is up: without one the bar's own stickiness holds it. Safari also moves
+ * the visible area when the page is pulled past its end (the bounce), and following that dropped
+ * the bar below the header with a gap above it, where it stayed.
  */
+/** How much shorter than the window the visible area must be to mean a keyboard is up (px). */
+const KEYBOARD_MIN = 120;
+
 function useInVisibleArea(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const view = window.visualViewport;
@@ -682,9 +686,14 @@ function useInVisibleArea(ref: React.RefObject<HTMLElement | null>) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const shift = Number(el.dataset.shift ?? 0);
-        const visibleTop = marker.getBoundingClientRect().top + view.offsetTop;
+        // A keyboard takes a good part of the screen; a browser toolbar sliding away doesn't.
+        const keyboard = window.innerHeight - view.height > KEYBOARD_MIN;
+        // How far the visible area sits down the page, kept within the page's end.
+        const room = document.documentElement.scrollHeight - window.scrollY - view.height;
+        const offset = Math.min(Math.max(0, view.offsetTop), Math.max(0, room));
+        const visibleTop = marker.getBoundingClientRect().top + offset;
         const top = el.getBoundingClientRect().top - shift;
-        const next = Math.max(0, Math.round(visibleTop - top));
+        const next = keyboard ? Math.max(0, Math.round(visibleTop - top)) : 0;
         if (next === shift) return;
         el.dataset.shift = String(next);
         el.style.transform = next ? `translateY(${next}px)` : '';

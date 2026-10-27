@@ -108,6 +108,11 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
   const [pending, startTransition] = useTransition();
   const [alts, setAlts] = useState(() => new Map(photos.map((photo) => [photo.key, photo.alt])));
   const [altsOpen, setAltsOpen] = useState(false);
+  const altsRef = useRef<HTMLElement>(null);
+  // Opened at the panel's foot, the photos would land out of sight: bring them up.
+  useEffect(() => {
+    if (altsOpen) altsRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [altsOpen]);
   // Alt text lives in the post itself, so a change has to be stored before publishing it.
   const altsChanged = useRef(false);
 
@@ -480,7 +485,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
         {/* Alt text, last and folded away: for the few who write it, out of everyone else's way.
             Without it a photo is passed over, and a screen reader goes on to the description. */}
         {photos.length > 0 && (
-          <section>
+          <section ref={altsRef}>
             <button
               type="button"
               aria-expanded={altsOpen}

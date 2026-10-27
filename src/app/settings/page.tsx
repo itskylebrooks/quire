@@ -12,10 +12,12 @@ export default async function SettingsPage() {
   return (
     <>
       <LegacyEmailAnchor />
-      <div className="md:hidden">
+      {/* A screen tall at least, the legal links at its foot: they come up from under the
+          bottom bar when scrolled to, rather than sitting behind it on a short page. */}
+      <div className="flex min-h-[100svh] flex-col md:hidden">
         <h1 className="display-heading mb-6 text-[40px]">{t('title')}</h1>
         <SettingsNav variant="list" />
-        <AboutLinks centered className="mt-12" />
+        <AboutLinks centered className="mt-auto pt-12" />
       </div>
       <div className="hidden md:block">
         <ProfileSettings viewer={viewer} />

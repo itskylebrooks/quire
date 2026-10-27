@@ -395,6 +395,43 @@ html:has([data-scroll-lock]) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* Writing on a phone: scrolling down slides the header and the editor's row of actions under it
+   up and out together, the way Safari's own bars go, and scrolling up brings them back. The mark
+   is set by the editor (post-editor.tsx); the formatting bar at the bottom goes the other way in
+   step with them. */
+@media (max-width: 639px) {
+  .site-header,
+  .editor-actions {
+    transition: transform 260ms var(--ease-out);
+  }
+  :root[data-editor-bars='hidden'] .site-header {
+    transform: translateY(-100%);
+  }
+  :root[data-editor-bars='hidden'] .editor-actions {
+    transform: translateY(calc(-100% - 50px));
+  }
+}
+.editor-tools {
+  transition: transform 260ms var(--ease-out);
+}
+.editor-tools[data-hidden] {
+  transform: translateY(100%);
+}
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .site-header,
+  .editor-actions,
+  .editor-tools {
+    transition-property: opacity;
+  }
+  :root[data-editor-bars='hidden'] .site-header,
+  :root[data-editor-bars='hidden'] .editor-actions,
+  .editor-tools[data-hidden] {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 ::view-transition-old(.steady) {
   display: none;
 }

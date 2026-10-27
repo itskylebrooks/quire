@@ -44,7 +44,9 @@ import { MIN_DESCRIPTION_CHARS, type Photo, joinPost, splitPost, textChars } fro
 import { Avatar } from '@features/profiles/avatar';
 import { Modal } from '@shared/ui/modal';
 import { useDismiss } from '@shared/ui/use-dismiss';
+import { PHONE, useMediaQuery } from '@shared/ui/use-media-query';
 import { usePresence } from '@shared/ui/use-presence';
+import { useTyping } from '@shared/ui/use-typing';
 
 import { deletePost, saveDraft } from './actions';
 import { parseEmbed } from '@features/embeds/providers';
@@ -55,6 +57,7 @@ import { BlockAnchors } from './block-anchors';
 import { EmbedNode } from './embed';
 import { FigureImage } from './figure-image';
 import { LinkPopover } from './link-popover';
+import { TOP_BARS, useAboveKeyboard, useScrollingDown } from './phone-bars';
 import { CALLOUT_COLORS, type CalloutColor } from './callout-colors';
 import { PublishPanel } from './publish-panel';
 import { BLOCK_ITEMS, type BlockId } from './slash-items';
@@ -127,7 +130,13 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   const [longPost, setLongPost] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
-  useInVisibleArea(barRef);
+  // On a phone the formatting goes to a bar at the bottom, above the keyboard, and the bars at
+  // the top and bottom step aside together while the writer scrolls down (globals.css).
+  const phone = useMediaQuery(PHONE);
+  const typing = useTyping();
+  const scrollingDown = useScrollingDown(phone);
+  const toolsRef = useRef<HTMLDivElement>(null);
+  useInVisibleArea(barRef, !phone);
   const [deleting, setDeleting] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -187,8 +196,9 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
     editorProps: {
       // The line being written stays clear of the header and the formatting bar above it (on an
       // iPhone with the keyboard up, the bar alone) rather than scrolling in under them.
-      scrollThreshold: { top: TOP_BARS, bottom: 24, left: 0, right: 0 },
-      scrollMargin: { top: TOP_BARS + 16, bottom: 32, left: 0, right: 0 },
+      // On a phone, clear of the formatting bar at the bottom instead.
+      scrollThreshold: { top: TOP_BARS, bottom: PHONE_TOOLS, left: 0, right: 0 },
+      scrollMargin: { top: TOP_BARS + 16, bottom: PHONE_TOOLS + 16, left: 0, right: 0 },
       handleKeyDown: (_view, event) => {
         if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault();
@@ -249,6 +259,17 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   });
 
   editorRef.current = editor;
+  useAboveKeyboard(toolsRef, phone && !!editor);
+  // The formatting stays while typing: it's what the keyboard is up for.
+  const toolsHidden = scrollingDown && !typing;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (scrollingDown) root.dataset.editorBars = 'hidden';
+    else delete root.dataset.editorBars;
+    return () => {
+      delete root.dataset.editorBars;
+    };
+  }, [scrollingDown]);
   // How much a photo post's description has, for the count of what it still needs to go out.
   const [descriptionChars, setDescriptionChars] = useState(() => textChars(parts.body));
   useEffect(() => {
@@ -481,15 +502,17 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
 
   return (
     <div>
-      <div ref={barRef} className="sticky top-[50px] z-40 border-b border-line bg-canvas">
+      <div
+        ref={barRef}
+        className="editor-actions sticky top-[50px] z-40 border-b border-line bg-canvas"
+      >
         {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
         {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
         <div className="mx-auto flex max-w-column flex-wrap items-center gap-1 px-4 py-2">
-          {/* Formatting, always at hand (on a phone, in the same row: it scrolls sideways). In a
-              photo post, only what its description shows; images go in an essay's text, a photo
-              post's photos above it. Positioned so that on a phone the link and color pop-ups hang
-              from here, outside the scrolling row that would cut them off. */}
-          {editor && (
+          {/* Formatting, always at hand. In a photo post, only what its description shows; images
+              go in an essay's text, a photo post's photos above it. On a phone it's in the bar at
+              the bottom instead. */}
+          {editor && !phone && (
             <div className="relative min-w-0 flex-1 sm:flex-none">
               <EditorToolbar
                 editor={editor}
@@ -523,6 +546,32 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           </button>
         </div>
       </div>
+
+      {/* On a phone the formatting sits at the bottom, under the thumbs, in the bottom bar's place
+          (the bar steps aside while writing), and above the keyboard while it's up. One row that
+          scrolls sideways; the link and color pop-ups open upward from it. */}
+      {editor && phone && (
+        <div
+          ref={toolsRef}
+          inert={toolsHidden}
+          data-hidden={toolsHidden || undefined}
+          className="editor-tools fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="relative px-2 py-1">
+            <EditorToolbar
+              editor={editor}
+              linkOpen={linkOpen}
+              setLinkOpen={setLinkOpen}
+              publicPath={postPath(author.handle, settings.slug)}
+              live={status !== 'draft'}
+              onMessage={setMessage}
+              photoPost={photoPost}
+              onAddImage={photoPost ? undefined : addImage}
+              upward
+            />
+          </div>
+        </div>
+      )}
 
       <main className="mx-auto max-w-column px-4 pb-32 pt-10">
         {/* Saving, saved, uploading…: said quietly beside the writer's name. */}
@@ -654,14 +703,14 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   );
 }
 
-/** The site header and the editor's bar under it, together (px). */
-const TOP_BARS = 112;
+/** The formatting bar at the bottom on a phone, with a little room (px). */
+const PHONE_TOOLS = 56;
 
 /**
- * Keeps a bar at the top of what's actually on screen. With the keyboard up, Safari on iPhone
- * moves the visible area down the page instead of shrinking the page, and a sticky bar stays
- * behind at the page's top, out of sight: the formatting was out of reach while typing. This
- * moves it down by as much, and back when the keyboard goes. Browsers disagree on whether
+ * Keeps a bar at the top of what's actually on screen (a tablet's; a phone's formatting is at the
+ * bottom). With the keyboard up, Safari moves the visible area down the page instead of shrinking
+ * the page, and a sticky bar stays behind at the page's top, out of sight: the formatting was out
+ * of reach while typing. This moves it down by as much, and back when the keyboard goes. Browsers disagree on whether
  * positions are measured from the page's top or from what's visible, so a fixed marker at the
  * page's top says which.
  *
@@ -672,11 +721,11 @@ const TOP_BARS = 112;
 /** How much shorter than the window the visible area must be to mean a keyboard is up (px). */
 const KEYBOARD_MIN = 120;
 
-function useInVisibleArea(ref: React.RefObject<HTMLElement | null>) {
+function useInVisibleArea(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
   useEffect(() => {
     const view = window.visualViewport;
     const el = ref.current;
-    if (!view || !el) return;
+    if (!enabled || !view || !el) return;
     const marker = document.createElement('div');
     marker.setAttribute('aria-hidden', 'true');
     marker.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;pointer-events:none';
@@ -705,11 +754,13 @@ function useInVisibleArea(ref: React.RefObject<HTMLElement | null>) {
     return () => {
       cancelAnimationFrame(frame);
       marker.remove();
+      delete el.dataset.shift;
+      el.style.transform = '';
       view.removeEventListener('resize', place);
       view.removeEventListener('scroll', place);
       window.removeEventListener('scroll', place);
     };
-  }, [ref]);
+  }, [ref, enabled]);
 }
 
 function IconButton({
@@ -750,6 +801,7 @@ function EditorToolbar({
   onMessage,
   photoPost,
   onAddImage,
+  upward = false,
 }: {
   editor: NonNullable<ReturnType<typeof useEditor>>;
   linkOpen: boolean;
@@ -762,6 +814,8 @@ function EditorToolbar({
   photoPost: boolean;
   /** Puts an image in the text (essays only). */
   onAddImage?: () => void;
+  /** At the bottom of the screen: pop-ups open upward. */
+  upward?: boolean;
 }) {
   const state = useEditorState({
     editor,
@@ -877,7 +931,12 @@ function EditorToolbar({
           >
             <Link2 size={18} />
           </IconButton>
-          <LinkPopover editor={editor} open={linkOpen} onClose={closeLink} />
+          <LinkPopover
+            editor={editor}
+            open={linkOpen}
+            onClose={closeLink}
+            placement={upward ? 'top-start' : 'bottom-start'}
+          />
         </div>
         {!photoPost && (
           <>
@@ -912,7 +971,11 @@ function EditorToolbar({
               >
                 <PaintBucket size={18} />
               </IconButton>
-              <Popover open={colorsOpen} placement="bottom-start" className="z-50 w-[220px] p-3">
+              <Popover
+                open={colorsOpen}
+                placement={upward ? 'top-start' : 'bottom-start'}
+                className="z-50 w-[220px] p-3"
+              >
                 <p className="mb-2 text-xs text-muted">{t('calloutColor')}</p>
                 <div className="grid grid-cols-5 gap-2">
                   {CALLOUT_COLORS.map((color) => (

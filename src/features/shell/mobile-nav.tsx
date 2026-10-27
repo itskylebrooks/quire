@@ -5,12 +5,11 @@ import { LazyMotion, type Transition, m, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-
 import type { Profile } from '@features/profiles/types';
 import { blogPath } from '@shared/lib/paths';
 import { useFeature } from '@shared/ui/features';
 import { useCompactOnScroll } from '@shared/ui/use-compact-on-scroll';
+import { useTyping } from '@shared/ui/use-typing';
 import { useMarkViewTransitions } from '@shared/ui/view-transition';
 
 // The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
@@ -27,35 +26,12 @@ const INSTANT: Transition = { duration: 0 };
 /** The capsule's fade between places. */
 const FADE: Transition = { duration: 0.18, ease: 'easeOut' };
 
-/** Where typing happens: on a phone, the keyboard is up while one of these has focus. */
-const FIELD =
-  'input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea,select,[contenteditable="true"]';
-
-/** Whether a text field has focus (a comment, a search, a setting). */
-function useTyping(): boolean {
-  const [typing, setTyping] = useState(false);
-  useEffect(() => {
-    const onIn = (event: FocusEvent) =>
-      setTyping(event.target instanceof Element && event.target.matches(FIELD));
-    // Leaving one field for another keeps it hidden; leaving for anything else brings it back.
-    const onOut = (event: FocusEvent) =>
-      setTyping(event.relatedTarget instanceof Element && event.relatedTarget.matches(FIELD));
-    document.addEventListener('focusin', onIn);
-    document.addEventListener('focusout', onOut);
-    return () => {
-      document.removeEventListener('focusin', onIn);
-      document.removeEventListener('focusout', onOut);
-    };
-  }, []);
-  return typing;
-}
-
 /**
  * On narrow screens the left menu is gone, so the places used most float in a pill at the bottom:
  * Read later, Home, Explore, My blog (drafts are a tab of it; stats are in the account pop-up).
  * The current one sits on a capsule, which fades from one place to the next. Scrolling down
  * shrinks the pill to its icons; scrolling up or changing page brings the labels back. Not while
- * writing (the editor's own controls need the space), nor on the welcome page (every place here
+ * writing (the editor's formatting bar takes its place), nor on the welcome page (every place here
  * leads back there until it's done). Named for page transitions, so a changing page never paints over it (it used to
  * vanish for the length of each page change).
  */

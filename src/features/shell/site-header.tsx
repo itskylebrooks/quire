@@ -16,13 +16,13 @@ export async function SiteHeader() {
   // Choosing a handle comes first, so there's nowhere else to go yet: the wordmark alone.
   if (viewer && isPlaceholderHandle(viewer.handle)) {
     return (
-      <header className="sticky top-0 z-[60] flex h-[50px] items-center border-b border-line bg-canvas px-5">
+      <header className="site-header sticky top-0 z-[60] flex h-[50px] items-center border-b border-line bg-canvas px-5">
         <span className="wordmark text-[24px] leading-none">Quire</span>
       </header>
     );
   }
   return (
-    <header className="sticky top-0 z-[60] flex h-[50px] items-center justify-between border-b border-line bg-canvas px-5">
+    <header className="site-header sticky top-0 z-[60] flex h-[50px] items-center justify-between border-b border-line bg-canvas px-5">
       <Link href="/" className="wordmark text-[24px] leading-none" aria-label={t('home')}>
         Quire
       </Link>

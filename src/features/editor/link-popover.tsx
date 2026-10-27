@@ -8,13 +8,19 @@ import { Popover } from '@shared/ui/popover';
 
 import { normalizeLink } from './normalize-link';
 
-type Props = { editor: Editor; open: boolean; onClose: () => void };
+type Props = {
+  editor: Editor;
+  open: boolean;
+  onClose: () => void;
+  /** Upward from a bar at the bottom of the screen. */
+  placement?: 'bottom-start' | 'top-start';
+};
 
 /**
  * Add, change or remove a link. With text selected it links the text; with nothing selected
  * it inserts the address itself as a link. Unsafe addresses (javascript:, data:…) are refused.
  */
-export function LinkPopover({ editor, open, onClose }: Props) {
+export function LinkPopover({ editor, open, onClose, placement = 'bottom-start' }: Props) {
   const t = useTranslations('Editor');
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -59,11 +65,7 @@ export function LinkPopover({ editor, open, onClose }: Props) {
   };
 
   return (
-    <Popover
-      open={open}
-      placement="bottom-start"
-      className="z-50 w-[min(340px,calc(100vw-32px))] p-3"
-    >
+    <Popover open={open} placement={placement} className="z-50 w-[min(340px,calc(100vw-32px))] p-3">
       <form onSubmit={apply} onKeyDown={(event) => event.key === 'Escape' && close()}>
         <label className="block text-xs text-muted" htmlFor="link-input">
           {t('linkLabel')}

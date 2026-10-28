@@ -215,7 +215,8 @@ posts or promoted placements, on readers' pages or authors'.
   unblocking); the blocked person keeps it, is told only that they aren't friends, and can't
   write. Deleting an account takes its conversations with it, on both sides. Conversations are
   in the data export.
-- **Built** Report a message (from the thread) and block the person (the thread's "…" menu).
+- **Built** Report a message (from the thread); blocking is on their blog, which the name at
+  the top of the thread opens (nothing else about a person is in the thread).
   A report shows moderators that one message and its sender, never the rest of the thread;
   they can remove it, with a statement of reasons to the sender, and restore it. Suspended
   accounts can read but not write. Messages are rate-limited like comments (30 an hour for

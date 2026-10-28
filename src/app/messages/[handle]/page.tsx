@@ -56,7 +56,6 @@ export default async function ConversationPage({ params }: Props) {
       initial={messages}
       hasOlder={more}
       canSend={friend === 'friends' && !blocking}
-      blocking={blocking}
     />
   );
 }

@@ -1,9 +1,8 @@
 'use client';
 
-import { ArrowUp, Ban, ChevronLeft, MoreHorizontal } from 'lucide-react';
+import { ArrowUp, ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTimeZone, useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import {
   type KeyboardEvent,
   useCallback,
@@ -14,14 +13,11 @@ import {
   useTransition,
 } from 'react';
 
-import { BlockDialog } from '@features/moderation/block-dialog';
 import { ReportDialog } from '@features/moderation/report-dialog';
 import { Avatar } from '@features/profiles/avatar';
 import { profileName, type Profile } from '@features/profiles/types';
 import { useShell } from '@features/shell/shell-context';
 import { blogPath } from '@shared/lib/paths';
-import { Popover } from '@shared/ui/popover';
-import { useDismiss } from '@shared/ui/use-dismiss';
 import { useMediaQuery } from '@shared/ui/use-media-query';
 
 import { loadMessages, markConversationRead, sendMessage } from './actions';
@@ -44,8 +40,6 @@ type Props = {
   hasOlder: boolean;
   /** Friends, so messages can be sent. Otherwise the composer gives way to a line saying so. */
   canSend: boolean;
-  /** Whether the viewer blocks this person (the menu then offers to unblock). */
-  blocking: boolean;
 };
 
 /**
@@ -60,33 +54,24 @@ export function Thread({
   conversationId: initialConversationId,
   initial,
   hasOlder,
-  canSend: initiallyCanSend,
-  blocking,
+  canSend,
 }: Props) {
   const t = useTranslations('Messages');
-  const tModeration = useTranslations('Moderation');
   const locale = useLocale();
   const timeZone = useTimeZone() ?? 'UTC';
-  const router = useRouter();
   const { refreshUnread } = useShell();
   const [messages, setMessages] = useState(initial);
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [older, setOlder] = useState(hasOlder);
-  const [canSend, setCanSend] = useState(initiallyCanSend);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<number | null>(null);
   const [reporting, setReporting] = useState<number | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [blockOpen, setBlockOpen] = useState(false);
   const [sending, startSending] = useTransition();
   const [loadingOlder, startLoadingOlder] = useTransition();
-  const menuRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-  useDismiss(menuRef, menuOpen, closeMenu);
   // A mouse and a keyboard: Enter sends, Shift+Enter breaks the line. On a phone Enter breaks
   // the line and the button sends (the keyboard's return key says so).
   const desk = useMediaQuery('(hover: hover) and (pointer: fine)');
@@ -275,8 +260,9 @@ export function Thread({
           canSend ? 'pb-[calc(5rem+env(safe-area-inset-bottom))]' : 'pb-12'
         } -mb-[calc(6rem+env(safe-area-inset-bottom))] min-[1025px]:mb-0`}
       >
-        {/* Who it's with, kept in view: back to the list on the left, the friend in the middle
-            (their blog), the menu on the right. */}
+        {/* Who it's with, kept in view: back to the list on the left, the friend in the middle.
+            Their name opens their blog, which is where blocking (and everything else about them)
+            lives: nothing more is needed here. */}
         <header className="glass-bar sticky top-[50px] z-30 -mx-4 flex h-12 items-center border-b border-line px-2">
           <Link
             href="/messages"
@@ -292,37 +278,8 @@ export function Thread({
             <Avatar profile={other} size={28} />
             <span className="truncate font-semibold">{name}</span>
           </Link>
-          <div ref={menuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-expanded={menuOpen}
-              aria-label={tModeration('more')}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-line/60 hover:text-ink"
-            >
-              <MoreHorizontal size={18} />
-            </button>
-            <Popover open={menuOpen} placement="bottom-end" className="w-52 p-1.5 text-sm">
-              <Link
-                href={blogPath(other.handle)}
-                className="block w-full rounded-md px-3 py-2 text-left hover:bg-line/50"
-                onClick={closeMenu}
-              >
-                {t('openBlog')}
-              </Link>
-              <button
-                type="button"
-                className={`block w-full rounded-md px-3 py-2 text-left hover:bg-line/50 ${blocking ? '' : 'text-danger'}`}
-                onClick={() => {
-                  closeMenu();
-                  setBlockOpen(true);
-                }}
-              >
-                {!blocking && <Ban size={15} aria-hidden className="mr-2 inline align-[-3px]" />}
-                {tModeration(blocking ? 'unblockHandle' : 'blockHandle', { handle: other.handle })}
-              </button>
-            </Popover>
-          </div>
+          {/* As wide as the back button, so the name stays in the middle. */}
+          <span aria-hidden className="w-9 shrink-0" />
         </header>
 
         <div className="flex flex-1 flex-col justify-end">
@@ -488,18 +445,6 @@ export function Thread({
         onClose={() => setReporting(null)}
         target={{ type: 'message', id: String(reporting ?? '') }}
         subject={t('thisMessage')}
-      />
-      <BlockDialog
-        open={blockOpen}
-        onClose={() => setBlockOpen(false)}
-        profile={other}
-        blocked={blocking}
-        onChange={(blocked) => {
-          // Blocking takes the thread out of your list; unblocking brings it back.
-          if (blocked) router.push('/messages');
-          else router.refresh();
-          setCanSend(false);
-        }}
       />
     </>
   );

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { PagedPostList } from '@features/feed/paged-post-list';
@@ -15,6 +16,7 @@ import {
 import { ContinueWriting } from '@features/editor/continue-writing';
 import type { FeedTab } from '@features/posts/types';
 import { InviteButton } from '@features/invites/invite-dialog';
+import { INVITE_ONLY } from '@features/legal/operator';
 import { ReadLaterStrip } from '@features/saved/read-later-strip';
 import { getLongestWaiting } from '@features/saved/queries';
 import { AppMenu } from '@features/shell/app-menu';
@@ -33,6 +35,9 @@ export default async function HomePage({ searchParams }: Props) {
     getTranslations('Home'),
     features(),
   ]);
+  // While Quire is invite-only, a visitor can't join from here, and a young Quire's public feed
+  // is mostly empty: About says what it is. Opening sign-ups brings the feed back.
+  if (!viewer && INVITE_ONLY) redirect('/about');
   const viewerId = viewer?.id ?? null;
   // Following, then the reader's topics, then what's trending. Signed out there is nothing
   // to follow, so Trending leads (the other tabs ask to sign in). Hidden features have no tab;

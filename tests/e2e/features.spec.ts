@@ -101,16 +101,9 @@ for (const { name, on, test } of STATES) {
     page,
     people,
   }) => {
-    // Signed out, Trending leads while it's on; otherwise Following, with writers to start with.
+    // Signed out, home is About while Quire is invite-only, whatever is switched on.
     await page.goto('/');
-    if (on) expect(await tabs(page)).toEqual(['Trending', 'Following', 'Topics']);
-    else await expect(page.getByRole('navigation', { name: 'Feed' })).toHaveCount(0);
-    await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto('/');
-    if (!on) {
-      await expect(page.getByText('Sign in to see posts from blogs you follow.')).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
-    }
+    await expect(page).toHaveURL(/\/about$/);
 
     // Ranking is about Trending and Topics: no tab while both are hidden.
     const moderator = await people.create('ft-mod');

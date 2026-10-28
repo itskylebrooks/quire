@@ -272,6 +272,9 @@ posts or promoted placements, on readers' pages or authors'.
 
 ## 6. Discovery
 
+- **Built** While Quire is invite-only, a signed-out visitor's home (`/`) leads to About: nobody
+  can join from the feed, and a young Quire's public feed is mostly empty. Opening sign-ups
+  brings the feed below back.
 - **Built** Home feed with three tabs: **Following** (posts from blogs you follow, newest
   first), **Topics** (one feed of every topic you follow, ranked by engagement and freshness,
   each card naming its topic), and **Trending** (the formula alone, the same for everyone:

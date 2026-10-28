@@ -15,10 +15,10 @@ test('signed out: the browser’s language', async ({ browser }) => {
 
   // The language is chosen in Settings only.
   await expect(page.getByRole('combobox')).toHaveCount(0);
+  // Home is About while Quire is invite-only, in the same language.
   await page.goto('/');
-  await expect(
-    page.getByText('Войдите, чтобы видеть посты блогов, на которые вы подписаны.'),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.getByRole('combobox')).toHaveCount(0);
   await context.close();
 });

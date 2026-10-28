@@ -213,6 +213,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"conversation_reads": {
+                  Row: {
+                    "conversation_id": string,"read_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conversation_id": string,"read_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "conversation_id"?: string,"read_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversation_reads_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversations": {
+                  Row: {
+                    "created_at": string,"id": string,"last_message_at": string,"user_a": string,"user_b": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"last_message_at"?: string,"user_a": string,"user_b": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"last_message_at"?: string,"user_a"?: string,"user_b"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversations_user_a_fkey"
+      columns: ["user_a"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_user_a_fkey"
+      columns: ["user_a"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_user_b_fkey"
+      columns: ["user_b"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_user_b_fkey"
+      columns: ["user_b"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"follows": {
                   Row: {
                     "created_at": string,"followee_id": string,"follower_id": string
@@ -375,6 +445,38 @@ isOneToOne: true
       foreignKeyName: "invite_links_profile_id_fkey"
       columns: ["profile_id"]
 isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"messages": {
+                  Row: {
+                    "body": string,"conversation_id": string,"created_at": string,"id": number,"moderation": string,"sender_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"conversation_id": string,"created_at"?: string,"id"?: never,"moderation"?: string,"sender_id": string
+                  }
+                  Update: {
+                    "body"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: never,"moderation"?: string,"sender_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -1465,6 +1567,14 @@ isOneToOne: false
 "close_reports":
 { Args: { "p_id": string,"p_status": string,"p_type": string }; Returns: undefined
                            },
+"conversation_open_to_me":
+{ Args: { "p_conversation": string }; Returns: boolean
+                           },
+"conversations_page":
+{ Args: { "p_limit"?: number }; Returns: {
+              "id": string,"last_at": string,"last_body": string,"last_removed": boolean,"last_sender_id": string,"other_id": string,"unread": boolean
+            }[]
+                           },
 "delete_account":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -1598,6 +1708,9 @@ isOneToOne: false
 "make_official":
 { Args: { "p_user": string }; Returns: undefined
                            },
+"mark_conversation_read":
+{ Args: { "p_conversation": string }; Returns: undefined
+                           },
 "mark_post_emails_delivered":
 { Args: { "p_ids": (number)[] }; Returns: undefined
                            },
@@ -1606,6 +1719,9 @@ isOneToOne: false
                            },
 "moderate_comment":
 { Args: { "p_comment": number,"p_reason"?: string,"p_remove": boolean,"p_rule"?: string }; Returns: undefined
+                           },
+"moderate_message":
+{ Args: { "p_message": number,"p_reason"?: string,"p_remove": boolean,"p_rule"?: string }; Returns: undefined
                            },
 "moderate_post":
 { Args: { "p_hide": boolean,"p_post": string,"p_reason"?: string,"p_rule"?: string }; Returns: undefined
@@ -1758,6 +1874,9 @@ isOneToOne: false
 "send_friend_request":
 { Args: { "p_to": string }; Returns: string
                            },
+"send_message":
+{ Args: { "p_body": string,"p_to": string }; Returns: number
+                           },
 "set_invite_link":
 { Args: { "p_enc": string,"p_hash": string }; Returns: string
                            },
@@ -1796,6 +1915,9 @@ isOneToOne: false
                            },
 "unnotify":
 { Args: { "p_actor": string,"p_comment"?: number,"p_emoji"?: string,"p_kind": string,"p_post"?: string,"p_recipient": string }; Returns: undefined
+                           },
+"unread_conversations":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "unsuspend_account":
 { Args: { "p_reason"?: string,"p_user": string }; Returns: undefined

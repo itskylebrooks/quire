@@ -21,6 +21,9 @@ Everything is recorded in the moderation log (`moderation_actions`), including w
   sees it, with the moderator's reason, until a moderator restores it.
 - **Remove a comment.** Its text is blanked for everyone and kept in the log, so restoring brings
   it back exactly.
+- **Remove a message.** A reported direct message, the same way: the queue shows that message and
+  its sender, never the rest of the conversation (moderators can't open threads). Its text is
+  blanked for both people and kept in the log, and the sender gets the statement of reasons.
 - **Suspend an account** for 1, 7 or 30 days, or until lifted. A suspended account can still sign
   in, read, export its data or delete itself. It can't publish, comment, react, follow, recommend,
   report or edit its profile. Its blog and posts are hidden, and its comments show without their
@@ -52,6 +55,7 @@ on why and a good-faith confirmation.
   | Action          | New account | Others |
   | --------------- | ----------- | ------ |
   | Comments        | 10          | 60     |
+  | Messages        | 30          | 300    |
   | Reactions       | 60          | 300    |
   | Follows         | 30          | 200    |
   | Recommendations | 10          | 60     |

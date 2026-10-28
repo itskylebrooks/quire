@@ -15,10 +15,12 @@ type State = 'visible' | 'pending' | 'removed';
 export type QueuePreview =
   | { kind: 'post'; title: string; excerpt: string; href: string; author: Profile; state: State }
   | { kind: 'comment'; body: string; href: string; author: Profile | null; state: State }
+  /** A direct message: its words and sender, nothing more of the conversation. */
+  | { kind: 'message'; body: string; href: string; author: Profile; state: State }
   | { kind: 'profile'; profile: Profile; href: string; suspended: boolean };
 
 export type QueueItem = {
-  targetType: 'post' | 'comment' | 'profile';
+  targetType: 'post' | 'comment' | 'profile' | 'message';
   targetId: string;
   reports: number;
   reasons: ReportReason[];
@@ -45,56 +47,79 @@ export async function getQueue(queue: Db, db: Db): Promise<QueueItem[]> {
     .filter((id) => /^\d{1,18}$/.test(id))
     .map(Number);
   const profileIds = ids('profile').filter((id) => /^[0-9a-f-]{36}$/.test(id));
+  const messageIds = ids('message')
+    .filter((id) => /^\d{1,18}$/.test(id))
+    .map(Number);
 
-  const [{ data: posts }, { data: comments }, { data: profiles }, { data: suspensions }] =
-    await Promise.all([
-      postIds.length
-        ? db
-            .from('posts')
-            .select(
-              `id, slug, title, excerpt, moderation, author:profiles!posts_author_id_fkey(${PROFILE})`,
-            )
-            .in('id', postIds)
-        : Promise.resolve({ data: [] }),
-      commentIds.length
-        ? db
-            .from('comments')
-            .select(
-              `id, body, moderation, deleted_at, author:profiles!comments_author_id_fkey(${PROFILE}),
+  const [
+    { data: posts },
+    { data: comments },
+    { data: profiles },
+    { data: suspensions },
+    { data: messages },
+  ] = await Promise.all([
+    postIds.length
+      ? db
+          .from('posts')
+          .select(
+            `id, slug, title, excerpt, moderation, author:profiles!posts_author_id_fkey(${PROFILE})`,
+          )
+          .in('id', postIds)
+      : Promise.resolve({ data: [] }),
+    commentIds.length
+      ? db
+          .from('comments')
+          .select(
+            `id, body, moderation, deleted_at, author:profiles!comments_author_id_fkey(${PROFILE}),
                post:posts(slug, author:profiles!posts_author_id_fkey(handle))`,
-            )
-            .in('id', commentIds)
-        : Promise.resolve({ data: [] }),
-      profileIds.length
-        ? db.from('profiles').select(PROFILE).in('id', profileIds)
-        : Promise.resolve({ data: [] }),
-      profileIds.length
-        ? db.from('suspensions').select('profile_id, until').in('profile_id', profileIds)
-        : Promise.resolve({ data: [] }),
-    ]);
+          )
+          .in('id', commentIds)
+      : Promise.resolve({ data: [] }),
+    profileIds.length
+      ? db.from('profiles').select(PROFILE).in('id', profileIds)
+      : Promise.resolve({ data: [] }),
+    profileIds.length
+      ? db.from('suspensions').select('profile_id, until').in('profile_id', profileIds)
+      : Promise.resolve({ data: [] }),
+    messageIds.length
+      ? db
+          .from('messages')
+          .select(`id, body, moderation, sender:profiles!messages_sender_id_fkey(${PROFILE})`)
+          .in('id', messageIds)
+      : Promise.resolve({ data: [] }),
+  ]);
 
-  // Hidden comments' text lives in the log; show moderators what was said.
-  const hiddenComments = (comments ?? [])
-    .filter((c) => c.moderation !== 'visible')
-    .map((c) => String(c.id));
-  const { data: snapshots } = hiddenComments.length
-    ? await db
-        .from('moderation_actions')
-        .select('target_id, snapshot, created_at')
-        .eq('target_type', 'comment')
-        .in('target_id', hiddenComments)
-        .not('snapshot', 'is', null)
-        .order('created_at', { ascending: false })
-    : { data: [] };
-  const savedBody = new Map<string, string>();
-  for (const row of snapshots ?? []) {
-    const body = (row.snapshot as { body?: unknown } | null)?.body;
-    if (!savedBody.has(row.target_id) && typeof body === 'string')
-      savedBody.set(row.target_id, body);
-  }
+  // Removed comments' and messages' text lives in the log; show moderators what was said.
+  const saved = async (type: 'comment' | 'message', targetIds: string[]) => {
+    const found = new Map<string, string>();
+    if (!targetIds.length) return found;
+    const { data: snapshots } = await db
+      .from('moderation_actions')
+      .select('target_id, snapshot, created_at')
+      .eq('target_type', type)
+      .in('target_id', targetIds)
+      .not('snapshot', 'is', null)
+      .order('created_at', { ascending: false });
+    for (const row of snapshots ?? []) {
+      const body = (row.snapshot as { body?: unknown } | null)?.body;
+      if (!found.has(row.target_id) && typeof body === 'string') found.set(row.target_id, body);
+    }
+    return found;
+  };
+  const [savedBody, savedMessage] = await Promise.all([
+    saved(
+      'comment',
+      (comments ?? []).filter((c) => c.moderation !== 'visible').map((c) => String(c.id)),
+    ),
+    saved(
+      'message',
+      (messages ?? []).filter((m) => m.moderation !== 'visible').map((m) => String(m.id)),
+    ),
+  ]);
 
   const postById = new Map((posts ?? []).map((post) => [post.id, post]));
   const commentById = new Map((comments ?? []).map((comment) => [String(comment.id), comment]));
+  const messageById = new Map((messages ?? []).map((message) => [String(message.id), message]));
   const profileById = new Map((profiles ?? []).map((profile) => [profile.id, toProfile(profile)]));
   const suspended = new Set(
     (suspensions ?? [])
@@ -129,6 +154,21 @@ export async function getQueue(queue: Db, db: Db): Promise<QueueItem[]> {
             : '#',
           author: comment.author ? toProfile(comment.author) : null,
           state: comment.moderation as State,
+        };
+      }
+    } else if (row.target_type === 'message') {
+      const message = messageById.get(row.target_id);
+      if (message?.sender) {
+        const author = toProfile(message.sender);
+        preview = {
+          kind: 'message',
+          body:
+            message.moderation === 'visible'
+              ? message.body
+              : (savedMessage.get(row.target_id) ?? ''),
+          href: blogPath(author.handle),
+          author,
+          state: message.moderation as State,
         };
       }
     } else {

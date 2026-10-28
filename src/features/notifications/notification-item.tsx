@@ -78,6 +78,9 @@ function describe(
     case 'account_suspended':
     case 'account_restored':
       return { text, href: '/settings' };
+    case 'message_removed':
+    case 'message_restored':
+      return { text, href: '/messages' };
     case 'comment':
     case 'reply':
     case 'mention':
@@ -107,7 +110,9 @@ export function NotificationItem({
   const described = describe(
     notification,
     t,
-    target === 'post' || target === 'comment' || target === 'profile' ? tKinds(target) : '',
+    target === 'post' || target === 'comment' || target === 'profile' || target === 'message'
+      ? tKinds(target)
+      : '',
   );
   const href = described.href;
   // A request to answer, right here. Once answered the entry is gone from the database too:

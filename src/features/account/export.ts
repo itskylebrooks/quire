@@ -62,8 +62,9 @@ export async function listImagePaths(
 /**
  * Everything the person put into Quire, as one JSON document: their profile and settings, posts
  * (drafts and unpublished edits included), sections, comments, reactions, reposts, saved
- * posts, likes, follows, blocks, reports and uploaded images. Other people's content is referred
- * to, never copied.
+ * posts, likes, follows, blocks, reports, direct messages and uploaded images. Other people's
+ * content is referred to, never copied (a conversation is the two people's, so both sides of
+ * it are here).
  */
 export async function buildExport(db: Db, userId: string) {
   const [
@@ -81,6 +82,7 @@ export async function buildExport(db: Db, userId: string) {
     reports,
     images,
     privateImages,
+    conversations,
     topicFollows,
     reposts,
     saved,
@@ -190,6 +192,14 @@ export async function buildExport(db: Db, userId: string) {
     listImagePaths(db, userId, 'post-images'),
     all((from, to) =>
       db
+        .from('conversations')
+        .select('id, user_a, user_b, created_at')
+        .or(`user_a.eq.${userId},user_b.eq.${userId}`)
+        .order('created_at')
+        .range(from, to),
+    ),
+    all((from, to) =>
+      db
         .from('topic_follows')
         .select('topic, created_at')
         .eq('user_id', userId)
@@ -255,8 +265,29 @@ export async function buildExport(db: Db, userId: string) {
       ...following.map((row) => row.followee_id),
       ...followers.map((row) => row.follower_id),
       ...blocks.map((row) => row.blocked_id),
+      ...conversations.map((row) => (row.user_a === userId ? row.user_b : row.user_a)),
     ]),
   ]);
+  const messages = conversations.length
+    ? await all((from, to) =>
+        db
+          .from('messages')
+          .select('id, conversation_id, sender_id, body, moderation, created_at')
+          .in(
+            'conversation_id',
+            conversations.map((row) => row.id),
+          )
+          .order('id')
+          .range(from, to),
+      )
+    : [];
+  const messagesByConversation = new Map<string, typeof messages>();
+  for (const row of messages) {
+    messagesByConversation.set(row.conversation_id, [
+      ...(messagesByConversation.get(row.conversation_id) ?? []),
+      row,
+    ]);
+  }
   const pendingById = new Map(drafts.map((draft) => [draft.post_id, draft]));
   // Moderated comments are blank in the table; their text is in the moderation log.
   const moderatedIds = comments
@@ -357,6 +388,17 @@ export async function buildExport(db: Db, userId: string) {
       (row) => row.created_at,
     ),
     reports,
+    conversations: conversations.map((row) => ({
+      with: handles.get(row.user_a === userId ? row.user_b : row.user_a) ?? null,
+      since: row.created_at,
+      messages: (messagesByConversation.get(row.id) ?? []).map((message) => ({
+        id: message.id,
+        from: message.sender_id === userId ? 'you' : 'them',
+        // Removed by moderators: the text is out of the conversation.
+        body: message.moderation === 'visible' ? message.body : null,
+        at: message.created_at,
+      })),
+    })),
     images: [
       ...images.map((image) => ({
         ...image,

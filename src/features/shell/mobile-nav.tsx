@@ -1,6 +1,6 @@
 'use client';
 
-import { Bookmark, Compass, House, User } from 'lucide-react';
+import { Bookmark, Compass, House, MessageCircle, User } from 'lucide-react';
 import { LazyMotion, type Transition, m, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -10,6 +10,9 @@ import { blogPath } from '@shared/lib/paths';
 import { useFeature } from '@shared/ui/features';
 import { useCompactOnScroll } from '@shared/ui/use-compact-on-scroll';
 import { useTyping } from '@shared/ui/use-typing';
+
+import { UnreadDot } from './app-menu';
+import { useShell } from './shell-context';
 
 // The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
 const COMPACT = { width: 56, gap: 6, padding: 6, height: 44 };
@@ -41,14 +44,28 @@ export function MobileNav({ profile }: { profile: Profile }) {
   const typing = useTyping();
   const still = useReducedMotion();
   const explore = useFeature('explore');
-  if (pathname.startsWith('/write') || pathname.startsWith('/welcome')) return null;
+  const { unreadMessages } = useShell();
+  // Nor in a conversation: the composer sits where the pill would.
+  if (
+    pathname.startsWith('/write') ||
+    pathname.startsWith('/welcome') ||
+    pathname.startsWith('/messages/')
+  )
+    return null;
 
   const blog = blogPath(profile.handle);
   // Home in the middle, under the thumb; Read later to its left.
   const items = [
-    { href: '/saved', icon: Bookmark, label: t('navSaved'), active: pathname.startsWith('/saved') },
-    { href: '/', icon: House, label: t('homeFeed'), active: pathname === '/' },
-    // Explore only while it's on (@shared/lib/features).
+    {
+      href: '/saved',
+      icon: Bookmark,
+      label: t('navSaved'),
+      active: pathname.startsWith('/saved'),
+      dot: false,
+    },
+    { href: '/', icon: House, label: t('homeFeed'), active: pathname === '/', dot: false },
+    // Explore only while it's on (@shared/lib/features); Messages takes its place while it's
+    // off (four fit; then Messages is in the account pop-up instead).
     ...(explore
       ? [
           {
@@ -56,15 +73,25 @@ export function MobileNav({ profile }: { profile: Profile }) {
             icon: Compass,
             label: t('explore'),
             active: pathname.startsWith('/explore'),
+            dot: false,
           },
         ]
-      : []),
+      : [
+          {
+            href: '/messages',
+            icon: MessageCircle,
+            label: t('messages'),
+            active: pathname.startsWith('/messages'),
+            dot: unreadMessages > 0,
+          },
+        ]),
     // Any page of your own blog: its posts, sections, the Drafts tab.
     {
       href: blog,
       icon: User,
       label: t('myBlog'),
       active: pathname === blog || pathname.startsWith(`${blog}/`),
+      dot: false,
     },
   ];
   const size = compact ? COMPACT : EXPANDED;
@@ -121,13 +148,13 @@ export function MobileNav({ profile }: { profile: Profile }) {
                 transition={{ ...spring, opacity: still ? INSTANT : FADE }}
               />
             ))}
-            {items.map(({ href, icon: Icon, label: text, active }) => (
+            {items.map(({ href, icon: Icon, label: text, active, dot }) => (
               <Link
                 key={href}
                 href={href}
                 // Loaded in full ahead of a tap, so switching places waits on nothing.
                 prefetch
-                aria-label={text}
+                aria-label={dot ? `${text}. ${t('messagesUnread')}` : text}
                 aria-current={active ? 'page' : undefined}
                 className="relative z-10 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
@@ -156,12 +183,13 @@ export function MobileNav({ profile }: { profile: Profile }) {
                         transition={spring}
                       >
                         <m.span
-                          className="flex shrink-0 items-center justify-center"
+                          className="relative flex shrink-0 items-center justify-center"
                           initial={false}
                           animate={{ scale: compact ? 1.05 : 1 }}
                           transition={spring}
                         >
                           <Icon className="h-5 w-5" aria-hidden />
+                          <UnreadDot on={dot} />
                         </m.span>
                         <m.span
                           className="block overflow-hidden whitespace-nowrap text-center"

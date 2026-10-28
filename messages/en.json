@@ -25,7 +25,9 @@
     "sendFeedback": "Send feedback",
     "signOut": "Sign out",
     "language": "Language",
-    "official": "Official Quire account"
+    "official": "Official Quire account",
+    "messages": "Messages",
+    "messagesUnread": "New messages"
   },
   "Theme": {
     "label": "Theme",
@@ -71,7 +73,9 @@
       "friend_request": "<who>{name}</who> wants to be friends",
       "friend_accepted": "<who>{name}</who> accepted your friend request",
       "report_resolved": "Thanks for your report about a {target}: moderators acted on it",
-      "report_dismissed": "Moderators looked at the {target} you reported and found nothing against the rules"
+      "report_dismissed": "Moderators looked at the {target} you reported and found nothing against the rules",
+      "message_removed": "Moderators removed a message you sent",
+      "message_restored": "A message you sent is back"
     },
     "emptyTab": "Nothing here yet.",
     "tabs": {
@@ -208,7 +212,9 @@
     "contactUnavailable": "The form isn’t set up yet. Write by email instead.",
     "contactLimit": "That’s a lot of messages. Wait an hour, or write by email.",
     "contactBotCheck": "The bot check didn’t pass. Try again.",
-    "inviteOnly": "Quire is invite-only for now. Come back through someone’s invite link."
+    "inviteOnly": "Quire is invite-only for now. Come back through someone’s invite link.",
+    "notFriends": "You can only message friends.",
+    "messageFailed": "Couldn’t send the message."
   },
   "Welcome": {
     "metaTitle": "Welcome",
@@ -584,7 +590,8 @@
     "kinds": {
       "post": "post",
       "comment": "comment",
-      "profile": "blog"
+      "profile": "blog",
+      "message": "message"
     },
     "reports": "{count, plural, one {# report} other {# reports}}",
     "goneItem": "This is gone (deleted by its author).",
@@ -621,7 +628,10 @@
     "chooseRule": "Choose the rule it breaks.",
     "reasonNeeded": "Say why; the person affected sees it.",
     "reasonHintRequired": "(required; the person affected sees this)",
-    "statementNote": "The notice they get names the rule, your reason and how to appeal."
+    "statementNote": "The notice they get names the rule, your reason and how to appeal.",
+    "removeMessage": "Remove message",
+    "removeMessageTitle": "Remove this message?",
+    "removeMessageText": "Its text disappears for both people and is kept in the log, so you can restore it later. The sender is told why."
   },
   "ModerationPage": {
     "title": "Moderation",
@@ -642,12 +652,15 @@
       "dismiss": "dismissed reports",
       "auto_hide": "hid something after reports",
       "unrank": "took a post out of Trending and Topics",
-      "rerank": "put a post back in Trending and Topics"
+      "rerank": "put a post back in Trending and Topics",
+      "remove_message": "removed a message",
+      "restore_message": "restored a message"
     },
     "kinds": {
       "post": "post",
       "comment": "comment",
-      "profile": "blog"
+      "profile": "blog",
+      "message": "message"
     },
     "emptyQueue": "No open reports. All quiet.",
     "emptyHidden": "Nothing is hidden.",
@@ -884,7 +897,9 @@
     "public": "Public",
     "friends": "Friends",
     "publicHint": "Everyone can see it",
-    "friendsHint": "Only people on your friends list"
+    "friendsHint": "Only people on your friends list",
+    "message": "Message",
+    "messageTitle": "Write to them. Only the two of you see it."
   },
   "Saved": {
     "title": "Read later",
@@ -1400,5 +1415,27 @@
     "sending": "Sending…",
     "sentTitle": "Sent",
     "sentText": "Thanks. The answer comes from {email}."
+  },
+  "Messages": {
+    "title": "Messages",
+    "intro": "Between friends: only the two of you see a conversation.",
+    "empty": "No messages yet. Open a friend’s blog and press Message.",
+    "unread": "Unread",
+    "you": "You: {text}",
+    "removed": "Removed by moderators",
+    "allMessages": "All messages",
+    "openBlog": "Open blog",
+    "earlier": "Earlier messages",
+    "start": "Say hello to {name}. Only the two of you see this.",
+    "nothingYet": "Nothing here.",
+    "notFriendsAnymore": "You and {name} aren’t friends anymore, so nothing new can be sent. What was said stays.",
+    "notFriends": "Messages are between friends. Add {name} as a friend first.",
+    "placeholder": "Message {name}",
+    "send": "Send",
+    "left": "{count, plural, one {# character left} other {# characters left}}",
+    "report": "Report",
+    "thisMessage": "this message",
+    "today": "Today",
+    "yesterday": "Yesterday"
   }
 }

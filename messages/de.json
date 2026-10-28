@@ -25,7 +25,9 @@
     "sendFeedback": "Feedback senden",
     "signOut": "Abmelden",
     "language": "Sprache",
-    "official": "Offizielles Quire-Konto"
+    "official": "Offizielles Quire-Konto",
+    "messages": "Nachrichten",
+    "messagesUnread": "Neue Nachrichten"
   },
   "Theme": {
     "label": "Design",
@@ -71,7 +73,9 @@
       "friend_request": "<who>{name}</who> möchte mit dir befreundet sein",
       "friend_accepted": "<who>{name}</who> hat deine Freundschaftsanfrage angenommen",
       "report_resolved": "Danke für deine Meldung ({target}): Die Moderation hat gehandelt",
-      "report_dismissed": "Die Moderation hat sich deine Meldung ({target}) angesehen und keinen Regelverstoß gefunden"
+      "report_dismissed": "Die Moderation hat sich deine Meldung ({target}) angesehen und keinen Regelverstoß gefunden",
+      "message_removed": "Die Moderation hat eine Nachricht von dir entfernt",
+      "message_restored": "Eine Nachricht von dir ist wieder da"
     },
     "emptyTab": "Hier ist noch nichts.",
     "tabs": {
@@ -208,7 +212,9 @@
     "contactUnavailable": "Das Formular ist noch nicht eingerichtet. Schreib stattdessen per E-Mail.",
     "contactLimit": "Das sind viele Nachrichten. Warte eine Stunde oder schreib per E-Mail.",
     "contactBotCheck": "Die Bot-Prüfung ist fehlgeschlagen. Versuch es noch einmal.",
-    "inviteOnly": "Quire ist vorerst nur auf Einladung zugänglich. Komm über den Einladungslink einer Person zurück."
+    "inviteOnly": "Quire ist vorerst nur auf Einladung zugänglich. Komm über den Einladungslink einer Person zurück.",
+    "notFriends": "Nachrichten kannst du nur Freunden schicken.",
+    "messageFailed": "Die Nachricht konnte nicht gesendet werden."
   },
   "Welcome": {
     "metaTitle": "Willkommen",
@@ -584,7 +590,8 @@
     "kinds": {
       "post": "Beitrag",
       "comment": "Kommentar",
-      "profile": "Blog"
+      "profile": "Blog",
+      "message": "Nachricht"
     },
     "reports": "{count, plural, one {# Meldung} other {# Meldungen}}",
     "goneItem": "Das ist weg (von der Person selbst gelöscht).",
@@ -621,7 +628,10 @@
     "chooseRule": "Wähle die Regel, gegen die verstoßen wird.",
     "reasonNeeded": "Nenne einen Grund; die betroffene Person sieht ihn.",
     "reasonHintRequired": "(erforderlich; die betroffene Person sieht das)",
-    "statementNote": "Die Mitteilung nennt die Regel, deinen Grund und wie man Einspruch einlegt."
+    "statementNote": "Die Mitteilung nennt die Regel, deinen Grund und wie man Einspruch einlegt.",
+    "removeMessage": "Nachricht entfernen",
+    "removeMessageTitle": "Diese Nachricht entfernen?",
+    "removeMessageText": "Ihr Text verschwindet für beide und bleibt im Protokoll, damit du ihn später wiederherstellen kannst. Die absendende Person erfährt, warum."
   },
   "ModerationPage": {
     "title": "Moderation",
@@ -642,12 +652,15 @@
       "dismiss": "hat Meldungen verworfen",
       "auto_hide": "hat nach Meldungen etwas ausgeblendet",
       "unrank": "hat einen Beitrag aus Trending und Themen genommen",
-      "rerank": "hat einen Beitrag zurück in Trending und Themen gestellt"
+      "rerank": "hat einen Beitrag zurück in Trending und Themen gestellt",
+      "remove_message": "hat eine Nachricht entfernt",
+      "restore_message": "hat eine Nachricht wiederhergestellt"
     },
     "kinds": {
       "post": "Beitrag",
       "comment": "Kommentar",
-      "profile": "Blog"
+      "profile": "Blog",
+      "message": "Nachricht"
     },
     "emptyQueue": "Keine offenen Meldungen. Alles ruhig.",
     "emptyHidden": "Nichts ist ausgeblendet.",
@@ -884,7 +897,9 @@
     "public": "Öffentlich",
     "friends": "Freunde",
     "publicHint": "Alle können ihn sehen",
-    "friendsHint": "Nur Menschen auf deiner Freundesliste"
+    "friendsHint": "Nur Menschen auf deiner Freundesliste",
+    "message": "Nachricht",
+    "messageTitle": "Schreib ihnen. Das sehen nur ihr beide."
   },
   "Saved": {
     "title": "Später lesen",
@@ -1400,5 +1415,27 @@
     "sending": "Wird gesendet…",
     "sentTitle": "Gesendet",
     "sentText": "Danke. Die Antwort kommt von {email}."
+  },
+  "Messages": {
+    "title": "Nachrichten",
+    "intro": "Unter Freunden: Eine Unterhaltung sehen nur ihr beide.",
+    "empty": "Noch keine Nachrichten. Öffne das Blog einer Freundin oder eines Freundes und tippe auf „Nachricht“.",
+    "unread": "Ungelesen",
+    "you": "Du: {text}",
+    "removed": "Von der Moderation entfernt",
+    "allMessages": "Alle Nachrichten",
+    "openBlog": "Blog öffnen",
+    "earlier": "Frühere Nachrichten",
+    "start": "Sag {name} Hallo. Das hier sehen nur ihr beide.",
+    "nothingYet": "Hier ist nichts.",
+    "notFriendsAnymore": "Du und {name} seid nicht mehr befreundet, darum kann nichts Neues gesendet werden. Was gesagt wurde, bleibt.",
+    "notFriends": "Nachrichten gibt es nur unter Freunden. Füge {name} zuerst als Freund hinzu.",
+    "placeholder": "Nachricht an {name}",
+    "send": "Senden",
+    "left": "{count, plural, one {Noch # Zeichen} other {Noch # Zeichen}}",
+    "report": "Melden",
+    "thisMessage": "diese Nachricht",
+    "today": "Heute",
+    "yesterday": "Gestern"
   }
 }

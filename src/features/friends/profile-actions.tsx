@@ -1,9 +1,11 @@
 'use client';
 
-import { Check, UserCheck, UserMinus, UserPlus } from 'lucide-react';
+import { Check, MessageCircle, UserCheck, UserMinus, UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
+import { conversationPath } from '@features/messages/types';
 import { FollowButton } from '@features/social/follow-button';
 import { Modal } from '@shared/ui/modal';
 
@@ -14,10 +16,12 @@ import { friendLooks, useFriend } from './use-friend';
  * What you can do on someone's blog, in one row: Follow and Add friend side by side (the "…"
  * menu sits by the avatar, so the row is theirs). After asking, Requested (press to take it back). Friends follow each other,
  * so then Follow steps aside for a single Friends button, which asks before removing. When they
- * asked you, a blue line under the row says so, with Decline and Accept below it.
+ * asked you, a blue line under the row says so, with Decline and Accept below it. Friends also
+ * get Message, which opens the conversation (messages are between friends only).
  */
 export function ProfileActions({
   profileId,
+  handle,
   name,
   following,
   signedIn,
@@ -25,6 +29,7 @@ export function ProfileActions({
   canBefriend,
 }: {
   profileId: string;
+  handle: string;
   name: string;
   following: boolean;
   signedIn: boolean;
@@ -87,6 +92,15 @@ export function ProfileActions({
           >
             <UserCheck size={15} aria-hidden /> {t('friendsButton')}
           </button>
+        )}
+        {canBefriend && state === 'friends' && (
+          <Link
+            href={conversationPath(handle)}
+            title={t('messageTitle')}
+            className={`${friendLooks.quiet} ${sizing}`}
+          >
+            <MessageCircle size={15} aria-hidden /> {t('message')}
+          </Link>
         )}
       </div>
       {/* They asked you: a line in blue under the row, then Decline and Accept (the yes last). */}

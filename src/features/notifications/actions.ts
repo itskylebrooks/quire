@@ -7,6 +7,8 @@ import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 import { fail } from '@i18n/fail';
 
+import { getUnreadConversations } from '@features/messages/queries';
+
 import { getNotifications, getUnreadCount } from './queries';
 import { type AppNotification, NOTIFICATION_TABS } from './types';
 
@@ -23,9 +25,15 @@ export async function loadNotifications(
   };
 }
 
-export async function loadUnreadCount(): Promise<number> {
+/** The bell's number and how many conversations have new messages, in one trip. */
+export async function loadUnreadCounts(): Promise<{ notifications: number; messages: number }> {
   const { supabase, userId } = await signedInClient();
-  return userId ? getUnreadCount(supabase) : 0;
+  if (!userId) return { notifications: 0, messages: 0 };
+  const [notifications, messages] = await Promise.all([
+    getUnreadCount(supabase),
+    getUnreadConversations(supabase),
+  ]);
+  return { notifications, messages };
 }
 
 export async function markAllRead(): Promise<void> {

@@ -22,6 +22,8 @@ export const NOTIFICATION_KINDS = [
   'comment_like',
   'friend_request',
   'friend_accepted',
+  'message_removed',
+  'message_restored',
 ] as const;
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
@@ -66,11 +68,14 @@ export type AppNotification = {
 
 /** Notices from Quire's moderators (no person is shown as the sender). */
 export const isModerationKind = (kind: NotificationKind) =>
-  /^(post|comment|account)_(hidden|restored|pending|removed|suspended)$/.test(kind);
+  /^(post|comment|message|account)_(hidden|restored|pending|removed|suspended)$/.test(kind);
 
 /** Notices that restrict the recipient: they carry a statement of reasons and how to appeal. */
 export const isRestrictionKind = (kind: NotificationKind) =>
-  kind === 'post_hidden' || kind === 'comment_removed' || kind === 'account_suspended';
+  kind === 'post_hidden' ||
+  kind === 'comment_removed' ||
+  kind === 'message_removed' ||
+  kind === 'account_suspended';
 
 /** The outcome of a report the recipient sent. */
 export const isReportOutcome = (kind: NotificationKind) => kind.startsWith('report_');

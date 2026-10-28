@@ -25,7 +25,9 @@
     "sendFeedback": "Enviar comentarios",
     "signOut": "Cerrar sesión",
     "language": "Idioma",
-    "official": "Cuenta oficial de Quire"
+    "official": "Cuenta oficial de Quire",
+    "messages": "Mensajes",
+    "messagesUnread": "Mensajes nuevos"
   },
   "Theme": {
     "label": "Tema",
@@ -71,7 +73,9 @@
       "friend_request": "<who>{name}</who> quiere ser tu amigo",
       "friend_accepted": "<who>{name}</who> aceptó tu solicitud de amistad",
       "report_resolved": "Gracias por tu denuncia ({target}): los moderadores han actuado",
-      "report_dismissed": "Los moderadores revisaron tu denuncia ({target}) y no encontraron nada contrario a las reglas"
+      "report_dismissed": "Los moderadores revisaron tu denuncia ({target}) y no encontraron nada contrario a las reglas",
+      "message_removed": "La moderación eliminó un mensaje que enviaste",
+      "message_restored": "Un mensaje que enviaste ha vuelto"
     },
     "emptyTab": "Todavía no hay nada aquí.",
     "tabs": {
@@ -208,7 +212,9 @@
     "contactUnavailable": "El formulario aún no está listo. Escribe por correo.",
     "contactLimit": "Son muchos mensajes. Espera una hora o escribe por correo.",
     "contactBotCheck": "La comprobación antibots no pasó. Inténtalo de nuevo.",
-    "inviteOnly": "Por ahora Quire es solo por invitación. Vuelve a través del enlace de invitación de alguien."
+    "inviteOnly": "Por ahora Quire es solo por invitación. Vuelve a través del enlace de invitación de alguien.",
+    "notFriends": "Solo puedes enviar mensajes a tus amigos.",
+    "messageFailed": "No se pudo enviar el mensaje."
   },
   "Welcome": {
     "metaTitle": "Bienvenida",
@@ -584,7 +590,8 @@
     "kinds": {
       "post": "publicación",
       "comment": "comentario",
-      "profile": "blog"
+      "profile": "blog",
+      "message": "mensaje"
     },
     "reports": "{count, plural, one {# denuncia} other {# denuncias}}",
     "goneItem": "Ya no existe (lo eliminó su autor).",
@@ -621,7 +628,10 @@
     "chooseRule": "Elige la regla que incumple.",
     "reasonNeeded": "Indica un motivo; la persona afectada lo verá.",
     "reasonHintRequired": "(obligatorio; la persona afectada lo verá)",
-    "statementNote": "El aviso que recibe nombra la regla, tu motivo y cómo apelar."
+    "statementNote": "El aviso que recibe nombra la regla, tu motivo y cómo apelar.",
+    "removeMessage": "Eliminar mensaje",
+    "removeMessageTitle": "¿Eliminar este mensaje?",
+    "removeMessageText": "Su texto desaparece para ambos y se guarda en el registro, así que podrás restaurarlo después. Quien lo envió sabrá por qué."
   },
   "ModerationPage": {
     "title": "Moderación",
@@ -642,12 +652,15 @@
       "dismiss": "descartó denuncias",
       "auto_hide": "ocultó algo tras denuncias",
       "unrank": "sacó una publicación de Tendencias y Temas",
-      "rerank": "volvió a poner una publicación en Tendencias y Temas"
+      "rerank": "volvió a poner una publicación en Tendencias y Temas",
+      "remove_message": "eliminó un mensaje",
+      "restore_message": "restauró un mensaje"
     },
     "kinds": {
       "post": "publicación",
       "comment": "comentario",
-      "profile": "blog"
+      "profile": "blog",
+      "message": "mensaje"
     },
     "emptyQueue": "No hay denuncias abiertas. Todo en calma.",
     "emptyHidden": "No hay nada oculto.",
@@ -884,7 +897,9 @@
     "public": "Pública",
     "friends": "Amigos",
     "publicHint": "Todos pueden verla",
-    "friendsHint": "Solo las personas de tu lista de amigos"
+    "friendsHint": "Solo las personas de tu lista de amigos",
+    "message": "Mensaje",
+    "messageTitle": "Escríbele. Solo lo veis vosotros dos."
   },
   "Saved": {
     "title": "Para leer después",
@@ -1400,5 +1415,27 @@
     "sending": "Enviando…",
     "sentTitle": "Enviado",
     "sentText": "Gracias. La respuesta llegará desde {email}."
+  },
+  "Messages": {
+    "title": "Mensajes",
+    "intro": "Entre amigos: una conversación solo la veis vosotros dos.",
+    "empty": "Todavía no hay mensajes. Abre el blog de un amigo y pulsa «Mensaje».",
+    "unread": "Sin leer",
+    "you": "Tú: {text}",
+    "removed": "Eliminado por la moderación",
+    "allMessages": "Todos los mensajes",
+    "openBlog": "Abrir blog",
+    "earlier": "Mensajes anteriores",
+    "start": "Saluda a {name}. Esto solo lo veis vosotros dos.",
+    "nothingYet": "Aquí no hay nada.",
+    "notFriendsAnymore": "{name} y tú ya no sois amigos, así que no se puede enviar nada nuevo. Lo dicho se queda.",
+    "notFriends": "Los mensajes son entre amigos. Añade primero a {name} como amigo.",
+    "placeholder": "Mensaje para {name}",
+    "send": "Enviar",
+    "left": "{count, plural, one {Queda # carácter} other {Quedan # caracteres}}",
+    "report": "Denunciar",
+    "thisMessage": "este mensaje",
+    "today": "Hoy",
+    "yesterday": "Ayer"
   }
 }

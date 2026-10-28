@@ -190,6 +190,35 @@ posts or promoted placements, on readers' pages or authors'.
   delete with confirmation. Drafts aren't shared by link: nothing unpublished is readable by
   anyone else.
 
+## 3a. Messages
+
+- **Built** Direct messages, between friends only (`/messages`): a **Message** button sits
+  beside Friends on a friend's blog, and opens the conversation (`/messages/<handle>`).
+  Strangers can't start one, which keeps spam out. Plain text, up to 2,000 characters, with
+  web addresses clickable and nothing else: no formatting, media, edits, reactions, read
+  receipts or typing indicator. Nothing arrives live: the thread looks for new messages every
+  half minute, when the tab comes back and after each send; the list every minute. Only the
+  two people see a conversation, and the database holds to it. A dot by Messages (the left
+  menu, the bottom pill, the account pop-up) says something is unread; there are no
+  notifications, emails or pushes for messages.
+- **Built** The thread: theirs on the left, yours on the right, days marked between, the
+  composer along the bottom (above the keyboard on a phone, where it takes the pill's place).
+  Enter sends with a keyboard and mouse (Shift+Enter breaks the line); on a phone Enter breaks
+  the line and the button sends. Tapping a message shows when it was sent and, on one of
+  theirs, Report. "Earlier messages" at the top loads fifty more.
+- **Built** Ending it: removing a friend, unfollowing or a block ends the friendship, and with
+  it the sending ("You and … aren't friends anymore"); the history stays for both. Someone who
+  blocked the other doesn't see the thread while the block stands (it comes back on
+  unblocking); the blocked person keeps it, is told only that they aren't friends, and can't
+  write. Deleting an account takes its conversations with it, on both sides. Conversations are
+  in the data export.
+- **Built** Report a message (from the thread) and block the person (the thread's "…" menu).
+  A report shows moderators that one message and its sender, never the rest of the thread;
+  they can remove it, with a statement of reasons to the sender, and restore it. Suspended
+  accounts can read but not write. Messages are rate-limited like comments (30 an hour for
+  accounts under a day old, 300 otherwise).
+- **Later** Live delivery, a notification or push for new messages, photos.
+
 ## 4. Article page
 
 - **Built** Author line with Follow (or Edit for the owner), date, reading time, "Updated"
@@ -364,14 +393,14 @@ posts or promoted placements, on readers' pages or authors'.
 
 ## 10. Moderation and safety
 
-- **Built** Report posts, comments and blogs, for one of the Content rules' reasons; "illegal
+- **Built** Report posts, comments, blogs and messages, for one of the Content rules' reasons; "illegal
   content" needs a few words on why and a good-faith confirmation (DSA Art. 16). Reporters are
   told the outcome: acted on, or found in order. Block people (they can't follow you, comment on
   or react to your posts, or reply to your comments anywhere; they drop out of your trending
   and search, and their comments elsewhere are collapsed for you). Settings → Privacy says what
   a block does and has a button, with how many, that opens the blocked accounts in a pop-up;
   Unblock there turns into Undo until the pop-up closes.
-- **Built** Moderators: a queue of reports, hide and restore posts and comments, suspend and
+- **Built** Moderators: a queue of reports, hide and restore posts, comments and messages, suspend and
   lift accounts (for a time or until lifted), and a log of every decision. Hiding, removing and
   suspending name the rule broken and need a reason; the person gets both and how to appeal
   (DSA Art. 17). Posts are hidden automatically after several reports from established
@@ -395,17 +424,18 @@ posts or promoted placements, on readers' pages or authors'.
   each other and from the About page, the side menu's footer and the foot of Settings, with About
   Quire (the account pop-up leads to Settings, so a signed-in reader is two taps from them on any
   page, on a phone too).
-- **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later, Stats,
-  with About at the bottom. What you use while reading; nothing the header already has.
+- **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later,
+  Messages (with a dot for new ones), Stats, with About at the bottom. What you use while reading; nothing the header already has.
 - **Built** On phones and tablets (below 1025px), a floating glass pill at the bottom with what's
-  used most: Read later, Home in the middle, Explore, My blog (Drafts is a tab of it). The current
+  used most: Read later, Home in the middle, Explore (Messages while Explore is hidden, with a
+  dot for new ones), My blog (Drafts is a tab of it). The current
   place sits on a capsule that slides from one to the next; My blog stays lit on any page of your
   blog. Scrolling down shrinks it to its icons, scrolling up or changing page brings the labels
   back, all on springs (instant under "reduce motion"). It keeps its place during page transitions.
-  Not while writing, nor on the welcome step, and it steps aside while a text field has focus
-  (the keyboard is up). (From Ritus.)
-- **Built** Account pop-up: the person (a link to their blog), Stats (phones only; desktop has
-  it in the sidebar), Settings, Moderation for moderators, Send feedback, Sign out. Send feedback
+  Not while writing, nor on the welcome step, nor in a conversation (the composer sits there),
+  and it steps aside while a text field has focus (the keyboard is up). (From Ritus.)
+- **Built** Account pop-up: the person (a link to their blog), Stats and, while Explore is on,
+  Messages (phones only; desktop has them in the sidebar), Settings, Moderation for moderators, Send feedback, Sign out. Send feedback
   opens Sentry's feedback form in Quire's colors and language: a message and an optional
   screenshot (no name or email fields; the account ID and language go with it). Only there once
   Sentry has a key.

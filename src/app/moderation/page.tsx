@@ -38,6 +38,8 @@ const ACTIONS = [
   'restore_post',
   'remove_comment',
   'restore_comment',
+  'remove_message',
+  'restore_message',
   'suspend',
   'unsuspend',
   'dismiss',

@@ -99,6 +99,29 @@ export async function moderateComment(
   );
 }
 
+/** Remove a message (with the rule it breaks and why) or restore it. */
+export async function moderateMessage(
+  messageId: number,
+  remove: boolean,
+  reason = '',
+  rule: ContentRule | null = null,
+): Promise<ActionResult> {
+  const args = (
+    remove
+      ? z.object({ messageId: CommentId, remove: z.literal(true), reason: Statement, rule: Rule })
+      : z.object({ messageId: CommentId, remove: z.literal(false), reason: Reason, rule: z.null() })
+  ).safeParse({ messageId, remove, reason, rule: remove ? rule : null });
+  if (!args.success) return await failIssue(args.error.issues);
+  return run((supabase) =>
+    supabase.rpc('moderate_message', {
+      p_message: args.data.messageId,
+      p_remove: args.data.remove,
+      p_reason: args.data.reason,
+      p_rule: args.data.rule ?? '',
+    }),
+  );
+}
+
 /** Suspend for a number of days, or until lifted (null), naming the rule broken and why. */
 export async function suspendAccount(
   profileId: string,

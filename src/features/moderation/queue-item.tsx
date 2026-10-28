@@ -10,7 +10,13 @@ import { Avatar } from '@features/profiles/avatar';
 import { profileName } from '@features/profiles/types';
 import { formatPostDate } from '@shared/lib/format-date';
 
-import { dismissReports, moderateComment, moderatePost, suspendAccount } from './moderator-actions';
+import {
+  dismissReports,
+  moderateComment,
+  moderateMessage,
+  moderatePost,
+  suspendAccount,
+} from './moderator-actions';
 import { ModeratorDialog } from './moderator-dialog';
 import type { QueueItem } from './queue';
 import { REPORT_REASONS, type ReportReason } from './schema';
@@ -72,7 +78,7 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
               </span>
             </>
           )}
-          {preview.kind === 'comment' && (
+          {(preview.kind === 'comment' || preview.kind === 'message') && (
             <span className="line-clamp-4 block whitespace-pre-line text-[15px]">
               {preview.body || <i className="text-muted">{t('noText')}</i>}
             </span>
@@ -106,7 +112,11 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
             onClick={() => setDialog('hide')}
           >
             <EyeOff size={15} aria-hidden className="mr-2 inline align-[-3px]" />
-            {item.targetType === 'post' ? t('hidePost') : t('removeComment')}
+            {item.targetType === 'post'
+              ? t('hidePost')
+              : item.targetType === 'message'
+                ? t('removeMessage')
+                : t('removeComment')}
           </button>
         )}
         {item.targetType !== 'profile' && state !== 'visible' && (
@@ -135,13 +145,33 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
         onDone={() => router.refresh()}
         danger
         withRule
-        title={item.targetType === 'post' ? t('hidePostTitle') : t('removeCommentTitle')}
-        description={item.targetType === 'post' ? t('hidePostQueueText') : t('removeCommentText')}
-        confirmLabel={item.targetType === 'post' ? t('hidePost') : t('removeComment')}
+        title={
+          item.targetType === 'post'
+            ? t('hidePostTitle')
+            : item.targetType === 'message'
+              ? t('removeMessageTitle')
+              : t('removeCommentTitle')
+        }
+        description={
+          item.targetType === 'post'
+            ? t('hidePostQueueText')
+            : item.targetType === 'message'
+              ? t('removeMessageText')
+              : t('removeCommentText')
+        }
+        confirmLabel={
+          item.targetType === 'post'
+            ? t('hidePost')
+            : item.targetType === 'message'
+              ? t('removeMessage')
+              : t('removeComment')
+        }
         onConfirm={(reason, _days, _comments, rule) =>
           item.targetType === 'post'
             ? moderatePost(item.targetId, true, reason, rule)
-            : moderateComment(Number(item.targetId), true, reason, rule)
+            : item.targetType === 'message'
+              ? moderateMessage(Number(item.targetId), true, reason, rule)
+              : moderateComment(Number(item.targetId), true, reason, rule)
         }
       />
       <ModeratorDialog
@@ -154,7 +184,9 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
         onConfirm={(reason) =>
           item.targetType === 'post'
             ? moderatePost(item.targetId, false, reason)
-            : moderateComment(Number(item.targetId), false, reason)
+            : item.targetType === 'message'
+              ? moderateMessage(Number(item.targetId), false, reason)
+              : moderateComment(Number(item.targetId), false, reason)
         }
       />
       {author && (

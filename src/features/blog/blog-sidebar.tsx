@@ -83,6 +83,7 @@ export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
         ) : (
           <ProfileActions
             profileId={profile.id}
+            handle={profile.handle}
             name={profileName(profile)}
             following={viewer.following}
             signedIn={viewer.signedIn}

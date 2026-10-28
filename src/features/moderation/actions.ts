@@ -7,17 +7,26 @@ import { getAdminClient } from '@shared/lib/supabase/admin';
 import { type ServerSupabase, signedInClient } from '@shared/lib/supabase/server';
 import { fail, failDb, failIssue } from '@i18n/fail';
 
-import { type ReportInput, ReportSchema } from './schema';
+import { type ReportInput, ReportSchema, type ReportTarget } from './schema';
 import { pushSoon } from '@features/push/soon';
 
 /** Who wrote the reported item, or null when it doesn't exist. */
 async function ownerOf(
   supabase: ServerSupabase,
-  type: 'post' | 'comment' | 'profile',
+  type: ReportTarget,
   id: string,
 ): Promise<string | null> {
   // The service role also sees hidden posts, which anyone with the link can report.
   const admin = getAdminClient() ?? supabase;
+  if (type === 'message') {
+    // The reporter's own client: only a message in a conversation of theirs.
+    const { data } = await supabase
+      .from('messages')
+      .select('sender_id, moderation')
+      .eq('id', Number(id))
+      .maybeSingle();
+    return data && data.moderation === 'visible' ? data.sender_id : null;
+  }
   if (type === 'profile') {
     const { data } = await admin.from('profiles').select('id').eq('id', id).maybeSingle();
     return data?.id ?? null;

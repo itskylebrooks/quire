@@ -39,7 +39,8 @@ moderators and suspended accounts, and check what each can read and change.
   (Friends-only sections, the age confirmation, Quire's own account, reader days, ranking,
   invite links); `23` the hardening before launch (pending edits, comment deletion, views on
   Friends posts, sizes); `24` statements of reasons, report outcomes, Terms versions and the
-  unlinking of old views.
+  unlinking of old views; `25` and `26` invite tokens and accounts by invite; `27` direct
+  messages (friends only, who reads what, no read receipts, limits, reports, ending).
 
 Each file runs in a transaction that's rolled back, so nothing is left behind. Helpers in
 `supabase/tests/helpers.psql`:

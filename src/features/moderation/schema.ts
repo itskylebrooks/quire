@@ -16,7 +16,7 @@ export const REPORT_REASONS = [
 ] as const;
 
 export type ReportReason = (typeof REPORT_REASONS)[number];
-export type ReportTarget = 'post' | 'comment' | 'profile';
+export type ReportTarget = 'post' | 'comment' | 'profile' | 'message';
 
 /** The rule a moderator's decision rests on: one of the Content rules' sections. */
 export const CONTENT_RULES = REPORT_REASONS;
@@ -29,7 +29,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const ReportSchema = z
   .object({
-    targetType: z.enum(['post', 'comment', 'profile']),
+    targetType: z.enum(['post', 'comment', 'profile', 'message']),
     targetId: z.string().max(64),
     reason: z.enum(REPORT_REASONS, {
       message: 'chooseReason',
@@ -40,7 +40,7 @@ export const ReportSchema = z
   })
   .refine(
     (input) =>
-      input.targetType === 'comment'
+      input.targetType === 'comment' || input.targetType === 'message'
         ? /^[1-9][0-9]{0,18}$/.test(input.targetId)
         : UUID.test(input.targetId),
     { message: 'unknownItem' },

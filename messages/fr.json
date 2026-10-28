@@ -25,7 +25,9 @@
     "sendFeedback": "Envoyer un avis",
     "signOut": "Se déconnecter",
     "language": "Langue",
-    "official": "Compte officiel de Quire"
+    "official": "Compte officiel de Quire",
+    "messages": "Messages",
+    "messagesUnread": "Nouveaux messages"
   },
   "Theme": {
     "label": "Thème",
@@ -71,7 +73,9 @@
       "friend_request": "<who>{name}</who> souhaite devenir votre ami",
       "friend_accepted": "<who>{name}</who> a accepté votre demande d’ami",
       "report_resolved": "Merci pour votre signalement ({target}) : les modérateurs ont agi",
-      "report_dismissed": "Les modérateurs ont examiné votre signalement ({target}) et n’ont rien trouvé de contraire aux règles"
+      "report_dismissed": "Les modérateurs ont examiné votre signalement ({target}) et n’ont rien trouvé de contraire aux règles",
+      "message_removed": "La modération a retiré un message que vous avez envoyé",
+      "message_restored": "Un message que vous avez envoyé est de retour"
     },
     "emptyTab": "Rien pour l’instant.",
     "tabs": {
@@ -208,7 +212,9 @@
     "contactUnavailable": "Le formulaire n’est pas encore en place. Écrivez par e-mail.",
     "contactLimit": "Cela fait beaucoup de messages. Attendez une heure, ou écrivez par e-mail.",
     "contactBotCheck": "La vérification anti-robot a échoué. Réessayez.",
-    "inviteOnly": "Quire est sur invitation pour l’instant. Revenez par le lien d’invitation de quelqu’un."
+    "inviteOnly": "Quire est sur invitation pour l’instant. Revenez par le lien d’invitation de quelqu’un.",
+    "notFriends": "Vous ne pouvez écrire qu’à vos amis.",
+    "messageFailed": "Le message n’a pas pu être envoyé."
   },
   "Welcome": {
     "metaTitle": "Bienvenue",
@@ -584,7 +590,8 @@
     "kinds": {
       "post": "article",
       "comment": "commentaire",
-      "profile": "blog"
+      "profile": "blog",
+      "message": "message"
     },
     "reports": "{count, plural, one {# signalement} other {# signalements}}",
     "goneItem": "Ce contenu n’existe plus (supprimé par son auteur).",
@@ -621,7 +628,10 @@
     "chooseRule": "Choisissez la règle enfreinte.",
     "reasonNeeded": "Donnez une raison ; la personne concernée la verra.",
     "reasonHintRequired": "(obligatoire ; la personne concernée le verra)",
-    "statementNote": "L’avis qu’elle reçoit nomme la règle, votre raison et comment faire appel."
+    "statementNote": "L’avis qu’elle reçoit nomme la règle, votre raison et comment faire appel.",
+    "removeMessage": "Retirer le message",
+    "removeMessageTitle": "Retirer ce message ?",
+    "removeMessageText": "Son texte disparaît pour les deux personnes et reste dans le journal, pour pouvoir le rétablir plus tard. L’expéditeur est prévenu du motif."
   },
   "ModerationPage": {
     "title": "Modération",
@@ -642,12 +652,15 @@
       "dismiss": "a classé des signalements",
       "auto_hide": "a masqué un contenu après signalements",
       "unrank": "a retiré un article des Tendances et des Thèmes",
-      "rerank": "a remis un article dans les Tendances et les Thèmes"
+      "rerank": "a remis un article dans les Tendances et les Thèmes",
+      "remove_message": "a retiré un message",
+      "restore_message": "a rétabli un message"
     },
     "kinds": {
       "post": "article",
       "comment": "commentaire",
-      "profile": "blog"
+      "profile": "blog",
+      "message": "message"
     },
     "emptyQueue": "Aucun signalement ouvert. Tout est calme.",
     "emptyHidden": "Rien n’est masqué.",
@@ -884,7 +897,9 @@
     "public": "Public",
     "friends": "Amis",
     "publicHint": "Tout le monde peut le voir",
-    "friendsHint": "Seulement les personnes de votre liste d’amis"
+    "friendsHint": "Seulement les personnes de votre liste d’amis",
+    "message": "Message",
+    "messageTitle": "Écrivez-lui. Vous seuls voyez la conversation."
   },
   "Saved": {
     "title": "À lire plus tard",
@@ -1400,5 +1415,27 @@
     "sending": "Envoi…",
     "sentTitle": "Envoyé",
     "sentText": "Merci. La réponse viendra de {email}."
+  },
+  "Messages": {
+    "title": "Messages",
+    "intro": "Entre amis : une conversation n’est visible que de vous deux.",
+    "empty": "Pas encore de messages. Ouvrez le blog d’un ami et appuyez sur « Message ».",
+    "unread": "Non lu",
+    "you": "Vous : {text}",
+    "removed": "Retiré par la modération",
+    "allMessages": "Tous les messages",
+    "openBlog": "Ouvrir le blog",
+    "earlier": "Messages précédents",
+    "start": "Dites bonjour à {name}. Vous seuls voyez ceci.",
+    "nothingYet": "Rien ici.",
+    "notFriendsAnymore": "{name} et vous n’êtes plus amis, rien de nouveau ne peut donc être envoyé. Ce qui a été dit reste.",
+    "notFriends": "Les messages sont réservés aux amis. Ajoutez d’abord {name} comme ami.",
+    "placeholder": "Message à {name}",
+    "send": "Envoyer",
+    "left": "{count, plural, one {# caractère restant} other {# caractères restants}}",
+    "report": "Signaler",
+    "thisMessage": "ce message",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier"
   }
 }

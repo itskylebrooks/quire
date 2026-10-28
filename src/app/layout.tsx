@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
+import { getUnreadConversations } from '@features/messages/queries';
 import { getUnreadCount } from '@features/notifications/queries';
 import { ShellProvider } from '@features/shell/shell-context';
 import { features } from '@shared/lib/features-server';
@@ -69,7 +70,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     features(),
   ]);
   const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
-  const unread = viewer ? await getUnreadCount(await createSupabaseServerClient()) : 0;
+  const supabase = viewer ? await createSupabaseServerClient() : null;
+  const [unread, unreadMessages] = supabase
+    ? await Promise.all([getUnreadCount(supabase), getUnreadConversations(supabase)])
+    : [0, 0];
   // A new account choosing its handle has nowhere else to go yet: no bar along the bottom.
   const settled = !!viewer && !isPlaceholderHandle(viewer.handle);
   return (
@@ -84,7 +88,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       >
         <NextIntlClientProvider>
           <FeaturesProvider value={switched}>
-            <ShellProvider signedIn={!!viewer} initialUnread={unread}>
+            <ShellProvider
+              signedIn={!!viewer}
+              initialUnread={unread}
+              initialUnreadMessages={unreadMessages}
+            >
               <ServiceWorker />
               <TimeZoneSync />
               {viewer && <PanelFromAddress />}

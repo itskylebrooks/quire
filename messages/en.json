@@ -767,7 +767,8 @@
     "digest": "the weekly digest",
     "allPosts": "emails about new posts from blogs you follow",
     "settings": "Email settings",
-    "activity": "the daily email about replies"
+    "activity": "the daily email about replies",
+    "messages": "emails about messages"
   },
   "Email": {
     "untitled": "Untitled",
@@ -793,7 +794,13 @@
       "comment": "{actor} commented on “{title}”",
       "reply": "{actor} replied to your comment on “{title}”",
       "mention": "{actor} mentioned you on “{title}”"
-    }
+    },
+    "messagesSubject": "{count, plural, one {{actor} sent you a message} other {# friends sent you messages}}",
+    "messagesTitle": "New messages",
+    "messagesLine": "{actor} sent you a message",
+    "messagesOpen": "Open the conversation",
+    "messagesWhy": "You get this because emails about messages are on in your Quire settings. What was written stays in Quire.",
+    "stopMessages": "Stop emails about messages"
   },
   "EmailSettings": {
     "digestHeading": "Weekly digest",
@@ -1047,7 +1054,8 @@
       "followers": "New followers and friend requests",
       "reposts": "Recommendations",
       "newPosts": "New posts from blogs you follow",
-      "reactions": "Reactions and likes"
+      "reactions": "Reactions and likes",
+      "messages": "Messages from friends"
     },
     "testSent": "Sent. It should appear in a moment.",
     "sendTest": "Send a test notification"
@@ -1322,7 +1330,8 @@
     "account_restored": "Your account is active again",
     "testBody": "Notifications work on this device.",
     "report_resolved": "Thanks for your report: moderators acted on it",
-    "report_dismissed": "Moderators looked at what you reported and found nothing against the rules"
+    "report_dismissed": "Moderators looked at what you reported and found nothing against the rules",
+    "message": "sent you a message"
   },
   "PostBody": {
     "contents": "Contents",

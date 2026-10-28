@@ -767,7 +767,8 @@
     "digest": "le résumé hebdomadaire",
     "allPosts": "les e-mails sur les nouveaux articles des blogs que vous suivez",
     "settings": "Réglages des e-mails",
-    "activity": "l’e-mail quotidien sur les réponses"
+    "activity": "l’e-mail quotidien sur les réponses",
+    "messages": "les e-mails sur les messages"
   },
   "Email": {
     "untitled": "Sans titre",
@@ -793,7 +794,13 @@
       "comment": "{actor} a commenté « {title} »",
       "reply": "{actor} a répondu à votre commentaire sur « {title} »",
       "mention": "{actor} vous a mentionné sur « {title} »"
-    }
+    },
+    "messagesSubject": "{count, plural, one {{actor} vous a envoyé un message} other {# amis vous ont envoyé des messages}}",
+    "messagesTitle": "Nouveaux messages",
+    "messagesLine": "{actor} vous a envoyé un message",
+    "messagesOpen": "Ouvrir la conversation",
+    "messagesWhy": "Vous recevez ceci parce que les e-mails sur les messages sont activés dans vos réglages Quire. Ce qui a été écrit reste dans Quire.",
+    "stopMessages": "Ne plus recevoir d’e-mails sur les messages"
   },
   "EmailSettings": {
     "digestHeading": "Résumé hebdomadaire",
@@ -1047,7 +1054,8 @@
       "followers": "Nouveaux abonnés et demandes d’ami",
       "reposts": "Recommandations",
       "newPosts": "Nouveaux articles des blogs que vous suivez",
-      "reactions": "Réactions et mentions J’aime"
+      "reactions": "Réactions et mentions J’aime",
+      "messages": "Messages d’amis"
     },
     "testSent": "Envoyée. Elle devrait apparaître dans un instant.",
     "sendTest": "Envoyer une notification de test"
@@ -1322,7 +1330,8 @@
     "account_restored": "Votre compte est de nouveau actif",
     "testBody": "Les notifications fonctionnent sur cet appareil.",
     "report_resolved": "Merci pour votre signalement : les modérateurs ont agi",
-    "report_dismissed": "Les modérateurs ont examiné votre signalement et n’ont rien trouvé de contraire aux règles"
+    "report_dismissed": "Les modérateurs ont examiné votre signalement et n’ont rien trouvé de contraire aux règles",
+    "message": "vous a envoyé un message"
   },
   "PostBody": {
     "contents": "Sommaire",

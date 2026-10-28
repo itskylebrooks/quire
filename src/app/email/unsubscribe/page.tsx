@@ -29,7 +29,9 @@ export default async function UnsubscribePage({ searchParams }: Props) {
       ? t('digest')
       : scope === 'posts'
         ? t('allPosts')
-        : t('activity');
+        : scope === 'messages'
+          ? t('messages')
+          : t('activity');
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-50px)] max-w-[460px] flex-col justify-center px-4 text-center">

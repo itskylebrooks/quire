@@ -171,3 +171,42 @@ ${items
   ].join('\n');
   return { subject: t('activitySubject', { count: items.length }), html, text, unsubscribe };
 }
+
+export type MessageItem = { actor: string; url: string };
+
+/**
+ * "Mira sent you a message": who wrote, never what (a message is between two people), with a
+ * way into the conversation. One line per friend with something unread.
+ */
+export async function messagesEmail(locale: string, user: string, items: MessageItem[]) {
+  const t = await emailTranslator(locale);
+  const unsubscribe = links(user, 'messages');
+  const settings = absoluteUrl('/settings/notifications#email');
+  const line = (item: MessageItem) => t('messagesLine', { actor: item.actor });
+  const html = frame(
+    `<h1 style="margin:0 0 16px;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.25">${escape(t('messagesTitle'))}</h1>
+${items
+  .map(
+    (item) =>
+      `<p style="margin:0 0 12px;font-size:16px;line-height:1.5"><a href="${attr(`${absoluteUrl(item.url)}?from=email`)}" style="color:#1e1e1e;text-decoration:none">${escape(line(item))}</a></p>`,
+  )
+  .join('\n')}
+<a href="${attr(absoluteUrl(items.length === 1 ? items[0]!.url : '/messages'))}" style="display:inline-block;margin-top:8px;background:${ACCENT};color:#ffffff;border-radius:8px;padding:10px 18px;font-size:15px;text-decoration:none">${escape(t('messagesOpen'))}</a>`,
+    `${escape(t('messagesWhy'))}<br><a href="${attr(unsubscribe.page)}" style="color:#6b6b6b">${escape(t('stopMessages'))}</a> · <a href="${attr(settings)}" style="color:#6b6b6b">${escape(t('settings'))}</a>`,
+  );
+  const text = [
+    t('messagesTitle'),
+    '',
+    ...items.flatMap((item) => [line(item), `${absoluteUrl(item.url)}?from=email`, '']),
+    '--',
+    t('messagesWhy'),
+    `${t('stopMessages')}: ${unsubscribe.page}`,
+    `${t('settings')}: ${settings}`,
+  ].join('\n');
+  return {
+    subject: t('messagesSubject', { count: items.length, actor: items[0]?.actor ?? '' }),
+    html,
+    text,
+    unsubscribe,
+  };
+}

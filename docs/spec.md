@@ -199,8 +199,12 @@ posts or promoted placements, on readers' pages or authors'.
   receipts or typing indicator. Nothing arrives live: the thread looks for new messages every
   half minute, when the tab comes back and after each send; the list every minute. Only the
   two people see a conversation, and the database holds to it. A dot by Messages (the left
-  menu, the bottom pill, the account pop-up) says something is unread; there are no
-  notifications, emails or pushes for messages.
+  menu, the bottom pill, the account pop-up) says something is unread. A new message brings a
+  push ("Mira sent you a message", never the words; on by default, a kind to untick like any
+  other) and, for those who turn it on in Settings → Notifications, an email: one notice per
+  conversation while it stays unread, the next only once it has been opened; the email waits a
+  quarter of an hour (time to read it in the app) and comes at most once an hour. Nothing in
+  the bell: the dot is the bell's job for messages.
 - **Built** The thread: theirs on the left, yours on the right, days marked between, grown up
   from the bottom like any chat, with the composer floating over it: a glass capsule for the
   words and a round button beside it (filled with the accent once there's something to send),
@@ -221,7 +225,7 @@ posts or promoted placements, on readers' pages or authors'.
   they can remove it, with a statement of reasons to the sender, and restore it. Suspended
   accounts can read but not write. Messages are rate-limited like comments (30 an hour for
   accounts under a day old, 300 otherwise).
-- **Later** Live delivery, a notification or push for new messages, photos.
+- **Later** Live delivery, photos.
 
 ## 4. Article page
 

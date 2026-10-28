@@ -169,6 +169,48 @@ describe('the replies email', () => {
   });
 });
 
+describe('the messages email', () => {
+  it('names who wrote, once per unread stretch, only for those who turned it on', async () => {
+    const db = admin();
+    // Friends, so the reader can write to the writer.
+    await db.from('follows').insert([
+      { follower_id: reader.id, followee_id: writer.id },
+      { follower_id: writer.id, followee_id: reader.id },
+    ]);
+    await db.from('friends').insert({ owner_id: reader.id, friend_id: writer.id });
+    // The switch is the writer's own; the watermark is the server's.
+    await writer.client
+      .from('account_settings')
+      .update({ email_messages: true })
+      .eq('user_id', writer.id);
+    await db
+      .from('account_settings')
+      .update({ messages_emailed_at: null })
+      .eq('user_id', writer.id);
+    const { error } = await reader.client.rpc('send_message', {
+      p_to: writer.id,
+      p_body: 'Are the stairs still there?',
+    });
+    expect(error).toBeNull();
+    // A fresh notice waits a quarter of an hour (the writer may be reading along).
+    await db
+      .from('notifications')
+      .update({ visible_at: new Date(Date.now() - 20 * 60_000).toISOString() })
+      .eq('recipient_id', writer.id)
+      .eq('kind', 'message');
+    const result = await dispatchEmail();
+    expect(result.messages).toBeGreaterThanOrEqual(1);
+    const mail = await arrival(writer.email, /sent you a message/);
+    expect(mail.Text).toContain(`@${reader.handle} sent you a message`);
+    expect(mail.Text).toContain(`/messages/${reader.handle}`);
+    expect(mail.Text).not.toContain('stairs');
+    expect(mail.headers['List-Unsubscribe']![0]).toContain('s=messages');
+    // Not again until something new arrives after the thread was opened.
+    const again = await dispatchEmail();
+    expect(again.messages).toBe(0);
+  });
+});
+
 describe('keeping notifications', () => {
   it('forgets them after 30 days, moderators\u2019 notices after a year', async () => {
     const reader = await createUser('mail-old-notes');

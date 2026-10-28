@@ -15,7 +15,9 @@ export async function applyUnsubscribe(user: string, scope: UnsubscribeScope): P
         ? { email_new_posts: false }
         : scope === 'activity'
           ? { email_activity: false, email_mentions: false }
-          : { digest_following: false, digest_trending: false },
+          : scope === 'messages'
+            ? { email_messages: false }
+            : { digest_following: false, digest_trending: false },
     )
     .eq('user_id', user);
   return !error;

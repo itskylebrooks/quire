@@ -767,7 +767,8 @@
     "digest": "il riepilogo settimanale",
     "allPosts": "le email sui nuovi post dei blog che segui",
     "settings": "Impostazioni email",
-    "activity": "l’email quotidiana sulle risposte"
+    "activity": "l’email quotidiana sulle risposte",
+    "messages": "le email sui messaggi"
   },
   "Email": {
     "untitled": "Senza titolo",
@@ -793,7 +794,13 @@
       "comment": "{actor} ha commentato «{title}»",
       "reply": "{actor} ha risposto al tuo commento su «{title}»",
       "mention": "{actor} ti ha menzionato in «{title}»"
-    }
+    },
+    "messagesSubject": "{count, plural, one {{actor} ti ha inviato un messaggio} other {# amici ti hanno inviato messaggi}}",
+    "messagesTitle": "Nuovi messaggi",
+    "messagesLine": "{actor} ti ha inviato un messaggio",
+    "messagesOpen": "Apri la conversazione",
+    "messagesWhy": "Ricevi questa email perché le email sui messaggi sono attive nelle tue impostazioni di Quire. Quello che è stato scritto resta su Quire.",
+    "stopMessages": "Non ricevere più email sui messaggi"
   },
   "EmailSettings": {
     "digestHeading": "Riepilogo settimanale",
@@ -1047,7 +1054,8 @@
       "followers": "Nuovi follower e richieste di amicizia",
       "reposts": "Consigli",
       "newPosts": "Nuovi post dai blog che segui",
-      "reactions": "Reazioni e mi piace"
+      "reactions": "Reazioni e mi piace",
+      "messages": "Messaggi dagli amici"
     },
     "testSent": "Inviata. Dovrebbe comparire tra un attimo.",
     "sendTest": "Invia una notifica di prova"
@@ -1322,7 +1330,8 @@
     "account_restored": "Il tuo account è di nuovo attivo",
     "testBody": "Le notifiche funzionano su questo dispositivo.",
     "report_resolved": "Grazie per la segnalazione: i moderatori sono intervenuti",
-    "report_dismissed": "I moderatori hanno esaminato la tua segnalazione e non hanno trovato violazioni delle regole"
+    "report_dismissed": "I moderatori hanno esaminato la tua segnalazione e non hanno trovato violazioni delle regole",
+    "message": "ti ha inviato un messaggio"
   },
   "PostBody": {
     "contents": "Indice",

@@ -3,7 +3,13 @@ import 'server-only';
 import { toProfile } from '@features/profiles/to-profile';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
-import { type AppNotification, type NotificationTab, QUIET_KINDS, isKnownKind } from './types';
+import {
+  type AppNotification,
+  HIDDEN_KINDS,
+  type NotificationTab,
+  QUIET_KINDS,
+  isKnownKind,
+} from './types';
 
 const SNIPPET_LENGTH = 140;
 
@@ -103,6 +109,6 @@ export async function getUnreadCount(supabase: ServerSupabase): Promise<number> 
     .from('notifications')
     .select('id', { count: 'exact', head: true })
     .is('read_at', null)
-    .not('kind', 'in', `(${QUIET_KINDS.join(',')})`);
+    .not('kind', 'in', `(${[...QUIET_KINDS, ...HIDDEN_KINDS].join(',')})`);
   return count ?? 0;
 }

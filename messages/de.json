@@ -767,7 +767,8 @@
     "digest": "Wochenübersicht",
     "allPosts": "E-Mails über neue Beiträge der Blogs, denen du folgst",
     "settings": "E-Mail-Einstellungen",
-    "activity": "die tägliche E-Mail über Antworten"
+    "activity": "die tägliche E-Mail über Antworten",
+    "messages": "E-Mails zu Nachrichten"
   },
   "Email": {
     "untitled": "Ohne Titel",
@@ -793,7 +794,13 @@
       "comment": "{actor} hat „{title}“ kommentiert",
       "reply": "{actor} hat auf deinen Kommentar zu „{title}“ geantwortet",
       "mention": "{actor} hat dich bei „{title}“ erwähnt"
-    }
+    },
+    "messagesSubject": "{count, plural, one {{actor} hat dir eine Nachricht geschickt} other {# Freunde haben dir Nachrichten geschickt}}",
+    "messagesTitle": "Neue Nachrichten",
+    "messagesLine": "{actor} hat dir eine Nachricht geschickt",
+    "messagesOpen": "Unterhaltung öffnen",
+    "messagesWhy": "Du bekommst diese E-Mail, weil E-Mails zu Nachrichten in deinen Quire-Einstellungen eingeschaltet sind. Was geschrieben wurde, bleibt in Quire.",
+    "stopMessages": "Keine E-Mails zu Nachrichten mehr"
   },
   "EmailSettings": {
     "digestHeading": "Wochenübersicht",
@@ -1047,7 +1054,8 @@
       "followers": "Neue Follower und Freundschaftsanfragen",
       "reposts": "Empfehlungen",
       "newPosts": "Neue Beiträge von Blogs, denen du folgst",
-      "reactions": "Reaktionen und Likes"
+      "reactions": "Reaktionen und Likes",
+      "messages": "Nachrichten von Freunden"
     },
     "testSent": "Gesendet. Sie sollte gleich erscheinen.",
     "sendTest": "Testbenachrichtigung senden"
@@ -1322,7 +1330,8 @@
     "account_restored": "Dein Konto ist wieder aktiv",
     "testBody": "Benachrichtigungen funktionieren auf diesem Gerät.",
     "report_resolved": "Danke für deine Meldung: Die Moderation hat gehandelt",
-    "report_dismissed": "Die Moderation hat sich deine Meldung angesehen und keinen Regelverstoß gefunden"
+    "report_dismissed": "Die Moderation hat sich deine Meldung angesehen und keinen Regelverstoß gefunden",
+    "message": "hat dir eine Nachricht geschickt"
   },
   "PostBody": {
     "contents": "Inhalt",

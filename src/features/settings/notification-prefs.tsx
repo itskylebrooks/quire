@@ -14,7 +14,7 @@ import { OnOff } from '@shared/ui/on-off';
 
 type Prefs = Pick<
   EmailSettings,
-  'newPosts' | 'activity' | 'mentions' | 'digestFollowing' | 'digestTrending'
+  'newPosts' | 'activity' | 'mentions' | 'messages' | 'digestFollowing' | 'digestTrending'
 >;
 
 /** One row per kind of thing that happens; the email column only where an email exists. */
@@ -25,6 +25,7 @@ const ROWS: Array<{
 }> = [
   { label: 'comments', email: 'activity', push: ['comment', 'reply'] },
   { label: 'mentions', email: 'mentions', push: ['mention'] },
+  { label: 'messages', email: 'messages', push: ['message'] },
   { label: 'newPosts', email: 'newPosts', push: ['new_post'] },
   { label: 'followers', email: null, push: ['follow'] },
   { label: 'reposts', email: null, push: ['repost'] },

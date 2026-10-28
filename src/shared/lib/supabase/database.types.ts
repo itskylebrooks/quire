@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "account_settings": {
                   Row: {
-                    "activity_emailed_at": string | null,"digest_following": boolean,"digest_next_at": string | null,"digest_trending": boolean,"email_activity": boolean,"email_mentions": boolean,"email_new_posts": boolean,"locale": string | null,"show_recommendations": boolean,"user_id": string
+                    "activity_emailed_at": string | null,"digest_following": boolean,"digest_next_at": string | null,"digest_trending": boolean,"email_activity": boolean,"email_mentions": boolean,"email_messages": boolean,"email_new_posts": boolean,"locale": string | null,"messages_emailed_at": string | null,"show_recommendations": boolean,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"show_recommendations"?: boolean,"user_id": string
+                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id": string
                   }
                   Update: {
-                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"show_recommendations"?: boolean,"user_id"?: string
+                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1552,6 +1552,11 @@ isOneToOne: false
 "claim_digests":
 { Args: { "p_limit"?: number }; Returns: {
               "email": string,"following": boolean,"locale": string,"since": string,"trending": boolean,"user_id": string
+            }[]
+                           },
+"claim_message_emails":
+{ Args: { "p_limit"?: number }; Returns: {
+              "email": string,"items": Json,"locale": string,"user_id": string
             }[]
                            },
 "claim_post_emails":

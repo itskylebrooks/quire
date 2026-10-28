@@ -58,6 +58,13 @@ describe('pushMessage', () => {
       body: 'wants to be friends',
       url: '/@tomas',
     });
+    // A message: who wrote, never what; one per conversation, replacing the one before.
+    expect(pushMessage({ ...base, kind: 'message', post: null })).toEqual({
+      title: 'Tomás Reyes',
+      body: 'sent you a message',
+      url: '/messages/tomas',
+      tag: 'message:tomas',
+    });
     expect(pushMessage({ ...base, kind: 'friend_accepted', post: null })?.body).toBe(
       'accepted your friend request',
     );

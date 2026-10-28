@@ -6,6 +6,7 @@ export const PUSH_GROUPS = [
   { kinds: ['repost'], label: 'reposts' },
   { kinds: ['new_post'], label: 'newPosts' },
   { kinds: ['reaction', 'comment_like'], label: 'reactions' },
+  { kinds: ['message'], label: 'messages' },
 ] as const;
 
 export type PushKind = (typeof PUSH_GROUPS)[number]['kinds'][number];
@@ -21,6 +22,7 @@ export const DEFAULT_PUSH_KINDS: PushKind[] = [
   'friend_accepted',
   'repost',
   'new_post',
+  'message',
 ];
 
 /** Notices from moderators always go out (not a choice). */

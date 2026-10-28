@@ -95,7 +95,7 @@ select set_eq(
 select set_eq(
   $$select format('%s:%s:%s:%s', c.table_name, c.grantee, c.privilege_type, string_agg(c.column_name, ',' order by c.column_name)) from information_schema.column_privileges c where c.table_schema = 'public' and c.grantee in ('anon', 'authenticated') and not exists (select 1 from information_schema.table_privileges t where t.table_schema = 'public' and t.table_name = c.table_name and t.grantee = c.grantee and t.privilege_type = c.privilege_type) group by c.table_name, c.grantee, c.privilege_type order by 1$$,
   array[
-    'account_settings:authenticated:UPDATE:digest_following,digest_trending,email_activity,email_mentions,email_new_posts,locale,show_recommendations',
+    'account_settings:authenticated:UPDATE:digest_following,digest_trending,email_activity,email_mentions,email_messages,email_new_posts,locale,show_recommendations',
     'comments:authenticated:INSERT:author_id,body,parent_id,post_id',
     'comments:authenticated:UPDATE:body',
     'follows:authenticated:INSERT:followee_id,follower_id',

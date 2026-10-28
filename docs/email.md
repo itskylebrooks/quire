@@ -1,6 +1,6 @@
 # Email: new posts and weekly digests
 
-Besides sign-in codes (sent by Supabase Auth), Quire sends three kinds of email of its own, in
+Besides sign-in codes (sent by Supabase Auth), Quire sends four kinds of email of its own, in
 each recipient's language, and only to accounts that finished signing up: there is no
 subscribing to a blog by email without one (docs/decisions.md), and an account still on its
 sign-up handle (`user-<16 hex>`, made as soon as someone asks for a code to the address) gets
@@ -11,6 +11,9 @@ nothing. Readers without an account have the blog's RSS feed.
   (up to ten) and/or the week's trending posts (up to five).
 - **Replies**, at most once a day: comments, replies and mentions that weren't read in the app
   within a quarter of an hour.
+- **Messages**, off unless turned on, at most once an hour: which friends sent messages that
+  weren't read within a quarter of an hour (who, never what), one notice per conversation
+  while it stays unread.
 
 ## Who gets what
 
@@ -23,6 +26,7 @@ Preferences are private (`account_settings`, readable and writable only by their
 | Digest: trending                    | Off                                                | Settings → Notifications |
 | Replies email: comments and replies | On for new accounts (off for accounts from before) | Settings → Notifications |
 | Replies email: mentions             | As comments were when this was split off           | Settings → Notifications |
+| Messages email                      | Off                                                | Settings → Notifications |
 
 Friends posts reach only followers on the writer's friends list. Nothing is sent from or to
 anyone who blocked the other, to suspended accounts, or for posts that were taken back (a
@@ -40,7 +44,7 @@ that, the digest has them.
    sends through SMTP. Then it claims digests that are due (`claim_digests`, which also
    schedules the next one) and sends those with something in them.
 3. It runs right after a post is published (`emailSoon`, after the response), and on a cron
-   for scheduled posts, digests, replies emails and anything missed.
+   for scheduled posts, digests, replies and messages emails and anything missed.
 4. A send that fails goes back in the queue (`release_post_emails`): 10, 20, 40 and 80 minutes
    later, then a fifth and last try. A digest that fails is retried within half an hour.
 

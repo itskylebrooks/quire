@@ -10,6 +10,7 @@ const Prefs = z.object({
   newPosts: z.boolean(),
   activity: z.boolean(),
   mentions: z.boolean(),
+  messages: z.boolean(),
   digestFollowing: z.boolean(),
   digestTrending: z.boolean(),
 });
@@ -28,6 +29,7 @@ export async function saveEmailSettings(
       email_new_posts: parsed.data.newPosts,
       email_activity: parsed.data.activity,
       email_mentions: parsed.data.mentions,
+      email_messages: parsed.data.messages,
       digest_following: parsed.data.digestFollowing,
       digest_trending: parsed.data.digestTrending,
     })

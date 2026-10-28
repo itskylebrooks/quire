@@ -3,6 +3,7 @@
 import { z } from 'zod';
 
 import { fail, failDb } from '@i18n/fail';
+import { pushSoon } from '@features/push/soon';
 import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 
@@ -44,6 +45,8 @@ export async function sendMessage(
     .eq('id', id)
     .maybeSingle();
   if (!row) return await fail('messageFailed');
+  // The recipient's push (one per conversation while it stays unread) goes out now.
+  pushSoon();
   return {
     ok: true,
     conversationId: row.conversation_id,

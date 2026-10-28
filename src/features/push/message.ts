@@ -65,6 +65,14 @@ export function pushMessage(source: PushSource, t: PushTranslate = english): Pus
       on(source.actor?.handle),
     );
   }
+  // One per conversation while it stays unread; a newer one replaces it on the device.
+  if (source.kind === 'message') {
+    return message(
+      t('message'),
+      source.actor ? `/messages/${source.actor.handle}` : '/messages',
+      on(source.actor?.handle),
+    );
+  }
   if (source.kind === 'account_suspended' || source.kind === 'account_restored') {
     return message(t(source.kind), '/settings', 'account');
   }

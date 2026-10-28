@@ -6,6 +6,7 @@ export type EmailSettings = {
   newPosts: boolean;
   activity: boolean;
   mentions: boolean;
+  messages: boolean;
   digestFollowing: boolean;
   digestTrending: boolean;
   nextDigestAt: string | null;
@@ -19,7 +20,7 @@ export async function getEmailSettings(
   const { data: settings } = await supabase
     .from('account_settings')
     .select(
-      'email_new_posts, email_activity, email_mentions, digest_following, digest_trending, digest_next_at',
+      'email_new_posts, email_activity, email_mentions, email_messages, digest_following, digest_trending, digest_next_at',
     )
     .eq('user_id', userId)
     .maybeSingle();
@@ -27,6 +28,7 @@ export async function getEmailSettings(
     newPosts: settings?.email_new_posts ?? false,
     activity: settings?.email_activity ?? false,
     mentions: settings?.email_mentions ?? false,
+    messages: settings?.email_messages ?? false,
     digestFollowing: settings?.digest_following ?? false,
     digestTrending: settings?.digest_trending ?? false,
     nextDigestAt: settings?.digest_next_at ?? null,

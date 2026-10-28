@@ -767,7 +767,8 @@
     "digest": "el resumen semanal",
     "allPosts": "correos sobre publicaciones nuevas de los blogs que sigues",
     "settings": "Ajustes de correo",
-    "activity": "el correo diario sobre respuestas"
+    "activity": "el correo diario sobre respuestas",
+    "messages": "correos sobre mensajes"
   },
   "Email": {
     "untitled": "Sin título",
@@ -793,7 +794,13 @@
       "comment": "{actor} comentó «{title}»",
       "reply": "{actor} respondió a tu comentario en «{title}»",
       "mention": "{actor} te mencionó en «{title}»"
-    }
+    },
+    "messagesSubject": "{count, plural, one {{actor} te envió un mensaje} other {# amigos te enviaron mensajes}}",
+    "messagesTitle": "Mensajes nuevos",
+    "messagesLine": "{actor} te envió un mensaje",
+    "messagesOpen": "Abrir la conversación",
+    "messagesWhy": "Recibes esto porque los correos sobre mensajes están activados en tus ajustes de Quire. Lo escrito se queda en Quire.",
+    "stopMessages": "Dejar de recibir correos sobre mensajes"
   },
   "EmailSettings": {
     "digestHeading": "Resumen semanal",
@@ -1047,7 +1054,8 @@
       "followers": "Nuevos seguidores y solicitudes de amistad",
       "reposts": "Recomendaciones",
       "newPosts": "Publicaciones nuevas de los blogs que sigues",
-      "reactions": "Reacciones y me gusta"
+      "reactions": "Reacciones y me gusta",
+      "messages": "Mensajes de amigos"
     },
     "testSent": "Enviada. Debería aparecer en un momento.",
     "sendTest": "Enviar una notificación de prueba"
@@ -1322,7 +1330,8 @@
     "account_restored": "Tu cuenta vuelve a estar activa",
     "testBody": "Las notificaciones funcionan en este dispositivo.",
     "report_resolved": "Gracias por tu denuncia: los moderadores han actuado",
-    "report_dismissed": "Los moderadores revisaron tu denuncia y no encontraron nada contrario a las reglas"
+    "report_dismissed": "Los moderadores revisaron tu denuncia y no encontraron nada contrario a las reglas",
+    "message": "te envió un mensaje"
   },
   "PostBody": {
     "contents": "Índice",

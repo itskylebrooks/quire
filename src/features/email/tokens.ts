@@ -4,13 +4,14 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import { absoluteUrl } from '@shared/lib/site-url';
 
-/** What a signed link stops: new-post emails, the weekly digest, or the daily replies email. */
-export type UnsubscribeScope = 'posts' | 'digest' | 'activity';
+/** What a signed link stops: new-post emails, the weekly digest, the daily replies email, or
+ * emails about messages. */
+export type UnsubscribeScope = 'posts' | 'digest' | 'activity' | 'messages';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const isScope = (value: unknown): value is UnsubscribeScope =>
-  value === 'posts' || value === 'digest' || value === 'activity';
+  value === 'posts' || value === 'digest' || value === 'activity' || value === 'messages';
 
 function secret(): string | null {
   return process.env.EMAIL_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || null;

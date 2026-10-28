@@ -69,9 +69,57 @@ select tests.as_nobody();
 select is((select count(*) from public.conversation_reads where user_id = :'ben'), 1::bigint,
   'one read mark per person and conversation');
 
+-- The notice: one per conversation while it stays unread, never in the bell ---------------------
+
+select id as thread from public.conversations
+  where user_a = least(:'ana'::uuid, :'ben'::uuid) and user_b = greatest(:'ana'::uuid, :'ben'::uuid) \gset
+
+select is((select count(*) from public.notifications where recipient_id = :'ben' and actor_id = :'ana' and kind = 'message'),
+  1::bigint, 'Ana''s two messages left Ben one notice (read when he opened the thread)');
+select is((select count(*) from public.notifications where recipient_id = :'ben' and actor_id = :'ana'
+  and kind = 'message' and read_at is null), 0::bigint, 'opening the thread read it');
+select is((select count(*) from public.notifications where recipient_id = :'ana' and actor_id = :'ben' and kind = 'message'
+  and read_at is null), 1::bigint, 'Ben''s answer left Ana one, unread');
+select tests.as_user(:'ben');
+select lives_ok(format($$select public.send_message(%L, 'Still there?')$$, :'ana'), 'Ben writes again');
+reset role;
+select tests.as_nobody();
+select is((select count(*) from public.notifications where recipient_id = :'ana' and actor_id = :'ben' and kind = 'message'),
+  1::bigint, 'still one notice: the unread one stands for both');
+select tests.as_user(:'ana');
+select is_empty($$select 1 from public.notification_groups('all', 50) g join public.notifications n on n.id = g.latest_id where n.kind = 'message'$$,
+  'the bell never lists it');
+reset role;
+select tests.as_nobody();
+-- The email: only for those who turned it on, after a quarter of an hour unread, once an hour.
+update public.account_settings set email_messages = true where user_id = :'ana';
+select tests.as_service();
+select is_empty(format($$select 1 from public.claim_message_emails(50) where user_id = %L$$, :'ana'),
+  'nothing yet: the notice is fresh (time to read it in the app)');
+reset role;
+select tests.as_nobody();
+update public.notifications set visible_at = now() - interval '20 minutes', created_at = now() - interval '20 minutes'
+where recipient_id = :'ana' and kind = 'message';
+select tests.as_service();
+select results_eq(format($$select items from public.claim_message_emails(50) where user_id = %L$$, :'ana'),
+  $$values ('[{"url": "/messages/dm-ben", "actor": "@dm-ben"}]'::jsonb)$$, 'then Ana is due one email naming Ben, with the way in');
+select is_empty(format($$select 1 from public.claim_message_emails(50) where user_id = %L$$, :'ana'),
+  'and not again for an hour');
+select is_empty(format($$select 1 from public.claim_message_emails(50) where user_id = %L$$, :'ben'),
+  'Ben, with it off, gets none');
+reset role;
+select tests.as_nobody();
+select tests.as_user(:'ana');
+select lives_ok(format($$select public.mark_conversation_read(%L)$$, :'thread'), 'Ana reads');
+reset role;
+select tests.as_nobody();
+select is((select count(*) from public.notifications where recipient_id = :'ana' and kind = 'message' and read_at is null),
+  0::bigint, 'and the notice is read');
+-- The push kind is on for everyone who gets pushes.
+select ok((select 'message' = any(push_kinds) from public.profiles where id = :'ana'), 'the push kind is on by default');
+
 -- Nobody else, and no read receipts ------------------------------------------------------------
 
-select id as thread from public.conversations \gset
 select tests.as_user(:'cal');
 select is_empty('select * from public.conversations', 'a third person sees no conversation');
 select is_empty('select * from public.messages', 'nor its messages');
@@ -111,7 +159,7 @@ select tests.as_user(:'mod');
 select public.suspend_account(:'ben', now() + interval '1 day', 'Rude in messages', false, 'harassment');
 reset role;
 select tests.as_user(:'ben');
-select is((select count(*) from public.messages), 3::bigint, 'a suspended account still reads');
+select is((select count(*) from public.messages), 4::bigint, 'a suspended account still reads');
 select throws_ok(format($$select public.send_message(%L, 'Still here')$$, :'ana'), 'P0001', 'Account suspended',
   'but can''t write');
 reset role;
@@ -122,7 +170,7 @@ select tests.as_nobody();
 
 -- Reports and moderation -------------------------------------------------------------------------
 
-select id as rude from public.messages where sender_id = :'ben' \gset
+select id as rude from public.messages where sender_id = :'ben' order by id desc limit 1 \gset
 select tests.as_user(:'ana');
 select lives_ok(format($$insert into public.reports (reporter_id, target_type, target_id, reason) values (auth.uid(), 'message', '%s', 'harassment')$$, :'rude'),
   'a message you got can be reported');
@@ -147,7 +195,7 @@ select tests.as_nobody();
 select is((select body from public.messages where id = :'rude'), '', 'the text is gone from the message');
 select is((select moderation from public.messages where id = :'rude'), 'removed', 'marked removed');
 select is((select snapshot ->> 'body' from public.moderation_actions where target_type = 'message' and target_id = :'rude'::text),
-  'Hi Ana', 'and kept in the log');
+  'Still there?', 'and kept in the log');
 select is((select status from public.reports where target_type = 'message'), 'resolved', 'the report is closed');
 select is((select count(*) from public.notifications where recipient_id = :'ben' and kind = 'message_removed'
   and data ->> 'rule' = 'harassment' and data ->> 'reason' = 'Threats'), 1::bigint,
@@ -161,7 +209,7 @@ select tests.as_user(:'mod');
 select lives_ok(format($$select public.moderate_message(%s, false, 'Looked again')$$, :'rude'), 'and restores it');
 reset role;
 select tests.as_nobody();
-select is((select body from public.messages where id = :'rude'), 'Hi Ana', 'the text is back');
+select is((select body from public.messages where id = :'rude'), 'Still there?', 'the text is back');
 select is((select count(*) from public.notifications where recipient_id = :'ben' and kind = 'message_restored'), 1::bigint,
   'the sender is told');
 
@@ -183,10 +231,10 @@ select tests.as_user(:'ben');
 delete from public.friends where friend_id = :'ana';
 select throws_ok(format($$select public.send_message(%L, 'Still?')$$, :'ana'), 'P0001', 'Only between friends',
   'no longer friends: nothing new');
-select is((select count(*) from public.messages), 3::bigint, 'the history stays for Ben');
+select is((select count(*) from public.messages), 4::bigint, 'the history stays for Ben');
 reset role;
 select tests.as_user(:'ana');
-select is((select count(*) from public.messages where conversation_id = :'thread'), 3::bigint, 'and for Ana');
+select is((select count(*) from public.messages where conversation_id = :'thread'), 4::bigint, 'and for Ana');
 select throws_ok(format($$select public.send_message(%L, 'Still?')$$, :'ben'), 'P0001', 'Only between friends',
   'either way');
 reset role;
@@ -207,7 +255,7 @@ select throws_ok(format($$select public.send_message(%L, 'Hi')$$, :'ana'), 'P000
   'blocking ended the friendship');
 reset role;
 select tests.as_user(:'ana');
-select is((select count(*) from public.messages where conversation_id = :'thread'), 3::bigint, 'the blocked person keeps the history');
+select is((select count(*) from public.messages where conversation_id = :'thread'), 4::bigint, 'the blocked person keeps the history');
 select throws_ok(format($$select public.send_message(%L, 'Hi')$$, :'ben'), 'P0001', 'Only between friends',
   'and can''t write (told no more than that they aren''t friends)');
 reset role;

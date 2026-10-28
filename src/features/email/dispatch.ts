@@ -11,6 +11,8 @@ import {
   activityEmail,
   digestEmail,
   newPostEmail,
+  type MessageItem,
+  messagesEmail,
 } from './templates';
 
 /** Notices from moderators, kept a year rather than 30 days. */
@@ -22,6 +24,7 @@ export type EmailDispatchResult = {
   failed: number;
   digests: number;
   activity: number;
+  messages: number;
 };
 
 /** Run `work` over `items`, a few at a time (SMTP servers dislike floods). */
@@ -38,7 +41,14 @@ async function inBatches<T>(items: T[], size: number, work: (item: T) => Promise
  * Nothing happens without an SMTP server (SMTP_URL) and the service-role key.
  */
 export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatchResult> {
-  const result: EmailDispatchResult = { sent: 0, skipped: 0, failed: 0, digests: 0, activity: 0 };
+  const result: EmailDispatchResult = {
+    sent: 0,
+    skipped: 0,
+    failed: 0,
+    digests: 0,
+    activity: 0,
+    messages: 0,
+  };
   const admin = getAdminClient();
   if (!admin || !mailer()) return result;
 
@@ -117,6 +127,22 @@ export async function dispatchEmail({ limit = 100 } = {}): Promise<EmailDispatch
     }
     const mail = await activityEmail(row.locale, row.user_id, items.slice(0, 20));
     if (await sendMail({ to: row.email, ...mail })) result.activity += 1;
+    else result.failed += 1;
+  });
+
+  // Messages: who wrote, once per unread stretch, for those who asked for it.
+  const { data: messages, error: messagesError } = await admin.rpc('claim_message_emails', {
+    p_limit: 50,
+  });
+  if (messagesError) throw messagesError;
+  await inBatches(messages ?? [], 5, async (row) => {
+    const items = (row.items ?? []) as MessageItem[];
+    if (items.length === 0) {
+      result.skipped += 1;
+      return;
+    }
+    const mail = await messagesEmail(row.locale, row.user_id, items.slice(0, 20));
+    if (await sendMail({ to: row.email, ...mail })) result.messages += 1;
     else result.failed += 1;
   });
 

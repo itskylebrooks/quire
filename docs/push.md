@@ -15,7 +15,9 @@ open. On iPhone and iPad this works once Quire is added to the Home Screen (iOS 
 3. The sender (`src/features/push/dispatch.ts`) claims what's due, once, and pushes a short
    message ("@tomas replied to your comment on “…”", never the comment itself) to the
    recipient's devices, for the kinds they chose, in the recipient's language. Moderation
-   notices always go. Devices the push
+   notices always go. A direct message is one notice per conversation while it stays unread
+   ("Mira sent you a message", never the words), read when the thread is opened; the bell never
+   shows it. Devices the push
    service no longer knows are removed. Anything already read or more than an hour old is
    skipped.
 4. The service worker (`public/sw.js`) shows it; tapping it opens the page.

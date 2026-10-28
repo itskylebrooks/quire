@@ -36,6 +36,8 @@ export type NotificationTab = (typeof NOTIFICATION_TABS)[number];
 
 /** Kinds that don't count towards the bell's number: nice to see, nothing to answer. */
 export const QUIET_KINDS = ['reaction', 'comment_like'] as const;
+/** Kinds the bell never shows: a message's notice exists for push and email, Messages has its own dot. */
+export const HIDDEN_KINDS = ['message'] as const;
 
 /**
  * One inbox entry. Likes, reposts and follows of the same thing on the same day are grouped:

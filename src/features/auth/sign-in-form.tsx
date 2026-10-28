@@ -4,9 +4,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
+import { INVITE_ONLY } from '@features/legal/operator';
 import { Turnstile, turnstileSiteKey } from '@features/turnstile/turnstile';
 import { createSupabaseBrowserClient } from '@shared/lib/supabase/browser';
 
+import { prepareSignIn } from './actions';
 import type { AuthProvider } from './providers';
 
 type Step = { kind: 'email' } | { kind: 'code'; email: string };
@@ -56,10 +58,22 @@ export function SignInForm({ next, providers }: { next: string; providers: AuthP
     setError(null);
 
     if (step.kind === 'email') {
+      // While Quire is invite-only, the server says whether this address may have a code (it has
+      // an account, or came with an invite and now has one); Supabase makes no accounts itself.
+      const allowed = await prepareSignIn(value, locale);
+      if (!allowed.ok) {
+        setError(allowed.error);
+        setBusy(false);
+        return;
+      }
       // The language goes with a new account, so its first emails are already in it.
       const { error } = await supabase.auth.signInWithOtp({
         email: value,
-        options: { data: { locale }, captchaToken: token ?? undefined },
+        options: {
+          shouldCreateUser: !INVITE_ONLY,
+          data: { locale },
+          captchaToken: token ?? undefined,
+        },
       });
       setAttempt((n) => n + 1);
       if (error) setError(error.status === 429 ? t('tooMany') : t('sendFailed'));

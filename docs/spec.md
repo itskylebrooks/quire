@@ -28,8 +28,11 @@ posts or promoted placements, on readers' pages or authors'.
   is the Terms' minimum; the database stamps when it was confirmed and which version of the
   Terms was accepted when, and won't release the temporary handle without either. When the
   Terms change, a bar on every page asks to accept the new version. Quire is invite-only for now
-  (one switch, `INVITE_ONLY`): without a working invite link the welcome step offers
-  nothing but Sign out, and the sign-in page says so. An invite link (`/invite/<token>`) is one
+  (`INVITE_ONLY`, with sign-ups closed in Supabase): a code goes only to an address that has an
+  account, or to someone who came through a working invite link, whose account the app makes
+  first; anyone else is told Quire is invite-only, and nothing is created or emailed. An account
+  whose code is never entered goes after a week. The sign-in page says so, and without a working
+  invite link the welcome step offers nothing but Sign out. An invite link (`/invite/<token>`) is one
   per account, with a random 128-bit token, good for 7 days and 20 joins; "New link" replaces
   it, which is how one is taken back. The database keeps a hash and an encrypted copy, never
   the token. Who invited whom is recorded on the profile. Until the welcome step is

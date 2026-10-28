@@ -230,10 +230,11 @@ languages read the English with a note.
       human answer.
 - [ ] **Quire is invite-only for now** (`INVITE_ONLY = true` in operator.ts): a new account
       needs someone's invite link (a secret one: 7 days, 20 joins, remade from the Invite friends
-      dialog); the welcome step and the sign-in page say so. Open sign-ups (set it to `false`)
-      only once the Impressum has a postal address (a forwarding address service or the home
-      address: decide, then fill in `address`). Your own first link: sign in, Invite friends,
-      copy.
+      dialog); the welcome step and the sign-in page say so. Open sign-ups only once the
+      Impressum has a postal address (a forwarding address service or the home address: decide,
+      then fill in `address`), and then with both switches together: `INVITE_ONLY = false`, and
+      `enable_signup = true` under `[auth]` in `supabase/config.toml`, pushed with
+      `supabase config push`. Your own first link: sign in, Invite friends, copy.
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
       moderators' notices a year, views linked to a reader 90 days and kept as counts 400,
       backups 7 days on Supabase Pro, deleted photos 30 days in the photo backup), cookies

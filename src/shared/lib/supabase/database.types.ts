@@ -1390,6 +1390,9 @@ isOneToOne: false
             "accept_friend_request":
 { Args: { "p_from": string }; Returns: undefined
                            },
+"account_exists":
+{ Args: { "p_email": string }; Returns: boolean
+                           },
 "befriend":
 { Args: { "p_a": string,"p_b": string }; Returns: undefined
                            },
@@ -1504,6 +1507,9 @@ isOneToOne: false
 { Args: { "p_comment": number }; Returns: undefined
                            },
 "forget_old_views":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"forget_unconfirmed_accounts":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_post_by_slug":

@@ -80,8 +80,9 @@ export const OPERATOR = {
 
 /**
  * Quire opens by invitation for now: a new account needs an invite link from someone already on
- * Quire; signing in to an existing account works as usual. Set to false to open sign-ups, once
- * the Impressum has its postal address.
+ * Quire; signing in to an existing account works as usual. Supabase takes no sign-ups meanwhile
+ * (enable_signup in supabase/config.toml): to open them, once the Impressum has its postal
+ * address, set this to false and that to true, together.
  */
 export const INVITE_ONLY = true;
 

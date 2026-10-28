@@ -12,19 +12,17 @@ type People = {
 
 /**
  * Through the sign-in form with a fresh address, to the welcome step. Quire is invite-only
- * until the Impressum has an address (features/legal/operator.ts), so the way in starts at
- * someone's invite link; the sign-in itself then goes where `next` says.
+ * (features/legal/operator.ts), so the way in starts at someone's invite link; the sign-in itself
+ * then goes where `next` says.
  */
-async function signUp(page: Page, people: People, next = '/saved', invited = true) {
+async function signUp(page: Page, people: People, next = '/saved') {
   const stamp = Date.now().toString(36);
   const email = `newcomer-${stamp}@e2e.quire.test`;
   people.track(email);
-  if (invited) {
-    const host = await people.create('host');
-    await page.goto(await people.invite(host));
-    await page.getByRole('button', { name: 'Join Quire' }).click();
-    await expect(page).toHaveURL(/\/login\?next=/);
-  }
+  const host = await people.create('host');
+  await page.goto(await people.invite(host));
+  await page.getByRole('button', { name: 'Join Quire' }).click();
+  await expect(page).toHaveURL(/\/login\?next=/);
   await page.goto(`/login?next=${next}`);
   await page.getByPlaceholder('Email').fill(email);
   await page.getByRole('button', { name: 'Send code' }).click();
@@ -35,17 +33,19 @@ async function signUp(page: Page, people: People, next = '/saved', invited = tru
   return stamp;
 }
 
-test('without an invite, a new person gets no further than the welcome step', async ({
-  page,
-  people,
-}) => {
-  await signUp(page, people, '/saved', false);
-  await expect(page.getByRole('heading', { name: 'Invite only, for now' })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: /Handle/ })).toHaveCount(0);
-  await page.goto('/saved');
-  await expect(page).toHaveURL(/\/welcome/);
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('button', { name: /Account:/ })).toHaveCount(0);
+test('without an invite, a new address gets no code and no account', async ({ page, people }) => {
+  const email = `uninvited-${Date.now().toString(36)}@e2e.quire.test`;
+  people.track(email);
+  await page.goto('/login');
+  await page.getByPlaceholder('Email').fill(email);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(
+    page.getByText('Quire is invite-only for now. Come back through someone’s invite link.'),
+  ).toBeVisible();
+  await expect(page.getByPlaceholder('Code')).toHaveCount(0);
+  // Nothing was made for it: Supabase takes no sign-ups, and the app made none without an invite.
+  const { data } = await admin().auth.admin.listUsers({ perPage: 1000 });
+  expect(data.users.some((user) => user.email === email)).toBe(false);
 });
 
 test('a new person signs in with an email code, and must pick a handle and name first', async ({
@@ -137,10 +137,9 @@ testWith('topics')(
 );
 
 test('a wrong code is refused', async ({ page, people }) => {
-  const email = `wrong-code-${Date.now().toString(36)}@e2e.quire.test`;
-  people.track(email);
+  const person = await people.create('wrong-code');
   await page.goto('/login');
-  await page.getByPlaceholder('Email').fill(email);
+  await page.getByPlaceholder('Email').fill(person.email);
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.getByPlaceholder('Code').fill('000000');
   await page.getByRole('button', { name: 'Sign in' }).click();

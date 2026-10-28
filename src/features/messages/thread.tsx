@@ -152,28 +152,54 @@ export function Thread({
   }, [conversationId, lastId, appendNew]);
 
   // With the keyboard up, Safari moves the visible area down the page rather than shrinking it,
-  // and a bar fixed to the bottom ends up under the keyboard: it's moved up by as much.
+  // and a bar fixed to the bottom ends up under the keyboard: it's moved up by as much. The
+  // visible area also moves without a word now and then (after a send scrolls the thread, say),
+  // which left the bar hanging above the keyboard: while the field has focus it's looked at a
+  // few times a second as well.
   useEffect(() => {
     const view = window.visualViewport;
     const bar = composerRef.current;
+    const field = fieldRef.current;
     if (!view || !bar) return;
     let frame = 0;
+    let shift = 0;
+    let timer = 0;
     const place = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const keyboard = window.innerHeight - view.height > KEYBOARD_MIN;
-        const lift = keyboard ? Math.max(0, window.innerHeight - view.offsetTop - view.height) : 0;
+        const lift = keyboard
+          ? Math.max(0, Math.round(window.innerHeight - view.offsetTop - view.height))
+          : 0;
+        if (lift === shift) return;
+        shift = lift;
         bar.style.transform = lift ? `translateY(-${lift}px)` : '';
       });
+    };
+    const watch = () => {
+      place();
+      if (!timer) timer = window.setInterval(place, 250);
+    };
+    const rest = () => {
+      clearInterval(timer);
+      timer = 0;
+      place();
     };
     view.addEventListener('resize', place);
     view.addEventListener('scroll', place);
     window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('scrollend', place);
+    field?.addEventListener('focus', watch);
+    field?.addEventListener('blur', rest);
     return () => {
       cancelAnimationFrame(frame);
+      clearInterval(timer);
       view.removeEventListener('resize', place);
       view.removeEventListener('scroll', place);
       window.removeEventListener('scroll', place);
+      window.removeEventListener('scrollend', place);
+      field?.removeEventListener('focus', watch);
+      field?.removeEventListener('blur', rest);
       bar.style.transform = '';
     };
   }, []);

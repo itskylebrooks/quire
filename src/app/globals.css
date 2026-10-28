@@ -293,6 +293,11 @@ html:has([data-scroll-lock]) {
     'SOFT' 50,
     'opsz' 144;
 }
+/* Its own leading: a two-line title (Russian wraps sooner) overlapped itself on the body's
+   24px line. Zero specificity, so a page's leading-* still wins. */
+:where(.display-heading) {
+  line-height: 1.12;
+}
 
 .prose-post h2 + *,
 .prose-post h3 + * {

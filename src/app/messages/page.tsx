@@ -22,13 +22,13 @@ export default async function MessagesPage() {
     getTranslations('Messages'),
   ]);
   return (
-    <main className="mx-auto max-w-[600px] pb-24 pt-8">
+    <main className="mx-auto max-w-[600px] pb-24 pt-5">
       <Refresher />
       <div className="px-6">
         <h1 className="display-heading text-[40px]">{t('title')}</h1>
-        <p className="mt-3 text-muted">{t('intro')}</p>
+        <p className="mt-4 text-muted">{t('intro')}</p>
       </div>
-      <div className="mt-6 border-t border-line">
+      <div className="mt-4 border-t border-line">
         {items.length === 0 ? (
           <p className="px-6 py-12 text-center text-muted">{t('empty')}</p>
         ) : (

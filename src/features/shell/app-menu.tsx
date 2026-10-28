@@ -29,7 +29,13 @@ function MenuLink({
   const pathname = usePathname();
   const active = pathname === href;
   return (
-    <Link href={href} className={itemClass(active)} aria-current={active ? 'page' : undefined}>
+    <Link
+      href={href}
+      // Loaded in full ahead of a click, as the bottom bar's are (mobile-nav.tsx).
+      prefetch
+      className={itemClass(active)}
+      aria-current={active ? 'page' : undefined}
+    >
       {icon}
       {children}
     </Link>

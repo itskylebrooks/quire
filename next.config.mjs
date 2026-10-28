@@ -23,8 +23,16 @@ const SECURITY_HEADERS = [
 
 const nextConfig = {
   reactStrictMode: true,
-  // Animated page changes (React's ViewTransition; see src/shared/ui/view-transition.tsx).
-  experimental: { viewTransition: true },
+  experimental: {
+    // Animated page changes (React's ViewTransition; see src/shared/ui/view-transition.tsx).
+    viewTransition: true,
+    // A page visited in the last 30 seconds opens again at once, from the browser, instead of
+    // waiting on the server (about half a second each time): switching between Home, Read later
+    // and My blog. Pages preloaded in full (the bottom bar's and the menu's, prefetch) keep for a
+    // minute. Saving or publishing refreshes them (router.refresh), so nothing of one's own is
+    // stale; others' new posts can take that long to show.
+    staleTimes: { dynamic: 30, static: 60 },
+  },
   // Don't advertise the framework and version.
   poweredByHeader: false,
   async headers() {

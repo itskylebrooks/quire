@@ -125,6 +125,8 @@ export function MobileNav({ profile }: { profile: Profile }) {
               <Link
                 key={href}
                 href={href}
+                // Loaded in full ahead of a tap, so switching places waits on nothing.
+                prefetch
                 aria-label={text}
                 aria-current={active ? 'page' : undefined}
                 className="relative z-10 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"

@@ -223,7 +223,7 @@ export default async function PostPage({ params }: Props) {
       {post.photos ? (
         <PhotoPostBody photos={post.photos} label={post.title} />
       ) : (
-        <PostBody content={post.content} />
+        <PostBody content={post.content} publicFiles={post.audience === 'public'} />
       )}
       {!isOwner && <ReadTracker postId={post.id} words={post.wordCount} />}
       {post.topics.length > 0 && showTopics && (

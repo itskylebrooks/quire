@@ -10,6 +10,19 @@ export const isMediaPath = (path: string) => PATH.test(path);
 
 export const mediaUrl = (path: string) => `${MEDIA_PREFIX}${path}`;
 
+/**
+ * A public post's photo straight from storage's own CDN instead of through /media, which costs a
+ * trip to Quire's server (and a redirect) for every photo on every view. Only for posts that are
+ * public: a Friends post's photos keep their /media address, which checks who's asking. Anything
+ * else (another host, no Supabase configured) is left as it is.
+ */
+export function publicPhotoUrl(src: string): string {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base || !src.startsWith(MEDIA_PREFIX)) return src;
+  const path = src.slice(MEDIA_PREFIX.length);
+  return isMediaPath(path) ? `${base}/storage/v1/object/public/images/${path}` : src;
+}
+
 /** Every photo path a post's stored JSON mentions (content, preview and share images). */
 export function mediaPathsIn(text: string): string[] {
   const found = new Set<string>();

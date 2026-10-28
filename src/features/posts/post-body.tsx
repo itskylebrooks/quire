@@ -8,6 +8,7 @@ import { EmbedFrame } from '@features/embeds/embed-frame';
 import { PROVIDER_NAMES, embedPageUrl, validEmbed } from '@features/embeds/providers';
 
 import { imageSize } from '@shared/lib/image-variants';
+import { publicPhotoUrl } from '@shared/lib/media-path';
 
 import { isAnchor } from './anchors';
 import { SAFE_URL, renderMarks } from './render-marks';
@@ -21,6 +22,8 @@ type Context = {
   /** Index of the next top-level heading, so each gets its precomputed id. */
   headingIndex: { value: number };
   t: ReturnType<typeof useTranslations<'PostBody'>>;
+  /** A public post: its photos straight from storage (publicPhotoUrl). */
+  publicFiles: boolean;
 };
 
 function alignStyle(node: JSONContent): CSSProperties | undefined {
@@ -108,8 +111,9 @@ function renderNode(node: JSONContent, ctx: Context, topLevel = false): ReactNod
         </nav>
       );
     case 'image': {
-      const src = String(node.attrs?.src ?? '');
-      if (!SAFE_URL.test(src)) return null;
+      const stored = String(node.attrs?.src ?? '');
+      if (!SAFE_URL.test(stored)) return null;
+      const src = ctx.publicFiles ? publicPhotoUrl(stored) : stored;
       const caption = node.attrs?.title ? String(node.attrs.title) : null;
       const size = imageSize(node.attrs, src);
       return (
@@ -149,8 +153,20 @@ function renderNode(node: JSONContent, ctx: Context, topLevel = false): ReactNod
   }
 }
 
-export function PostBody({ content }: { content: JSONContent }) {
+export function PostBody({
+  content,
+  publicFiles = false,
+}: {
+  content: JSONContent;
+  /** The post is public: its photos can come straight from storage. */
+  publicFiles?: boolean;
+}) {
   const t = useTranslations('PostBody');
-  const ctx: Context = { headings: collectHeadings(content), headingIndex: { value: 0 }, t };
+  const ctx: Context = {
+    headings: collectHeadings(content),
+    headingIndex: { value: 0 },
+    t,
+    publicFiles,
+  };
   return <div className="prose-post">{renderNode(content, ctx)}</div>;
 }

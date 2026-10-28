@@ -83,9 +83,11 @@ const toSettings = (
 });
 
 /** A photo post's photos and description, ready for its carousel; null for text posts. */
-function photosOf(media: { format: string; content: unknown } | undefined): PostPhotos | null {
+function photosOf(
+  media: { format: string; audience: string; content: unknown } | undefined,
+): PostPhotos | null {
   if (media?.format !== 'photo' || !media.content || typeof media.content !== 'object') return null;
-  return photosFromDoc(media.content as JSONContent);
+  return photosFromDoc(media.content as JSONContent, { publicFiles: media.audience === 'public' });
 }
 
 /** A short text post's text, whole; the database sends content only for those (and photos). */

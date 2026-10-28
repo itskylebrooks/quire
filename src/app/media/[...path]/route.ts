@@ -21,9 +21,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
     const url = admin.storage.from('images').getPublicUrl(path).data.publicUrl;
     return NextResponse.redirect(url, {
       status: 302,
-      // Shared caches (the host's CDN) may keep it too: it's the same for everyone, and short,
-      // since a post can go to Friends (its file moves, and the public address stops working).
-      headers: { 'cache-control': 'public, max-age=300, s-maxage=300' },
+      // Kept by no one. A draft's photo is public until its post goes out to Friends, and then it
+      // moves; a redirect kept even for minutes (by the browser or the host's CDN) pointed the
+      // writer's own new post at the emptied public address, a broken image. The file itself is
+      // still cached by the storage CDN.
+      headers: { 'cache-control': 'no-store' },
     });
   }
 

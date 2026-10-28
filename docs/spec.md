@@ -201,11 +201,14 @@ posts or promoted placements, on readers' pages or authors'.
   two people see a conversation, and the database holds to it. A dot by Messages (the left
   menu, the bottom pill, the account pop-up) says something is unread; there are no
   notifications, emails or pushes for messages.
-- **Built** The thread: theirs on the left, yours on the right, days marked between, the
-  composer along the bottom (above the keyboard on a phone, where it takes the pill's place).
-  Enter sends with a keyboard and mouse (Shift+Enter breaks the line); on a phone Enter breaks
-  the line and the button sends. Tapping a message shows when it was sent and, on one of
-  theirs, Report. "Earlier messages" at the top loads fifty more.
+- **Built** The thread: theirs on the left, yours on the right, days marked between, grown up
+  from the bottom like any chat, with the composer floating over it: a glass capsule for the
+  words and a round button beside it (filled with the accent once there's something to send),
+  where the pill would be, and above the keyboard on a phone, which keeps the newest messages
+  in view. Enter sends with a keyboard and mouse (Shift+Enter breaks the line); on a phone Enter
+  breaks the line and the button sends, and the keyboard stays up. Tapping a message shows when
+  it was sent and, on one of theirs, Report. "Earlier messages" at the top loads fifty more and
+  keeps the place.
 - **Built** Ending it: removing a friend, unfollowing or a block ends the friendship, and with
   it the sending ("You and … aren't friends anymore"); the history stays for both. Someone who
   blocked the other doesn't see the thread while the block stands (it comes back on

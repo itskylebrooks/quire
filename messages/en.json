@@ -836,7 +836,6 @@
     "about": "About",
     "links": "Links",
     "aboutPlaceholder": "Something about you",
-    "showAuthor": "Show author name on posts",
     "showSections": "Show sections in the blog menu",
     "notifyNewPosts": "New posts in the bell",
     "notifyNewPostsHint": "A notification in Quire when a blog you follow publishes. Push for new posts comes from it, so it needs this on.",

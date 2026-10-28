@@ -14,6 +14,8 @@ export default defineConfig([
     'src/shared/lib/supabase/database.types.ts',
     // Other checkouts of Quire that agent sessions work in (ignored by git too).
     '.claude/worktrees',
+    // Drafts of posts and their pictures, made locally (ignored by git too).
+    'welcome-post',
   ]),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],

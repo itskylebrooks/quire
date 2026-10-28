@@ -836,7 +836,6 @@
     "about": "Sobre ti",
     "links": "Enlaces",
     "aboutPlaceholder": "Algo sobre ti",
-    "showAuthor": "Mostrar el nombre del autor en las publicaciones",
     "showSections": "Mostrar las secciones en el menú del blog",
     "notifyNewPosts": "Nuevas entradas en la campana",
     "notifyNewPostsHint": "Un aviso en Quire cuando un blog que sigues publica. El push de nuevas entradas sale de aquí, así que necesita estar activado.",

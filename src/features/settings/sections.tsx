@@ -53,11 +53,6 @@ export async function BlogSettings({ viewer }: { viewer: Profile }) {
       <SettingsPart title={t('sections.display')}>
         <SettingsCard>
           <OptionSwitch
-            option="showAuthor"
-            initial={blog.settings.showAuthor}
-            label={t('showAuthor')}
-          />
-          <OptionSwitch
             option="showSections"
             initial={blog.settings.showSections}
             label={t('showSections')}

@@ -836,7 +836,6 @@
     "about": "À propos",
     "links": "Liens",
     "aboutPlaceholder": "Quelques mots sur vous",
-    "showAuthor": "Afficher le nom de l’auteur sur les articles",
     "showSections": "Afficher les rubriques dans le menu du blog",
     "notifyNewPosts": "Nouveaux articles dans la cloche",
     "notifyNewPostsHint": "Une notification dans Quire quand un blog que vous suivez publie. Le push des nouveaux articles en dépend : il faut l’activer.",

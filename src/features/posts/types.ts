@@ -6,7 +6,6 @@ import type { Topic } from '@features/topics/types';
 export type BlogSettings = {
   /** Where else to find the writer: up to five web addresses, shown under the bio. */
   links: string[];
-  showAuthor: boolean;
   showSections: boolean;
   notifyNewPosts: boolean;
   /** Search engines may list the blog (AI crawlers never may). */

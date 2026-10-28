@@ -46,3 +46,6 @@ certs/
 
 # Real photos for the seed (see scripts/seed-photos.ts); kept out of the repository.
 scripts/seed-photos/
+
+# Drafts of posts and their pictures, made locally for publishing on Quire.
+/welcome-post/

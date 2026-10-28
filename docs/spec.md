@@ -95,7 +95,7 @@ posts or promoted placements, on readers' pages or authors'.
   public everywhere else. Nobody else sees the section's name.
 - **Built** Up to three pinned posts per blog, each with an optional color mark. Pinning a fourth
   unpins the one pinned longest ago (the database keeps the order and the limit).
-- **Built** Blog-wide switches: show the author's name on posts, show sections in the menu.
+- **Built** Blog-wide switch: show sections in the menu. Every post shows its author at the top.
   Comments and reactions are each post's own, chosen when publishing: on for every new post,
   off for any post the writer turns them off on.
 - **Built** Followers and following in a dialog over the blog (the counters open it;

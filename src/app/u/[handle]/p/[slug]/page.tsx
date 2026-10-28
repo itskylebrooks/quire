@@ -28,12 +28,7 @@ import { ViewTracker } from '@features/article/view-tracker';
 import { CommentsSection } from '@features/comments/comments-section';
 import { getComments } from '@features/comments/queries';
 import { PostBody } from '@features/posts/post-body';
-import {
-  getProfileByHandle,
-  getReadablePost,
-  getRelatedPosts,
-  isFollowing,
-} from '@features/posts/queries';
+import { getReadablePost, getRelatedPosts, isFollowing } from '@features/posts/queries';
 import { profileName } from '@features/profiles/types';
 import { getReactions } from '@features/reactions/queries';
 import { ReactionsBar } from '@features/reactions/reactions-bar';
@@ -114,21 +109,18 @@ export default async function PostPage({ params }: Props) {
     feature('topics'),
     getTimeZone(),
   ]);
-  const [blogRow, reactions, comments, following, related, blocking, reposts, saved] =
-    await Promise.all([
-      getProfileByHandle(supabase, handle),
-      getReactions(supabase, post.id, viewer?.id ?? null),
-      getComments(supabase, post.id, viewer?.id ?? null),
-      isFollowing(supabase, viewer?.id ?? null, post.author.id),
-      getRelatedPosts(supabase, post),
-      isBlocking(supabase, viewer?.id ?? null, post.author.id),
-      getRepostState(supabase, post.id, viewer?.id ?? null),
-      isSaved(supabase, post.id, viewer?.id ?? null),
-    ]);
+  const [reactions, comments, following, related, blocking, reposts, saved] = await Promise.all([
+    getReactions(supabase, post.id, viewer?.id ?? null),
+    getComments(supabase, post.id, viewer?.id ?? null),
+    isFollowing(supabase, viewer?.id ?? null, post.author.id),
+    getRelatedPosts(supabase, post),
+    isBlocking(supabase, viewer?.id ?? null, post.author.id),
+    getRepostState(supabase, post.id, viewer?.id ?? null),
+    isSaved(supabase, post.id, viewer?.id ?? null),
+  ]);
   const isOwner = viewer?.id === post.author.id;
   // Only public posts can be recommended, and never by their author.
   const repostable = !isOwner && post.audience === 'public';
-  const showAuthor = blogRow?.show_author ?? true;
   const reactionsOpen = post.settings.reactionsEnabled;
   const commentsOpen = post.settings.commentsEnabled;
   const updated = updatedAt(post.liveAt, post.editedAt);
@@ -138,25 +130,21 @@ export default async function PostPage({ params }: Props) {
     <main className="mx-auto max-w-column px-4 pb-24 pt-14">
       <ViewTracker postId={post.id} />
       <header className="flex items-center gap-3">
-        {showAuthor ? (
-          <Link
-            href={blogPath(post.author.handle)}
-            className="flex min-w-0 flex-1 items-center gap-3"
-          >
-            <Avatar profile={post.author} size={48} />
-            <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-lg font-bold">
-                <span className="truncate">{profileName(post.author)}</span>
-                <OfficialMark profile={post.author} />
-              </span>
-              {post.author.displayName && (
-                <span className="block text-muted">@{post.author.handle}</span>
-              )}
+        <Link
+          href={blogPath(post.author.handle)}
+          className="flex min-w-0 flex-1 items-center gap-3"
+        >
+          <Avatar profile={post.author} size={48} />
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5 text-lg font-bold">
+              <span className="truncate">{profileName(post.author)}</span>
+              <OfficialMark profile={post.author} />
             </span>
-          </Link>
-        ) : (
-          <span className="flex-1" />
-        )}
+            {post.author.displayName && (
+              <span className="block text-muted">@{post.author.handle}</span>
+            )}
+          </span>
+        </Link>
         {isOwner ? (
           <Link
             href={editorPath(post.id)}
@@ -166,7 +154,7 @@ export default async function PostPage({ params }: Props) {
           </Link>
         ) : (
           <>
-            {showAuthor && !blocking && (
+            {!blocking && (
               <FollowButton
                 profileId={post.author.id}
                 initiallyFollowing={following}

@@ -250,11 +250,11 @@ otp_expiry = 3600
 # Sign-in emails carry a 6-digit code; the app signs in with verifyOtp instead of a link. They're
 # in the account's language (user metadata `locale`), English for anyone without one.
 [auth.email.template.magic_link]
-subject = '{{ $l := or .Data.locale "en" }}{{ if eq $l "ru" }}Код для входа в Quire{{ else if eq $l "de" }}Dein Anmeldecode für Quire{{ else if eq $l "fr" }}Votre code de connexion à Quire{{ else if eq $l "it" }}Il tuo codice di accesso a Quire{{ else if eq $l "es" }}Tu código para entrar en Quire{{ else }}Your Quire sign-in code{{ end }}'
+subject = '{{$l := or .Data.locale "en"}}{{if eq $l "ru"}}Код для Quire{{else if eq $l "de"}}Dein Quire-Code{{else if eq $l "fr"}}Votre code Quire{{else if eq $l "it"}}Codice per Quire{{else if eq $l "es"}}Tu código de Quire{{else}}Your Quire code{{end}}'
 content_path = "./supabase/templates/sign-in-code.html"
 
 [auth.email.template.confirmation]
-subject = '{{ $l := or .Data.locale "en" }}{{ if eq $l "ru" }}Код для входа в Quire{{ else if eq $l "de" }}Dein Anmeldecode für Quire{{ else if eq $l "fr" }}Votre code de connexion à Quire{{ else if eq $l "it" }}Il tuo codice di accesso a Quire{{ else if eq $l "es" }}Tu código para entrar en Quire{{ else }}Your Quire sign-in code{{ end }}'
+subject = '{{$l := or .Data.locale "en"}}{{if eq $l "ru"}}Код для Quire{{else if eq $l "de"}}Dein Quire-Code{{else if eq $l "fr"}}Votre code Quire{{else if eq $l "it"}}Codice per Quire{{else if eq $l "es"}}Tu código de Quire{{else}}Your Quire code{{end}}'
 content_path = "./supabase/templates/sign-in-code.html"
 
 # Uncomment to customize email template
@@ -440,3 +440,24 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# The hosted project (Frankfurt). `supabase config push` applies the settings above with these
+# instead; everything not named here is the same as locally. Its email goes through Resend
+# (SMTP settings, set in the dashboard: the key stays out of this file).
+[remotes.production]
+project_id = "ufklaxaazzohfduxlgej"
+
+[remotes.production.auth]
+site_url = "https://quire.blog"
+additional_redirect_urls = ["https://quire.blog/**"]
+
+[remotes.production.auth.email]
+# One code a minute per address (locally one a second, for the tests).
+max_frequency = "1m"
+
+[remotes.production.db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[remotes.production.storage.vector]
+enabled = false

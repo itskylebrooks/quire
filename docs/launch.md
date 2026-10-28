@@ -5,10 +5,13 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 
 ## 1. Hosting and database
 
-- [ ] Create the hosted Supabase project. Apply the migrations (`supabase db push`) and set the
-      email templates: Authentication → Emails → copy the body of
-      `supabase/templates/sign-in-code.html` and the subject line from `supabase/config.toml`
-      into **Magic Link** and **Confirm signup**.
+- [x] Create the hosted Supabase project: "Quire", Frankfurt (`ufklaxaazzohfduxlgej`, linked).
+      Migrations applied (`supabase db push`); sign-in settings and both email templates pushed
+      from `supabase/config.toml` (`supabase config push`, which takes `[remotes.production]`
+      for what differs from local: the site address, one code a minute). Later migrations go
+      out the same way; check first with `supabase db push --dry-run` and `supabase config diff`.
+- [ ] Supabase → Authentication → Rate Limits: raise "emails sent per hour" from the default to
+      about 30 (config push doesn't manage it).
 - [ ] Deploy the app (Vercel is the assumed host). Set every variable in `.env.example`:
       Supabase URL and keys, `NEXT_PUBLIC_SITE_URL=https://quire.blog`, `VIEW_HASH_SECRET`,
       the VAPID keys (`pnpm dlx web-push generate-vapid-keys`), `CRON_SECRET`, `EMAIL_SECRET`.
@@ -31,9 +34,10 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 ## 2. Email
 
 - [ ] Choose an SMTP provider (Resend, Postmark, Amazon SES, Mailgun…). Verify `quire.blog`
-      with SPF, DKIM and DMARC. Set `SMTP_URL` and `EMAIL_FROM`.
-- [ ] Use the same provider for Supabase Auth's sign-in codes (Supabase → Authentication →
-      SMTP settings), so all mail comes from one verified domain.
+      with SPF, DKIM and DMARC. Set `SMTP_URL` and `EMAIL_FROM`. (Resend chosen, `quire.blog`
+      verified; still to do: `SMTP_URL` and `EMAIL_FROM` on the host, and a DMARC record.)
+- [x] Use the same provider for Supabase Auth's sign-in codes (Supabase → Authentication →
+      SMTP settings), so all mail comes from one verified domain. (Resend, EU region.)
 - [ ] Send yourself one of each from production: a sign-in code, a new-post email, a digest,
       a replies email. Check they land in the inbox (not spam) in Gmail, iCloud and Outlook.
 - [ ] Set up the provider's bounce and complaint webhooks. Today a hard bounce just fails and
@@ -51,7 +55,7 @@ Two endpoints need calling on a schedule, each with `Authorization: Bearer $CRON
 Vercel's crons run at most once a day on the free (Hobby) plan, so use Supabase's, which are
 free. Checked against the local database; the secret sits in Supabase Vault, not in the job.
 
-- [ ] In Supabase → Database → Extensions, enable `pg_cron` and `pg_net`.
+- [x] In Supabase → Database → Extensions, enable `pg_cron` and `pg_net`.
 - [ ] In the SQL editor, store the secret (the same value as `CRON_SECRET` on the host):
       `sql
 select vault.create_secret('<CRON_SECRET>', 'cron_secret',

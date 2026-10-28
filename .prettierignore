@@ -11,3 +11,5 @@ src/shared/lib/supabase/database.types.ts
 tests/fixtures/
 # Local Claude Code files (launch configs, worktrees), not part of the project.
 .claude
+# The Supabase CLI's own state (the linked project), kept out of git too.
+supabase/.temp

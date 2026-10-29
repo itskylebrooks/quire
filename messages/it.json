@@ -1443,6 +1443,12 @@
     "report": "Segnala",
     "thisMessage": "questo messaggio",
     "today": "Oggi",
-    "yesterday": "Ieri"
+    "yesterday": "Ieri",
+    "reply": "Rispondi",
+    "replyingTo": "Risposta a {name}",
+    "youLabel": "Tu",
+    "cancelReply": "Annulla risposta",
+    "jumpToQuoted": "Mostra il messaggio a cui risponde",
+    "replyingToSelf": "Risposta a te stesso"
   }
 }

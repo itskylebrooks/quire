@@ -48,6 +48,20 @@ test('friends message each other, report, and part', async ({ browser, people })
   await expect(benPage.getByRole('link', { name: /You: Here! Come over at six\./ })).toBeVisible();
   await expect(benPage.getByLabel('Unread', { exact: true })).toHaveCount(0);
 
+  // Ben answers Ana's first line: the reply quotes it, and the quote leads back to it.
+  await benPage.goto(`/messages/${ana.handle}`);
+  await benPage.getByRole('button', { name: 'Hello Ben, are you around?' }).click();
+  await benPage.getByRole('button', { name: 'Reply', exact: true }).click();
+  await expect(benPage.getByText(`Replying to @${ana.handle}`)).toBeVisible();
+  await benPage.getByRole('textbox', { name: `Message @${ana.handle}` }).fill('Yes, right here.');
+  await benPage.keyboard.press('Enter');
+  const answer = benPage.getByRole('button', { name: /Yes, right here\./ });
+  await expect(answer).toBeVisible();
+  await expect(answer.getByRole('link', { name: 'Show the message this answers' })).toContainText(
+    'Hello Ben, are you around?',
+  );
+  await expect(benPage.getByText(`Replying to @${ana.handle}`)).toHaveCount(0);
+
   // Nothing arrives live: Ana's thread looks again when the tab comes back.
   await anaPage.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(anaPage.getByRole('button', { name: 'Here! Come over at six.' })).toBeVisible();

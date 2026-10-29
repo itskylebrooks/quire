@@ -7,19 +7,38 @@ import { type ConversationSummary, type Message, THREAD_PAGE } from './types';
 
 const PROFILE = 'id, handle, display_name, bio, avatar_url';
 
-const toMessage = (row: {
+/** A message's columns, with the one it answers (same conversation, so the same rights). */
+export const MESSAGE_COLUMNS =
+  'id, sender_id, body, moderation, created_at, reply:reply_to(id, sender_id, body, moderation)';
+
+type QuotedRow = { id: number; sender_id: string; body: string; moderation: string };
+
+export const toMessage = (row: {
   id: number;
   sender_id: string;
   body: string;
   moderation: string;
   created_at: string;
-}): Message => ({
-  id: row.id,
-  senderId: row.sender_id,
-  body: row.body,
-  removed: row.moderation !== 'visible',
-  createdAt: row.created_at,
-});
+  /** One row (it's the message this one points at); typed as a list for a table that points at itself. */
+  reply: QuotedRow | QuotedRow[] | null;
+}): Message => {
+  const reply = Array.isArray(row.reply) ? (row.reply[0] ?? null) : row.reply;
+  return {
+    id: row.id,
+    senderId: row.sender_id,
+    body: row.body,
+    removed: row.moderation !== 'visible',
+    createdAt: row.created_at,
+    replyTo: reply
+      ? {
+          id: reply.id,
+          senderId: reply.sender_id,
+          body: reply.moderation === 'visible' ? reply.body : '',
+          removed: reply.moderation !== 'visible',
+        }
+      : null,
+  };
+};
 
 /** The viewer's conversations, newest first. Row-level security keeps them to their own. */
 export async function getConversations(
@@ -80,7 +99,7 @@ export async function getMessages(
 ): Promise<{ messages: Message[]; more: boolean }> {
   let query = supabase
     .from('messages')
-    .select('id, sender_id, body, moderation, created_at')
+    .select(MESSAGE_COLUMNS)
     .eq('conversation_id', conversationId);
   if (after !== undefined) {
     const { data } = await query.gt('id', after).order('id').limit(limit);

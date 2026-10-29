@@ -1443,6 +1443,12 @@
     "report": "Пожаловаться",
     "thisMessage": "на сообщение",
     "today": "Сегодня",
-    "yesterday": "Вчера"
+    "yesterday": "Вчера",
+    "reply": "Ответить",
+    "replyingTo": "Ответ: {name}",
+    "youLabel": "Вы",
+    "cancelReply": "Отменить ответ",
+    "jumpToQuoted": "Показать сообщение, на которое это ответ",
+    "replyingToSelf": "Ответ себе"
   }
 }

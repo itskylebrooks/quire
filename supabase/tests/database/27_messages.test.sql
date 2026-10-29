@@ -154,12 +154,28 @@ select throws_ok(format($$select public.send_message(%L, 'one more')$$, :'ana'),
 reset role;
 select tests.as_nobody();
 
+-- Replies: to a message of the same conversation only ----------------------------------------------
+
+select id as first_ana from public.messages where conversation_id = :'thread' and sender_id = :'ana' order by id limit 1 \gset
+select tests.as_user(:'ben');
+select public.send_message(:'ana', 'Answering that', :'first_ana') as answer \gset
+reset role;
+select tests.as_nobody();
+select is((select reply_to from public.messages where id = :'answer'), :'first_ana'::bigint, 'a reply knows what it answers');
+-- A message of another conversation (Ana and the new account's) can't be answered from here.
+select id as elsewhere from public.messages where sender_id = :'newbie' order by id limit 1 \gset
+select tests.as_user(:'ben');
+select throws_ok(format($$select public.send_message(%L, 'Sneaky', %s)$$, :'ana', :'elsewhere'), 'P0001', 'Not in this conversation',
+  'nor one from someone else''s conversation');
+reset role;
+select tests.as_nobody();
+
 -- Suspended: reading stays, writing stops.
 select tests.as_user(:'mod');
 select public.suspend_account(:'ben', now() + interval '1 day', 'Rude in messages', false, 'harassment');
 reset role;
 select tests.as_user(:'ben');
-select is((select count(*) from public.messages), 4::bigint, 'a suspended account still reads');
+select is((select count(*) from public.messages), 5::bigint, 'a suspended account still reads');
 select throws_ok(format($$select public.send_message(%L, 'Still here')$$, :'ana'), 'P0001', 'Account suspended',
   'but can''t write');
 reset role;
@@ -195,7 +211,7 @@ select tests.as_nobody();
 select is((select body from public.messages where id = :'rude'), '', 'the text is gone from the message');
 select is((select moderation from public.messages where id = :'rude'), 'removed', 'marked removed');
 select is((select snapshot ->> 'body' from public.moderation_actions where target_type = 'message' and target_id = :'rude'::text),
-  'Still there?', 'and kept in the log');
+  'Answering that', 'and kept in the log');
 select is((select status from public.reports where target_type = 'message'), 'resolved', 'the report is closed');
 select is((select count(*) from public.notifications where recipient_id = :'ben' and kind = 'message_removed'
   and data ->> 'rule' = 'harassment' and data ->> 'reason' = 'Threats'), 1::bigint,
@@ -209,7 +225,7 @@ select tests.as_user(:'mod');
 select lives_ok(format($$select public.moderate_message(%s, false, 'Looked again')$$, :'rude'), 'and restores it');
 reset role;
 select tests.as_nobody();
-select is((select body from public.messages where id = :'rude'), 'Still there?', 'the text is back');
+select is((select body from public.messages where id = :'rude'), 'Answering that', 'the text is back');
 select is((select count(*) from public.notifications where recipient_id = :'ben' and kind = 'message_restored'), 1::bigint,
   'the sender is told');
 
@@ -231,10 +247,10 @@ select tests.as_user(:'ben');
 delete from public.friends where friend_id = :'ana';
 select throws_ok(format($$select public.send_message(%L, 'Still?')$$, :'ana'), 'P0001', 'Only between friends',
   'no longer friends: nothing new');
-select is((select count(*) from public.messages), 4::bigint, 'the history stays for Ben');
+select is((select count(*) from public.messages), 5::bigint, 'the history stays for Ben');
 reset role;
 select tests.as_user(:'ana');
-select is((select count(*) from public.messages where conversation_id = :'thread'), 4::bigint, 'and for Ana');
+select is((select count(*) from public.messages where conversation_id = :'thread'), 5::bigint, 'and for Ana');
 select throws_ok(format($$select public.send_message(%L, 'Still?')$$, :'ben'), 'P0001', 'Only between friends',
   'either way');
 reset role;
@@ -255,7 +271,7 @@ select throws_ok(format($$select public.send_message(%L, 'Hi')$$, :'ana'), 'P000
   'blocking ended the friendship');
 reset role;
 select tests.as_user(:'ana');
-select is((select count(*) from public.messages where conversation_id = :'thread'), 4::bigint, 'the blocked person keeps the history');
+select is((select count(*) from public.messages where conversation_id = :'thread'), 5::bigint, 'the blocked person keeps the history');
 select throws_ok(format($$select public.send_message(%L, 'Hi')$$, :'ben'), 'P0001', 'Only between friends',
   'and can''t write (told no more than that they aren''t friends)');
 reset role;

@@ -1443,6 +1443,12 @@
     "report": "Denunciar",
     "thisMessage": "este mensaje",
     "today": "Hoy",
-    "yesterday": "Ayer"
+    "yesterday": "Ayer",
+    "reply": "Responder",
+    "replyingTo": "Respondiendo a {name}",
+    "youLabel": "Tú",
+    "cancelReply": "Cancelar respuesta",
+    "jumpToQuoted": "Ver el mensaje al que responde",
+    "replyingToSelf": "Respondiéndote a ti"
   }
 }

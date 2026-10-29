@@ -272,7 +272,7 @@ export async function buildExport(db: Db, userId: string) {
     ? await all((from, to) =>
         db
           .from('messages')
-          .select('id, conversation_id, sender_id, body, moderation, created_at')
+          .select('id, conversation_id, sender_id, body, moderation, created_at, reply_to')
           .in(
             'conversation_id',
             conversations.map((row) => row.id),
@@ -397,6 +397,8 @@ export async function buildExport(db: Db, userId: string) {
         // Removed by moderators: the text is out of the conversation.
         body: message.moderation === 'visible' ? message.body : null,
         at: message.created_at,
+        // The message this one answers, by its id in this list.
+        replyTo: message.reply_to,
       })),
     })),
     images: [

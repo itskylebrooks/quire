@@ -211,7 +211,10 @@ posts or promoted placements, on readers' pages or authors'.
   where the pill would be, and above the keyboard on a phone, which keeps the newest messages
   in view. Enter sends with a keyboard and mouse (Shift+Enter breaks the line); on a phone Enter
   breaks the line and the button sends, and the keyboard stays up. Tapping a message shows when
-  it was sent and, on one of theirs, Report. "Earlier messages" at the top loads fifty more and
+  it was sent, Reply and, on one of theirs, Report. A reply quotes what it answers, inside its
+  bubble (who wrote it and its first lines); tapping the quote scrolls to that message and marks
+  it for a moment. Pulling a bubble to the left with a finger replies to it too; while
+  answering, the line answered sits above the field, with × to let it go. "Earlier messages" at the top loads fifty more and
   keeps the place.
 - **Built** Ending it: removing a friend, unfollowing or a block ends the friendship, and with
   it the sending ("You and … aren't friends anymore"); the history stays for both. Someone who

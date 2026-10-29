@@ -451,14 +451,14 @@ isOneToOne: true
                   ]
                 },"messages": {
                   Row: {
-                    "body": string,"conversation_id": string,"created_at": string,"id": number,"moderation": string,"sender_id": string
+                    "body": string,"conversation_id": string,"created_at": string,"id": number,"moderation": string,"reply_to": number | null,"sender_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"conversation_id": string,"created_at"?: string,"id"?: never,"moderation"?: string,"sender_id": string
+                    "body": string,"conversation_id": string,"created_at"?: string,"id"?: never,"moderation"?: string,"reply_to"?: number | null,"sender_id": string
                   }
                   Update: {
-                    "body"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: never,"moderation"?: string,"sender_id"?: string
+                    "body"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: never,"moderation"?: string,"reply_to"?: number | null,"sender_id"?: string
                   }
                   Relationships: [
                     {
@@ -466,6 +466,12 @@ isOneToOne: true
       columns: ["conversation_id"]
 isOneToOne: false
       referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_reply_to_fkey"
+      columns: ["reply_to"]
+isOneToOne: false
+      referencedRelation: "messages"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "messages_sender_id_fkey"
@@ -1880,7 +1886,7 @@ isOneToOne: false
 { Args: { "p_to": string }; Returns: string
                            },
 "send_message":
-{ Args: { "p_body": string,"p_to": string }; Returns: number
+{ Args: { "p_body": string,"p_reply_to"?: number,"p_to": string }; Returns: number
                            },
 "set_invite_link":
 { Args: { "p_enc": string,"p_hash": string }; Returns: string

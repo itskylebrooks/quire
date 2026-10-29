@@ -1443,6 +1443,12 @@
     "report": "Melden",
     "thisMessage": "diese Nachricht",
     "today": "Heute",
-    "yesterday": "Gestern"
+    "yesterday": "Gestern",
+    "reply": "Antworten",
+    "replyingTo": "Antwort an {name}",
+    "youLabel": "Du",
+    "cancelReply": "Antwort abbrechen",
+    "jumpToQuoted": "Die Nachricht zeigen, auf die das antwortet",
+    "replyingToSelf": "Antwort an dich selbst"
   }
 }

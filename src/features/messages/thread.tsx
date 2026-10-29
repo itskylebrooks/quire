@@ -1,10 +1,12 @@
 'use client';
 
-import { ArrowUp, ChevronLeft } from 'lucide-react';
+import { ArrowUp, ChevronLeft, Reply, X } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import {
   type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -22,7 +24,7 @@ import { useMediaQuery } from '@shared/ui/use-media-query';
 
 import { loadMessages, markConversationRead, sendMessage } from './actions';
 import { MessageText } from './message-text';
-import { MESSAGE_MAX, type Message } from './types';
+import { MESSAGE_MAX, type Message, type QuotedMessage } from './types';
 
 /** How often the thread looks for new messages while it's on screen. */
 const POLL_MS = 30_000;
@@ -30,6 +32,8 @@ const POLL_MS = 30_000;
 const NEAR_END = 160;
 /** A keyboard takes a good part of the screen; a browser toolbar sliding away doesn't. */
 const KEYBOARD_MIN = 120;
+/** How far a bubble is pulled to the left before letting go starts a reply (px). */
+const SWIPE_REPLY = 56;
 
 type Props = {
   viewerId: string;
@@ -46,7 +50,8 @@ type Props = {
  * A conversation with one friend: their messages on the left, yours on the right, days marked
  * between them, the composer along the bottom. Nothing arrives live: new messages are looked
  * for every half minute, when the tab comes back and after each send. Tapping a message shows
- * when it was sent, and (one of theirs) a way to report it.
+ * when it was sent, Reply and (one of theirs) Report; pulling a bubble to the left replies to it
+ * too. A reply carries a quote of what it answers, which leads back to it.
  */
 export function Thread({
   viewerId,
@@ -67,6 +72,9 @@ export function Thread({
   const [error, setError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<number | null>(null);
   const [reporting, setReporting] = useState<number | null>(null);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  /** A message just jumped to from a quote, marked for a moment. */
+  const [flashed, setFlashed] = useState<number | null>(null);
   const [sending, startSending] = useTransition();
   const [loadingOlder, startLoadingOlder] = useTransition();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -183,6 +191,8 @@ export function Thread({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const keyboard = window.innerHeight - view.height > KEYBOARD_MIN;
+        // Down where the pill floats without the keyboard; close above it with one.
+        bar.dataset.keyboard = keyboard ? 'up' : 'down';
         const lift = keyboard
           ? Math.max(0, Math.round(window.innerHeight - view.offsetTop - view.height))
           : 0;
@@ -220,16 +230,20 @@ export function Thread({
   }, []);
 
   const send = () => {
-    const words = draft.trim();
+    // What's in the field now, not what the last render saw: a tap on Send right after a
+    // keystroke sent the text without its last letter, and then cleared it.
+    const words = (fieldRef.current?.value ?? draft).trim();
     if (!words || sending) return;
     setError(null);
+    const answering = replyTo?.id ?? null;
     startSending(async () => {
-      const result = await sendMessage(other.id, words);
+      const result = await sendMessage(other.id, words, answering);
       if (!result.ok) {
         setError(result.error);
         return;
       }
       setDraft('');
+      setReplyTo(null);
       if (fieldRef.current) fieldRef.current.style.height = '';
       if (!conversationId) setConversationId(result.conversationId);
       followRef.current = true;
@@ -259,7 +273,27 @@ export function Thread({
     });
   };
 
+  const startReply = (message: Message) => {
+    setReplyTo(message);
+    setRevealed(null);
+    fieldRef.current?.focus();
+  };
+
+  // A quote leads back to what it answers, if it's among the messages on the page.
+  const jumpTo = (id: number) => {
+    const target = document.getElementById(`m-${id}`);
+    if (!target) return;
+    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setFlashed(id);
+    window.setTimeout(() => setFlashed((current) => (current === id ? null : current)), 1400);
+  };
+
   const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Escape' && replyTo) {
+      event.preventDefault();
+      setReplyTo(null);
+      return;
+    }
     if (event.key !== 'Enter') return;
     if (event.metaKey || event.ctrlKey || (desk && !event.shiftKey)) {
       event.preventDefault();
@@ -289,6 +323,9 @@ export function Thread({
   };
   const timeOf = (at: string) =>
     new Date(at).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+  const whoWrote = (senderId: string) => (senderId === viewerId ? t('youLabel') : name);
+  const quoteText = (quoted: Pick<QuotedMessage, 'body' | 'removed'>) =>
+    quoted.removed ? t('removed') : quoted.body.replace(/\s+/g, ' ').trim();
 
   return (
     <>
@@ -297,8 +334,10 @@ export function Thread({
           phone (Safari shows the bottom of the page then). The body's room for the pill is taken
           back, since the pill is away here. */}
       <main
-        className={`mx-auto flex min-h-[calc(100dvh-50px)] max-w-[600px] flex-col px-4 ${
-          canSend ? 'pb-[calc(5rem+env(safe-area-inset-bottom))]' : 'pb-12'
+        // Clipped sideways: the reply arrow waits beyond the edge of a bubble pulled to the left,
+        // and must not make the page scroll that way.
+        className={`mx-auto flex min-h-[calc(100dvh-50px)] max-w-[600px] flex-col overflow-x-clip px-4 ${
+          canSend ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom))]' : 'pb-12'
         } -mb-[calc(6rem+env(safe-area-inset-bottom))] min-[1025px]:mb-0`}
       >
         {/* Who it's with, kept in view: back to the list on the left, the friend in the middle.
@@ -349,48 +388,100 @@ export function Thread({
                 <p className="py-3 text-center text-xs font-medium text-muted" aria-hidden>
                   {dayLabel(day)}
                 </p>
-                <ol className="space-y-1">
+                <ol>
                   {items.map((message, index) => {
                     const mine = message.senderId === viewerId;
                     const shown = revealed === message.id;
+                    const previous = items[index - 1];
                     const next = items[index + 1];
-                    // The last bubble in a run gets the tail-shaped corner.
+                    // The last bubble in a run gets the tail-shaped corner. Bubbles in a run sit
+                    // close; where the other person takes over there's more room.
                     const last = !next || next.senderId !== message.senderId;
+                    const first = !previous || previous.senderId !== message.senderId;
+                    const quoted = message.replyTo;
                     return (
                       <li
                         key={message.id}
-                        className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}
+                        id={`m-${message.id}`}
+                        className={`flex flex-col ${mine ? 'items-end' : 'items-start'} ${
+                          !previous ? '' : first ? 'mt-5' : 'mt-1.5'
+                        }`}
                       >
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          aria-expanded={shown}
-                          onClick={() => setRevealed(shown ? null : message.id)}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault();
-                              setRevealed(shown ? null : message.id);
-                            }
-                          }}
-                          className={`max-w-[80%] rounded-[20px] px-4 py-2.5 text-[15px] leading-snug outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                            message.removed
-                              ? 'border border-dashed border-line italic text-muted'
-                              : mine
-                                ? `bg-accent-fill text-on-accent ${last ? 'rounded-br-md' : ''}`
-                                : `bg-line/60 text-ink ${last ? 'rounded-bl-md' : ''}`
-                          }`}
+                        <SwipeToReply
+                          enabled={canSend && !message.removed}
+                          onReply={() => startReply(message)}
+                          label={t('reply')}
                         >
-                          {message.removed ? (
-                            t('removed')
-                          ) : (
-                            <span className="whitespace-pre-wrap break-words">
-                              <MessageText body={message.body} />
-                            </span>
-                          )}
-                        </div>
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            aria-expanded={shown}
+                            onClick={() => setRevealed(shown ? null : message.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                setRevealed(shown ? null : message.id);
+                              }
+                            }}
+                            className={`rounded-[20px] px-4 py-2.5 text-[15px] leading-snug outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-accent ${
+                              flashed === message.id ? 'ring-2 ring-accent/70' : ''
+                            } ${
+                              message.removed
+                                ? 'border border-dashed border-line italic text-muted'
+                                : mine
+                                  ? `bg-accent-fill text-on-accent ${last ? 'rounded-br-md' : ''}`
+                                  : `bg-line/60 text-ink ${last ? 'rounded-bl-md' : ''}`
+                            }`}
+                          >
+                            {quoted && !message.removed && (
+                              <span
+                                role="link"
+                                tabIndex={0}
+                                aria-label={t('jumpToQuoted')}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  jumpTo(quoted.id);
+                                }}
+                                onKeyDown={(event) => {
+                                  if (event.key !== 'Enter') return;
+                                  event.stopPropagation();
+                                  jumpTo(quoted.id);
+                                }}
+                                className={`mb-1.5 block cursor-pointer border-l-2 pl-2 text-[13px] leading-snug ${
+                                  mine
+                                    ? 'border-on-accent/60 text-on-accent/85'
+                                    : 'border-accent text-muted'
+                                }`}
+                              >
+                                <span className="block font-semibold">
+                                  {whoWrote(quoted.senderId)}
+                                </span>
+                                <span className={`line-clamp-2 ${quoted.removed ? 'italic' : ''}`}>
+                                  {quoteText(quoted)}
+                                </span>
+                              </span>
+                            )}
+                            {message.removed ? (
+                              t('removed')
+                            ) : (
+                              <span className="whitespace-pre-wrap break-words">
+                                <MessageText body={message.body} />
+                              </span>
+                            )}
+                          </div>
+                        </SwipeToReply>
                         {shown && (
-                          <p className="flex gap-3 px-1 pt-1 text-xs text-muted">
+                          <p className="flex gap-4 px-1 pt-1 text-xs text-muted">
                             <time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>
+                            {canSend && !message.removed && (
+                              <button
+                                type="button"
+                                onClick={() => startReply(message)}
+                                className="hover:text-ink"
+                              >
+                                {t('reply')}
+                              </button>
+                            )}
                             {!mine && !message.removed && (
                               <button
                                 type="button"
@@ -424,8 +515,37 @@ export function Thread({
            beside it, over the thread rather than on a bar of its own. */
         <div
           ref={composerRef}
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+          data-keyboard="down"
+          // Without the keyboard it floats as high as the pill it replaces (mobile-nav.tsx: 1rem
+          // off the bottom, raised a little more), not on the screen's edge; with it, just
+          // above the keyboard.
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[keyboard=up]:pb-2"
         >
+          {replyTo && (
+            <div className="pointer-events-auto mx-auto mb-2 max-w-[600px] px-4">
+              <div className="glass flex items-center gap-3 rounded-2xl border py-2 pl-3 pr-1.5">
+                <Reply size={16} aria-hidden className="shrink-0 text-accent" />
+                <div className="min-w-0 flex-1 text-[13px] leading-snug">
+                  <p className="font-semibold">
+                    {replyTo.senderId === viewerId
+                      ? t('replyingToSelf')
+                      : t('replyingTo', { name })}
+                  </p>
+                  <p className="truncate text-muted">{quoteText(replyTo)}</p>
+                </div>
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => setReplyTo(null)}
+                  aria-label={t('cancelReply')}
+                  title={t('cancelReply')}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line/60 hover:text-ink"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+          )}
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -488,6 +608,101 @@ export function Thread({
         subject={t('thisMessage')}
       />
     </>
+  );
+}
+
+/**
+ * A bubble that can be pulled to the left with a finger to answer it, as in other messengers:
+ * a reply arrow fades in behind it, and letting go past SWIPE_REPLY starts the reply. Up and
+ * down still scroll (the browser keeps vertical panning); a mouse doesn't swipe (it has Reply in
+ * the row a click shows). A tap after a pull isn't taken as a tap.
+ */
+function SwipeToReply({
+  enabled,
+  onReply,
+  label,
+  children,
+}: {
+  enabled: boolean;
+  onReply: () => void;
+  label: string;
+  children: ReactNode;
+}) {
+  const [offset, setOffset] = useState(0);
+  const gesture = useRef<{ x: number; y: number; id: number; horizontal: boolean | null } | null>(
+    null,
+  );
+  const pulled = useRef(false);
+
+  const down = (event: PointerEvent<HTMLDivElement>) => {
+    if (!enabled || event.pointerType === 'mouse') return;
+    gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, horizontal: null };
+    pulled.current = false;
+  };
+  const move = (event: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (!g || g.id !== event.pointerId) return;
+    const dx = event.clientX - g.x;
+    const dy = event.clientY - g.y;
+    if (g.horizontal === null) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        g.horizontal = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } else if (Math.abs(dy) > 8) {
+        g.horizontal = false;
+      }
+    }
+    if (!g.horizontal) return;
+    pulled.current = true;
+    // Left only, and harder to pull past the point where it would reply.
+    const left = Math.max(0, -dx);
+    setOffset(left < SWIPE_REPLY ? left : SWIPE_REPLY + (left - SWIPE_REPLY) * 0.3);
+  };
+  const up = (event: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (!g || g.id !== event.pointerId) return;
+    gesture.current = null;
+    if (g.horizontal && offset >= SWIPE_REPLY) onReply();
+    setOffset(0);
+  };
+
+  return (
+    <div
+      className="relative flex max-w-[80%] touch-pan-y"
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={() => {
+        gesture.current = null;
+        setOffset(0);
+      }}
+      onClickCapture={(event) => {
+        if (!pulled.current) return;
+        pulled.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
+      {enabled && (
+        <span
+          aria-hidden
+          title={label}
+          className="pointer-events-none absolute -right-9 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-line/70 text-ink"
+          style={{
+            opacity: Math.min(1, offset / SWIPE_REPLY),
+            transform: `translate(${-offset}px, -50%) scale(${offset >= SWIPE_REPLY ? 1 : 0.8})`,
+          }}
+        >
+          <Reply size={15} />
+        </span>
+      )}
+      <div
+        className={`min-w-0 ${offset === 0 ? 'transition-transform duration-200 ease-out' : ''}`}
+        style={offset ? { transform: `translateX(${-offset}px)` } : undefined}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 

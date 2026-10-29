@@ -7,7 +7,7 @@ import { pushSoon } from '@features/push/soon';
 import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 
-import { getMessages } from './queries';
+import { MESSAGE_COLUMNS, getMessages, toMessage } from './queries';
 import { MESSAGE_MAX, type Message } from './types';
 
 const Uuid = z.string().uuid();
@@ -20,13 +20,16 @@ const MessageId = z.number().int().positive();
 export async function sendMessage(
   toId: string,
   body: string,
+  /** The message this one answers, in the same conversation. */
+  replyTo: number | null = null,
 ): Promise<ActionResult<{ message: Message; conversationId: string }>> {
   const args = z
     .object({
       toId: Uuid,
       body: z.string().trim().min(1, 'writeSomething').max(MESSAGE_MAX, 'tooLong'),
+      replyTo: MessageId.nullable(),
     })
-    .safeParse({ toId, body });
+    .safeParse({ toId, body, replyTo });
   if (!args.success)
     return await fail(args.error.issues[0]?.message === 'tooLong' ? 'tooLong' : 'writeSomething');
   const { supabase, userId } = await signedInClient();
@@ -34,6 +37,7 @@ export async function sendMessage(
   const { data: id, error } = await supabase.rpc('send_message', {
     p_to: args.data.toId,
     p_body: args.data.body,
+    p_reply_to: args.data.replyTo ?? undefined,
   });
   if (error) {
     if (error.hint === 'not_friends') return await fail('notFriends');
@@ -41,7 +45,7 @@ export async function sendMessage(
   }
   const { data: row } = await supabase
     .from('messages')
-    .select('id, sender_id, body, moderation, created_at, conversation_id')
+    .select(`${MESSAGE_COLUMNS}, conversation_id` as const)
     .eq('id', id)
     .maybeSingle();
   if (!row) return await fail('messageFailed');
@@ -50,13 +54,7 @@ export async function sendMessage(
   return {
     ok: true,
     conversationId: row.conversation_id,
-    message: {
-      id: row.id,
-      senderId: row.sender_id,
-      body: row.body,
-      removed: false,
-      createdAt: row.created_at,
-    },
+    message: toMessage(row),
   };
 }
 

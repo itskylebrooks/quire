@@ -83,6 +83,17 @@ export function Thread({
   // with the keyboard up is what has to move.
   const scrollToEnd = (behavior: ScrollBehavior = 'auto') =>
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior });
+  // Set when the next render adds messages that should be scrolled to; read once they are on
+  // the page. A frame scheduled right after setMessages ran before React had put the new bubble
+  // there (the page scrolled to the old end, and the message sat just below it, behind the
+  // keyboard), which looked like the message never arriving.
+  const followRef = useRef(false);
+  const lookedRef = useRef(false);
+  useEffect(() => {
+    if (!followRef.current) return;
+    followRef.current = false;
+    scrollToEnd('smooth');
+  }, [messages]);
 
   // Opens at the newest message, like any chat. Safari puts a page back where it was scrolled
   // last time it was open, after this has run: that's turned off here, and the end is taken
@@ -117,19 +128,19 @@ export function Thread({
   const appendNew = useCallback(
     (fresh: Message[]) => {
       if (!fresh.length) return;
-      const wasNearEnd = nearEnd();
+      if (nearEnd()) followRef.current = true;
       setMessages((current) => {
         const known = new Set(current.map((m) => m.id));
         const added = fresh.filter((m) => !known.has(m.id));
         return added.length ? [...current, ...added] : current;
       });
       if (fresh.some((m) => m.senderId !== viewerId) && conversationId) markRead(conversationId);
-      if (wasNearEnd) requestAnimationFrame(() => scrollToEnd('smooth'));
     },
     [conversationId, markRead, viewerId],
   );
 
-  // No live delivery: ask now and then, and when the tab comes back.
+  // No live delivery: ask on opening (the page may be the router's copy from an earlier
+  // visit), now and then, and when the tab comes back.
   useEffect(() => {
     if (!conversationId) return;
     let stale = false;
@@ -142,6 +153,10 @@ export function Thread({
         () => undefined,
       );
     };
+    if (!lookedRef.current) {
+      lookedRef.current = true;
+      look();
+    }
     const timer = setInterval(look, POLL_MS);
     window.addEventListener('focus', look);
     return () => {
@@ -217,8 +232,8 @@ export function Thread({
       setDraft('');
       if (fieldRef.current) fieldRef.current.style.height = '';
       if (!conversationId) setConversationId(result.conversationId);
+      followRef.current = true;
       setMessages((current) => [...current, result.message]);
-      requestAnimationFrame(() => scrollToEnd('smooth'));
       // A reply may have come in meanwhile.
       const since = lastId;
       if (since !== null) {

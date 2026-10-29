@@ -18,6 +18,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+      // A page request goes out the moment it's made, alongside waking this worker, not after.
+      // iOS stops the worker whenever Quire leaves the screen, so without this every return to
+      // the installed app waited for it to start before the page was even asked for.
+      if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
       await self.clients.claim();
     })(),
   );
@@ -26,7 +30,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.mode !== 'navigate') return;
   event.respondWith(
-    fetch(event.request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()),
+    (async () => {
+      try {
+        // The request the browser already started (navigationPreload above), else one now.
+        return (await event.preloadResponse) || (await fetch(event.request));
+      } catch {
+        return (await caches.match(OFFLINE_URL)) || Response.error();
+      }
+    })(),
   );
 });
 

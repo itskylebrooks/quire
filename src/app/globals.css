@@ -443,17 +443,20 @@ html:has([data-scroll-lock]) {
   animation: none;
 }
 
+/* The old page fades as the new one rises, together: 200ms from tap to settled. In turn (fade
+   out, a pause, then rise in) it was 400ms, and on a phone, after the snapshot the browser takes
+   first, every page change read as a lag. */
 ::view-transition-old(.page-out),
 ::view-transition-old(.tab-out) {
-  animation: vt-fade-out 120ms ease-in both;
+  animation: vt-fade-out 140ms ease-in both;
 }
 
 ::view-transition-new(.page-in) {
-  animation: vt-rise-in 220ms var(--ease-out) 60ms both;
+  animation: vt-rise-in 200ms var(--ease-out) both;
 }
 
 ::view-transition-new(.tab-in) {
-  animation: vt-fade-in 180ms var(--ease-out) 40ms both;
+  animation: vt-fade-in 160ms var(--ease-out) both;
 }
 
 ::view-transition-group(.tab-slide) {
@@ -569,6 +572,39 @@ html:has([data-scroll-lock]) {
 /* Items added to a list ("load more") fade in. */
 .motion-appear {
   animation: vt-fade-in var(--motion-base) var(--ease-out) both;
+}
+
+/* The line along the top while a page is on its way (features/shell/navigation-progress.tsx):
+   quickly to a third, then a creep, and the rest the moment the page lands. */
+.nav-progress {
+  transform: scaleX(0);
+}
+.nav-progress-waiting {
+  animation: nav-progress-creep 10s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+.nav-progress-done {
+  animation: nav-progress-finish 250ms ease-out both;
+}
+@keyframes nav-progress-creep {
+  from {
+    transform: scaleX(0);
+  }
+  15% {
+    transform: scaleX(0.3);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+@keyframes nav-progress-finish {
+  from {
+    transform: scaleX(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

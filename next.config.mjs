@@ -38,6 +38,22 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
+      // Fonts and icons never change in place (a changed one gets a new name): kept for a year,
+      // so a cold open of the installed app asks the server for none of them. Served as
+      // max-age=0 before, every one was asked about again on each cold open, and the manifest
+      // and app icon on every page change.
+      {
+        source: '/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/icons/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/manifest.webmanifest',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
       {
         // The service worker must never be cached, or updates to it wouldn't reach people.
         source: '/sw.js',

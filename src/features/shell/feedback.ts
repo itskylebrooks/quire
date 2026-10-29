@@ -1,7 +1,5 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
-
 /** The form's words, in the reader's language. */
 export type FeedbackWords = {
   formTitle: string;
@@ -23,8 +21,13 @@ export type FeedbackWords = {
   errorNoClientText: string;
 };
 
-/** The form's code joins Sentry the first time it's wanted (feedback-form.ts); nothing without Sentry. */
+/**
+ * The form's code joins Sentry the first time it's wanted (feedback-form.ts); nothing without
+ * Sentry. Sentry itself is loaded here too, not at the top: this module is in the account
+ * pop-up, so every page's code, and Sentry is a third of a megabyte (instrumentation-client.ts).
+ */
 async function feedbackIntegration() {
+  const Sentry = await import('@sentry/nextjs');
   const added = Sentry.getFeedback();
   if (added || !Sentry.getClient()) return added;
   const { feedbackForm } = await import('./feedback-form');

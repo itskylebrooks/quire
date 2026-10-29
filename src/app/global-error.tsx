@@ -1,6 +1,5 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
 
 // Shown when even the root layout fails, so there's no translation provider here: the few
@@ -45,7 +44,9 @@ function language(): keyof typeof TEXT {
 /** The last-resort error page: reports the crash, offers a reload. */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    // Loaded here, not at the top: Sentry is a third of a megabyte, kept out of every page's
+    // code (instrumentation-client.ts). Without a DSN this is a no-op.
+    void import('@sentry/nextjs').then((Sentry) => Sentry.captureException(error));
   }, [error]);
   const [title, text, retry] = TEXT[language()];
   return (

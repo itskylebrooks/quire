@@ -25,7 +25,12 @@ export function PagedPostList({ initial, initialCursor, loadMore, empty, showPin
       {list.items.map((post, index) =>
         // Posts that arrive with "load more" fade in; the first page comes with the page.
         index < initial.length ? (
-          <PostCard key={post.feedKey ?? post.id} post={post} showPin={showPin} />
+          <PostCard
+            key={post.feedKey ?? post.id}
+            post={post}
+            showPin={showPin}
+            eager={index === 0}
+          />
         ) : (
           <div key={post.feedKey ?? post.id} className="motion-appear">
             <PostCard post={post} showPin={showPin} />

@@ -8,7 +8,7 @@ import { getUnreadConversations } from '@features/messages/queries';
 import { getUnreadCount } from '@features/notifications/queries';
 import { ShellProvider } from '@features/shell/shell-context';
 import { features } from '@shared/lib/features-server';
-import { createSupabaseServerClient } from '@shared/lib/supabase/server';
+import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 import { FeaturesProvider } from '@shared/ui/features';
 import { isPlaceholderHandle } from '@features/profiles/handle';
 import { getViewer } from '@features/profiles/viewer';
@@ -17,6 +17,7 @@ import { SuspensionNotice } from '@features/moderation/suspension-notice';
 import { PushAsk } from '@features/push/push-ask';
 import { InstallAsk } from '@features/pwa/install';
 import { ServiceWorker } from '@features/pwa/service-worker';
+import { NavigationProgress } from '@features/shell/navigation-progress';
 import { TimeZoneSync } from '@features/shell/time-zone-sync';
 import { InviteDialog } from '@features/invites/invite-dialog';
 import { MobileNav } from '@features/shell/mobile-nav';
@@ -63,17 +64,20 @@ const PRELOADED_FONTS = [
 ];
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [viewer, cookieStore, locale, switched] = await Promise.all([
+  // The viewer's profile and the two unread counts in one trip to the database, not two in turn:
+  // the counts need only who's asking, which the session cookie says (getViewerId checks it
+  // here, no query), not the profile. This runs on every page and every preload of one.
+  const supabase = await createSupabaseServerClient();
+  const viewerId = await getViewerId();
+  const [viewer, unread, unreadMessages, cookieStore, locale, switched] = await Promise.all([
     getViewer(),
+    viewerId ? getUnreadCount(supabase) : 0,
+    viewerId ? getUnreadConversations(supabase) : 0,
     cookies(),
     getLocale(),
     features(),
   ]);
   const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
-  const supabase = viewer ? await createSupabaseServerClient() : null;
-  const [unread, unreadMessages] = supabase
-    ? await Promise.all([getUnreadCount(supabase), getUnreadConversations(supabase)])
-    : [0, 0];
   // A new account choosing its handle has nowhere else to go yet: no bar along the bottom.
   const settled = !!viewer && !isPlaceholderHandle(viewer.handle);
   return (
@@ -94,6 +98,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               initialUnreadMessages={unreadMessages}
             >
               <ServiceWorker />
+              <NavigationProgress />
               <TimeZoneSync />
               {viewer && <PanelFromAddress />}
               <SiteHeader />

@@ -29,18 +29,24 @@ import { IfFeature } from '@shared/ui/features';
  * post's type, and leaves out public counters.
  * `showPin` marks the pinned post; only the author's own blog does that, so a pin never reads as
  * a promoted placement in shared feeds.
+ * `eager`: the first card of a list; its image loads at once, ahead of the rest (it's usually
+ * the page's largest paint, and lazy it came last).
+ * None of a card's links preload their page: a feed has dozens, and each preload is a server
+ * render that would run the moment the card scrolled into view (docs/decisions.md).
  */
 export function PostCard({
   post,
   ownerView = false,
   showPin = false,
   noRecommender = false,
+  eager = false,
 }: {
   post: PostSummary;
   ownerView?: boolean;
   showPin?: boolean;
   /** A blog's Recommended tab: whose blog it is says who recommended; only their note shows. */
   noRecommender?: boolean;
+  eager?: boolean;
 }) {
   const href =
     ownerView && post.status === 'draft'
@@ -79,7 +85,11 @@ export function PostCard({
                 {(() => {
                   const [first, second] = post.recommended.by;
                   const who = (person: typeof first) => (chunks: ReactNode) => (
-                    <Link href={blogPath(person!.handle)} className="font-semibold hover:text-ink">
+                    <Link
+                      prefetch={false}
+                      href={blogPath(person!.handle)}
+                      className="font-semibold hover:text-ink"
+                    >
                       {chunks}
                     </Link>
                   );
@@ -113,6 +123,7 @@ export function PostCard({
             {post.because.kind === 'friends' ? (
               <>
                 <Link
+                  prefetch={false}
                   href={blogPath(post.because.user.handle)}
                   className="font-semibold hover:text-ink"
                 >
@@ -128,6 +139,7 @@ export function PostCard({
               t.rich('becauseTopic', {
                 topic: () => (
                   <Link
+                    prefetch={false}
                     href={topicPath(becauseTopic!.slug)}
                     className="font-semibold hover:text-ink"
                   >
@@ -141,6 +153,7 @@ export function PostCard({
       )}
       <div className="flex gap-3">
         <Link
+          prefetch={false}
           href={blogPath(post.author.handle)}
           className="shrink-0"
           aria-label={profileName(post.author)}
@@ -166,7 +179,11 @@ export function PostCard({
                 </span>
               </span>
             )}
-            <Link href={blogPath(post.author.handle)} className="font-semibold text-ink">
+            <Link
+              prefetch={false}
+              href={blogPath(post.author.handle)}
+              className="font-semibold text-ink"
+            >
               {profileName(post.author)}
             </Link>
             <OfficialMark profile={post.author} size={14} className="ml-1" />
@@ -180,7 +197,11 @@ export function PostCard({
             {post.topics[0] && !ownerView && (
               <IfFeature name="topics">
                 {' · '}
-                <Link href={topicPath(post.topics[0].slug)} className="hover:text-ink">
+                <Link
+                  prefetch={false}
+                  href={topicPath(post.topics[0].slug)}
+                  className="hover:text-ink"
+                >
                   {topicName(post.topics[0])}
                 </Link>
               </IfFeature>
@@ -188,7 +209,9 @@ export function PostCard({
             {showPin && post.pinned && <> · {t('pinned')}</>}
           </p>
           <h2 className="mt-1 break-words font-display text-[21px] font-semibold leading-snug">
-            <Link href={href}>{post.title || t('untitled')}</Link>
+            <Link prefetch={false} href={href}>
+              {post.title || t('untitled')}
+            </Link>
           </h2>
           {post.photos ? (
             // A photo post is read right here: swipe the photos, open the description in place.
@@ -200,6 +223,7 @@ export function PostCard({
                   ratio={post.photos.ratio}
                   sizes="(min-width: 721px) 520px, 100vw"
                   label={post.title || t('untitled')}
+                  eager={eager}
                 />
               </div>
               {post.photos.description && (
@@ -210,9 +234,15 @@ export function PostCard({
             </>
           ) : (
             post.coverUrl && (
-              <Link href={href} className="mt-3 block">
+              <Link prefetch={false} href={href} className="mt-3 block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={post.coverUrl} alt="" className="w-full rounded-xl" loading="lazy" />
+                <img
+                  src={post.coverUrl}
+                  alt=""
+                  className="w-full rounded-xl"
+                  loading={eager ? 'eager' : 'lazy'}
+                  fetchPriority={eager ? 'high' : undefined}
+                />
               </Link>
             )
           )}
@@ -239,6 +269,7 @@ export function PostCard({
               <div className="mt-3 flex items-center gap-5 text-[13px] text-muted">
                 {post.commentCount > 0 && (
                   <Link
+                    prefetch={false}
                     href={`${href}#comments`}
                     className="flex items-center gap-1.5"
                     title={t('commentsTitle')}
@@ -295,10 +326,11 @@ export function PostList({
   noRecommender?: boolean;
 }) {
   if (posts.length === 0) return <p className="px-6 py-10 text-center text-muted">{empty}</p>;
-  return posts.map((post) => (
+  return posts.map((post, index) => (
     <PostCard
       key={post.feedKey ?? post.id}
       post={post}
+      eager={index === 0}
       ownerView={ownerView}
       showPin={showPin}
       noRecommender={noRecommender}

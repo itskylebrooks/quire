@@ -7,7 +7,9 @@ import { pushSoon } from '@features/push/soon';
 import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 
-import { MESSAGE_COLUMNS, getMessages, toMessage } from './queries';
+import { reportError } from '@shared/lib/report-error';
+
+import { MESSAGE_COLUMNS, PLAIN_COLUMNS, getMessages, toMessage } from './queries';
 import { MESSAGE_MAX, type Message } from './types';
 
 const Uuid = z.string().uuid();
@@ -22,7 +24,13 @@ export async function sendMessage(
   body: string,
   /** The message this one answers, in the same conversation. */
   replyTo: number | null = null,
-): Promise<ActionResult<{ message: Message; conversationId: string }>> {
+): Promise<
+  ActionResult<{
+    /** Null when it was sent but couldn't be read back: the thread then looks for it. */
+    message: Message | null;
+    conversationId: string | null;
+  }>
+> {
   const args = z
     .object({
       toId: Uuid,
@@ -43,19 +51,28 @@ export async function sendMessage(
     if (error.hint === 'not_friends') return await fail('notFriends');
     return await failDb(error, 'messageFailed');
   }
-  const { data: row } = await supabase
+  // It's sent: from here on nothing reports a failure, or a second try would send it twice. The
+  // recipient's push (one per conversation while it stays unread) goes out now.
+  pushSoon();
+  const full = await supabase
     .from('messages')
     .select(`${MESSAGE_COLUMNS}, conversation_id` as const)
     .eq('id', id)
     .maybeSingle();
-  if (!row) return await fail('messageFailed');
-  // The recipient's push (one per conversation while it stays unread) goes out now.
-  pushSoon();
-  return {
-    ok: true,
-    conversationId: row.conversation_id,
-    message: toMessage(row),
-  };
+  if (full.data) {
+    return { ok: true, conversationId: full.data.conversation_id, message: toMessage(full.data) };
+  }
+  reportError('message-read-back', full.error ?? 'no row', { quotes: true });
+  const plain = await supabase
+    .from('messages')
+    .select(`${PLAIN_COLUMNS}, conversation_id` as const)
+    .eq('id', id)
+    .maybeSingle();
+  if (plain.data) {
+    return { ok: true, conversationId: plain.data.conversation_id, message: toMessage(plain.data) };
+  }
+  reportError('message-read-back', plain.error ?? 'no row', { quotes: false });
+  return { ok: true, conversationId: null, message: null };
 }
 
 /** New messages since one (the thread's poll), or the ones before one (scrolling up). */
@@ -72,7 +89,14 @@ export async function loadMessages(
   if (!args.success) return await fail('invalid');
   const { supabase, userId } = await signedInClient();
   if (!userId) return await fail('signIn');
-  return { ok: true, ...(await getMessages(supabase, args.data.conversationId, args.data.cursor)) };
+  try {
+    return {
+      ok: true,
+      ...(await getMessages(supabase, args.data.conversationId, args.data.cursor)),
+    };
+  } catch {
+    return await fail('tryAgain');
+  }
 }
 
 /** Everything in the conversation has been seen: the dot goes. */

@@ -245,13 +245,23 @@ export function Thread({
       setDraft('');
       setReplyTo(null);
       if (fieldRef.current) fieldRef.current.style.height = '';
-      if (!conversationId) setConversationId(result.conversationId);
-      followRef.current = true;
-      setMessages((current) => [...current, result.message]);
-      // A reply may have come in meanwhile.
+      // Sent, though the server may not have managed to read it back: then it's looked for like
+      // any new message, and a first message whose thread nobody knows yet reloads the page.
+      const thread = result.conversationId ?? conversationId;
+      if (!thread) {
+        window.location.reload();
+        return;
+      }
+      if (!conversationId) setConversationId(thread);
+      const sent = result.message;
+      if (sent) {
+        followRef.current = true;
+        setMessages((current) => [...current, sent]);
+      }
+      // A reply may have come in meanwhile (and the message itself, if it wasn't read back).
       const since = lastId;
       if (since !== null) {
-        const fresh = await loadMessages(result.conversationId, { after: since });
+        const fresh = await loadMessages(thread, { after: since });
         if (fresh.ok) appendNew(fresh.messages);
       }
     });

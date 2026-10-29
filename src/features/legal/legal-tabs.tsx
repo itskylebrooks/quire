@@ -26,6 +26,7 @@ export function LegalTabs({
       <div className="mx-auto flex w-max gap-6 px-5 text-[15px]">
         {items.map((item) => (
           <Link
+            prefetch={false}
             key={item.href}
             ref={item.current ? currentRef : undefined}
             href={item.href}

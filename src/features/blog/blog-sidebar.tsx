@@ -142,12 +142,17 @@ export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
         className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm md:mt-7 md:flex-col md:flex-nowrap"
         aria-label={t('blogNav')}
       >
-        <Link href={blogPath(profile.handle)} className={itemClass(!active.section)}>
+        <Link
+          prefetch={false}
+          href={blogPath(profile.handle)}
+          className={itemClass(!active.section)}
+        >
           {t('allPosts')}
         </Link>
         {settings.showSections &&
           blog.sections.map((section) => (
             <Link
+              prefetch={false}
               key={section.id}
               href={sectionPath(profile.handle, section.slug)}
               className={`inline-flex items-center gap-1.5 ${itemClass(active.section === section.slug)}`}

@@ -169,6 +169,7 @@ export async function BlogPage({
           >
             {tabs.map((tab) => (
               <Link
+                prefetch={false}
                 key={tab.id}
                 href={tab.href}
                 className={tabClass(current === tab.id)}

@@ -36,6 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: 'Quire', template: '%s · Quire' },
     description: t('tagline'),
     applicationName: 'Quire',
+    // A route of its own (app/manifest.webmanifest/route.ts), so it's linked here by hand.
+    manifest: '/manifest.webmanifest',
     openGraph: { siteName: 'Quire', type: 'website' },
     appleWebApp: { capable: true, title: 'Quire', statusBarStyle: 'default' },
   };

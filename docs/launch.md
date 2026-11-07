@@ -2,6 +2,8 @@
 
 What's left to do once there is a server. Everything that could be built and tested locally
 is done; these steps need accounts, keys or infrastructure that only exist in production.
+Checked against production on 2026-11-07: a ticked box is one that was seen working, not one
+that was meant to be done.
 
 ## 1. Hosting and database
 
@@ -12,20 +14,24 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
       out the same way; check first with `supabase db push --dry-run` and `supabase config diff`.
 - [ ] Supabase → Authentication → Rate Limits: raise "emails sent per hour" from the default to
       about 30 (config push doesn't manage it).
-- [ ] Deploy the app (Vercel is the assumed host). Set every variable in `.env.example`:
+- [x] Deploy the app (Vercel is the assumed host). Set every variable in `.env.example`:
       Supabase URL and keys, `NEXT_PUBLIC_SITE_URL=https://quire.blog`, `VIEW_HASH_SECRET`,
       the VAPID keys (`pnpm dlx web-push generate-vapid-keys`), `CRON_SECRET`, `EMAIL_SECRET`.
       Generate the secrets with `openssl rand -base64 32` and never reuse them between
       environments. Leave the `FEATURE_*` variables empty: Topics, Trending, Explore and Stats
       stay hidden at launch (docs/decisions.md). Never set `FEATURES_FROM_COOKIE` here; it's for
-      local development and tests.
+      local development and tests. (Deployed: Vercel, team `brooks-studio`, project `quire`,
+      Frankfurt; all of the above set. The Supabase and Sentry integrations also added variables
+      the app never reads, `POSTGRES_*`, `SUPABASE_JWT_SECRET`, `SUPABASE_SECRET_KEY` and the
+      like; remove them so fewer secrets sit in the functions' environment.)
 - [ ] In Supabase → Project Settings → JWT Signing Keys, switch the project to an asymmetric key
       (ECC or RSA) and move away from the legacy shared secret. Quire checks every request's
       session against the project's public key itself (`getClaims` in `src/middleware.ts` and
       `src/shared/lib/supabase/server.ts`), with no round trip to Auth; with the shared secret
       it has to ask Auth on every page, which works but is slower. Nothing in the app changes.
-- [ ] Point `quire.blog` at the host and confirm HTTPS works (HSTS is already sent). Cookies get
-      their Secure flag from `NEXT_PUBLIC_SITE_URL` starting with `https:`.
+- [x] Point `quire.blog` at the host and confirm HTTPS works (HSTS is already sent). Cookies get
+      their Secure flag from `NEXT_PUBLIC_SITE_URL` starting with `https:`. (Live, with HSTS,
+      the content security policy and `/.well-known/security.txt` all answering.)
 - [ ] Run `pnpm test:e2e` against the deployed site once (`E2E_BASE_URL=https://quire.blog`)
       with a throwaway account, to catch anything environment-specific. Expect the tests of
       hidden features (those using `testWith`) to fail there: they switch features on with a
@@ -33,9 +39,12 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 
 ## 2. Email
 
-- [ ] Choose an SMTP provider (Resend, Postmark, Amazon SES, Mailgun…). Verify `quire.blog`
+- [x] Choose an SMTP provider (Resend, Postmark, Amazon SES, Mailgun…). Verify `quire.blog`
       with SPF, DKIM and DMARC. Set `SMTP_URL` and `EMAIL_FROM`. (Resend chosen, `quire.blog`
-      verified; still to do: `SMTP_URL` and `EMAIL_FROM` on the host, and a DMARC record.)
+      verified, both variables set on the host, DMARC published.)
+- [ ] DMARC is `p=none`, which only watches. Add a reporting address (`rua=mailto:…`), and once
+      a few weeks of reports show nothing but Resend and iCloud sending as `quire.blog`, move to
+      `p=quarantine`.
 - [x] Use the same provider for Supabase Auth's sign-in codes (Supabase → Authentication →
       SMTP settings), so all mail comes from one verified domain. (Resend, EU region.)
 - [ ] Send yourself one of each from production: a sign-in code, a new-post email, a digest,
@@ -56,35 +65,38 @@ Vercel's crons run at most once a day on the free (Hobby) plan, so use Supabase'
 free. Checked against the local database; the secret sits in Supabase Vault, not in the job.
 
 - [x] In Supabase → Database → Extensions, enable `pg_cron` and `pg_net`.
-- [ ] In the SQL editor, store the secret (the same value as `CRON_SECRET` on the host):
-      `sql
-select vault.create_secret('<CRON_SECRET>', 'cron_secret',
-'Bearer token for Quire''s cron endpoints');
-`
-- [ ] Schedule both jobs:
-      `sql
+- [x] In the SQL editor, store the secret (the same value as `CRON_SECRET` on the host):
+
+      ```sql
+      select vault.create_secret('<CRON_SECRET>', 'cron_secret',
+        'Bearer token for Quire''s cron endpoints');
+      ```
+
+- [x] Schedule both jobs:
+
+      ```sql
       select cron.schedule('quire-push', '* * * * *', $$
-      select net.http_get(
-      'https://quire.blog/api/push/dispatch',
-      headers => jsonb_build_object('Authorization', 'Bearer ' ||
-      (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
-      timeout_milliseconds => 30000
-      );
-  $$ );
-  select cron.schedule('quire-email', '*/5 * * * *', $$
-    select net.http_get(
-      'https://quire.blog/api/email/dispatch',
-      headers => jsonb_build_object('Authorization', 'Bearer ' ||
-        (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
-      timeout_milliseconds => 60000
-    );
-  $$);
-  `
-  $$
-- [ ] A few minutes later, check they answer 200:
+        select net.http_get(
+          'https://quire.blog/api/push/dispatch',
+          headers => jsonb_build_object('Authorization', 'Bearer ' ||
+            (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+          timeout_milliseconds => 30000
+        );
+      $$);
+      select cron.schedule('quire-email', '*/5 * * * *', $$
+        select net.http_get(
+          'https://quire.blog/api/email/dispatch',
+          headers => jsonb_build_object('Authorization', 'Bearer ' ||
+            (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+          timeout_milliseconds => 60000
+        );
+      $$);
+      ```
+
+- [x] A few minutes later, check they answer 200:
       `select status_code, created from net._http_response order by created desc limit 5;`
       (and `cron.job_run_details` for the jobs themselves). Sentry's Crons page shows both once
-      it's set up (§5).
+      it's set up (§5). (Both run; every call of the last day answered 200.)
 
 To change the secret later: `select vault.update_secret((select id from vault.secrets where
 name = 'cron_secret'), '<new value>');`. On a paid Vercel plan, crons in `vercel.json` work
@@ -101,7 +113,8 @@ misbehaving client; it doesn't stop a flood across instances. Add rules at the h
       real traffic.)
 - [ ] `/search` and `/@*/rss`: cheap to serve but easy to hammer; cap per IP.
 - [ ] Turn on the host's bot protection / managed rules.
-- [ ] Switch on the bot check (Cloudflare Turnstile, free, invisible to most people). Anyone
+- [ ] Switch on the bot check (Cloudflare Turnstile, free, invisible to most people; neither
+      key is set yet, and the sign-in page loads no check). Anyone
       can ask for a sign-in code to any address, so a script could use the sign-in form to
       mail thousands of strangers, and the spam reports that follow would hurt Quire's sending
       reputation. Supabase's rate limits slow that; only a bot check stops it. It's built and
@@ -129,13 +142,19 @@ cookies, auth headers, IP addresses, unsubscribe tokens and other keys from addr
 variables and request bodies. `tests/api/sentry.test.ts` checks that against the real SDK.
 Session replay is off.
 
-- [ ] Create a Sentry account and a **Next.js** project. Pick the **EU data region** if the
-      readers are mostly in Europe. The free plan covers 5,000 errors a month.
+- [x] Create a Sentry account and a **Next.js** project. Pick the **EU data region** if the
+      readers are mostly in Europe. The free plan covers 5,000 errors a month. (Done through
+      the Vercel integration; check the project's region.)
 - [ ] Set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` (the same DSN) in the host's environment,
       and `NEXT_PUBLIC_SENTRY_ENVIRONMENT=production` (`preview` for preview deployments).
-- [ ] For readable stack traces: create an auth token (Settings → Auth Tokens, scope
+      **The integration set only `NEXT_PUBLIC_SENTRY_DSN`.** Without `SENTRY_DSN` the server
+      reports nothing: pages, actions, API routes and both crons' check-ins (`instrumentation.ts`,
+      `cron-monitor.ts`); only browser errors and feedback arrive. Without the environment,
+      preview deployments report as production.
+- [x] For readable stack traces: create an auth token (Settings → Auth Tokens, scope
       `project:releases`) and set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` for
-      builds. Source maps are uploaded, then deleted from the deployment.
+      builds. Source maps are uploaded, then deleted from the deployment. (Set by the
+      integration.)
 - [ ] In Sentry → Settings → Security & Privacy, turn on "Data Scrubber" and "Use Default
       Scrubbers" too (a second net behind Quire's own scrubbing).
 - [ ] Alerts:
@@ -150,7 +169,8 @@ Session replay is off.
 - [ ] Deploy, then check it works: trigger one error (e.g. temporarily call a server action
       with bad input that throws) and see it arrive with no personal data in it.
 - [ ] Also add the host's log drain (Vercel → Log Drains) so the JSON error lines are
-      searchable alongside.
+      searchable alongside. (The integration left `SENTRY_VERCEL_LOG_DRAIN_URL` behind; confirm
+      the drain itself exists under Log Drains.)
 
 ## 6. Backups
 
@@ -163,7 +183,8 @@ Session replay is off.
       buckets (`images`, and `post-images` for Friends posts) every night to a separate store.
       Photos deleted since the last run are kept 30 days under `deleted/<date>/`, then removed,
       so an accident can be undone and a deleted account's photos still really go. Set it up
-      before the first real upload:
+      before the first real upload (overdue: the nightly run has skipped every night because
+      `PHOTO_BACKUP_BUCKET` isn't set, and production already holds accounts and posts):
   - [ ] Create a bucket elsewhere. Cloudflare R2 (no download fees) or Backblaze B2; a private
         bucket, e.g. `quire-photos-backup`, and an API token that can read and write only it.
         It must not keep old versions, or purged photos linger as hidden ones: R2 doesn't; on
@@ -208,10 +229,11 @@ The texts exist in English and German (`src/features/legal/texts/`); the other i
 languages read the English with a note.
 
 - [ ] Fill in what's still null in `src/features/legal/operator.ts`: the postal address, the
-      email provider and the photo backup store (once chosen, §2 and §6), and how transfers
-      outside the EU are covered (where data is stored is set: Supabase in Frankfurt; pick EU
-      regions for the host and Sentry too). Until then the Privacy page names none of these,
-      which is a gap: fill them in before the first real email or backup.
+      photo backup store (once chosen, §6), and how transfers outside the EU are covered (where
+      data is stored is set: Supabase in Frankfurt, and the host runs in Frankfurt too; check
+      Sentry's region). The email provider is filled in (Resend). Until then the Privacy page
+      names none of the rest, which is a gap: the first real emails have gone out already, so
+      the address and the transfers are the ones to settle now.
 - [ ] The date in `effective` is also the Terms' version: accounts record which one they
       accepted, and changing the date asks everyone to accept again (a bar on every page, nothing
       blocked). Ask the lawyer whether it should block instead, and what applies to someone who
@@ -227,7 +249,8 @@ languages read the English with a note.
       (reports from outside the app, the DSA contact point for authorities,
       `/.well-known/security.txt`) and `privacy@` (data requests). The Impressum's own address
       (`official@kylebrooks.me`) also receives the contact form (`/contact`). Appeals get a
-      human answer.
+      human answer. (`quire.blog`'s mail is at iCloud; send a test to each of the three and see
+      it arrive.)
 - [ ] **Quire is invite-only for now** (`INVITE_ONLY = true` in operator.ts): a new account
       needs someone's invite link (a secret one: 7 days, 20 joins, remade from the Invite friends
       dialog); the welcome step and the sign-in page say so. Open sign-ups only once the
@@ -248,12 +271,16 @@ languages read the English with a note.
 
 ## 9. First week
 
-- [ ] Create Quire's own account, before anyone else signs up: sign in with an address you
+- [x] Create Quire's own account, before anyone else signs up: sign in with an address you
       keep (say `team@quire.blog`), finish the welcome step with any handle, then in Supabase's
       SQL editor run `select public.make_official(id) from profiles where handle = '<it>';`. It
       becomes @quire with the Official mark, and every account follows it from then on (any
       that already exist are added). Post updates there: they reach the feed and the bell, not
-      email or browser notifications.
-- [ ] Make yourself a moderator: `insert into public.moderators (user_id) values ('<your id>')`.
+      email or browser notifications. (@quire exists.)
+- [x] Make yourself a moderator: `insert into public.moderators (user_id) values ('<your id>')`.
 - [ ] Watch `/moderation`, the error alerts and the email provider's dashboard daily.
 - [ ] Check `pnpm audit --prod` and Dependabot weekly; update Next.js on its patch releases.
+- [ ] Supabase → Advisors → Security: pin `search_path` on the 25 functions it lists (one
+      migration, `set search_path = ''` on each with schema-qualified names inside). The rest of
+      its warnings are expected: `topic_stats` only exposes counts, the functions `anon` may
+      call are lookups, and the password and MFA rules don't apply to sign-in by code.

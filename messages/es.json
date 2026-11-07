@@ -777,6 +777,7 @@
     "openQuire": "Abrir Quire",
     "newPostSubject": "{author} publicó «{title}»",
     "newPostIntro": "{author} publicó algo nuevo:",
+    "noExcerpt": "Ábrelo en Quire para verlo completo.",
     "newPostWhy": "Recibes este correo porque sigues a {author} en Quire.",
     "stopPosts": "Dejar de recibir correos de nuevas publicaciones",
     "digestSubject": "Tu semana en Quire",

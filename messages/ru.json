@@ -777,6 +777,7 @@
     "openQuire": "Открыть Quire",
     "newPostSubject": "{author}: «{title}»",
     "newPostIntro": "{author} опубликовал(а) новый пост:",
+    "noExcerpt": "Откройте пост в Quire, чтобы увидеть его целиком.",
     "newPostWhy": "Вы получили это письмо, потому что подписаны на {author} в Quire.",
     "stopPosts": "Отписаться от писем о новых постах",
     "digestSubject": "Ваша неделя в Quire",

@@ -113,19 +113,21 @@ misbehaving client; it doesn't stop a flood across instances. Add rules at the h
       real traffic.)
 - [ ] `/search` and `/@*/rss`: cheap to serve but easy to hammer; cap per IP.
 - [ ] Turn on the host's bot protection / managed rules.
-- [ ] Switch on the bot check (Cloudflare Turnstile, free, invisible to most people; neither
-      key is set yet, and the sign-in page loads no check). Anyone
+- [x] Switch on the bot check (Cloudflare Turnstile, free, invisible to most people). Anyone
       can ask for a sign-in code to any address, so a script could use the sign-in form to
       mail thousands of strangers, and the spam reports that follow would hurt Quire's sending
       reputation. Supabase's rate limits slow that; only a bot check stops it. It's built and
       off until it has keys:
-  - [ ] In the Cloudflare dashboard, Turnstile → Add widget: name "Quire", hostname
+  - [x] In the Cloudflare dashboard, Turnstile → Add widget: name "Quire", hostname
         `quire.blog`, mode Managed. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the host's
-        environment: the sign-in form then shows the check and sends its token.
-  - [ ] In Supabase → Authentication → Attack Protection, enable Captcha, provider Turnstile,
-        with the widget's secret key. Supabase then refuses to send a code without a good
-        token.
-  - [ ] Set the same secret as `TURNSTILE_SECRET_KEY` in the host's environment: the contact
+        environment: the sign-in form then shows the check and sends its token. (Set for
+        production and preview on 2026-11-07.)
+  - [x] Supabase refuses to send a code without a good token: `[remotes.production.auth.captcha]`
+        in `supabase/config.toml`, pushed with `supabase config push` while
+        `TURNSTILE_SECRET_KEY` is in the shell (the file reads it with `env()`; the dashboard's
+        Attack Protection page shows the result). The same push keeps the host's preview
+        addresses in the redirect list, which its Supabase integration had added by hand.
+  - [x] Set the same secret as `TURNSTILE_SECRET_KEY` in the host's environment: the contact
         form (`/contact`) checks its own tokens with Cloudflare. Without it the form has only
         its rate limit (5 an hour per address) and the hidden field.
 

@@ -145,12 +145,12 @@ Session replay is off.
 - [x] Create a Sentry account and a **Next.js** project. Pick the **EU data region** if the
       readers are mostly in Europe. The free plan covers 5,000 errors a month. (Done through
       the Vercel integration; check the project's region.)
-- [ ] Set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` (the same DSN) in the host's environment,
+- [x] Set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` (the same DSN) in the host's environment,
       and `NEXT_PUBLIC_SENTRY_ENVIRONMENT=production` (`preview` for preview deployments).
-      **The integration set only `NEXT_PUBLIC_SENTRY_DSN`.** Without `SENTRY_DSN` the server
-      reports nothing: pages, actions, API routes and both crons' check-ins (`instrumentation.ts`,
-      `cron-monitor.ts`); only browser errors and feedback arrive. Without the environment,
-      preview deployments report as production.
+      (The integration had set only `NEXT_PUBLIC_SENTRY_DSN`, so the server, the actions and
+      both crons' check-ins reported nothing; the other two were added by hand on 2026-11-07 for
+      production and preview, and production redeployed. The DSN is on `ingest.de.sentry.io`:
+      the EU region.)
 - [x] For readable stack traces: create an auth token (Settings → Auth Tokens, scope
       `project:releases`) and set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` for
       builds. Source maps are uploaded, then deleted from the deployment. (Set by the

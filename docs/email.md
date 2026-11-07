@@ -48,7 +48,9 @@ that, the digest has them.
 4. A send that fails goes back in the queue (`release_post_emails`): 10, 20, 40 and 80 minutes
    later, then a fifth and last try. A digest that fails is retried within half an hour.
 
-Every email carries a footer saying why it came, a link to Email settings, an unsubscribe link
+Every email is a whole HTML document in the recipient's language (title, character set, a
+hidden preview line for the inbox list, dark colors for mail apps in dark mode), and never links
+alone: a post without an excerpt gets a sentence instead. Every email carries a footer saying why it came, a link to Email settings, an unsubscribe link
 to a page that asks before changing anything (so link scanners can't unsubscribe anyone), and
 `List-Unsubscribe` / `List-Unsubscribe-Post` headers for mail apps' one-click unsubscribe
 (RFC 8058, `POST /api/email/unsubscribe`). Unsubscribe links are signed with an HMAC per

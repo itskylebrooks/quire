@@ -67,6 +67,8 @@ describe('new posts', () => {
     expect(mail.Subject).toBe(`@${writer.handle}: «Post ${slug}»`);
     expect(mail.Text).toContain('опубликовал(а) новый пост');
     expect(mail.HTML).toContain(`/@${writer.handle}/${slug}`);
+    // A whole document in the reader's language, which mail filters expect.
+    expect(mail.HTML).toContain('<html lang="ru">');
     // Mail apps get a one-click unsubscribe (RFC 8058); the footer links to a confirm page.
     expect(mail.headers['List-Unsubscribe-Post']).toEqual(['List-Unsubscribe=One-Click']);
     unsubscribeUrl = /<([^>]+)>/.exec(mail.headers['List-Unsubscribe']![0]!)![1]!;

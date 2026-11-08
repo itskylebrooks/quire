@@ -68,8 +68,8 @@ export const OPERATOR = {
     email:
       'Plus Five Five, Inc. (Resend: sign-in codes and notification emails, sent from the EU)' as
         string | null,
-    /** The nightly copy of photos (docs/launch.md §6), e.g. "Cloudflare, Inc. (R2)". */
-    backup: null as string | null,
+    /** The nightly copy of photos (docs/launch.md §6). */
+    backup: 'Cloudflare, Inc. (R2: the nightly copy of photos, kept in the EU)' as string | null,
     botCheck: 'Cloudflare, Inc. (bot check on sign-in)',
     errors:
       'Functional Software, Inc. (Sentry: error reports with personal data removed, and feedback you send)',

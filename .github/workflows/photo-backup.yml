@@ -46,7 +46,16 @@ jobs:
       BUCKET: ${{ vars.PHOTO_BACKUP_BUCKET }}
     steps:
       - name: Install rclone
-        run: sudo apt-get update -q && sudo apt-get install -y -q rclone && rclone version
+        # A current release, pinned and checked, not Ubuntu's: that one (1.60, from 2022) fails
+        # every upload to R2 once with NotImplemented and only passes on rclone's retry pass.
+        env:
+          RCLONE_VERSION: v1.75.2
+        run: |
+          set -euo pipefail
+          deb="rclone-$RCLONE_VERSION-linux-amd64.deb"
+          curl -fsSLO "https://downloads.rclone.org/$RCLONE_VERSION/$deb"
+          curl -fsSL "https://downloads.rclone.org/$RCLONE_VERSION/SHA256SUMS" | grep " $deb\$" | sha256sum -c -
+          sudo dpkg -i "$deb" && rclone version
 
       - name: Copy both buckets
         run: |

@@ -181,29 +181,34 @@ Session replay is off.
 - [ ] Do one restore drill: restore yesterday's backup into a scratch project, run
       `supabase test db --db-url <its connection string>` against it (`pnpm test:db` checks
       the local database first), note how long it took. Repeat twice a year.
-- [ ] Photos aren't in the database backup. `.github/workflows/photo-backup.yml` copies both
+- [x] Photos aren't in the database backup. `.github/workflows/photo-backup.yml` copies both
       buckets (`images`, and `post-images` for Friends posts) every night to a separate store.
       Photos deleted since the last run are kept 30 days under `deleted/<date>/`, then removed,
-      so an accident can be undone and a deleted account's photos still really go. Set it up
-      before the first real upload (overdue: the nightly run has skipped every night because
-      `PHOTO_BACKUP_BUCKET` isn't set, and production already holds accounts and posts):
-  - [ ] Create a bucket elsewhere. Cloudflare R2 (no download fees) or Backblaze B2; a private
+      so an accident can be undone and a deleted account's photos still really go. Set up on
+      2026-11-08, with Cloudflare R2:
+  - [x] Create a bucket elsewhere. Cloudflare R2 (no download fees) or Backblaze B2; a private
         bucket, e.g. `quire-photos-backup`, and an API token that can read and write only it.
         It must not keep old versions, or purged photos linger as hidden ones: R2 doesn't; on
-        B2 set the bucket's lifecycle to "Keep only the last version".
-  - [ ] In Supabase → Storage → S3 Connection: enable it, note the endpoint and region, and
+        B2 set the bucket's lifecycle to "Keep only the last version". Done: bucket
+        `quire-photos-backup`, jurisdiction EU, Standard storage class (the free allowance
+        covers Standard only, and Infrequent Access bills retrievals and 30 days minimum per
+        object, which a nightly sync that deletes would pay again and again).
+  - [x] In Supabase → Storage → S3 Connection: enable it, note the endpoint and region, and
         create an access key.
-  - [ ] In GitHub → Settings → Secrets and variables → Actions, add the **secrets**
+  - [x] In GitHub → Settings → Secrets and variables → Actions, add the **secrets**
         `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`,
         `PHOTO_BACKUP_ACCESS_KEY_ID`, `PHOTO_BACKUP_SECRET_ACCESS_KEY`, and the **variables**
-        `SUPABASE_S3_ENDPOINT` (`https://<ref>.supabase.co/storage/v1/s3`),
+        `SUPABASE_S3_ENDPOINT` (`https://<ref>.storage.supabase.co/storage/v1/s3`),
         `SUPABASE_S3_REGION`, `PHOTO_BACKUP_ENDPOINT` (for R2:
-        `https://<account>.r2.cloudflarestorage.com`), `PHOTO_BACKUP_PROVIDER` (`Cloudflare`
-        for R2, `Other` otherwise) and, last, `PHOTO_BACKUP_BUCKET`, which switches it on.
-  - [ ] Actions → Photo backup → Run workflow, once by hand; check the Report step lists both
+        `https://<account>.r2.cloudflarestorage.com`, or with `.eu.` before `r2` for a bucket
+        with the EU jurisdiction, which answers on no other host), `PHOTO_BACKUP_PROVIDER`
+        (`Cloudflare` for R2, `Other` otherwise) and, last, `PHOTO_BACKUP_BUCKET`, which
+        switches it on.
+  - [x] Actions → Photo backup → Run workflow, once by hand; check the Report step lists both
         buckets. Then it runs nightly. (The steps were tried against local Supabase storage:
         copy, a repeat run sending nothing, deleted photos moving aside, the purge keeping them
-        through day 30 and removing them on day 31, and a byte-for-byte check.)
+        through day 30 and removing them on day 31, and a byte-for-byte check.) The first run
+        copied 57 photos (about 20 MB); the second sent nothing.
   - [ ] Include photos in the restore drill: copy a few back with
         `rclone copy backup:<bucket>/current/images/<user id> …` and open them.
 
@@ -230,12 +235,12 @@ a blank, and appears as soon as it's filled in.
 The texts exist in English and German (`src/features/legal/texts/`); the other interface
 languages read the English with a note.
 
-- [ ] Fill in what's still null in `src/features/legal/operator.ts`: the postal address, the
-      photo backup store (once chosen, §6), and how transfers outside the EU are covered (where
-      data is stored is set: Supabase in Frankfurt, and the host runs in Frankfurt too; check
-      Sentry's region). The email provider is filled in (Resend). Until then the Privacy page
-      names none of the rest, which is a gap: the first real emails have gone out already, so
-      the address and the transfers are the ones to settle now.
+- [ ] Fill in what's still null in `src/features/legal/operator.ts`: the postal address, and
+      how transfers outside the EU are covered (where data is stored is set: Supabase in
+      Frankfurt, and the host runs in Frankfurt too; check Sentry's region). The email provider
+      (Resend) and the photo backup store (Cloudflare R2, §6) are filled in. Until then the
+      Privacy page names none of the rest, which is a gap: the first real emails have gone out
+      already, so the address and the transfers are the ones to settle now.
 - [ ] The date in `effective` is also the Terms' version: accounts record which one they
       accepted, and changing the date asks everyone to accept again (a bar on every page, nothing
       blocked). Ask the lawyer whether it should block instead, and what applies to someone who

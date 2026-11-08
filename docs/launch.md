@@ -5,6 +5,46 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 Checked against production on 2026-11-07: a ticked box is one that was seen working, not one
 that was meant to be done.
 
+## Where it stands (2026-11-08)
+
+The short answer to "what's left before going public", kept current so nobody has to read the
+whole list again; the sections below hold the details. Going public is two switches thrown
+together (§8, the invite-only item): `INVITE_ONLY = false` in `operator.ts` and
+`enable_signup = true` in `supabase/config.toml`. Running: the site on quire.blog, sign-in
+by email code behind Turnstile, Resend for email, the two crons, error reports to Sentry,
+daily database backups on Supabase and the nightly photo backup to R2. Still to do, in the
+order it matters:
+
+**Before strangers can sign up**
+
+1. The Impressum's postal address (§8): required by law for a site run from Germany, so a
+   fault today, not only at release. A forwarding address service or the home address.
+2. `storage.transfers` in `operator.ts` (§8): one sentence per language on how data leaving
+   the EU is covered (Sentry's region, Cloudflare's standard contractual clauses).
+3. The eight legal texts reviewed by a lawyer or a vetted generator, and the Terms'
+   `effective` date set once they're final (§8).
+4. The three mailboxes the pages name receive mail: one test message to each (§8).
+5. Supabase's "emails sent per hour" raised from the default (§1): sized for a dev project,
+   it would lock sign-ins out on the first busy evening. Dashboard only.
+
+**For the first week**
+
+6. Bounce and complaint webhooks from Resend (§2): today a hard bounce fails quietly.
+7. One of each email sent to yourself from production, and one e2e run against quire.blog
+   (§1, §2).
+8. Sentry alerts and the data scrubber (§5), waiting on a working Sentry dashboard sign-in
+   (the Vercel SSO lands on Sentry's login page; the reset mail never reaches the Apple relay
+   address of the Vercel account).
+9. Rate limits at the edge for `/api/*`, search and RSS (§4); Turnstile covers sign-in.
+10. Supabase: asymmetric JWT signing key (§1), the `search_path` advisor (§9).
+11. DMARC from `p=none` to reporting, then quarantine (§2).
+
+**Later**: the restore drill, photos included (§6); data processing agreements with the
+processors (§8); the scale notes (§7).
+
+When one of these is done, tick its box in its section and take it out of here; when the
+date above is more than a few weeks old, check the list against production again.
+
 ## 1. Hosting and database
 
 - [x] Create the hosted Supabase project: "Quire", Frankfurt (`ufklaxaazzohfduxlgej`, linked).

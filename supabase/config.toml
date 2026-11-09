@@ -237,8 +237,9 @@ secure_password_change = false
 max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
-# Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# Number of seconds before the email OTP expires (defaults to 1 hour). Ten minutes: a sign-in
+# code is used at once, and a shorter life leaves less time to guess it (six digits).
+otp_expiry = 600
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -454,12 +455,14 @@ project_id = "ufklaxaazzohfduxlgej"
 site_url = "https://quire.blog"
 # The site, and the host's preview deployments (added by its Supabase integration), so sign-in
 # works on a preview too. A push replaces this list: keep it whole.
+# Exact hosts only. A pattern for the preview deployments (quire-*-brooks-studio.vercel.app) also
+# matched other Vercel teams' addresses (a team named "x-brooks-studio" deploys to
+# quire-…-x-brooks-studio.vercel.app), and a redirect there could carry a session away once
+# Google or Apple sign-in is on. Sign-in by code needs no redirect, so previews lose nothing.
 additional_redirect_urls = [
   "https://quire.blog/**",
   "https://quire-brooks-studio.vercel.app/",
   "https://quire-brooks-studio.vercel.app/**",
-  "https://quire-*-brooks-studio.vercel.app",
-  "https://quire-*-brooks-studio.vercel.app/**",
 ]
 
 [remotes.production.auth.email]

@@ -10,6 +10,7 @@ import { hashInviteToken } from '@features/invites/token';
 import { INVITE_ONLY, TERMS_VERSION } from '@features/legal/operator';
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
 import type { ActionResult } from '@shared/lib/action-result';
+import { getAdminClient } from '@shared/lib/supabase/admin';
 import { signedInClient } from '@shared/lib/supabase/server';
 
 import { welcomeStepPath } from './steps';
@@ -37,6 +38,17 @@ const Choice = z.object({
  * Then the optional steps: their own invite link (which needs the handle), then topics while
  * Topics is on, and on to where they were going.
  */
+/** Whether this account's invite was counted when it was made (who invited is the server's). */
+async function invitedAlready(userId: string): Promise<boolean> {
+  const { data } =
+    (await getAdminClient()
+      ?.from('profiles')
+      .select('invited_by')
+      .eq('id', userId)
+      .maybeSingle()) ?? {};
+  return !!data?.invited_by;
+}
+
 export async function chooseHandle(
   input: z.input<typeof Choice>,
   next: string,
@@ -46,12 +58,14 @@ export async function chooseHandle(
   const { supabase, userId } = await signedInClient();
   if (!userId) return await fail('signIn');
   // Not open to the public yet: only someone who came through a working invite link gets a
-  // blog. The link is checked now, not when it was clicked: one that expired, was replaced or
-  // was used up in between no longer counts.
+  // blog. An account made through one has its join counted already (prepareSignIn), so it may go
+  // on even if the link was used up since; any other needs the link to work now.
   const jar = await cookies();
   const token = jar.get(INVITE_COOKIE)?.value;
   const hash = isInviteToken(token) ? hashInviteToken(token) : null;
-  const invited = !!hash && !!(await supabase.rpc('invite_link_inviter', { p_hash: hash })).data;
+  const invited =
+    (await invitedAlready(userId)) ||
+    (!!hash && !!(await supabase.rpc('invite_link_inviter', { p_hash: hash })).data);
   if (INVITE_ONLY && !invited) return await fail('inviteOnly');
   const { error } = await supabase
     .from('profiles')

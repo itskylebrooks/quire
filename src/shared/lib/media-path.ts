@@ -31,3 +31,17 @@ export function mediaPathsIn(text: string): string[] {
   }
   return [...found];
 }
+
+/**
+ * Whether an avatar address is a file in Quire's own public storage (where Settings uploads
+ * them), optionally in this person's folder. Anything else would load from a host the writer
+ * picked on every page their avatar appears on, telling that host who looked.
+ */
+export function isStoredAvatar(url: string, owner?: string): boolean {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base) return false;
+  const prefix = `${base}/storage/v1/object/public/images/`;
+  if (!url.startsWith(prefix)) return false;
+  const path = url.slice(prefix.length);
+  return isMediaPath(path) && (!owner || path.startsWith(`${owner}/`));
+}

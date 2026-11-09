@@ -1560,6 +1560,9 @@ isOneToOne: false
               "email": string,"following": boolean,"locale": string,"since": string,"trending": boolean,"user_id": string
             }[]
                            },
+"claim_invite":
+{ Args: { "p_hash": string,"p_user": string }; Returns: string
+                           },
 "claim_message_emails":
 { Args: { "p_limit"?: number }; Returns: {
               "email": string,"items": Json,"locale": string,"user_id": string
@@ -1922,6 +1925,11 @@ isOneToOne: false
 "topics_feed":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: {
               "post_id": string,"score": number,"topic": string
+            }[]
+                           },
+"trending_scores":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "author_id": string,"edited_at": string,"excerpt": string,"id": string,"live_at": string,"pin_color": string,"pinned": boolean,"preview_description": string,"preview_image_url": string,"published_at": string,"ranked": boolean,"raw": number,"read_count": number,"scheduled_at": string,"score": number,"search_vector": unknown,"slug": string,"status": string,"title": string,"view_count": number,"word_count": number
             }[]
                            },
 "unnotify":

@@ -1,4 +1,5 @@
 import type { Profile } from '@features/profiles/types';
+import { isStoredAvatar } from '@shared/lib/media-path';
 
 const HUES = [262, 210, 150, 28, 340, 190];
 
@@ -16,7 +17,9 @@ function initial(profile: Profile): string {
 }
 
 export function Avatar({ profile, size = 40 }: { profile: Profile; size?: number }) {
-  if (profile.avatarUrl) {
+  // Only a photo uploaded to Quire: an address set some other way (straight through the API)
+  // could point anywhere, and that host would learn who looked.
+  if (profile.avatarUrl && isStoredAvatar(profile.avatarUrl, profile.id)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img

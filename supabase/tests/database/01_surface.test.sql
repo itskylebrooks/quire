@@ -191,6 +191,7 @@ select set_eq(
     'suspended_among:anon+authenticated',
     'topic_posts:anon+authenticated',
     'topics_feed:authenticated',
+    'trending_scores:anon+authenticated',
     'unread_conversations:authenticated',
     'unsuspend_account:authenticated',
     'valid_profile_links:authenticated',

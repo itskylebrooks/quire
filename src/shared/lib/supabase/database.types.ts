@@ -1927,6 +1927,11 @@ isOneToOne: false
               "post_id": string,"score": number,"topic": string
             }[]
                            },
+"trending_scores":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "author_id": string,"edited_at": string,"excerpt": string,"id": string,"live_at": string,"pin_color": string,"pinned": boolean,"preview_description": string,"preview_image_url": string,"published_at": string,"ranked": boolean,"raw": number,"read_count": number,"scheduled_at": string,"score": number,"search_vector": unknown,"slug": string,"status": string,"title": string,"view_count": number,"word_count": number
+            }[]
+                           },
 "unnotify":
 { Args: { "p_actor": string,"p_comment"?: number,"p_emoji"?: string,"p_kind": string,"p_post"?: string,"p_recipient": string }; Returns: undefined
                            },

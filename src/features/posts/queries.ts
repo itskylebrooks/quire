@@ -18,6 +18,7 @@ import { isPlaceholderHandle } from '@features/profiles/handle';
 import { toProfile } from '@features/profiles/to-profile';
 import { plainText } from '@features/editor/photo-doc';
 import { photosFromDoc } from '@features/photos/photos';
+import { publicPhotoUrl } from '@shared/lib/media-path';
 import type { Profile } from '@features/profiles/types';
 
 import { isLive } from './live';
@@ -147,7 +148,12 @@ export async function toSummaries(
         slug: row.slug,
         title: row.title,
         excerpt: row.preview_description || row.excerpt,
-        coverUrl: row.preview_image_url,
+        // A public post's cover straight from the storage CDN, like its photos: its /media address
+        // would cost every card a server request and an uncached redirect.
+        coverUrl:
+          row.preview_image_url && mediaById.get(row.id)?.audience === 'public'
+            ? publicPhotoUrl(row.preview_image_url)
+            : row.preview_image_url,
         format: mediaById.get(row.id)?.format === 'photo' ? 'photo' : 'text',
         audience: mediaById.get(row.id)?.audience === 'friends' ? 'friends' : 'public',
         photos: photosOf(mediaById.get(row.id)),

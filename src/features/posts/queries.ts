@@ -383,7 +383,11 @@ export async function getFeedPage(
 }
 
 export async function getProfileByHandle(supabase: ServerSupabase, handle: string) {
-  const { data } = await supabase.from('profiles').select('*').eq('handle', handle).maybeSingle();
+  const { data } = await supabase
+    .from('profiles')
+    .select(`${PROFILE_COLUMNS}, links, show_sections, notify_new_posts, searchable, show_follows`)
+    .eq('handle', handle)
+    .maybeSingle();
   return data;
 }
 

@@ -9,6 +9,10 @@ import { createSupabaseServerClient } from '@shared/lib/supabase/server';
  * only to someone who may see a post holding it; otherwise this redirects to the public file,
  * which the storage CDN serves. A file moved to private leaves nothing behind at the public
  * address, so an old link or a cached redirect leads nowhere.
+ *
+ * Who may see it is asked first, and only then is the private file fetched: anyone else gets the
+ * same redirect as for a public photo (to nothing, for a private one), so the answer tells no
+ * stranger whether a photo is private, and a stranger can't make the server download files.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.join('/');
@@ -16,7 +20,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
   const admin = getAdminClient();
   if (!admin) return new NextResponse(null, { status: 404 });
 
-  const { data: file } = await admin.storage.from('post-images').download(path);
+  // The photo itself, without its size suffix, is what posts mention.
+  const original = path.replace(/-\d+w(\.[a-z0-9]+)$/i, '$1');
+  const supabase = await createSupabaseServerClient();
+  const { data: allowed } = await supabase.rpc('media_visible', {
+    p_owner: path.split('/')[0]!,
+    p_path: original,
+  });
+  const { data: file } = allowed
+    ? await admin.storage.from('post-images').download(path)
+    : { data: null };
   if (!file) {
     const url = admin.storage.from('images').getPublicUrl(path).data.publicUrl;
     return NextResponse.redirect(url, {
@@ -28,15 +41,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
       headers: { 'cache-control': 'no-store' },
     });
   }
-
-  // The photo itself, without its size suffix, is what posts mention.
-  const original = path.replace(/-\d+w(\.[a-z0-9]+)$/i, '$1');
-  const supabase = await createSupabaseServerClient();
-  const { data: allowed } = await supabase.rpc('media_visible', {
-    p_owner: path.split('/')[0]!,
-    p_path: original,
-  });
-  if (!allowed) return new NextResponse(null, { status: 404 });
   return new NextResponse(file, {
     headers: {
       'content-type': file.type || 'application/octet-stream',

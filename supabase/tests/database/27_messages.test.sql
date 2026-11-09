@@ -187,6 +187,7 @@ select tests.as_nobody();
 -- Reports and moderation -------------------------------------------------------------------------
 
 select id as rude from public.messages where sender_id = :'ben' order by id desc limit 1 \gset
+select max(id) as quiet from public.messages where sender_id = :'ana' \gset
 select tests.as_user(:'ana');
 select lives_ok(format($$insert into public.reports (reporter_id, target_type, target_id, reason) values (auth.uid(), 'message', '%s', 'harassment')$$, :'rude'),
   'a message you got can be reported');
@@ -202,6 +203,10 @@ reset role;
 select tests.as_user(:'mod');
 select is((select count(*) from public.moderation_queue() where target_type = 'message'), 1::bigint,
   'the report is in the queue');
+select throws_ok(format($$select public.moderate_message(%s, true, 'Looking', 'harassment')$$, :'quiet'), 'P0001', 'No such message',
+  'an unreported message is no moderator''s business (removing would copy its text to the log)');
+select throws_ok(format($$select public.moderate_message(%s, false, 'Looking')$$, :'quiet'), 'P0001', 'No such message',
+  'nor to dismiss');
 select is_empty('select * from public.messages', 'the thread itself stays closed to moderators');
 select throws_ok(format($$select public.moderate_message(%s, true, '', 'harassment')$$, :'rude'), 'P0001', null,
   'removing needs a reason');

@@ -5,6 +5,7 @@ import { fail, failDb, failHandle, failIssue } from '@i18n/fail';
 
 import { HandleSchema } from '@features/profiles/handle';
 import type { ActionResult } from '@shared/lib/action-result';
+import { isStoredAvatar } from '@shared/lib/media-path';
 import { signedInClient } from '@shared/lib/supabase/server';
 
 type Supabase = Awaited<ReturnType<typeof signedInClient>>['supabase'];
@@ -28,7 +29,8 @@ const ProfileInput = z.object({
   avatarUrl: z
     .string()
     .trim()
-    .refine((value) => value === '' || /^https?:\/\/\S+$/.test(value), 'avatarLink')
+    // A photo uploaded through Settings (Quire's own storage), or none.
+    .refine((value) => value === '' || isStoredAvatar(value), 'avatarLink')
     .transform((value) => value || null),
 });
 
@@ -42,6 +44,7 @@ export async function updateProfile(
   const { supabase, userId } = await signedInClient();
   if (!userId) return fail('signIn');
   const p = parsed.data;
+  if (p.avatarUrl && !isStoredAvatar(p.avatarUrl, userId)) return await fail('avatarLink');
   const { error } = await supabase
     .from('profiles')
     .update({

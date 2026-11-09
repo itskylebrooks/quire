@@ -98,7 +98,7 @@ test('a new person signs in with an email code, and must pick a handle and name 
   await page.getByRole('textbox', { name: 'Name' }).fill('New Person');
   await expect(page.getByText('What do you like to read?')).toHaveCount(0);
   // Search engines: on unless they say otherwise.
-  const search = page.getByRole('radiogroup', { name: 'Show my blog in search engines' });
+  const search = page.getByRole('radiogroup', { name: 'Show my page in search engines' });
   await expect(search.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
   await search.getByRole('radio', { name: 'Off' }).click();
   // And the Terms' minimum age, confirmed, with the Terms accepted in the same stroke.

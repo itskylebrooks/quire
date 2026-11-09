@@ -197,7 +197,7 @@ A person's place on Quire is their page: what the code and the database still ca
   first time (remembered per device, on publishing; a post that's out keeps its own);
   the link, feed preview (image and description) and social preview (image, title, description),
   only for long posts (a photo post or a short one is shown whole); up to three topics, in
-  alphabetical order; sections as a list (create inline); "Pin to the top of your blog" (On |
+  alphabetical order; sections as a list (create inline); "Pin to the top of your page" (On |
   Off; no separate heading to say "pin" twice); comments and reactions side by side. When it
   goes out is at the bottom, beside the button: **Schedule** on the left, **Publish now** on the
   right. Schedule opens a sheet rising from the bottom of the panel, the settings blurred behind

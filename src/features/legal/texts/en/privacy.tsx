@@ -14,7 +14,7 @@ export function Privacy() {
         <ul>
           <li>No ads, no trackers, no analytics cookies, nothing sold or shared for marketing.</li>
           <li>
-            Quire keeps what it needs to run your account and blog, and says below for how long.
+            Quire keeps what it needs to run your account and page, and says below for how long.
           </li>
           <li>Players from other sites load only when you tap them.</li>
           <li>You can download everything, or delete your account, in Settings at any time.</li>
@@ -38,7 +38,7 @@ export function Privacy() {
             accepted and when, and if you sign in with Google or Apple, the account ID they give us.
           </li>
           <li>
-            <strong>Your profile and blog:</strong> handle, name, bio, photo, website, sections,
+            <strong>Your profile and page:</strong> handle, name, bio, photo, website, sections,
             links and settings, and the language you use Quire in.
           </li>
           <li>
@@ -163,13 +163,13 @@ export function Privacy() {
 
       <Part title="Why, and on what basis">
         <p>
-          To provide Quire as you asked (your account, your blog, what you choose to receive):
+          To provide Quire as you asked (your account, your page, what you choose to receive):
           that&apos;s the contract between us (GDPR Art. 6 (1) b). To keep it safe (moderation, rate
           limits, the bot check, error reports with personal data removed, the view counts that feed
           the ranked feeds): our legitimate interest in a service free of abuse that surfaces good
           writing (Art. 6 (1) f). To record moderation decisions and answer the people who report: a
           legal obligation under the Digital Services Act (Art. 6 (1) c). Two kinds of email are on
-          when you join: new posts from blogs you follow, and a daily email about replies you
+          when you join: new posts from people you follow, and a daily email about replies you
           haven&apos;t read. Digests stay off until you switch them on. Change any of them in
           Settings → Notifications; each email can also be stopped with one click.
         </p>

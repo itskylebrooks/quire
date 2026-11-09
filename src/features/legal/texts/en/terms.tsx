@@ -12,7 +12,7 @@ export function Terms() {
           Quire (quire.blog) is run by {OPERATOR.name}
           {OPERATOR.address && <>, {OPERATOR.address}</>}. These terms are the agreement between you
           and us when you use Quire, with or without an account. You accept them when you set up
-          your blog, and whenever we ask you to accept a new version. <Governs locale="en" />
+          your page, and whenever we ask you to accept a new version. <Governs locale="en" />
         </p>
       </Part>
 
@@ -20,7 +20,7 @@ export function Terms() {
         <ul>
           <li>
             You must be at least {OPERATOR.minimumAge} years old to have an account. When you set up
-            your blog you confirm your age and accept these terms and the{' '}
+            your page you confirm your age and accept these terms and the{' '}
             <Link href="/rules">Content rules</Link>; your account records which version you
             accepted and when.
           </li>
@@ -33,7 +33,7 @@ export function Terms() {
             are reserved, may be refused or taken back.
           </li>
           <li>
-            New accounts follow @quire, Quire&apos;s own blog, where we post updates about the app.
+            New accounts follow @quire, Quire&apos;s own page, where we post updates about the app.
             They come to your feed, never by email, and you can unfollow at any time.
           </li>
           <li>

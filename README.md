@@ -1,6 +1,6 @@
 # Quire
 
-A calm place to write and read: essays and photo posts on personal blogs, followed through
+A calm place to write and read: essays and photo posts on personal pages, followed through
 feeds (Following, Topics, Trending), email and browser notifications, with Public or Friends
 posts and stats for writers, in six languages. No ads, no AI, nothing pushed at you that you
 didn't choose. See [docs/spec.md](docs/spec.md) for the product and

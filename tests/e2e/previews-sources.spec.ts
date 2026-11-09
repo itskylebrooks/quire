@@ -44,10 +44,10 @@ withAll(
       'aria-current',
       'page',
     );
-    // The bar holds what's used most: Read later, Home, Explore, My blog. Stats is in the account
+    // The bar holds what's used most: Read later, Home, Explore, My page. Stats is in the account
     // pop-up on phones.
     // (Each label is drawn twice, crossfading with the blue capsule; the names are what count.)
-    for (const name of ['Home', 'Explore', 'Read later', 'My blog']) {
+    for (const name of ['Home', 'Explore', 'Read later', 'My page']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(nav.getByRole('link')).toHaveCount(4);

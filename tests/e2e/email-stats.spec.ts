@@ -43,7 +43,7 @@ test('choose emails in Settings: a weekly digest instead of one email per post',
   const page = await context.newPage();
   await page.goto('/settings/notifications');
 
-  const perPost = page.getByRole('checkbox', { name: 'New posts from blogs you follow: email' });
+  const perPost = page.getByRole('checkbox', { name: 'New posts from people you follow: email' });
   await expect(perPost).toBeChecked();
   await perPost.uncheck();
   // Mentions and comments are separate rows now.
@@ -51,7 +51,7 @@ test('choose emails in Settings: a weekly digest instead of one email per post',
   await expect(page.getByRole('checkbox', { name: 'Comments and replies: email' })).toBeChecked();
   // The digest's halves are On | Off rows.
   await page
-    .getByRole('radiogroup', { name: /New posts from blogs I follow/ })
+    .getByRole('radiogroup', { name: /New posts from people I follow/ })
     .getByRole('radio', { name: 'On' })
     .click();
   await expect(page.getByText(/^Next digest: Monday/)).toBeVisible();
@@ -93,7 +93,7 @@ test('an email’s unsubscribe link asks first, then stops those emails', async 
   const path = new URL(link).pathname + new URL(link).search;
   await page.goto(path);
   await expect(page.getByRole('heading', { name: 'Unsubscribe?' })).toBeVisible();
-  await expect(page.getByText('emails about new posts from blogs you follow')).toBeVisible();
+  await expect(page.getByText('emails about new posts from people you follow')).toBeVisible();
   const newPosts = async () =>
     (
       await admin()

@@ -12,7 +12,7 @@ export function Terms() {
           Quire (quire.blog) wird betrieben von {OPERATOR.name}
           {OPERATOR.address && <>, {OPERATOR.address}</>}. Diese Bedingungen sind die Vereinbarung
           zwischen dir und uns, wenn du Quire nutzt, mit oder ohne Konto. Du akzeptierst sie, wenn
-          du dein Blog einrichtest, und jedes Mal, wenn wir dich bitten, eine neue Fassung zu
+          du deine Seite einrichtest, und jedes Mal, wenn wir dich bitten, eine neue Fassung zu
           akzeptieren. <Governs locale="de" />
         </p>
       </Part>
@@ -21,7 +21,7 @@ export function Terms() {
         <ul>
           <li>
             Du musst mindestens {OPERATOR.minimumAge} Jahre alt sein, um ein Konto zu haben. Beim
-            Einrichten deines Blogs bestätigst du dein Alter und akzeptierst diese Bedingungen und
+            Einrichten deiner Seite bestätigst du dein Alter und akzeptierst diese Bedingungen und
             die <Link href="/rules">Inhaltsregeln</Link>; dein Konto hält fest, welche Fassung du
             wann akzeptiert hast.
           </li>
@@ -35,7 +35,7 @@ export function Terms() {
             oder reserviert sind, können abgelehnt oder zurückgenommen werden.
           </li>
           <li>
-            Neue Konten folgen @quire, Quires eigenem Blog, in dem wir über Neuerungen schreiben.
+            Neue Konten folgen @quire, Quires eigener Seite, auf der wir über Neuerungen schreiben.
             Diese Beiträge erscheinen in deinem Feed, nie per E-Mail, und du kannst jederzeit
             entfolgen.
           </li>

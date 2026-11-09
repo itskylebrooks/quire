@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl/server';
-import { cache } from 'react';
+import { Suspense, cache } from 'react';
 
 import { RelatedPosts } from '@features/article/related-posts';
 import { AccountGone } from '@features/blog/account-gone';
@@ -34,7 +34,7 @@ import { getReactions } from '@features/reactions/queries';
 import { ReactionsBar } from '@features/reactions/reactions-bar';
 import { formatPostDate } from '@shared/lib/format-date';
 import { blogPath, editorPath, postPath } from '@shared/lib/paths';
-import { createSupabaseServerClient } from '@shared/lib/supabase/server';
+import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 import { getViewer } from '@features/profiles/viewer';
 import { Avatar } from '@features/profiles/avatar';
 import { OfficialMark } from '@features/profiles/official-mark';
@@ -84,8 +84,10 @@ export default async function PostPage({ params }: Props) {
     notFound();
   }
 
+  // Who is reading comes from the session (no query), so everything below asks the database in
+  // one round instead of two: the reader's profile alongside what depends on who they are.
+  const [supabase, viewerId] = await Promise.all([createSupabaseServerClient(), getViewerId()]);
   const [
-    supabase,
     viewer,
     moderator,
     t,
@@ -96,8 +98,13 @@ export default async function PostPage({ params }: Props) {
     topicName,
     showTopics,
     timeZone,
+    reactions,
+    comments,
+    following,
+    blocking,
+    reposts,
+    saved,
   ] = await Promise.all([
-    createSupabaseServerClient(),
     getViewer(),
     isModerator(),
     getTranslations('Article'),
@@ -108,15 +115,12 @@ export default async function PostPage({ params }: Props) {
     getTopicName(),
     feature('topics'),
     getTimeZone(),
-  ]);
-  const [reactions, comments, following, related, blocking, reposts, saved] = await Promise.all([
-    getReactions(supabase, post.id, viewer?.id ?? null),
-    getComments(supabase, post.id, viewer?.id ?? null),
-    isFollowing(supabase, viewer?.id ?? null, post.author.id),
-    getRelatedPosts(supabase, post),
-    isBlocking(supabase, viewer?.id ?? null, post.author.id),
-    getRepostState(supabase, post.id, viewer?.id ?? null),
-    isSaved(supabase, post.id, viewer?.id ?? null),
+    getReactions(supabase, post.id, viewerId),
+    getComments(supabase, post.id, viewerId),
+    isFollowing(supabase, viewerId, post.author.id),
+    isBlocking(supabase, viewerId, post.author.id),
+    getRepostState(supabase, post.id, viewerId),
+    isSaved(supabase, post.id, viewerId),
   ]);
   const isOwner = viewer?.id === post.author.id;
   // Only public posts can be recommended, and never by their author.
@@ -279,7 +283,10 @@ export default async function PostPage({ params }: Props) {
       )}
 
       {reactionsOpen && <ReactionsBar postId={post.id} initial={reactions} signedIn={!!viewer} />}
-      <RelatedPosts posts={related} />
+      {/* Read next takes three trips to the database of its own; the article doesn't wait for it. */}
+      <Suspense fallback={null}>
+        <ReadNext postId={post.id} />
+      </Suspense>
       <CommentsSection
         postId={post.id}
         comments={comments}
@@ -290,4 +297,10 @@ export default async function PostPage({ params }: Props) {
       />
     </main>
   );
+}
+
+/** "Read next", streamed in after the article. */
+async function ReadNext({ postId }: { postId: string }) {
+  const posts = await getRelatedPosts(await createSupabaseServerClient(), { id: postId });
+  return <RelatedPosts posts={posts} />;
 }

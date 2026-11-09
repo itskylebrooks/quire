@@ -413,6 +413,35 @@ export async function getBlog(supabase: ServerSupabase, handle: string): Promise
 }
 
 /**
+ * How many posts the section menu lists under each choice, counted as the page lists them: every
+ * live post the viewer may see (Friends ones for friends), so a number always matches the list it
+ * opens. Two queries: all of them, and the ones in any section with their sections.
+ */
+export async function getSectionCounts(
+  supabase: ServerSupabase,
+  authorId: string,
+): Promise<{ all: number; bySection: Map<string, number> }> {
+  const [all, linked] = await Promise.all([
+    supabase
+      .from('visible_posts')
+      .select('id', { count: 'exact', head: true })
+      .eq('author_id', authorId),
+    supabase
+      .from('visible_posts')
+      .select('post_sections!inner(section_id)')
+      .eq('author_id', authorId)
+      .returns<Array<{ post_sections: Array<{ section_id: string }> }>>(),
+  ]);
+  const bySection = new Map<string, number>();
+  for (const post of linked.data ?? []) {
+    for (const { section_id } of post.post_sections) {
+      bySection.set(section_id, (bySection.get(section_id) ?? 0) + 1);
+    }
+  }
+  return { all: all.count ?? 0, bySection };
+}
+
+/**
  * A page of one blog: newest first, optionally within a section or matching a search. On the
  * first page of the plain blog view the pinned posts (up to three, newest first) lead, and are
  * left out of later pages.

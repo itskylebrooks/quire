@@ -85,7 +85,9 @@ A person's place on Quire is their page: what the code and the database still ca
     (pinned ones first, newest first).
 - **Built** Section menu: "All posts" and the sections (up to 10), in a menu at the start of
   Posts' search field (phone and desktop alike), so a page with many sections looks no busier
-  than one with none; a page without sections shows the search field alone. Picking one opens
+  than one with none; a page without sections shows the search field alone. Each choice shows
+  on its right how many posts it lists for the viewer (Friends ones included for friends, so it
+  can be more than the public count under the bio); the one shown is filled. Picking one opens
   its address and keeps the search; searching searches the section shown. Links elsewhere sit
   under the bio. Settings → Page manages sections and links the same way: a row each with ×, a
   field and Add below, every change saved at once.

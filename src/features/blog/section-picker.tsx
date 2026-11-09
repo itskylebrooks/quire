@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown, Lock } from 'lucide-react';
+import { ChevronDown, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
@@ -11,6 +11,8 @@ import { useDismiss } from '@shared/ui/use-dismiss';
 export type SectionChoice = {
   href: string;
   label: string;
+  /** How many posts it lists for this viewer. */
+  count: number;
   current: boolean;
   /** Seen only by the writer and their friends: a lock says why. */
   friendsOnly?: boolean;
@@ -56,9 +58,12 @@ export function SectionPicker({ choices }: { choices: SectionChoice[] }) {
                 href={choice.href}
                 aria-current={choice.current ? 'page' : undefined}
                 onClick={close}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-line/60"
+                // The one shown is filled; the count sits on the right, as in a settings list.
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-line/60 ${
+                  choice.current ? 'bg-line/60 font-medium' : ''
+                }`}
               >
-                <span className="min-w-0 flex-1 truncate">{choice.label}</span>
+                <span className="truncate">{choice.label}</span>
                 {choice.friendsOnly && (
                   <Lock
                     size={12}
@@ -66,7 +71,9 @@ export function SectionPicker({ choices }: { choices: SectionChoice[] }) {
                     className="shrink-0 text-muted"
                   />
                 )}
-                {choice.current && <Check size={15} aria-hidden className="shrink-0 text-accent" />}
+                <span className="ml-auto shrink-0 pl-3 text-[13px] font-normal tabular-nums text-muted">
+                  {choice.count}
+                </span>
               </Link>
             </li>
           ))}

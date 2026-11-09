@@ -20,6 +20,7 @@ import {
   getBlogPage,
   getOwnPublishedPosts,
   getOwnerPosts,
+  getSectionCounts,
   isFollowing,
 } from '@features/posts/queries';
 import type { OwnerList } from '@features/posts/types';
@@ -132,18 +133,27 @@ export async function BlogPage({
   const sections =
     (suspended && !isOwner && !moderator) || !blog.settings.showSections ? [] : blog.sections;
   const query = search ? `?q=${encodeURIComponent(search)}` : '';
-  const choices: SectionChoice[] =
-    sections.length > 0
-      ? [
-          { href: blogPath(blog.profile.handle) + query, label: t('allPosts'), current: !section },
-          ...sections.map((s) => ({
-            href: sectionPath(blog.profile.handle, s.slug) + query,
-            label: s.title,
-            current: s.id === section?.id,
-            friendsOnly: s.audience === 'friends',
-          })),
-        ]
-      : [];
+  const counts =
+    sections.length > 0 && !ownerList && !recommended
+      ? await getSectionCounts(supabase, blog.profile.id)
+      : null;
+  const choices: SectionChoice[] = counts
+    ? [
+        {
+          href: blogPath(blog.profile.handle) + query,
+          label: t('allPosts'),
+          count: counts.all,
+          current: !section,
+        },
+        ...sections.map((s) => ({
+          href: sectionPath(blog.profile.handle, s.slug) + query,
+          label: s.title,
+          count: counts.bySection.get(s.id) ?? 0,
+          current: s.id === section?.id,
+          friendsOnly: s.audience === 'friends',
+        })),
+      ]
+    : [];
   const heading = section?.title;
   const tabClass = (current: boolean) =>
     `relative py-3 ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;

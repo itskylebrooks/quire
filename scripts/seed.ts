@@ -18,6 +18,7 @@ import { docToJson } from '../src/shared/lib/supabase/json';
 
 import { type SeedPost, seedFollows, seedPosts, seedProfiles, seedSections } from './seed-content';
 import { everydayFollows, everydayPosts, everydayProfiles } from './seed-everyday';
+import { friendsPosts, seedConversations, seedFriendships } from './seed-friends';
 import { seedPhotoSvg } from './seed-photos';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -43,8 +44,16 @@ const must = <R extends { data: unknown; error: { message: string } | null }>(
 };
 
 const profiles = [...seedProfiles, ...everydayProfiles];
-const posts: SeedPost[] = [...seedPosts, ...everydayPosts];
-const follows = [...seedFollows, ...everydayFollows];
+const posts: SeedPost[] = [...seedPosts, ...everydayPosts, ...friendsPosts];
+// Friends follow each other, as accepting a request makes them.
+const follows: Array<[string, string]> = [
+  ...seedFollows,
+  ...everydayFollows,
+  ...seedFriendships.flatMap(([a, b]): Array<[string, string]> => [
+    [a, b],
+    [b, a],
+  ]),
+];
 
 const ids = new Map<string, string>();
 const created = new Set<string>();
@@ -116,12 +125,25 @@ must(
   'follows',
 );
 
+// One row per pair is enough: the database mirrors it (friends_mirror), as accepting does.
+must(
+  await db
+    .from('friends')
+    .upsert(
+      seedFriendships.map(([a, b]) => ({ owner_id: id(a), friend_id: id(b) })),
+      { onConflict: 'owner_id,friend_id', ignoreDuplicates: true },
+    )
+    .select('owner_id'),
+  'friendships',
+);
+
 /**
  * A sample photo, uploaded the way the app uploads one: the full image plus 640px and 1280px
  * copies, JPEG, no metadata. A real photo in scripts/seed-photos/<name>.jpg is used when there.
+ * Into the public bucket, or the private one for a Friends post (features/media/settle.ts).
  */
 const PHOTO_DIR = path.join(import.meta.dirname, 'seed-photos');
-async function uploadPhoto(handle: string, name: string, alt: string) {
+async function uploadPhoto(handle: string, name: string, alt: string, bucket: string) {
   const own = ['jpg', 'jpeg', 'png', 'webp']
     .map((ext) => path.join(PHOTO_DIR, `${name}.${ext}`))
     .find((file) => existsSync(file));
@@ -135,7 +157,7 @@ async function uploadPhoto(handle: string, name: string, alt: string) {
   const at = `${id(handle)}/seed-${name}.jpg`;
   const put = async (where: string, body: Buffer) => {
     const { error } = await db.storage
-      .from('images')
+      .from(bucket)
       .upload(where, body, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' });
     if (error) throw new Error(`Uploading ${where}: ${error.message}`);
   };
@@ -183,7 +205,16 @@ for (const post of posts) {
   }
 
   const photos = post.photos
-    ? await Promise.all(post.photos.map((photo) => uploadPhoto(post.author, photo.name, photo.alt)))
+    ? await Promise.all(
+        post.photos.map((photo) =>
+          uploadPhoto(
+            post.author,
+            photo.name,
+            photo.alt,
+            post.audience === 'friends' ? 'post-images' : 'images',
+          ),
+        ),
+      )
     : null;
   const content = photos
     ? docFromPhotoPost({ description: post.description ?? '', photos })
@@ -200,6 +231,7 @@ for (const post of posts) {
         content: docToJson(content),
         excerpt: buildExcerpt(content),
         status: 'published',
+        audience: post.audience ?? 'public',
         published_at: publishedAt,
         view_count: post.views,
         pinned: post.pinned ?? false,
@@ -274,6 +306,64 @@ for (const post of posts) {
   }
 }
 
+// Conversations between friends, with their messages dated as if they happened. One that exists
+// is left alone, so running the seed again adds nothing to it.
+let talks = 0;
+for (const talk of seedConversations) {
+  const [a, b] = talk.between.map(id).sort() as [string, string];
+  const { data: existing } = await db
+    .from('conversations')
+    .select('id')
+    .eq('user_a', a)
+    .eq('user_b', b)
+    .maybeSingle();
+  if (existing) continue;
+  const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
+  const oldest = Math.max(...talk.messages.map((m) => m.minutesAgo));
+  const newest = Math.min(...talk.messages.map((m) => m.minutesAgo));
+  const conversation = must(
+    await db
+      .from('conversations')
+      .insert({ user_a: a, user_b: b, created_at: at(oldest), last_message_at: at(newest) })
+      .select('id')
+      .single(),
+    `conversation ${talk.between.join('/')}`,
+  );
+  for (const message of talk.messages) {
+    must(
+      await db
+        .from('messages')
+        .insert({
+          conversation_id: conversation.id,
+          sender_id: id(message.from),
+          body: message.body,
+          created_at: at(message.minutesAgo),
+        })
+        .select('id'),
+      'message',
+    );
+  }
+  // Each has read it up to now, except the one who hasn't opened it since the last message:
+  // they read up to their own last word.
+  must(
+    await db
+      .from('conversation_reads')
+      .insert(
+        talk.between.map((handle) => {
+          const own = talk.messages.filter((m) => m.from === handle);
+          const readAt =
+            handle === talk.unreadFor
+              ? at(own.length ? Math.min(...own.map((m) => m.minutesAgo)) : oldest)
+              : new Date().toISOString();
+          return { conversation_id: conversation.id, user_id: id(handle), read_at: readAt };
+        }),
+      )
+      .select('conversation_id'),
+    'reads',
+  );
+  talks++;
+}
+
 console.log(
-  `Seed: ${created.size} new blogs (${profiles.length} in all), ${added} new posts (${posts.length} in all). Sample accounts sign in as <handle>@quire.test (codes arrive in Mailpit).`,
+  `Seed: ${created.size} new blogs (${profiles.length} in all), ${added} new posts (${posts.length} in all, ${friendsPosts.length} for friends), ${seedFriendships.length} friendships, ${talks} new conversations. Sample accounts sign in as <handle>@quire.test (codes arrive in Mailpit).`,
 );

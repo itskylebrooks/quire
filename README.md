@@ -109,7 +109,7 @@ Why it changed, when that isn't obvious. Wrapped at 100 columns.
 | `src/shared`                         | UI pieces, Supabase clients, helpers                                        |
 | `supabase/migrations`                | Database schema with row-level security (one baseline, then new migrations) |
 | `supabase/tests`, `tests`            | Database, unit, API and browser tests                                       |
-| `scripts/seed*.ts`                   | Six sample blogs, long and short posts, photo posts                         |
+| `scripts/seed*.ts`                   | Six sample people, long and short posts, photo posts, friends and messages  |
 | `scripts/setup.mjs`                  | `pnpm bootstrap`                                                            |
 | `scripts/check-migrations.mjs`       | Stops the tests when the local database is missing a migration              |
 

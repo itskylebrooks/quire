@@ -46,6 +46,8 @@ export type SeedPost = {
   title: string;
   daysAgo: number;
   views: number;
+  /** Public unless said otherwise; a Friends post reaches only the writer's friends. */
+  audience?: 'public' | 'friends';
   pinned?: boolean;
   pinColor?: string;
   sections?: string[];

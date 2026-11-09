@@ -344,6 +344,14 @@ export const SEED_PHOTOS: Record<string, { scene: Scene; portrait?: boolean }> =
   'old-map': { scene: oldMap },
   'map-detail': { scene: oldMap, portrait: true },
   'my-desk': { scene: desk },
+  // The friends' posts (scripts/seed-friends.ts).
+  'sunday-kitchen': { scene: soup },
+  'kitchen-table': { scene: coffee, portrait: true },
+  'night-walk': { scene: rainyNight, portrait: true },
+  'biscuit-sofa': { scene: dogWalk },
+  'late-desk': { scene: desk, portrait: true },
+  'dinner-for-four': { scene: soup, portrait: true },
+  'birthday-books': { scene: books },
 };
 
 /** A photo's SVG, sized like a camera's (3:2, or 4:5 when upright). */

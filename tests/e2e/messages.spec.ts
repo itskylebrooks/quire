@@ -37,8 +37,13 @@ test('friends message each other, report, and part', async ({ browser, people })
   await benPage.goto('/messages');
   const row = benPage.getByRole('link', { name: /Hello Ben, are you around\?/ });
   await expect(row.getByLabel('Unread', { exact: true })).toBeVisible();
+  // Wide, a placeholder stands beside the list until a conversation is chosen; the list stays
+  // there with the open one marked.
+  await expect(benPage.getByText('Choose a conversation')).toBeVisible();
   await row.click();
   await expect(benPage).toHaveURL(`/messages/${ana.handle}`);
+  await expect(row).toHaveAttribute('aria-current', 'page');
+  await expect(benPage.getByText('Choose a conversation')).toHaveCount(0);
   await benPage
     .getByRole('textbox', { name: `Message @${ana.handle}` })
     .fill('Here! Come over at six.');

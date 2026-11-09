@@ -1465,6 +1465,7 @@
     "youLabel": "You",
     "cancelReply": "Cancel reply",
     "jumpToQuoted": "Show the message this answers",
-    "replyingToSelf": "Replying to yourself"
+    "replyingToSelf": "Replying to yourself",
+    "choose": "Choose a conversation"
   }
 }

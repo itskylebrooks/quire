@@ -1,11 +1,11 @@
-import Link from 'next/link';
 import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { Avatar } from '@features/profiles/avatar';
 import { profileName } from '@features/profiles/types';
 import { formatPostDate } from '@shared/lib/format-date';
 
-import { type ConversationSummary, conversationPath } from './types';
+import { ConversationLink } from './conversation-link';
+import { type ConversationSummary } from './types';
 
 const SNIPPET = 90;
 
@@ -38,14 +38,13 @@ export async function ConversationList({ items }: { items: ConversationSummary[]
     <ol>
       {items.map((item) => (
         <li key={item.id}>
-          <Link
-            href={conversationPath(item.other.handle)}
-            className="flex items-center gap-3 px-6 py-3 transition-colors hover:bg-line/40"
-          >
+          <ConversationLink handle={item.other.handle}>
             <Avatar profile={item.other} size={48} />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline gap-2">
-                <span className={`truncate ${item.unread ? 'font-semibold' : 'font-medium'}`}>
+                <span
+                  className={`truncate ${item.unread ? 'font-semibold group-aria-[current=page]:font-medium' : 'font-medium'}`}
+                >
                   {profileName(item.other)}
                 </span>
                 <span className="ml-auto shrink-0 text-xs text-muted" suppressHydrationWarning>
@@ -53,7 +52,7 @@ export async function ConversationList({ items }: { items: ConversationSummary[]
                 </span>
               </span>
               <span
-                className={`block truncate text-sm ${item.unread ? 'text-ink' : 'text-muted'} ${item.lastRemoved ? 'italic' : ''}`}
+                className={`block truncate text-sm ${item.unread ? 'text-ink group-aria-[current=page]:text-muted' : 'text-muted'} ${item.lastRemoved ? 'italic' : ''}`}
               >
                 {snippet(item)}
               </span>
@@ -61,10 +60,10 @@ export async function ConversationList({ items }: { items: ConversationSummary[]
             {item.unread && (
               <span
                 aria-label={t('unread')}
-                className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent"
+                className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent group-aria-[current=page]:hidden"
               />
             )}
-          </Link>
+          </ConversationLink>
         </li>
       ))}
     </ol>

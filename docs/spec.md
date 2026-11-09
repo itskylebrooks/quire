@@ -1,8 +1,17 @@
 # Quire — product spec
 
-A platform for writing and publishing: a block editor, personal blogs with their own pages,
-article pages built for reading, and the ways readers follow along (feeds, topics, emails,
-notifications). This document describes behavior, not implementation.
+Photos and words from people you know. Quire is a place to share photos and writing with your
+friends, and with everyone when you want to. Every post has a title: sometimes a few photos from
+a weekend, sometimes an essay thought about for weeks, and there is room for both. For each post
+the writer decides whether it is for their friends or for everyone. There are no ads; the
+Following feed shows the people you follow in the order they shared, and nothing is ranked by
+what you did (Topics is ranked by one plain formula, the same for everyone). Location and
+camera data leave a photo before it is uploaded. Quire will be paid for by people who want more
+from it, never by ads. A person's place here is their **page** (in the interface; this document
+also says "blog" where it describes how pages are built), with its posts, sections and links.
+Underneath: a block editor, pages built for reading, and the ways people follow along (feeds,
+topics, emails, notifications). This document describes behavior, not implementation.
+Direction set 2026-11-09 (docs/decisions.md).
 
 Status: **Built** (in the app today), **Next** (planned soon), **Later**.
 
@@ -84,8 +93,11 @@ posts or promoted placements, on readers' pages or authors'.
   and then until they are. Then each
   part as a row, its title on the left and its words on the right, space alone between them (one
   column on phones): Two
-  sides of you, What we promise (no ads, no videos, no AI, feeds you chose, your writing stays
-  yours), Made for writing and reading, Who makes it. In all six languages.
+  sides of you, What we promise (name what you share, friends are friends, your feed is in
+  order, no ads, your photos keep their secrets, no videos, no AI, your words stay yours), Made
+  for photos and words, How Quire pays for itself, Who makes it. In all six languages. The
+  headline is the direction's first line, "Photos and words from people you know."; the site's
+  description (metadata, the installed app) is its one sentence.
 - **Built** Terms, Privacy and Content rules (`/terms`, `/privacy`, `/rules`), in English,
   linked from sign-in ("By continuing, you accept…"), About and the menu. In force from
   2026-10-26; the operator's details live in one file, and one not yet known is left out.

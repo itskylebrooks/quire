@@ -1,6 +1,6 @@
 {
   "Shell": {
-    "tagline": "Un posto tranquillo per scrivere, pubblicare ed essere letti.",
+    "tagline": "Quire è un posto dove condividere foto e testi con i tuoi amici, e con tutti quando vuoi.",
     "home": "Home di Quire",
     "homeFeed": "Home",
     "mainNav": "Menu principale",
@@ -301,13 +301,13 @@
   },
   "About": {
     "metaTitle": "Chi siamo",
-    "title": "Un posto tranquillo per ciò che vuoi dire.",
-    "lead": "Quire è una casa per i tuoi testi e le tue foto. Storie e pensieri per chiunque voglia leggerli, piccoli momenti per le persone che conosci.",
+    "title": "Foto e parole di persone che conosci.",
+    "lead": "Ogni post su Quire ha un titolo. A volte sono poche foto di un fine settimana, a volte un saggio a cui pensi da settimane, e c’è spazio per entrambi. Per ogni post decidi se è per i tuoi amici o per tutti. Non c’è pubblicità, e il tuo feed mostra le persone che segui, nell’ordine in cui hanno condiviso.",
     "sides": {
       "title": "Due lati di te",
       "everyone": {
         "title": "Per tutti.",
-        "text": "Saggi, racconti, poesie, recensioni. Chiunque può leggerli, seguirti e ricevere i tuoi nuovi post via email."
+        "text": "Saggi, racconti, poesie, foto di un viaggio. Chiunque può leggerli, seguirti e ricevere i tuoi nuovi post via email."
       },
       "friends": {
         "title": "Per i tuoi amici.",
@@ -319,9 +319,25 @@
     },
     "promises": {
       "title": "Cosa promettiamo",
+      "name": {
+        "title": "Dai un nome a ciò che condividi.",
+        "text": "Ogni post ha un titolo, poche foto quanto un saggio. Dice che cos’è, così i tuoi amici sanno cosa stanno guardando e tu lo ritrovi."
+      },
+      "friends": {
+        "title": "Gli amici sono amici.",
+        "text": "I tuoi amici vedono i tuoi post per amici. Tutti gli altri vedono solo ciò che rendi pubblico, e nessuno sa chi sono i tuoi amici."
+      },
+      "feeds": {
+        "title": "Il tuo feed è in ordine.",
+        "text": "Seguiti mostra le persone che segui, nell’ordine in cui hanno condiviso. Argomenti è ordinato da una formula semplice, uguale per tutti e mai in base a ciò che hai fatto. Niente viene infilato in mezzo."
+      },
       "ads": {
         "title": "Niente pubblicità.",
-        "text": "Su Quire non c’è nulla in vendita, nemmeno la tua attenzione."
+        "text": "Su Quire non c’è nulla in vendita, nemmeno la tua attenzione. Quire sarà pagato dalle persone che ne vogliono di più, mai dalla pubblicità."
+      },
+      "location": {
+        "title": "Le tue foto tengono i loro segreti.",
+        "text": "Dove una foto è stata scattata, e con cosa, viene rimosso prima che lasci il tuo dispositivo."
       },
       "videos": {
         "title": "Niente video.",
@@ -331,17 +347,13 @@
         "title": "Niente IA.",
         "text": "Quire non ha funzioni di IA, e i crawler di IA non possono accedere ai tuoi post."
       },
-      "feeds": {
-        "title": "Feed scelti da te.",
-        "text": "Le persone che segui, gli argomenti che hai scelto e una pagina Di tendenza. Tutto in ordine, niente infilato in mezzo."
-      },
       "yours": {
-        "title": "I tuoi testi restano tuoi.",
+        "title": "Le tue parole restano tue.",
         "text": "Porta i tuoi post da altre piattaforme, esporta tutto con un clic ed elimina il tuo account per sempre quando vuoi."
       }
     },
     "features": {
-      "title": "Fatto per scrivere e leggere",
+      "title": "Fatto per foto e parole",
       "editor": {
         "title": "Un editor tranquillo.",
         "text": "Inizia come una nota. Titoli, citazioni e riquadri ci sono quando ti servono."
@@ -363,11 +375,11 @@
       "title": "Come si sostiene Quire",
       "free": {
         "title": "Gratis.",
-        "text": "Scrivere, leggere e avere amici resta gratis, senza pubblicità."
+        "text": "Scrivere, le foto, leggere e avere amici resta gratis, senza pubblicità."
       },
       "plus": {
         "title": "Quire Plus, più avanti.",
-        "text": "Un piano a pagamento facoltativo, con extra per il tuo blog, come un dominio tuo o più opzioni di design."
+        "text": "Un piano a pagamento facoltativo, con extra per la tua pagina, come un dominio tuo o più opzioni di design."
       },
       "equal": {
         "title": "Uguale per tutti.",

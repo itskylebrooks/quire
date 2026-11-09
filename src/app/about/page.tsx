@@ -5,7 +5,9 @@ import type { ReactNode } from 'react';
 
 import { TwoSides } from '@features/about/two-sides';
 
-const PROMISES = ['ads', 'videos', 'ai', 'feeds', 'yours'] as const;
+// The principles, in the order the direction states them (docs/spec.md's opening): what Quire
+// asks of you, then what it keeps from doing to you.
+const PROMISES = ['name', 'friends', 'feeds', 'ads', 'location', 'videos', 'ai', 'yours'] as const;
 const FEATURES = ['editor', 'reading', 'email', 'stats'] as const;
 const MONEY = ['free', 'plus', 'equal'] as const;
 

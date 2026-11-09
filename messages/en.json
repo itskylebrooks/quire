@@ -1,6 +1,6 @@
 {
   "Shell": {
-    "tagline": "A quiet place to write, publish and be read.",
+    "tagline": "Quire is a place to share photos and writing with your friends, and with everyone when you want to.",
     "home": "Quire home",
     "homeFeed": "Home",
     "mainNav": "Main",
@@ -301,13 +301,13 @@
   },
   "About": {
     "metaTitle": "About",
-    "title": "A quiet place for what you want to say.",
-    "lead": "Quire is a home for your writing and your photos. Stories and thoughts for anyone who wants to read them, small moments for the people you know.",
+    "title": "Photos and words from people you know.",
+    "lead": "Every post on Quire has a title. Sometimes it’s a few photos from a weekend, sometimes an essay you’ve been thinking about for weeks, and there’s room for both. For each post, you decide whether it’s for your friends or for everyone. There are no ads, and your feed shows the people you follow, in the order they shared.",
     "sides": {
       "title": "Two sides of you",
       "everyone": {
         "title": "For everyone.",
-        "text": "Essays, stories, poems, reviews. Anyone can read them, follow you, and get your new posts by email."
+        "text": "Essays, stories, poems, photos from a trip. Anyone can read them, follow you, and get your new posts by email."
       },
       "friends": {
         "title": "For your friends.",
@@ -319,9 +319,25 @@
     },
     "promises": {
       "title": "What we promise",
+      "name": {
+        "title": "Name what you share.",
+        "text": "Every post has a title, a few photos as much as an essay. It says what this is, so your friends know what they’re looking at and you can find it again."
+      },
+      "friends": {
+        "title": "Friends are friends.",
+        "text": "Your friends see your Friends posts. Everyone else sees only what you make public, and nobody learns who your friends are."
+      },
+      "feeds": {
+        "title": "Your feed is in order.",
+        "text": "Following shows the people you follow, in the order they shared. Topics is ranked by one plain formula, the same for everyone and never by what you did. Nothing is slipped in between."
+      },
       "ads": {
         "title": "No ads.",
-        "text": "Nothing on Quire is for sale, including your attention."
+        "text": "Nothing on Quire is for sale, including your attention. Quire will be paid for by people who want more from it, never by ads."
+      },
+      "location": {
+        "title": "Your photos keep their secrets.",
+        "text": "Where a photo was taken, and what took it, are removed before it leaves your device."
       },
       "videos": {
         "title": "No videos.",
@@ -331,17 +347,13 @@
         "title": "No AI.",
         "text": "Quire has no AI features, and AI crawlers are blocked from your posts."
       },
-      "feeds": {
-        "title": "Feeds you chose.",
-        "text": "People you follow, topics you picked, and one Trending page. Everything in order, nothing slipped in between."
-      },
       "yours": {
-        "title": "Your writing stays yours.",
+        "title": "Your words stay yours.",
         "text": "Bring your posts from other platforms, export everything in one click, and delete your account for good whenever you want."
       }
     },
     "features": {
-      "title": "Made for writing and reading",
+      "title": "Made for photos and words",
       "editor": {
         "title": "A calm editor.",
         "text": "It starts like a note. Headings, quotes and callouts are there when you need them."
@@ -363,11 +375,11 @@
       "title": "How Quire pays for itself",
       "free": {
         "title": "Free to use.",
-        "text": "Writing, reading and friends stay free, with no ads."
+        "text": "Writing, photos, reading and friends stay free, with no ads."
       },
       "plus": {
         "title": "Quire Plus, later.",
-        "text": "An optional paid plan with extras for your own blog, like your own domain or more design options."
+        "text": "An optional paid plan with extras for your own page, like your own domain or more design options."
       },
       "equal": {
         "title": "Equal for everyone.",

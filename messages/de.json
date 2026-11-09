@@ -1,6 +1,6 @@
 {
   "Shell": {
-    "tagline": "Ein ruhiger Ort zum Schreiben, Veröffentlichen und Gelesenwerden.",
+    "tagline": "Quire ist ein Ort, um Fotos und Texte mit deinen Freunden zu teilen – und mit allen, wenn du willst.",
     "home": "Quire-Startseite",
     "homeFeed": "Startseite",
     "mainNav": "Hauptmenü",
@@ -301,13 +301,13 @@
   },
   "About": {
     "metaTitle": "Über Quire",
-    "title": "Ein ruhiger Ort für deine Worte.",
-    "lead": "Quire ist ein Zuhause für deine Texte und deine Fotos. Geschichten und Gedanken für alle, die sie lesen wollen, kleine Momente für die Menschen, die du kennst.",
+    "title": "Fotos und Worte von Menschen, die du kennst.",
+    "lead": "Jeder Beitrag auf Quire hat einen Titel. Mal sind es ein paar Fotos vom Wochenende, mal ein Essay, über den du seit Wochen nachdenkst, und für beides ist Platz. Bei jedem Beitrag entscheidest du, ob er für deine Freunde ist oder für alle. Es gibt keine Werbung, und dein Feed zeigt die Menschen, denen du folgst, in der Reihenfolge, in der sie geteilt haben.",
     "sides": {
       "title": "Zwei Seiten von dir",
       "everyone": {
         "title": "Für alle.",
-        "text": "Artikel, Geschichten, Gedichte, Reviews. Alle können sie lesen, dir folgen und deine neuen Beiträge per E-Mail bekommen."
+        "text": "Essays, Geschichten, Gedichte, Fotos von einer Reise. Alle können sie lesen, dir folgen und deine neuen Beiträge per E-Mail bekommen."
       },
       "friends": {
         "title": "Für deine Freunde.",
@@ -319,9 +319,25 @@
     },
     "promises": {
       "title": "Was wir versprechen",
+      "name": {
+        "title": "Benenne, was du teilst.",
+        "text": "Jeder Beitrag hat einen Titel, ein paar Fotos genauso wie ein Essay. Er sagt, was das hier ist, damit deine Freunde wissen, was sie sehen, und du es wiederfindest."
+      },
+      "friends": {
+        "title": "Freunde sind Freunde.",
+        "text": "Deine Freunde sehen deine Freunde-Beiträge. Alle anderen sehen nur, was du öffentlich machst, und niemand erfährt, wer deine Freunde sind."
+      },
+      "feeds": {
+        "title": "Dein Feed ist in Reihenfolge.",
+        "text": "„Gefolgt“ zeigt die Menschen, denen du folgst, in der Reihenfolge, in der sie geteilt haben. „Themen“ ist nach einer einfachen Formel sortiert, für alle gleich und nie danach, was du getan hast. Nichts wird dazwischengeschoben."
+      },
       "ads": {
         "title": "Keine Werbung.",
-        "text": "Auf Quire ist nichts zu verkaufen, auch nicht deine Aufmerksamkeit."
+        "text": "Auf Quire ist nichts zu verkaufen, auch nicht deine Aufmerksamkeit. Quire wird von Menschen bezahlt werden, die mehr davon wollen, nie durch Werbung."
+      },
+      "location": {
+        "title": "Deine Fotos behalten ihre Geheimnisse.",
+        "text": "Wo ein Foto aufgenommen wurde und womit, wird entfernt, bevor es dein Gerät verlässt."
       },
       "videos": {
         "title": "Keine Videos.",
@@ -331,17 +347,13 @@
         "title": "Keine KI.",
         "text": "Quire hat keine KI-Funktionen, und KI-Crawler sind von deinen Beiträgen ausgesperrt."
       },
-      "feeds": {
-        "title": "Feeds, die du gewählt hast.",
-        "text": "Menschen, denen du folgst, Themen, die du ausgesucht hast, und eine Trending-Seite. Alles in Reihenfolge, nichts dazwischengeschoben."
-      },
       "yours": {
-        "title": "Deine Texte bleiben deine.",
+        "title": "Deine Worte bleiben deine.",
         "text": "Bring deine Beiträge von anderen Plattformen mit, exportiere alles mit einem Klick und lösche dein Konto endgültig, wann immer du willst."
       }
     },
     "features": {
-      "title": "Gemacht zum Schreiben und Lesen",
+      "title": "Gemacht für Fotos und Worte",
       "editor": {
         "title": "Ein ruhiger Editor.",
         "text": "Er beginnt wie eine Notiz. Überschriften, Zitate und Hinweisboxen sind da, wenn du sie brauchst."
@@ -363,11 +375,11 @@
       "title": "Wie Quire sich trägt",
       "free": {
         "title": "Kostenlos.",
-        "text": "Schreiben, Lesen und Freunde bleiben kostenlos, ohne Werbung."
+        "text": "Schreiben, Fotos, Lesen und Freunde bleiben kostenlos, ohne Werbung."
       },
       "plus": {
         "title": "Quire Plus, später.",
-        "text": "Ein freiwilliger Bezahlplan mit Extras für deinen eigenen Blog, etwa eine eigene Domain oder mehr Gestaltungsmöglichkeiten."
+        "text": "Ein freiwilliger Bezahlplan mit Extras für deine eigene Seite, etwa eine eigene Domain oder mehr Gestaltungsmöglichkeiten."
       },
       "equal": {
         "title": "Gleich für alle.",

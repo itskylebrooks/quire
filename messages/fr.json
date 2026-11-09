@@ -1,6 +1,6 @@
 {
   "Shell": {
-    "tagline": "Un endroit calme pour écrire, publier et être lu.",
+    "tagline": "Quire est un endroit où partager photos et textes avec vos amis, et avec tout le monde quand vous le voulez.",
     "home": "Accueil de Quire",
     "homeFeed": "Accueil",
     "mainNav": "Menu principal",
@@ -301,13 +301,13 @@
   },
   "About": {
     "metaTitle": "À propos",
-    "title": "Un endroit calme pour ce que vous voulez dire.",
-    "lead": "Quire accueille vos textes et vos photos. Des histoires et des pensées pour qui veut les lire, de petits moments pour les gens que vous connaissez.",
+    "title": "Des photos et des mots de gens que vous connaissez.",
+    "lead": "Chaque article sur Quire a un titre. Parfois quelques photos d’un week-end, parfois un essai auquel vous pensez depuis des semaines, et il y a de la place pour les deux. Pour chaque article, vous décidez s’il est pour vos amis ou pour tout le monde. Il n’y a pas de publicité, et votre fil montre les personnes que vous suivez, dans l’ordre où elles ont partagé.",
     "sides": {
       "title": "Deux facettes de vous",
       "everyone": {
         "title": "Pour tout le monde.",
-        "text": "Essais, nouvelles, poèmes, critiques. Tout le monde peut les lire, vous suivre et recevoir vos nouveaux articles par e-mail."
+        "text": "Essais, nouvelles, poèmes, photos d’un voyage. Tout le monde peut les lire, vous suivre et recevoir vos nouveaux articles par e-mail."
       },
       "friends": {
         "title": "Pour vos amis.",
@@ -319,9 +319,25 @@
     },
     "promises": {
       "title": "Ce que nous promettons",
+      "name": {
+        "title": "Nommez ce que vous partagez.",
+        "text": "Chaque article a un titre, quelques photos autant qu’un essai. Il dit de quoi il s’agit, pour que vos amis sachent ce qu’ils regardent et que vous le retrouviez."
+      },
+      "friends": {
+        "title": "Les amis sont les amis.",
+        "text": "Vos amis voient vos articles pour amis. Les autres ne voient que ce que vous rendez public, et personne ne sait qui sont vos amis."
+      },
+      "feeds": {
+        "title": "Votre fil est dans l’ordre.",
+        "text": "Abonnements montre les personnes que vous suivez, dans l’ordre où elles ont partagé. Thèmes est classé par une formule simple, la même pour tous et jamais selon ce que vous avez fait. Rien n’est glissé entre les deux."
+      },
       "ads": {
         "title": "Pas de publicité.",
-        "text": "Rien n’est à vendre sur Quire, pas même votre attention."
+        "text": "Rien n’est à vendre sur Quire, pas même votre attention. Quire sera financé par les personnes qui en veulent plus, jamais par la publicité."
+      },
+      "location": {
+        "title": "Vos photos gardent leurs secrets.",
+        "text": "Où une photo a été prise, et avec quoi, est retiré avant qu’elle ne quitte votre appareil."
       },
       "videos": {
         "title": "Pas de vidéos.",
@@ -331,17 +347,13 @@
         "title": "Pas d’IA.",
         "text": "Quire n’a aucune fonction d’IA, et les robots d’IA n’ont pas accès à vos articles."
       },
-      "feeds": {
-        "title": "Des fils que vous avez choisis.",
-        "text": "Les personnes que vous suivez, les thèmes que vous avez choisis et une page Tendances. Tout dans l’ordre, rien de glissé entre les deux."
-      },
       "yours": {
-        "title": "Vos textes restent à vous.",
+        "title": "Vos mots restent à vous.",
         "text": "Importez vos articles d’autres plateformes, exportez tout en un clic et supprimez votre compte pour de bon quand vous le voulez."
       }
     },
     "features": {
-      "title": "Fait pour écrire et lire",
+      "title": "Fait pour les photos et les mots",
       "editor": {
         "title": "Un éditeur calme.",
         "text": "Il commence comme une note. Titres, citations et encadrés sont là quand vous en avez besoin."
@@ -363,11 +375,11 @@
       "title": "Comment Quire se finance",
       "free": {
         "title": "Gratuit.",
-        "text": "Écrire, lire et avoir des amis reste gratuit, sans publicité."
+        "text": "Écrire, les photos, lire et avoir des amis reste gratuit, sans publicité."
       },
       "plus": {
         "title": "Quire Plus, plus tard.",
-        "text": "Une offre payante facultative, avec des extras pour votre blog, comme votre propre domaine ou plus d’options de design."
+        "text": "Une offre payante facultative, avec des extras pour votre page, comme votre propre domaine ou plus d’options de design."
       },
       "equal": {
         "title": "Égal pour tous.",

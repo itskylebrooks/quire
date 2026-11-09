@@ -5,14 +5,18 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 Checked against production on 2026-11-07: a ticked box is one that was seen working, not one
 that was meant to be done.
 
-## Where it stands (2026-11-08)
+## Where it stands (2026-11-09)
 
 The short answer to "what's left before going public", kept current so nobody has to read the
-whole list again; the sections below hold the details. Going public is two switches thrown
-together (§8, the invite-only item): `INVITE_ONLY = false` in `operator.ts` and
-`enable_signup = true` in `supabase/config.toml`. Running: the site on quire.blog, sign-in
-by email code behind Turnstile, Resend for email, the two crons, error reports to Sentry,
-daily database backups on Supabase and the nightly photo backup to R2. Still to do, in the
+whole list again; the sections below hold the details. Going public is three switches thrown
+together (§8, the invite-only item): `INVITE_ONLY = false` in `operator.ts`,
+`enable_signup = true` in `supabase/config.toml`, and `FEATURE_TOPICS=on` in the host's
+environment (Topics comes back with the public release; Trending, Explore and Stats stay
+hidden). Running: the site on quire.blog, sign-in by email code behind Turnstile, Resend for
+email, the two crons, error reports to Sentry, daily database backups on Supabase and the
+nightly photo backup to R2. The direction set on 2026-11-09 ("photos and words from people you
+know", docs/decisions.md) is in the app: the About page and site description, "page" for a
+person's place, the invite link in welcome, the publish panel's memory. Still to do, in the
 order it matters:
 
 **Before strangers can sign up**
@@ -302,9 +306,11 @@ languages read the English with a note.
       needs someone's invite link (a secret one: 7 days, 20 joins, remade from the Invite friends
       dialog); the welcome step and the sign-in page say so. Open sign-ups only once the
       Impressum has a postal address (a forwarding address service or the home address: decide,
-      then fill in `address`), and then with both switches together: `INVITE_ONLY = false`, and
+      then fill in `address`), and then with the three switches together: `INVITE_ONLY = false`,
       `enable_signup = true` under `[auth]` in `supabase/config.toml`, pushed with
-      `supabase config push`. Your own first link: sign in, Invite friends, copy.
+      `supabase config push`, and `FEATURE_TOPICS=on` in the host's environment (Topics comes
+      back with the public release; the rest stays hidden). Your own first link: sign in, Invite
+      friends, copy.
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
       moderators' notices a year, views linked to a reader 90 days and kept as counts 400,
       backups 7 days on Supabase Pro, deleted photos 30 days in the photo backup), cookies

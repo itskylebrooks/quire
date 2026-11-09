@@ -9,7 +9,7 @@ test('signed out: the browser’s language', async ({ browser }) => {
   await page.goto('/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Тихое место для того, что вы хотите сказать.',
+    'Фотографии и слова людей, которых вы знаете.',
   );
   await expect(page.getByRole('link', { name: 'Войти' })).toBeVisible();
 

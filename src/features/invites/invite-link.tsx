@@ -20,16 +20,25 @@ export function useInviteLink(active: boolean) {
   useEffect(() => setOrigin(window.location.origin), []);
   useEffect(() => {
     if (!active) return;
+    // A run this effect has moved on from (the dialog closed, or development's double mount)
+    // says nothing: making a link replaces the one before, so only the latest run may show one,
+    // or the field would show a link the database no longer knows.
+    let stale = false;
     setError(null);
     startTransition(async () => {
       const current = await getInviteLink();
+      if (stale) return;
       if (current) setLink(current);
       else {
         const result = await newInviteLink();
+        if (stale) return;
         if (result.ok) setLink(result.link);
         else setError(result.error);
       }
     });
+    return () => {
+      stale = true;
+    };
   }, [active]);
 
   const renew = () =>

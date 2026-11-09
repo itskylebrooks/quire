@@ -1,10 +1,9 @@
-import { Link2, Lock, Rss } from 'lucide-react';
-import Link from 'next/link';
+import { Link2, Rss } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { Blog } from '@features/posts/types';
 import { profileName } from '@features/profiles/types';
-import { blogPath, sectionPath } from '@shared/lib/paths';
+import { blogPath } from '@shared/lib/paths';
 import { shortAddress } from '@shared/lib/short-address';
 import { Avatar } from '@features/profiles/avatar';
 import { OfficialMark } from '@features/profiles/official-mark';
@@ -17,8 +16,6 @@ import { InviteButton } from '@features/invites/invite-dialog';
 
 type Props = {
   blog: Blog;
-  /** The section being shown, or nothing for "All posts". */
-  active?: { section?: string };
   viewer: {
     id: string | null;
     signedIn: boolean;
@@ -36,15 +33,13 @@ type Props = {
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-ink">{chunks}</b>;
 
 /**
- * Who writes the blog and how to find your way around it, the same for its writer as for readers
+ * Who writes the page and where else to find them, the same for its writer as for readers
  * (new posts start from the header; drafts and scheduled posts are on the Drafts page). Spacing,
  * not rules, separates the parts.
  */
-export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
+export function BlogSidebar({ blog, viewer, openList }: Props) {
   const t = useTranslations('Blog');
   const { profile, stats, settings } = blog;
-  const itemClass = (current: boolean) =>
-    `transition-colors ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
 
   const menu = (
     <ModerationMenu
@@ -137,34 +132,7 @@ export function BlogSidebar({ blog, active = {}, viewer, openList }: Props) {
         <span>{t.rich('posts', { count: stats.posts, b: bold })}</span>
       </div>
 
-      {/* On a phone, one line that wraps; beside the posts, a column. */}
-      <nav
-        className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm md:mt-7 md:flex-col md:flex-nowrap"
-        aria-label={t('blogNav')}
-      >
-        <Link
-          prefetch={false}
-          href={blogPath(profile.handle)}
-          className={itemClass(!active.section)}
-        >
-          {t('allPosts')}
-        </Link>
-        {settings.showSections &&
-          blog.sections.map((section) => (
-            <Link
-              prefetch={false}
-              key={section.id}
-              href={sectionPath(profile.handle, section.slug)}
-              className={`inline-flex items-center gap-1.5 ${itemClass(active.section === section.slug)}`}
-            >
-              {section.title}
-              {/* Only the writer and their friends get this far; the lock says why. */}
-              {section.audience === 'friends' && (
-                <Lock size={12} aria-label={t('friendsSection')} className="shrink-0" />
-              )}
-            </Link>
-          ))}
-      </nav>
+      {/* The sections are in the menu at the start of the page's search field. */}
       <a
         href={`${blogPath(profile.handle)}/rss`}
         className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-ink md:mt-6"

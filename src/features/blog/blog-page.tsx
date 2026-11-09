@@ -6,6 +6,7 @@ import { cache } from 'react';
 
 import { AccountGone } from '@features/blog/account-gone';
 import { BlogSidebar } from '@features/blog/blog-sidebar';
+import { type SectionChoice, SectionPicker } from '@features/blog/section-picker';
 import { isBlocking } from '@features/moderation/queries';
 import { isModerator, isSuspended } from '@features/moderation/roles';
 import { REPOSTS_SHOWN, getBlogReposts } from '@features/reposts/queries';
@@ -126,6 +127,23 @@ export async function BlogPage({
     suspended && isOwner && !ownerList && !section && !search
       ? { items: await getOwnPublishedPosts(supabase, blog.profile.id), nextCursor: null }
       : listed;
+  // The sections a reader may pick from, in the search field's menu: none on a suspended page
+  // (for readers) or when the writer keeps them out of sight. Picking one keeps the search.
+  const sections =
+    (suspended && !isOwner && !moderator) || !blog.settings.showSections ? [] : blog.sections;
+  const query = search ? `?q=${encodeURIComponent(search)}` : '';
+  const choices: SectionChoice[] =
+    sections.length > 0
+      ? [
+          { href: blogPath(blog.profile.handle) + query, label: t('allPosts'), current: !section },
+          ...sections.map((s) => ({
+            href: sectionPath(blog.profile.handle, s.slug) + query,
+            label: s.title,
+            current: s.id === section?.id,
+            friendsOnly: s.audience === 'friends',
+          })),
+        ]
+      : [];
   const heading = section?.title;
   const tabClass = (current: boolean) =>
     `relative py-3 ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
@@ -144,7 +162,6 @@ export async function BlogPage({
               }
             : blog
         }
-        active={{ section: sectionSlug }}
         openList={openList}
         viewer={{
           id: viewerId,
@@ -181,20 +198,30 @@ export async function BlogPage({
             ))}
           </nav>
         )}
-        {heading && <h2 className="px-6 pt-6 text-2xl font-bold">{heading}</h2>}
+        {/* The menu in the search field names the section; the heading is for screen readers then. */}
+        {heading && (
+          <h2 className={choices.length > 0 ? 'sr-only' : 'px-6 pt-6 text-2xl font-bold'}>
+            {heading}
+          </h2>
+        )}
         {!ownerList && !reposts && (
+          // Searches the section shown (the form keeps the address), or the whole page.
           <form className="border-b border-line px-6 py-4" role="search">
-            <label className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm transition-colors focus-within:border-accent">
-              <Search size={16} className="text-muted" aria-hidden />
-              <input
-                name="q"
-                defaultValue={search}
-                placeholder={t('searchPlaceholder')}
-                aria-label={t('searchLabel')}
-                className="w-full bg-transparent outline-none placeholder:text-muted"
-                type="search"
-              />
-            </label>
+            {/* Lit while typing, not while the section menu is open. */}
+            <div className="flex items-stretch rounded-full border border-line transition-colors has-[input:focus]:border-accent">
+              {choices.length > 0 && <SectionPicker choices={choices} />}
+              <label className="flex min-w-0 flex-1 items-center gap-2 px-4 py-2 text-sm">
+                <Search size={16} className="shrink-0 text-muted" aria-hidden />
+                <input
+                  name="q"
+                  defaultValue={search}
+                  placeholder={t('searchPlaceholder')}
+                  aria-label={t('searchLabel')}
+                  className="w-full min-w-0 bg-transparent outline-none placeholder:text-muted"
+                  type="search"
+                />
+              </label>
+            </div>
           </form>
         )}
         {ownerLists ? (

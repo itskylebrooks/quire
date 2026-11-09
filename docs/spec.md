@@ -83,9 +83,12 @@ A person's place on Quire is their page: what the code and the database still ca
     (`/@handle/my/drafts`: anything scheduled or hidden by moderators at the top, then the
     drafts; each card shows a pen or a camera). Posts has search within the page and the posts
     (pinned ones first, newest first).
-- **Built** Page menu: "All posts" and the sections (up to 10). Links elsewhere sit under the
-  bio, not in the menu. Settings → Page manages both the same way: a row each with ×, a field
-  and Add below, every change saved at once.
+- **Built** Section menu: "All posts" and the sections (up to 10), in a menu at the start of
+  Posts' search field (phone and desktop alike), so a page with many sections looks no busier
+  than one with none; a page without sections shows the search field alone. Picking one opens
+  its address and keeps the search; searching searches the section shown. Links elsewhere sit
+  under the bio. Settings → Page manages sections and links the same way: a row each with ×, a
+  field and Add below, every change saved at once.
 - **Built** Quire's own account (@quire, with an Official mark): every account follows it from
   the moment it picks a handle, and may unfollow. Its posts reach the feed and the bell, never
   email or browser notifications. It can't be befriended and is never suggested; handles that
@@ -110,12 +113,12 @@ A person's place on Quire is their page: what the code and the database still ca
   linked from sign-in ("By continuing, you accept…"), About and the menu. In force from
   2026-10-26; the operator's details live in one file, and one not yet known is left out.
 - **Built** Sections (`/@handle/s/section`): up to 10; a post can be in several. A section can
-  be Friends-only (a lock in Settings and in the menu): it shows, and opens, only for the writer
+  be Friends-only (a lock in Settings and in the section menu): it shows, and opens, only for the writer
   and their friends. It may hold public posts and Friends posts alike; a public post in it stays
   public everywhere else. Nobody else sees the section's name.
 - **Built** Up to three pinned posts per page, each with an optional color mark. Pinning a fourth
   unpins the one pinned longest ago (the database keeps the order and the limit).
-- **Built** Page-wide switch: show sections in the menu. Every post shows its author at the top.
+- **Built** Page-wide switch: show sections in the section menu. Every post shows its author at the top.
   Comments and reactions are each post's own, chosen when publishing: on for every new post,
   off for any post the writer turns them off on.
 - **Built** Followers and following in a dialog over the page (the counters open it;

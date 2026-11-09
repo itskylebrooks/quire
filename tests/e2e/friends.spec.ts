@@ -69,8 +69,18 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   const asked = friendPage.getByRole('dialog', { name: 'Notifications' });
   await expect(asked.getByText(`@${writer.handle} wants to be friends`)).toBeVisible();
   await asked.getByRole('button', { name: `Accept @${writer.handle}’s friend request` }).click();
+  // Both rows of the pair (the trigger mirrors it), and only this writer's: a seeded database
+  // has friendships of its own.
   await expect
-    .poll(async () => (await db.from('friends').select('owner_id, friend_id')).data?.length)
+    .poll(
+      async () =>
+        (
+          await db
+            .from('friends')
+            .select('owner_id, friend_id')
+            .or(`owner_id.eq.${writer.id},friend_id.eq.${writer.id}`)
+        ).data?.length,
+    )
     .toBe(2);
   // Accepted: the entry says so, with nothing left to press (removing is done on the blog).
   await expect(asked.getByText(`You and @${writer.handle} are now friends`)).toBeVisible();
@@ -139,16 +149,20 @@ test('a Friends post and its photos reach the friends list and no one else', asy
     .toBeGreaterThan(0);
   expect((await friendPage.request.get(src)).status()).toBe(200);
 
-  // A Friends-only section: in the menu for the friend (with a lock), unknown to the follower.
+  // A Friends-only section: in the search field's section menu for the friend (with a lock),
+  // unknown to the follower, whose page shows no section menu at all.
   await db
     .from('sections')
     .insert({ owner_id: writer.id, slug: 'garden', title: 'Garden notes', audience: 'friends' });
   await friendPage.goto(`/@${writer.handle}`);
+  await friendPage.getByRole('button', { name: 'Section: All posts' }).click();
   const shelf = friendPage.getByRole('link', { name: 'Garden notes Friends only' });
   await expect(shelf).toBeVisible();
   await shelf.click();
   await expect(friendPage).toHaveURL(new RegExp(`/@${writer.handle}/s/garden$`));
+  await expect(friendPage.getByRole('button', { name: 'Section: Garden notes' })).toBeVisible();
   await outsiderPage.goto(`/@${writer.handle}`);
+  await expect(outsiderPage.getByRole('button', { name: /^Section:/ })).toHaveCount(0);
   await expect(outsiderPage.getByRole('link', { name: /Garden notes/ })).toHaveCount(0);
   expect((await outsiderPage.goto(`/@${writer.handle}/s/garden`))?.status()).toBe(404);
 

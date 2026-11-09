@@ -27,10 +27,20 @@ export async function settlePostImages(postId: string): Promise<void> {
     path.startsWith(`${post.author_id}/`),
   );
   const [from, to] = post.audience === 'friends' ? [PUBLIC, PRIVATE] : [PRIVATE, PUBLIC];
-  for (const path of paths) {
-    for (const file of [path, ...VARIANT_WIDTHS.map((width) => variantUrl(path, width))]) {
-      // Already there, or a size that doesn't exist: either way nothing to move.
-      await admin.storage.from(from).move(file, file, { destinationBucket: to });
-    }
+  // A dozen at a time: one after another, a twenty-photo post waited on sixty storage requests in
+  // turn before publishing finished. Each file moves on its own, so the order doesn't matter.
+  const files = paths.flatMap((path) => [
+    path,
+    ...VARIANT_WIDTHS.map((width) => variantUrl(path, width)),
+  ]);
+  for (let i = 0; i < files.length; i += MOVES_AT_ONCE) {
+    await Promise.all(
+      files.slice(i, i + MOVES_AT_ONCE).map((file) =>
+        // Already there, or a size that doesn't exist: either way nothing to move.
+        admin.storage.from(from).move(file, file, { destinationBucket: to }),
+      ),
+    );
   }
 }
+
+const MOVES_AT_ONCE = 12;

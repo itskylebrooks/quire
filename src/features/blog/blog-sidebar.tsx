@@ -91,24 +91,32 @@ export function BlogSidebar({ blog, viewer, openList }: Props) {
       {profile.bio && <p className="mt-4 text-[15px] leading-relaxed">{profile.bio}</p>}
       {/* Where else to find the writer: the address says where it goes, so no logos (they'd
           mean asking each site for its icon whenever the blog is opened). */}
-      {settings.links.length > 0 && (
-        <ul className="mt-2 space-y-1">
-          {settings.links.map((link) => (
-            <li key={link}>
-              <a
-                href={link}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-              >
-                <Link2 size={14} aria-hidden className="shrink-0" />
-                <span className="truncate">{shortAddress(link)}</span>
-                <span className="sr-only">{t('newTab')}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Beside the posts the column is too narrow for the feed at the end of the counts (it
+          would wrap onto a line of its own), so there it ends this list instead. */}
+      <ul className={`mt-2 space-y-1 ${settings.links.length > 0 ? '' : 'hidden md:block'}`}>
+        {settings.links.map((link) => (
+          <li key={link}>
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+            >
+              <Link2 size={14} aria-hidden className="shrink-0" />
+              <span className="truncate">{shortAddress(link)}</span>
+              <span className="sr-only">{t('newTab')}</span>
+            </a>
+          </li>
+        ))}
+        <li className="hidden md:block">
+          <a
+            href={`${blogPath(profile.handle)}/rss`}
+            className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+          >
+            <Rss size={14} aria-hidden className="shrink-0" /> {t('rss')}
+          </a>
+        </li>
+      </ul>
 
       {/* A div: the lists dialog lives inside, and a <p> can't hold it. */}
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
@@ -130,15 +138,15 @@ export function BlogSidebar({ blog, viewer, openList }: Props) {
           </>
         )}
         <span>{t.rich('posts', { count: stats.posts, b: bold })}</span>
+        {/* On a phone, at the end of the counts rather than on a line of its own. */}
+        <a
+          href={`${blogPath(profile.handle)}/rss`}
+          className="ml-auto inline-flex items-center gap-1.5 transition-colors hover:text-ink md:hidden"
+        >
+          <Rss size={14} aria-hidden /> {t('rss')}
+        </a>
       </div>
-
       {/* The sections are in the menu at the start of the page's search field. */}
-      <a
-        href={`${blogPath(profile.handle)}/rss`}
-        className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-ink md:mt-6"
-      >
-        <Rss size={13} aria-hidden /> {t('rss')}
-      </a>
     </aside>
   );
 }

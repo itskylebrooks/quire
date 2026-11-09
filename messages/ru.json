@@ -1465,6 +1465,7 @@
     "youLabel": "Вы",
     "cancelReply": "Отменить ответ",
     "jumpToQuoted": "Показать сообщение, на которое это ответ",
-    "replyingToSelf": "Ответ себе"
+    "replyingToSelf": "Ответ себе",
+    "choose": "Выберите переписку"
   }
 }

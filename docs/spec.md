@@ -32,10 +32,15 @@ posts or promoted placements, on readers' pages or authors'.
   ready but off until their keys are added (docs/sign-in-providers.md).
 - **Built** First sign-in, nothing to skip: a handle (live availability check), a name, whether
   search engines may list the blog (On unless they say otherwise), and "I'm at least 16 years
-  old and accept the Terms and the Content rules", all required; while Topics is on, topics too,
-  optional (they fill the Topics feed, and can be followed later on Explore and topic pages). 16
-  is the Terms' minimum; the database stamps when it was confirmed and which version of the
-  Terms was accepted when, and won't release the temporary handle without either. When the
+  old and accept the Terms and the Content rules", all required. 16 is the Terms' minimum; the
+  database stamps when it was confirmed and which version of the Terms was accepted when, and
+  won't release the temporary handle without either. Then two optional steps, each at its own
+  address (`/welcome?step=…`, so a reload stays put) and each passed with one tap: first the
+  person's own invite link, "Send this to the people you want here", with Share (where the
+  browser has it), Copy and Later; then, while Topics is on, topics to follow (they fill the
+  Topics feed, and can be followed later on Explore and topic pages), with Continue whether or
+  not any are picked. Then on to where they were going (an inviter's page, when they came
+  through one). When the
   Terms change, a bar on every page asks to accept the new version. Quire is invite-only for now
   (`INVITE_ONLY`, with sign-ups closed in Supabase): a code goes only to an address that has an
   account, or to someone who came through a working invite link, whose account the app makes

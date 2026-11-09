@@ -62,6 +62,9 @@ test('a friend joins through an invite link, and the host accepts', async ({ bro
   await guest.getByRole('textbox', { name: 'Name' }).fill('June Guest');
   await guest.getByRole('checkbox', { name: /I’m at least 16 years old/ }).check();
   await guest.getByRole('button', { name: 'Continue' }).click();
+  // Their own invite link comes next, to pass on or leave for later.
+  await expect(guest).toHaveURL(/\/welcome\?step=invite/);
+  await guest.getByRole('link', { name: 'Later' }).click();
   await expect(guest).toHaveURL(new RegExp(`/@${host.handle}$`));
   await expect(guest.getByRole('button', { name: 'Requested' })).toBeVisible();
   await expect(guest.getByRole('button', { name: 'Following', exact: true })).toBeVisible();

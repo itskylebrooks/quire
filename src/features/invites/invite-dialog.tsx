@@ -1,14 +1,14 @@
 'use client';
 
-import { RefreshCw, Share, UserPlus, X } from 'lucide-react';
+import { RefreshCw, UserPlus, X } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useId, useState, useTransition } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import { useShell } from '@features/shell/shell-context';
 import { Modal } from '@shared/ui/modal';
 
-import { type InviteLink, getInviteLink, newInviteLink } from './actions';
 import { INVITE_USES } from './invite';
+import { InviteShareButtons, useInviteLink } from './invite-link';
 
 /**
  * Your invite link, to copy or share: one dialog for the whole app (in the root layout), opened
@@ -20,53 +20,7 @@ export function InviteDialog() {
   const format = useFormatter();
   const { inviting, setInviting } = useShell();
   const titleId = useId();
-  const [link, setLink] = useState<InviteLink | null>(null);
-  const [origin, setOrigin] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [canShare, setCanShare] = useState(false);
-  const [pending, startTransition] = useTransition();
-  // The address is the browser's own (production, a preview, or this machine).
-  const url = link ? `${origin}${link.path}` : '';
-
-  const renew = () =>
-    startTransition(async () => {
-      const result = await newInviteLink();
-      if (result.ok) {
-        setLink(result.link);
-        setCopied(false);
-      } else setError(result.error);
-    });
-
-  useEffect(() => {
-    setOrigin(window.location.origin);
-    setCanShare(typeof navigator.share === 'function');
-  }, []);
-  useEffect(() => {
-    if (!inviting) {
-      setCopied(false);
-      return;
-    }
-    setError(null);
-    startTransition(async () => {
-      const current = await getInviteLink();
-      if (current) setLink(current);
-      else {
-        const result = await newInviteLink();
-        if (result.ok) setLink(result.link);
-        else setError(result.error);
-      }
-    });
-  }, [inviting]);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      // Clipboard blocked: the link is in the field to copy by hand.
-    }
-  };
+  const { link, url, error, pending, renew } = useInviteLink(inviting);
 
   return (
     <Modal
@@ -125,26 +79,7 @@ export function InviteDialog() {
           >
             <RefreshCw size={15} aria-hidden /> {t('newLink')}
           </button>
-          {canShare && (
-            <button
-              type="button"
-              disabled={!link}
-              onClick={() =>
-                void navigator.share({ title: 'Quire', text: t('shareText'), url }).catch(() => {})
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium hover:border-ink/70 disabled:opacity-60"
-            >
-              <Share size={15} aria-hidden /> {t('share')}
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={!link}
-            onClick={() => void copy()}
-            className="rounded-lg bg-accent-fill px-5 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
-          >
-            {copied ? t('copied') : t('copy')}
-          </button>
+          <InviteShareButtons url={url} />
         </div>
       </div>
     </Modal>

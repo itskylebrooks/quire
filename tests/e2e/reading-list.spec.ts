@@ -131,16 +131,16 @@ withExplore(
     await people.signIn(context, newcomer);
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'People you might like' })).toBeVisible();
 
     await admin().from('follows').insert({ follower_id: newcomer.id, followee_id: writer.id });
     await page.reload();
     await expect(page.getByText('From someone I follow')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Writers you might like' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'People you might like' })).toHaveCount(0);
 
     // Suggestions live on Explore instead.
     await page.goto('/explore');
-    await expect(page.getByRole('heading', { name: 'Writers you might like' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'People you might like' })).toBeVisible();
     await context.close();
   },
 );
@@ -191,7 +191,7 @@ test('Settings on a phone: a list of sections, each on its own page', async ({
   await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
 
   // On | Off settings save on their own.
-  const search = page.getByRole('radiogroup', { name: 'Show my blog in search engines' });
+  const search = page.getByRole('radiogroup', { name: 'Show my page in search engines' });
   await expect(search.getByRole('radio', { name: 'On' })).toHaveAttribute('aria-checked', 'true');
   await search.getByRole('radio', { name: 'Off' }).click();
   await expect

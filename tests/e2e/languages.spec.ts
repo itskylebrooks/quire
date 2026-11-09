@@ -91,7 +91,7 @@ test('a new account keeps the language it signed up in', async ({ browser, peopl
   const page = await context.newPage();
   await page.goto('/');
   await expect(
-    page.getByText('Sigue algunos blogs y sus publicaciones nuevas aparecerán aquí.'),
+    page.getByText('Sigue a algunas personas y sus publicaciones nuevas aparecerán aquí.'),
   ).toBeVisible();
   // Saved for the emails it will get.
   await expect

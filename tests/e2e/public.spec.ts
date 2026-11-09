@@ -92,7 +92,7 @@ withAll(
         .getByRole('link', { name: 'Ferrymen of the old harbor' })
         .and(page.locator(`[href^="/@${writer.handle}/"]`)),
     ).toBeVisible();
-    await page.getByRole('link', { name: 'Blogs' }).click();
+    await page.getByRole('link', { name: 'Pages' }).click();
     await expect(page).toHaveURL(/\/explore\?q=ferrymen&tab=blogs$/);
     // The old address still works for links.
     await page.goto('/search?q=ferrymen');

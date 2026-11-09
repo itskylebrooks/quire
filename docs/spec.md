@@ -22,7 +22,7 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Sign in with an emailed one-time code; no passwords. Google and Apple sign-in are
   ready but off until their keys are added (docs/sign-in-providers.md).
 - **Built** First sign-in, nothing to skip: a handle (live availability check), a name, whether
-  search engines may list the blog (On unless they say otherwise), and "I'm at least 16 years
+  search engines may list the page (On unless they say otherwise), and "I'm at least 16 years
   old and accept the Terms and the Content rules", all required; while Topics is on, topics too,
   optional (they fill the Topics feed, and can be followed later on Explore and topic pages). 16
   is the Terms' minimum; the database stamps when it was confirmed and which version of the
@@ -37,9 +37,9 @@ posts or promoted placements, on readers' pages or authors'.
   it, which is how one is taken back. The database keeps a hash and an encrypted copy, never
   the token. Who invited whom is recorded on the profile. Until the welcome step is
   done, every page leads back to it
-  (`/welcome`); the account's temporary handle has no blog page, and the database refuses
+  (`/welcome`); the account's temporary handle has no page, and the database refuses
   publishing, comments, reactions, follows, recommendations and reports under it.
-- **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links (set in Settings → Blog). The
+- **Built** Profile: avatar, handle (`@handle`), display name, about text, up to 5 links (set in Settings → Page). The
   handle can change once every 30 days; every handle the account ever used stays its own for as
   long as the account exists and redirects to the current one. When an account is deleted, all
   its handles rest for 30 days (their addresses say the account no longer exists), then anyone
@@ -48,26 +48,29 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Download all your data as JSON; delete the account (comments others replied to
   stay, blank, under "Deleted account").
 - **Next** Two-factor sign-in; linking several sign-in methods to one account.
-- **Later** Several blogs per account; blog members who can post.
+- **Later** Several pages per account; members of a page who can post.
 
-## 2. Blogs
+## 2. Pages
 
-- **Built** Public blog page at `/@handle`, in two columns:
+A person's place on Quire is their page: what the code and the database still call the blog
+(`features/blog`, `blogPath`, `blog_posts`).
+
+- **Built** Public page at `/@handle`, in two columns:
   - Sidebar (300px, spacing rather than dividers): avatar, name, handle, Follow, the email
     "…" menu (report, block), about text, links (each a short address, `instagram.com/mira`,
     with one link icon; no logos), counters
-    (Followers, Following, Posts), the blog menu, and the RSS link. The writer sees it as
+    (Followers, Following, Posts), the page menu, and the RSS link. The writer sees it as
     readers do: new posts start from the header. On a phone it sits above the posts, kept
-    short: the name beside the avatar and the blog menu on one line.
+    short: the name beside the avatar and the page menu on one line.
   - Main column: tabs **Posts**, **Recommended** (`/@handle/recommended`, posts by others the
-    writer recommended, each with their note but no "Recommended by", since whose blog it is
-    says that; on every blog, with "Nothing recommended yet." while empty) and, for the writer
+    writer recommended, each with their note but no "Recommended by", since whose page it is
+    says that; on every page, with "Nothing recommended yet." while empty) and, for the writer
     alone, **Drafts**
     (`/@handle/my/drafts`: anything scheduled or hidden by moderators at the top, then the
-    drafts; each card shows a pen or a camera). Posts has search within the blog and the posts
+    drafts; each card shows a pen or a camera). Posts has search within the page and the posts
     (pinned ones first, newest first).
-- **Built** Blog menu: "All posts" and the sections (up to 10). Links elsewhere sit under the
-  bio, not in the menu. Settings → Blog manages both the same way: a row each with ×, a field
+- **Built** Page menu: "All posts" and the sections (up to 10). Links elsewhere sit under the
+  bio, not in the menu. Settings → Page manages both the same way: a row each with ×, a field
   and Add below, every change saved at once.
 - **Built** Quire's own account (@quire, with an Official mark): every account follows it from
   the moment it picks a handle, and may unfollow. Its posts reach the feed and the bell, never
@@ -93,12 +96,12 @@ posts or promoted placements, on readers' pages or authors'.
   be Friends-only (a lock in Settings and in the menu): it shows, and opens, only for the writer
   and their friends. It may hold public posts and Friends posts alike; a public post in it stays
   public everywhere else. Nobody else sees the section's name.
-- **Built** Up to three pinned posts per blog, each with an optional color mark. Pinning a fourth
+- **Built** Up to three pinned posts per page, each with an optional color mark. Pinning a fourth
   unpins the one pinned longest ago (the database keeps the order and the limit).
-- **Built** Blog-wide switch: show sections in the menu. Every post shows its author at the top.
+- **Built** Page-wide switch: show sections in the menu. Every post shows its author at the top.
   Comments and reactions are each post's own, chosen when publishing: on for every new post,
   off for any post the writer turns them off on.
-- **Built** Followers and following in a dialog over the blog (the counters open it;
+- **Built** Followers and following in a dialog over the page (the counters open it;
   `/@handle/followers` and `/@handle/following` too): a tab each, and a search by name or handle.
   On your own lists your friends come first
   (marked, for you alone), then mutual follows, then everyone else, newest first; on someone
@@ -110,7 +113,7 @@ posts or promoted placements, on readers' pages or authors'.
   it (the follows themselves too). It hides your own lists only: someone who follows you and
   keeps theirs open still shows it on theirs.
 - **Built** An RSS feed (`/@handle/rss`).
-- **Built** Import, on its own page (`/import`, linked from Settings → Blog), in four steps:
+- **Built** Import, on its own page (`/import`, linked from Settings → Page), in four steps:
   the platform; getting the posts (Substack's and Medium's export .zip, read in the browser, so
   only the chosen posts are sent; links for Telegraph and Teletype, up to 20); choosing which
   (published ones chosen to start with, drafts to add, ones already imported can't be chosen);
@@ -129,26 +132,26 @@ posts or promoted placements, on readers' pages or authors'.
   draft", and a published post doesn't go back to drafts (a scheduled one can, from the publish
   panel).
 - **Built** Audience, chosen in the publish panel (and changed with Update): **Public** or
-  **Friends**. Friends are mutual: "Add friend" on someone's blog sends them a request (and
+  **Friends**. Friends are mutual: "Add friend" on someone's page sends them a request (and
   follows them; the button then reads Requested, and takes it back). They accept or decline with
-  text buttons under the notification, or in a box under the buttons on your blog (a blue line, then Decline and Accept). Accepting
+  text buttons under the notification, or in a box under the buttons on your page (a blue line, then Decline and Accept). Accepting
   makes you friends both ways, each on the other's list, following each other (it follows back
   if needed); the notification then reads "You and … are now friends", with nothing to press.
   Declining is quiet: the request simply goes, and the asker isn't told. One action, one entry:
   the follow that comes with asking or accepting has no notification of its own. While friends,
-  the blog shows a single Friends button instead of Follow; it asks before removing, which ends
+  the page shows a single Friends button instead of Follow; it asks before removing, which ends
   it on both sides, quietly, and both keep following. Unfollowing, or a block, ends it too.
-  Follows are just news in the bell, without buttons. On a blog, Follow and Add friend share one
+  Follows are just news in the bell, without buttons. On a page, Follow and Add friend share one
   row (the "…" menu sits by the avatar). Nobody but the two of you ever learns you're friends.
 - **Built** Invite links: `/@you/invite`, from "Invite friends" in the account pop-up, on your
-  own blog (where Follow is on others') and in an empty home feed, to copy or share. The page
-  shows who invites and what joining does; signed in already, it's their blog. Someone who joins
+  own page (where Follow is on others') and in an empty home feed, to copy or share. The page
+  shows who invites and what joining does; signed in already, it's their page. Someone who joins
   through it follows you and sends you a friend request as their account is set up (the welcome
-  step says so), and lands on your blog; the request reads "… joined with your invite and wants
+  step says so), and lands on your page; the request reads "… joined with your invite and wants
   to be friends", and you accept or decline as with any other. The link grants nothing by itself,
   so it's one permanent address that can go anywhere. Only an account in its first day can ask
   this way; blocks and suspensions still apply.
-- **Built** A Friends post reaches only people on the list: in Following and on the blog,
+- **Built** A Friends post reaches only people on the list: in Following and on the page,
   marked "Friends". Never in Topics, Trending, search, RSS, the sitemap, link previews,
   recommendations or suggestions. Notifications, emails and pushes go only to friends; comments
   and reactions are visible only to people who can see the post; moderators see one only after
@@ -193,7 +196,7 @@ posts or promoted placements, on readers' pages or authors'.
 ## 3a. Messages
 
 - **Built** Direct messages, between friends only (`/messages`): a **Message** button sits
-  beside Friends on a friend's blog, and opens the conversation (`/messages/<handle>`).
+  beside Friends on a friend's page, and opens the conversation (`/messages/<handle>`).
   Strangers can't start one, which keeps spam out. Plain text, up to 2,000 characters, with
   web addresses clickable and nothing else: no formatting, media, edits, reactions, read
   receipts or typing indicator. Nothing arrives live: the thread looks for new messages every
@@ -222,7 +225,7 @@ posts or promoted placements, on readers' pages or authors'.
   unblocking); the blocked person keeps it, is told only that they aren't friends, and can't
   write. Deleting an account takes its conversations with it, on both sides. Conversations are
   in the data export.
-- **Built** Report a message (from the thread); blocking is on their blog, which the name at
+- **Built** Report a message (from the thread); blocking is on their page, which the name at
   the top of the thread opens (nothing else about a person is in the thread).
   A report shows moderators that one message and its sender, never the rest of the thread;
   they can remove it, with a statement of reasons to the sender, and restore it. Suspended
@@ -315,7 +318,7 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** While Quire is invite-only, a signed-out visitor's home (`/`) leads to About: nobody
   can join from the feed, and a young Quire's public feed is mostly empty. Opening sign-ups
   brings the feed below back.
-- **Built** Home feed with three tabs: **Following** (posts from blogs you follow, newest
+- **Built** Home feed with three tabs: **Following** (posts from people you follow, newest
   first), **Topics** (one feed of every topic you follow, ranked by engagement and freshness,
   each card naming its topic), and **Trending** (the formula alone, the same for everyone:
   interest over age, where interest is views and reads with diminishing returns plus 2 per
@@ -328,16 +331,16 @@ posts or promoted placements, on readers' pages or authors'.
   signed in, only what the reader chose: **Read later**, the five posts that have waited there
   longest (each in its own frame: writer, date, minutes to read), and **Continue writing**, the
   writer's three latest drafts, one row each (a pen or a camera for the type, and the title).
-  Each only when there is something. Signed out, Writers you might like on the right, and in the left column (where the menu is once
+  Each only when there is something. Signed out, People you might like on the right, and in the left column (where the menu is once
   signed in) the busiest eight topics as a list, each with how many posts it had this week.
-- **Built** Explore (`/explore`): search at the top (posts by their words, blogs by name;
-  results follow the words as they're typed, Posts and Blogs as tabs), and until something is
-  typed, "Writers you might like" and then every topic (with Follow). ⌘K opens it from anywhere (or focuses its
+- **Built** Explore (`/explore`): search at the top (posts by their words, pages by name;
+  results follow the words as they're typed, Posts and Pages as tabs), and until something is
+  typed, "People you might like" and then every topic (with Follow). ⌘K opens it from anywhere (or focuses its
   field); `/search?q=` and `/topics` lead there.
 - **Built** Topics: a fixed list of 24 curated by Quire, named in every interface language
   and always listed in alphabetical order of those names (addresses stay English,
   `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest; follow topics.
-- **Built** "Writers you might like", suggestions with reasons: on Explore, beside the feed signed out,
+- **Built** "People you might like", suggestions with reasons: on Explore, beside the feed signed out,
   and in the Following feed while it's empty. Signed in, home is otherwise only your feed.
 - **Built** Read later: a private reading list (`/saved`). "Read later" under any post you can
   read, link-only ones included, and as a bookmark at the end of every card (one tap, without
@@ -351,7 +354,7 @@ posts or promoted placements, on readers' pages or authors'.
 ## 7. Notifications and email
 
 - **Built** In-app notifications: follows, comments, replies, mentions, new posts from
-  followed blogs, recommendations, reactions, comment likes, and notices from moderators. A bell with an unread dot and a panel, the only place for them: no separate page; `/notifications` (where emails and the app shortcut point) opens the panel. Kept for 30 days, notices from moderators for a year. Reactions, comment likes, reposts and follows of
+  people you follow, recommendations, reactions, comment likes, and notices from moderators. A bell with an unread dot and a panel, the only place for them: no separate page; `/notifications` (where emails and the app shortcut point) opens the panel. Kept for 30 days, notices from moderators for a year. Reactions, comment likes, reposts and follows of
   the same thing on the same day make one entry ("Anna, Ben and 3 others reacted to …"). Tabs:
   All, Comments (with replies and mentions), Reactions, Followers. Reactions and comment likes
   don't count towards the bell's number.
@@ -364,14 +367,14 @@ posts or promoted placements, on readers' pages or authors'.
 - **Built** Settings → Notifications is a table: each kind of event down the side, Email and
   Push across (email only where one exists: comments and replies, mentions, new posts).
 - **Built** Email (docs/email.md):
-  - **New posts**: one email per post from followed blogs, when it goes live. On for new
-    accounts; switched off in Settings (for every blog at once: following a blog means its
+  - **New posts**: one email per post from people you follow, when it goes live. On for new
+    accounts; switched off in Settings (for everyone at once: following someone means their
     posts by email, as long as new-post emails are on).
     At most ten a day; the rest wait for the digest.
-  - **Weekly digest**, every Monday: new posts from followed blogs, and/or the week's trending
+  - **Weekly digest**, every Monday: new posts from people you follow, and/or the week's trending
     posts. Off by default; either or both can be switched on.
   - **Accounts only**: nothing is offered by email to readers without an account (there was
-    a subscribe box on every blog; it's gone, docs/decisions.md). They have RSS. An account
+    a subscribe box on every page; it's gone, docs/decisions.md). They have RSS. An account
     gets email once it has finished signing up (left its temporary handle), and until then
     nobody else can see it. The sign-in form carries a bot check (Cloudflare Turnstile,
     invisible to most people) for Supabase, which can demand it for sending codes; it's off
@@ -404,7 +407,7 @@ posts or promoted placements, on readers' pages or authors'.
 
 ## 10. Moderation and safety
 
-- **Built** Report posts, comments, blogs and messages, for one of the Content rules' reasons; "illegal
+- **Built** Report posts, comments, pages and messages, for one of the Content rules' reasons; "illegal
   content" needs a few words on why and a good-faith confirmation (DSA Art. 16). Reporters are
   told the outcome: acted on, or found in order. Block people (they can't follow you, comment on
   or react to your posts, or reply to your comments anywhere; they drop out of your trending
@@ -423,7 +426,7 @@ posts or promoted placements, on readers' pages or authors'.
   others) are refused on every page: robots.txt asks them to stay out and the middleware
   answers 403. Fetches a person asks for in the moment (ChatGPT-User, Claude-User) are allowed.
 - **Built** One setting per writer, chosen on the welcome step and kept in Settings → Privacy →
-  Visibility: "Show my blog in search engines" (On by default). Off: `noindex` on the blog, its sections and
+  Visibility: "Show my page in search engines" (On by default). Off: `noindex` on the page, its sections and
   posts, and out of the sitemap.
 
 ## 10a. Navigation
@@ -435,22 +438,22 @@ posts or promoted placements, on readers' pages or authors'.
   each other and from the About page, the side menu's footer and the foot of Settings, with About
   Quire (the account pop-up leads to Settings, so a signed-in reader is two taps from them on any
   page, on a phone too).
-- **Built** Left sidebar on the home page (desktop): Explore, My blog, Drafts, Read later,
+- **Built** Left sidebar on the home page (desktop): Explore, My page, Drafts, Read later,
   Messages (with a dot for new ones), Stats, with About at the bottom. What you use while reading; nothing the header already has.
 - **Built** On phones and tablets (below 1025px), a floating glass pill at the bottom with what's
   used most: Read later, Home in the middle, Explore (Messages while Explore is hidden, with a
-  dot for new ones), My blog (Drafts is a tab of it). The current
-  place sits on a capsule that slides from one to the next; My blog stays lit on any page of your
-  blog. Scrolling down shrinks it to its icons, scrolling up or changing page brings the labels
+  dot for new ones), My page (Drafts is a tab of it). The current
+  place sits on a capsule that slides from one to the next; My page stays lit on any part of your
+  page. Scrolling down shrinks it to its icons, scrolling up or changing page brings the labels
   back, all on springs (instant under "reduce motion"). It keeps its place during page transitions.
   Not while writing, nor on the welcome step, nor in a conversation (the composer sits there),
   and it steps aside while a text field has focus (the keyboard is up). (From Ritus.)
-- **Built** Account pop-up: the person (a link to their blog), Stats and, while Explore is on,
+- **Built** Account pop-up: the person (a link to their page), Stats and, while Explore is on,
   Messages (phones only; desktop has them in the sidebar), Settings, Moderation for moderators, Send feedback, Sign out. Send feedback
   opens Sentry's feedback form in Quire's colors and language: a message and an optional
   screenshot (no name or email fields; the account ID and language go with it). Only there once
   Sentry has a key.
-- **Built** Settings in sections, each at its own address: Profile, Blog, Notifications,
+- **Built** Settings in sections, each at its own address: Profile, Page, Notifications,
   Privacy, Appearance, Account (`/settings/<section>`). A side menu on desktop; on phones,
   `/settings` is the list. Every on/off setting is a row, what it is and what it means on the
   left and an **On | Off** pair on the right, rows grouped in a card; they save as soon as
@@ -474,7 +477,7 @@ posts or promoted placements, on readers' pages or authors'.
 ## 12. Monetisation
 
 - **Later** Quire Pro, a paid plan for writers that extends what they can do with their own
-  blog (custom domain, appearance, series, full stats history) and never buys reach or
+  page (custom domain, appearance, series, full stats history) and never buys reach or
   visibility. Drafted in docs/pro.md.
 - **Later** A wallet: readers tip authors, authors see their balance and withdraw to a bank
   account; then paid subscriptions. This needs a marketplace payment provider (for example

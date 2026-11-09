@@ -43,7 +43,7 @@ test('a writer who turns search off gets noindex and leaves the sitemap', async 
   const settings = await own.newPage();
   await settings.goto('/settings/privacy');
   await settings
-    .getByRole('radiogroup', { name: 'Show my blog in search engines' })
+    .getByRole('radiogroup', { name: 'Show my page in search engines' })
     .getByRole('radio', { name: 'Off' })
     .click();
   await expect

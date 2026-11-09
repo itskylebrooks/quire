@@ -46,7 +46,7 @@ for (const { name, on, test } of STATES) {
 
     // The menu beside the feed.
     const menu = page.getByRole('navigation', { name: 'Your Quire' });
-    await expect(menu.getByRole('link', { name: 'My blog' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'My page' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Explore' })).toHaveCount(on ? 1 : 0);
     await expect(menu.getByRole('link', { name: 'Stats' })).toHaveCount(on ? 1 : 0);
 
@@ -76,7 +76,7 @@ for (const { name, on, test } of STATES) {
 
     // Trending's half of the weekly digest.
     await page.goto('/settings/notifications');
-    await expect(page.getByText('New posts from blogs I follow').first()).toBeVisible();
+    await expect(page.getByText('New posts from people I follow').first()).toBeVisible();
     await expect(page.getByText('Trending on Quire')).toHaveCount(on ? 1 : 0);
 
     // The sitemap.

@@ -17,7 +17,8 @@ export function Privacy() {
             oder weitergegeben.
           </li>
           <li>
-            Quire speichert, was es für dein Konto und dein Blog braucht, und sagt unten, wie lange.
+            Quire speichert, was es für dein Konto und deine Seite braucht, und sagt unten, wie
+            lange.
           </li>
           <li>Player anderer Seiten laden erst, wenn du sie antippst.</li>
           <li>
@@ -44,7 +45,7 @@ export function Privacy() {
             Konto-ID, die sie uns geben.
           </li>
           <li>
-            <strong>Dein Profil und Blog:</strong> Handle, Name, Beschreibung, Foto, Website,
+            <strong>Dein Profil und deine Seite:</strong> Handle, Name, Beschreibung, Foto, Website,
             Rubriken, Links und Einstellungen sowie die Sprache, in der du Quire nutzt.
           </li>
           <li>
@@ -176,17 +177,17 @@ export function Privacy() {
 
       <Part title="Wozu, und auf welcher Grundlage">
         <p>
-          Um Quire so bereitzustellen, wie du es verlangt hast (dein Konto, dein Blog, was du
+          Um Quire so bereitzustellen, wie du es verlangt hast (dein Konto, deine Seite, was du
           erhalten möchtest): der Vertrag zwischen uns (Art. 6 Abs. 1 lit. b DSGVO). Um es sicher zu
           halten (Moderation, Ratenbegrenzung, die Bot-Prüfung, Fehlerberichte ohne personenbezogene
           Daten, die Aufrufzahlen für die sortierten Feeds): unser berechtigtes Interesse an einem
           Dienst ohne Missbrauch, der gutes Schreiben sichtbar macht (Art. 6 Abs. 1 lit. f). Um
           Moderationsentscheidungen festzuhalten und Meldenden zu antworten: eine rechtliche
           Verpflichtung nach dem Digital Services Act (Art. 6 Abs. 1 lit. c). Zwei Arten von E-Mails
-          sind an, wenn du beitrittst: neue Beiträge von Blogs, denen du folgst, und eine tägliche
-          E-Mail zu Antworten, die du noch nicht gelesen hast. Zusammenfassungen bleiben aus, bis du
-          sie einschaltest. Ändere alles unter Einstellungen → Benachrichtigungen; jede E-Mail lässt
-          sich auch mit einem Klick abbestellen.
+          sind an, wenn du beitrittst: neue Beiträge von Menschen, denen du folgst, und eine
+          tägliche E-Mail zu Antworten, die du noch nicht gelesen hast. Zusammenfassungen bleiben
+          aus, bis du sie einschaltest. Ändere alles unter Einstellungen → Benachrichtigungen; jede
+          E-Mail lässt sich auch mit einem Klick abbestellen.
         </p>
       </Part>
 

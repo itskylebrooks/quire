@@ -55,7 +55,7 @@ describe('the reaction set', () => {
 
   it('matches the list the database accepts', () => {
     const sql = readFileSync(
-      join(process.cwd(), 'supabase/migrations/20261109000000_reaction_set.sql'),
+      join(process.cwd(), 'supabase/migrations/20261109230000_reaction_set.sql'),
       'utf8',
     );
     const list = sql.slice(sql.indexOf('emoji in ('));

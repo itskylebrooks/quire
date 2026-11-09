@@ -2,6 +2,7 @@
 
 import { ArrowUp, ChevronLeft, Reply, X } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import {
   type KeyboardEvent,
@@ -24,6 +25,7 @@ import { useMediaQuery } from '@shared/ui/use-media-query';
 
 import { loadMessages, markConversationRead, sendMessage } from './actions';
 import { MessageText } from './message-text';
+import { SPLIT } from './split';
 import { MESSAGE_MAX, type Message, type QuotedMessage } from './types';
 
 /** How often the thread looks for new messages while it's on screen. */
@@ -65,6 +67,7 @@ export function Thread({
   const locale = useLocale();
   const timeZone = useTimeZone() ?? 'UTC';
   const { refreshUnread } = useShell();
+  const router = useRouter();
   const [messages, setMessages] = useState(initial);
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [older, setOlder] = useState(hasOlder);
@@ -83,6 +86,14 @@ export function Thread({
   // A mouse and a keyboard: Enter sends, Shift+Enter breaks the line. On a phone Enter breaks
   // the line and the button sends (the keyboard's return key says so).
   const desk = useMediaQuery('(hover: hover) and (pointer: fine)');
+  // Wide, the list of conversations is beside the thread: it's told when this one is read or
+  // gets a new message, so its order, last lines and unread marks follow.
+  const split = useMediaQuery(SPLIT);
+  const splitRef = useRef(split);
+  splitRef.current = split;
+  const refreshList = useCallback(() => {
+    if (splitRef.current) router.refresh();
+  }, [router]);
 
   const lastId = messages.length ? messages[messages.length - 1]!.id : null;
   const nearEnd = () =>
@@ -123,9 +134,12 @@ export function Thread({
   // Opening a thread reads it; so does seeing new messages arrive while it's open.
   const markRead = useCallback(
     (id: string) => {
-      void markConversationRead(id).then(refreshUnread);
+      void markConversationRead(id).then(() => {
+        refreshUnread();
+        refreshList();
+      });
     },
-    [refreshUnread],
+    [refreshUnread, refreshList],
   );
   useEffect(() => {
     if (conversationId && initial.some((m) => m.senderId !== viewerId)) markRead(conversationId);
@@ -258,6 +272,7 @@ export function Thread({
         followRef.current = true;
         setMessages((current) => [...current, sent]);
       }
+      refreshList();
       // A reply may have come in meanwhile (and the message itself, if it wasn't read back).
       const since = lastId;
       if (since !== null) {
@@ -348,16 +363,17 @@ export function Thread({
         // and must not make the page scroll that way.
         className={`mx-auto flex min-h-[calc(100dvh-50px)] max-w-[600px] flex-col overflow-x-clip px-4 ${
           canSend ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom))]' : 'pb-12'
-        } -mb-[calc(6rem+env(safe-area-inset-bottom))] min-[1025px]:mb-0`}
+        } -mb-[calc(6rem+env(safe-area-inset-bottom))] min-[1025px]:mb-0 min-[1025px]:max-w-none min-[1025px]:px-0`}
       >
         {/* Who it's with, kept in view: back to the list on the left, the friend in the middle.
             Their name opens their blog, which is where blocking (and everything else about them)
-            lives: nothing more is needed here. */}
-        <header className="glass-bar sticky top-[50px] z-30 -mx-4 flex h-12 items-center border-b border-line px-2">
+            lives: nothing more is needed here. Wide, the list is beside the thread, so there's
+            no way back to show, and the bar runs the width of the pane. */}
+        <header className="glass-bar sticky top-[50px] z-30 -mx-4 flex h-12 items-center border-b border-line px-2 min-[1025px]:mx-0">
           <Link
             href="/messages"
             aria-label={t('allMessages')}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-line/60 hover:text-ink"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-line/60 hover:text-ink min-[1025px]:hidden"
           >
             <ChevronLeft size={22} />
           </Link>
@@ -369,10 +385,11 @@ export function Thread({
             <span className="truncate font-semibold">{name}</span>
           </Link>
           {/* As wide as the back button, so the name stays in the middle. */}
-          <span aria-hidden className="w-9 shrink-0" />
+          <span aria-hidden className="w-9 shrink-0 min-[1025px]:hidden" />
         </header>
 
-        <div className="flex flex-1 flex-col justify-end">
+        {/* Wide, the conversation keeps to a column in the middle of its pane. */}
+        <div className="flex flex-1 flex-col justify-end min-[1025px]:mx-auto min-[1025px]:w-full min-[1025px]:max-w-[720px] min-[1025px]:px-6">
           {older && (
             <div className="flex justify-center py-4">
               <button
@@ -529,10 +546,11 @@ export function Thread({
           // Without the keyboard it floats as high as the pill it replaces (mobile-nav.tsx: 1rem
           // off the bottom, raised a little more), not on the screen's edge; with it, just
           // above the keyboard.
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[keyboard=up]:pb-2"
+          // Wide, over the conversation's pane only, right of the list (split.tsx: 360px).
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[keyboard=up]:pb-2 min-[1025px]:left-[360px]"
         >
           {replyTo && (
-            <div className="pointer-events-auto mx-auto mb-2 max-w-[600px] px-4">
+            <div className="pointer-events-auto mx-auto mb-2 max-w-[600px] px-4 min-[1025px]:max-w-[720px] min-[1025px]:px-6">
               <div className="glass flex items-center gap-3 rounded-2xl border py-2 pl-3 pr-1.5">
                 <Reply size={16} aria-hidden className="shrink-0 text-accent" />
                 <div className="min-w-0 flex-1 text-[13px] leading-snug">
@@ -561,7 +579,7 @@ export function Thread({
               event.preventDefault();
               send();
             }}
-            className="pointer-events-auto mx-auto flex max-w-[600px] items-end gap-3 px-4"
+            className="pointer-events-auto mx-auto flex max-w-[600px] items-end gap-3 px-4 min-[1025px]:max-w-[720px] min-[1025px]:px-6"
           >
             <label className="sr-only" htmlFor="message-field">
               {t('placeholder', { name })}
@@ -598,7 +616,7 @@ export function Thread({
             </button>
           </form>
           {(error || draft.length > MESSAGE_MAX - 200) && (
-            <p className="pointer-events-auto mx-auto max-w-[600px] px-5 pt-2 text-xs">
+            <p className="pointer-events-auto mx-auto max-w-[600px] px-5 pt-2 text-xs min-[1025px]:max-w-[720px] min-[1025px]:px-7">
               {error ? (
                 <span className="text-danger error-mark">{error}</span>
               ) : (

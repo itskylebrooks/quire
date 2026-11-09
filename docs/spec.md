@@ -243,6 +243,10 @@ A person's place on Quire is their page: what the code and the database still ca
   it for a moment. Pulling a bubble to the left with a finger replies to it too; while
   answering, the line answered sits above the field, with × to let it go. "Earlier messages" at the top loads fifty more and
   keeps the place.
+- **Built** Wide screens (1025px and up) show Messages in two panes, as messengers do: the
+  conversations down the left, the open one beside them and marked in the list, and "Choose a
+  conversation" there until one is picked. Phones keep one at a time: the list, then the
+  conversation with a way back.
 - **Built** Ending it: removing a friend, unfollowing or a block ends the friendship, and with
   it the sending ("You and … aren't friends anymore"); the history stays for both. Someone who
   blocked the other doesn't see the thread while the block stands (it comes back on

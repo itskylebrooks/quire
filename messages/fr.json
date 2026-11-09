@@ -1496,6 +1496,7 @@
     "youLabel": "Vous",
     "cancelReply": "Annuler la réponse",
     "jumpToQuoted": "Afficher le message auquel ceci répond",
-    "replyingToSelf": "Réponse à vous-même"
+    "replyingToSelf": "Réponse à vous-même",
+    "choose": "Choisissez une conversation"
   }
 }

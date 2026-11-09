@@ -31,6 +31,7 @@ import { OnOff } from '@shared/ui/on-off';
 import { usePresence } from '@shared/ui/use-presence';
 
 import { checkSlug, publishPost, unschedulePost } from './actions';
+import { type PostKind, lastAudience, rememberAudience } from './last-audience';
 import { MAX_ALT, type Photo, copyOf } from './photo-doc';
 
 type Props = {
@@ -53,6 +54,11 @@ type Props = {
   onAlt?: (key: string, alt: string) => void;
   /** Stores the editor's latest (the alt text) before publishing; false if it couldn't. */
   flush?: () => Promise<boolean>;
+  /**
+   * Set for a draft: it starts on the audience the last post of its kind went out to, and
+   * publishing it remembers its own. A post that's out (or scheduled) already has its audience.
+   */
+  remember?: PostKind;
   onClose: () => void;
   onDone: (result: {
     status: PostStatus;
@@ -86,6 +92,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
     photos = [],
     onAlt,
     flush,
+    remember,
     onClose,
     onDone,
     titleId,
@@ -98,7 +105,11 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
   const showTopics = useFeature('topics');
   const locale = useLocale();
   const [topics] = useState(() => sortTopics(props.topics, topicName, locale));
-  const [s, setS] = useState<PublishSettings>(initial);
+  // The form mounts when the dialog opens, in the browser, so storage can be read right here.
+  const [s, setS] = useState<PublishSettings>(() => {
+    const audience = remember && lastAudience(remember);
+    return audience ? { ...initial, audience } : initial;
+  });
   // A post that's out stays out (Update changes it); only one not out yet picks a time.
   const notOutYet = currentStatus !== 'published';
   const [sections, setSections] = useState(props.sections);
@@ -156,7 +167,11 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
       }
       const result = await publishPost(postId, s);
       if (!result.ok) setError(result.error);
-      else onDone({ status: s.status, url: result.url, version: result.version, settings: s });
+      else {
+        // Only what went out counts: trying Friends and closing the panel changes nothing.
+        if (remember) rememberAudience(remember, s.audience);
+        onDone({ status: s.status, url: result.url, version: result.version, settings: s });
+      }
     });
 
   // A scheduled post can go back to the drafts instead (the other settings stay as they were).

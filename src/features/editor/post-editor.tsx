@@ -648,6 +648,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
         longPost={longPost}
         photos={photoPost ? photosRef.current : undefined}
         onAlt={(key, alt) => composerRef.current?.setAlt(key, alt)}
+        remember={status === 'draft' ? (photoPost ? 'photos' : 'writing') : undefined}
         flush={async () => {
           clearTimeout(timer.current);
           await save();

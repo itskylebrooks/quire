@@ -42,12 +42,51 @@ select tests.as_nobody();
 select is((select invited_by from public.profiles where id = :'newcomer'), :'host'::uuid, 'who invited them is recorded');
 select is((select uses from public.invite_links where profile_id = :'host'), 1, 'and the join is counted');
 select tests.as_user(:'newcomer');
+select lives_ok(format('select public.redeem_invite(%L)', :'hash_a'), 'redeeming again is harmless');
+reset role;
+select is((select uses from public.invite_links where profile_id = :'host'), 1, 'and counts nothing more');
+select tests.as_user(:'other');
 select throws_ok(format('select public.redeem_invite(%L)', :'hash_b'), 'P0001', 'This invite link no longer works',
   'an unknown link is refused');
 reset role;
 select tests.as_user(:'host');
 select throws_ok(format('select public.redeem_invite(%L)', :'hash_a'), 'P0001', 'This invite link no longer works',
   'nobody joins through their own link');
+reset role;
+
+-- Counted when the account is made -----------------------------------------------------------------
+
+-- The app makes an invited person's account with the service role and claims the link at once, so
+-- a join counts even if the account never goes through the welcome step.
+select tests.as_user(:'other');
+select throws_ok(format('select public.claim_invite(%L, %L)', :'hash_a', :'other'), '42501', null,
+  'only the server claims a link');
+reset role;
+select gen_random_uuid() as claimed \gset
+insert into auth.users (id, email) values (:'claimed', 'it-claimed@tests.quire');
+select tests.as_service();
+select is(public.claim_invite(:'hash_a', :'claimed'), :'host'::uuid, 'a new account claims the link');
+select is(public.claim_invite(:'hash_b', gen_random_uuid()), null, 'an unknown link claims nothing');
+reset role;
+select tests.as_nobody();
+select is((select uses from public.invite_links where profile_id = :'host'), 2, 'the join is counted then');
+select is((select invited_by from public.profiles where id = :'claimed'), :'host'::uuid, 'and the inviter recorded');
+update public.profiles set handle = 'it-claimed', age_confirmed_at = now(), terms_version = '2026-11-01'
+  where id = :'claimed';
+select tests.as_user(:'claimed');
+select lives_ok(format('select public.redeem_invite(%L)', :'hash_a'), 'the welcome step still sends the friend request');
+reset role;
+select is((select uses from public.invite_links where profile_id = :'host'), 2, 'without counting the join twice');
+select is((select count(*) from public.friend_requests where from_id = :'claimed' or to_id = :'claimed'), 1::bigint,
+  'one request between them');
+
+-- Who invited whom stays with the server.
+select tests.as_anon();
+select throws_ok('select invited_by from public.profiles', '42501', null, 'signed out, nobody reads who invited whom');
+select tests.as_user(:'newcomer');
+select throws_ok('select invited_by from public.profiles where id = auth.uid()', '42501', null,
+  'not even one''s own');
+select ok((select count(*) from public.profiles where id = :'host') = 1, 'the public columns still read');
 reset role;
 
 -- The cap --------------------------------------------------------------------------------------------

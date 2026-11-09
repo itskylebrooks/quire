@@ -1560,6 +1560,9 @@ isOneToOne: false
               "email": string,"following": boolean,"locale": string,"since": string,"trending": boolean,"user_id": string
             }[]
                            },
+"claim_invite":
+{ Args: { "p_hash": string,"p_user": string }; Returns: string
+                           },
 "claim_message_emails":
 { Args: { "p_limit"?: number }; Returns: {
               "email": string,"items": Json,"locale": string,"user_id": string

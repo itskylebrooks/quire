@@ -129,13 +129,15 @@ test('a Friends post and its photos reach the friends list and no one else', asy
 
   // Signed out, and a follower who isn't on the list: nothing at all.
   expect((await request.get(postUrl)).status()).toBe(404);
-  expect((await request.get(src, { maxRedirects: 0 })).status()).toBe(404);
+  // The photo's address leads nowhere: the same redirect a public photo gets, to an emptied
+  // public address, so it doesn't even say the photo is private.
+  expect((await request.get(src)).ok()).toBe(false);
   expect((await request.get(publicCopy)).ok()).toBe(false);
   const outsider = await browser.newContext();
   await people.signIn(outsider, follower);
   const outsiderPage = await outsider.newPage();
   expect((await outsiderPage.goto(postUrl))?.status()).toBe(404);
-  expect((await outsiderPage.request.get(src, { maxRedirects: 0 })).status()).toBe(404);
+  expect((await outsiderPage.request.get(src)).ok()).toBe(false);
   await outsiderPage.goto('/');
   await expect(outsiderPage.getByText('Our garden')).toHaveCount(0);
 

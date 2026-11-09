@@ -11,11 +11,15 @@ import { createSupabaseBrowserClient } from '@shared/lib/supabase/browser';
 import { prepareSignIn } from './actions';
 import type { AuthProvider } from './providers';
 
+/** What Supabase answers when an address has no account and sign-ups are closed. */
+const NO_ACCOUNT = new Set(['otp_disabled', 'signup_disabled']);
+
 type Step = { kind: 'email' } | { kind: 'code'; email: string };
 
 /** `next` is where to go after signing in, already checked by safeNextPath. */
 export function SignInForm({ next, providers }: { next: string; providers: AuthProvider[] }) {
   const t = useTranslations('SignIn');
+  const tErrors = useTranslations('Errors');
   const locale = useLocale();
   const router = useRouter();
   const [supabase] = useState(createSupabaseBrowserClient);
@@ -58,8 +62,8 @@ export function SignInForm({ next, providers }: { next: string; providers: AuthP
     setError(null);
 
     if (step.kind === 'email') {
-      // While Quire is invite-only, the server says whether this address may have a code (it has
-      // an account, or came with an invite and now has one); Supabase makes no accounts itself.
+      // While Quire is invite-only, an invited person's account is made first; Supabase makes
+      // none itself, and refuses a code to an address without one.
       const allowed = await prepareSignIn(value, locale);
       if (!allowed.ok) {
         setError(allowed.error);
@@ -76,8 +80,15 @@ export function SignInForm({ next, providers }: { next: string; providers: AuthP
         },
       });
       setAttempt((n) => n + 1);
-      if (error) setError(error.status === 429 ? t('tooMany') : t('sendFailed'));
-      else setStep({ kind: 'code', email: value });
+      if (error) {
+        setError(
+          error.status === 429
+            ? t('tooMany')
+            : INVITE_ONLY && NO_ACCOUNT.has(error.code ?? '')
+              ? tErrors('inviteOnly')
+              : t('sendFailed'),
+        );
+      } else setStep({ kind: 'code', email: value });
     } else {
       const { error } = await supabase.auth.verifyOtp({
         email: step.email,

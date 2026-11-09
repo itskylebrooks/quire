@@ -169,8 +169,9 @@ misbehaving client; it doesn't stop a flood across instances. Add rules at the h
   - [x] Supabase refuses to send a code without a good token: `[remotes.production.auth.captcha]`
         in `supabase/config.toml`, pushed with `supabase config push` while
         `TURNSTILE_SECRET_KEY` is in the shell (the file reads it with `env()`; the dashboard's
-        Attack Protection page shows the result). The same push keeps the host's preview
-        addresses in the redirect list, which its Supabase integration had added by hand.
+        Attack Protection page shows the result). The same push sets the redirect list, exact
+        addresses only: the preview pattern its Supabase integration had added by hand also
+        matched other Vercel teams' addresses, and previews sign in by code, which needs none.
   - [x] Set the same secret as `TURNSTILE_SECRET_KEY` in the host's environment: the contact
         form (`/contact`) checks its own tokens with Cloudflare. Without it the form has only
         its rate limit (5 an hour per address) and the hidden field.

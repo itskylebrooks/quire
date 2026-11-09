@@ -272,7 +272,8 @@ A person's place on Quire is their page: what the code and the database still ca
   post appears once, "Recommended by Kyle and Anna", however many recommend it, and moves up when
   someone does. Readers can turn recommendations off (Settings → Notifications → In Quire; on by
   default).
-- **Built** Reactions: any emoji from a searchable picker; each reader can add several.
+- **Built** Reactions: 👍 and ❤️ under every post, and a picker with twelve feelings and thirteen
+  for fun, each named (on hover and in search); nothing negative. Each reader can add several.
 - **Built** Comments: sort by date or likes, one level of replies, likes, edit and delete,
   @mentions (kept by account: they show the person's current handle, and read "deleted account"
   once it's gone), report and block, and a link anchor per comment (`#c_<id>`).

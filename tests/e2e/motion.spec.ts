@@ -87,8 +87,8 @@ withAll(
     );
     // The reaction picker and new chips.
     await page.getByRole('button', { name: 'Add a reaction' }).click();
-    await page.getByRole('button', { name: /🔥/ }).first().click();
-    await expectAnimated(page.getByRole('button', { name: /^🔥 1/ }));
+    await page.getByRole('button', { name: 'Fire', exact: true }).click();
+    await expectAnimated(page.getByRole('button', { name: /^Fire 1/ }));
 
     // Dialogs grow into place, with a dimmed backdrop.
     await more.click();

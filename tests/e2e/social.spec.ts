@@ -25,8 +25,8 @@ test('follow, comment, react and recommend; the writer hears about it', async ({
   await expect(page.getByText('Lovely piece. Which street was it?')).toBeVisible();
 
   await page.getByRole('button', { name: 'Add a reaction' }).click();
-  await page.locator('.grid.grid-cols-8 button').first().click();
-  await expect(page.getByRole('button', { name: /^\S+ 1$/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Funny', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Funny 1' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Recommend' }).click();
   await page

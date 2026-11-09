@@ -94,6 +94,10 @@ select tests.as_user(:'ben');
 select lives_ok(format($$insert into public.reactions (post_id, user_id, emoji) values (%L, auth.uid(), '👍')$$, :'post'), 'ben reacts');
 select throws_ok(format($$insert into public.reactions (post_id, user_id, emoji) values (%L, auth.uid(), '👍')$$, :'post'),
   '23505', null, 'one of each emoji per person');
+select throws_ok(format($$insert into public.reactions (post_id, user_id, emoji) values (%L, auth.uid(), '👎')$$, :'post'),
+  '23514', null, 'only reactions from the set (no thumbs down)');
+select throws_ok(format($$insert into public.reactions (post_id, user_id, emoji) values (%L, auth.uid(), '😡')$$, :'post'),
+  '23514', null, 'only reactions from the set (no angry face)');
 select throws_ok(format($$insert into public.reactions (post_id, user_id, emoji) values (%L, %L, '🔥')$$, :'post', :'cy'),
   '42501', null, 'nobody reacts as someone else');
 select throws_ok(format($$insert into public.reactions (post_id, user_id, emoji) values (%L, auth.uid(), '👍')$$, :'draft'),

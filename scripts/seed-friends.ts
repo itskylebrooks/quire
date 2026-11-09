@@ -44,7 +44,7 @@ export const friendsPosts: SeedPost[] = [
     ],
     reactions: [
       { author: 'anya', emoji: '❤️' },
-      { author: 'tomas', emoji: '🍲' },
+      { author: 'tomas', emoji: '😍' },
       { author: 'noor', emoji: '❤️' },
     ],
   },
@@ -59,7 +59,7 @@ export const friendsPosts: SeedPost[] = [
     description:
       'Took the long way. The city is a different place after midnight: no one in a hurry, every window a small play.',
     reactions: [
-      { author: 'lena-reads', emoji: '🌙' },
+      { author: 'lena-reads', emoji: '✨' },
       { author: 'anya', emoji: '❤️' },
     ],
   },
@@ -80,7 +80,7 @@ export const friendsPosts: SeedPost[] = [
       { author: 'noor', body: 'The night listings are the honest ones.' },
       { author: 'tomas', body: 'If it has a balcony, I’ll help carry boxes.' },
     ],
-    reactions: [{ author: 'anya', emoji: '🤍' }],
+    reactions: [{ author: 'anya', emoji: '🎉' }],
   },
   {
     author: 'anya',
@@ -95,7 +95,7 @@ export const friendsPosts: SeedPost[] = [
     comments: [{ author: 'mira', body: 'He has the face of someone who pays rent.' }],
     reactions: [
       { author: 'mira', emoji: '😂' },
-      { author: 'noor', emoji: '🐶' },
+      { author: 'noor', emoji: '🥹' },
       { author: 'sam-k', emoji: '😂' },
     ],
   },
@@ -114,7 +114,7 @@ export const friendsPosts: SeedPost[] = [
     ),
     reactions: [
       { author: 'noor', emoji: '❤️' },
-      { author: 'mira', emoji: '🤍' },
+      { author: 'mira', emoji: '🫂' },
     ],
   },
   {
@@ -128,7 +128,7 @@ export const friendsPosts: SeedPost[] = [
     description:
       'Third evening on the same bug. The fix is probably one line and I will find it in the shower tomorrow.',
     comments: [{ author: 'mira', body: 'Go to bed. The shower knows.' }],
-    reactions: [{ author: 'sam-k', emoji: '😅' }],
+    reactions: [{ author: 'sam-k', emoji: '🫂' }],
   },
   {
     author: 'noor',
@@ -142,7 +142,7 @@ export const friendsPosts: SeedPost[] = [
       'Cooked for other people for the first time since I moved. Nobody was polite about seconds, which is the review I wanted.',
     reactions: [
       { author: 'anya', emoji: '❤️' },
-      { author: 'mira', emoji: '🍞' },
+      { author: 'mira', emoji: '😍' },
     ],
   },
   {

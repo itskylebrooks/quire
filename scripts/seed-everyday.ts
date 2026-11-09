@@ -166,7 +166,7 @@ export const everydayPosts: SeedPost[] = [
     reactions: [
       { author: 'tomas', emoji: '👍' },
       { author: 'anya', emoji: '❤️' },
-      { author: 'sam-k', emoji: '🚶' },
+      { author: 'sam-k', emoji: '🌱' },
     ],
   },
   {
@@ -185,7 +185,7 @@ export const everydayPosts: SeedPost[] = [
       'Nobody out except a man with two greyhounds, and me. The fog lifted right as I turned for home, which felt planned.',
     reactions: [
       { author: 'anya', emoji: '❤️' },
-      { author: 'noor', emoji: '🌿' },
+      { author: 'noor', emoji: '🌱' },
     ],
   },
   {
@@ -331,7 +331,7 @@ export const everydayPosts: SeedPost[] = [
     ],
     reactions: [
       { author: 'mira', emoji: '😍' },
-      { author: 'sam-k', emoji: '🐶' },
+      { author: 'sam-k', emoji: '🥹' },
       { author: 'noor', emoji: '❤️' },
       { author: 'lena-reads', emoji: '❤️' },
     ],
@@ -366,7 +366,7 @@ export const everydayPosts: SeedPost[] = [
     ),
     reactions: [
       { author: 'mira', emoji: '❤️' },
-      { author: 'lena-reads', emoji: '🎹' },
+      { author: 'lena-reads', emoji: '🎵' },
     ],
   },
   {
@@ -462,7 +462,7 @@ export const everydayPosts: SeedPost[] = [
       'Attempt one was grey. Attempt two was salty. Attempt three: lemon at the end, more cumin than seems reasonable, and I’d serve it to guests. Well. To one guest.',
     comments: [{ author: 'anya', body: 'Lemon at the end is the trick for everything.' }],
     reactions: [
-      { author: 'anya', emoji: '😋' },
+      { author: 'anya', emoji: '😍' },
       { author: 'lena-reads', emoji: '👍' },
     ],
   },

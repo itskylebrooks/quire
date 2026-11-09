@@ -7,6 +7,8 @@ import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
 
+import { isAllowedReaction } from './emoji-list';
+
 const Emoji = z
   .string()
   .min(1)
@@ -16,12 +18,15 @@ const Emoji = z
     /^\p{Extended_Pictographic}(?:\p{Extended_Pictographic}|\u200d|\ufe0f|\p{Emoji_Modifier})*$/u,
   );
 
-/** Add the emoji, or remove it if the viewer already used it. */
+/**
+ * Add the emoji, or remove it if the viewer already used it. Only the offered reactions can be
+ * added; one from before the set was chosen can still be removed.
+ */
 export async function toggleReaction(
   postId: string,
   emoji: string,
 ): Promise<ActionResult<{ added: boolean }>> {
-  if (!Emoji.safeParse(emoji).success) return await fail('notEmoji');
+  if (!Emoji.safeParse(emoji).success) return await fail('notReaction');
   const { supabase, userId } = await signedInClient();
   if (!userId) return fail('signIn');
 
@@ -32,6 +37,7 @@ export async function toggleReaction(
     .eq('user_id', userId)
     .eq('emoji', emoji);
   if (count && count > 0) return { ok: true, added: false };
+  if (!isAllowedReaction(emoji)) return await fail('notReaction');
 
   const { error } = await supabase
     .from('reactions')

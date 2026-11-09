@@ -184,7 +184,9 @@ posts or promoted placements, on readers' pages or authors'.
   formatting stays while typing). What's on (bold, a link…) is filled in the accent's soft color.
   Saving, saved, uploading and the like show quietly beside the writer's name;
   nothing labels a draft as one.
-- **Built** Publish panel, one column: who can see it (Public or Friends) as a pair side by side;
+- **Built** Publish panel, one column: who can see it (Public or Friends) as a pair side by side,
+  a new post starting on what the last one of its kind (photos, writing) went out to, Public the
+  first time (remembered per device, on publishing; a post that's out keeps its own);
   the link, feed preview (image and description) and social preview (image, title, description),
   only for long posts (a photo post or a short one is shown whole); up to three topics, in
   alphabetical order; sections as a list (create inline); "Pin to the top of your blog" (On |

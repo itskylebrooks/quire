@@ -167,6 +167,43 @@ test('Friends posts stay with friends; scheduled posts wait', async ({ browser, 
   await visitor.close();
 });
 
+test('a new post starts on the audience the last of its kind went to', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('wr-circle');
+  const context = await browser.newContext();
+  await people.signIn(context, writer);
+  const page = await context.newPage();
+  const panel = page.getByRole('dialog');
+
+  // The first post of a kind starts Public; trying Friends without publishing is forgotten.
+  await page.goto('/write');
+  await page.getByRole('textbox', { name: 'Title' }).fill('Only for us');
+  await page.locator('.ProseMirror').click();
+  await page.keyboard.type('A word for the people who know.');
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(panel.getByRole('radio', { name: 'Public' })).toBeChecked();
+  await panel.getByRole('radio', { name: 'Friends' }).click();
+  await panel.getByRole('button', { name: 'Publish now' }).click();
+  await expect(page.getByText('Friends only')).toBeVisible();
+
+  // The next written post starts on Friends, as the last one went.
+  await page.goto('/write');
+  await expect(page).toHaveURL(/\/write\/[0-9a-f-]{36}$/);
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(panel.getByRole('radio', { name: 'Friends' })).toBeChecked();
+  await page.keyboard.press('Escape');
+
+  // Photos are remembered apart: the first photo post still starts Public.
+  await page.goto('/write/photos');
+  await expect(page).toHaveURL(/\/write\/[0-9a-f-]{36}$/);
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(panel.getByRole('radio', { name: 'Public' })).toBeChecked();
+
+  await context.close();
+});
+
 test('a blog leads with up to three pinned posts', async ({ page, people }) => {
   const writer = await people.create('wr-pins');
   const db = admin();

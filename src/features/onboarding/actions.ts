@@ -9,11 +9,10 @@ import { INVITE_COOKIE, isInviteToken } from '@features/invites/invite';
 import { hashInviteToken } from '@features/invites/token';
 import { INVITE_ONLY, TERMS_VERSION } from '@features/legal/operator';
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
-import { TOPIC_SLUG } from '@features/topics/types';
 import type { ActionResult } from '@shared/lib/action-result';
-import { feature } from '@shared/lib/features-server';
-import { safeNextPath } from '@shared/lib/safe-next';
 import { signedInClient } from '@shared/lib/supabase/server';
+
+import { welcomeStepPath } from './steps';
 
 /** Live feedback while choosing a handle. */
 export async function checkHandle(input: string): Promise<HandleStatus> {
@@ -28,16 +27,15 @@ export async function checkHandle(input: string): Promise<HandleStatus> {
 const Choice = z.object({
   handle: HandleSchema,
   displayName: z.string().trim().min(1, 'nameRequired').max(80, 'nameTooLong'),
-  // Optional: picked here only while Topics is on, or later on Explore and topic pages.
-  topics: z.array(z.string().regex(TOPIC_SLUG)).max(30).default([]),
   searchable: z.boolean(),
   ageConfirmed: z.boolean().refine((yes) => yes, 'ageNeeded'),
 });
 
 /**
- * The first-sign-in step: a handle, a name, whether search engines may list the blog, and that
- * the person is at least 16 and accepts the Terms (one checkbox, both recorded), all required;
- * topics if they like. Then on to where they were going.
+ * The first-sign-in step: a handle, a name, whether search engines may list the page, and that
+ * the person is at least 16 and accepts the Terms (one checkbox, both recorded), all required.
+ * Then the optional steps: their own invite link (which needs the handle), then topics while
+ * Topics is on, and on to where they were going.
  */
 export async function chooseHandle(
   input: z.input<typeof Choice>,
@@ -68,13 +66,6 @@ export async function chooseHandle(
     })
     .eq('id', userId);
   if (error) return failHandle(error, 'saveTryAgain');
-  // Topics fill the Topics feed; failing to save them shouldn't block getting started.
-  if (parsed.data.topics.length > 0 && (await feature('topics'))) {
-    await supabase.from('topic_follows').upsert(
-      parsed.data.topics.map((topic) => ({ user_id: userId, topic })),
-      { onConflict: 'user_id,topic', ignoreDuplicates: true },
-    );
-  }
   // Joined through someone's invite link: count the join, record who invited, and ask them to
   // be friends (and follow them). A block, a suspension or a link used up a moment ago can
   // refuse it; getting started shouldn't wait on that.
@@ -82,5 +73,5 @@ export async function chooseHandle(
     jar.delete(INVITE_COOKIE);
     if (hash) await supabase.rpc('redeem_invite', { p_hash: hash });
   }
-  redirect(safeNextPath(next));
+  redirect(welcomeStepPath('invite', next));
 }

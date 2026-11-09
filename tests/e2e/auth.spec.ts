@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 import type { Page } from '@playwright/test';
 
 import { type Person, admin, expect, latestCode, test, testWith } from './support';
@@ -9,6 +11,23 @@ type People = {
   create: (name: string) => Promise<Person>;
   invite: (person: Person) => Promise<string>;
 };
+
+/**
+ * The welcome's optional step after the handle: the person's own invite link, offered and
+ * skipped with Later. Returns the link's token, to check whose it is.
+ */
+async function skipInvite(page: Page) {
+  await expect(page).toHaveURL(/\/welcome\?step=invite/);
+  await expect(
+    page.getByRole('heading', { name: 'Send this to the people you want here' }),
+  ).toBeVisible();
+  const link = page.getByRole('textbox', { name: 'Your invite link' });
+  await expect(link).toHaveValue(/\/invite\/[A-Za-z0-9_-]{22}$/);
+  await expect(page.getByRole('button', { name: 'Copy link' })).toBeEnabled();
+  const token = (await link.inputValue()).split('/invite/')[1];
+  await page.getByRole('link', { name: 'Later' }).click();
+  return token;
+}
 
 /**
  * Through the sign-in form with a fresh address, to the welcome step. Quire is invite-only
@@ -87,6 +106,8 @@ test('a new person signs in with an email code, and must pick a handle and name 
   await page.getByRole('checkbox', { name: /I’m at least 16 years old/ }).check();
   await go.click();
 
+  // Then, before anything else, their own invite link; Later moves on in one tap.
+  const token = await skipInvite(page);
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.getByRole('button', { name: `Account: New Person` })).toBeVisible();
   const { data } = await admin()
@@ -98,6 +119,15 @@ test('a new person signs in with an email code, and must pick a handle and name 
   expect(data!.age_confirmed_at).not.toBeNull();
   expect(data!.terms_version).not.toBeNull();
   expect(data!.terms_accepted_at).not.toBeNull();
+  // The link shown was theirs: the database knows it by its hash, under their profile.
+  const { data: own } = await admin()
+    .from('invite_links')
+    .select('token_hash')
+    .eq('profile_id', data!.id)
+    .single();
+  expect(own!.token_hash).toBe(
+    crypto.createHash('sha256').update(`quire-invite:${token}`).digest('hex'),
+  );
   const { count } = await admin()
     .from('topic_follows')
     .select('*', { count: 'exact', head: true })
@@ -113,6 +143,12 @@ testWith('topics')(
     await expect(page.getByText(`quire.blog/@topics-${stamp} is yours to take.`)).toBeVisible();
     await page.getByRole('textbox', { name: 'Name' }).fill('Topic Person');
     await page.getByRole('checkbox', { name: /I’m at least 16 years old/ }).check();
+    // Topics come after the handle and the invite link, not with them.
+    await expect(page.getByText('What do you like to read?')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await skipInvite(page);
+    await expect(page).toHaveURL(/\/welcome\?step=topics/);
+    await expect(page.getByRole('heading', { name: 'What do you like to read?' })).toBeVisible();
     // Ready without any: they're optional.
     await expect(page.getByText('Optional. Pick any you like, now or later.')).toBeVisible();
     const go = page.getByRole('button', { name: 'Continue' });

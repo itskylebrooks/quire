@@ -2,12 +2,11 @@
 
 import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState, useTransition } from 'react';
 
 import { signOut } from '@features/auth/actions';
 import { HANDLE_STATUS_ERROR, type HandleStatus } from '@features/profiles/handle';
-import { sortTopics, type Topic, useTopicName } from '@features/topics/types';
 import { OnOff } from '@shared/ui/on-off';
 
 import { checkHandle, chooseHandle } from './actions';
@@ -25,12 +24,10 @@ const legalLink = (href: string) =>
 export function WelcomeForm({
   next,
   initialName,
-  topics,
   inviter,
 }: {
   next: string;
   initialName: string;
-  topics: Topic[];
   /** Who invited them (by name), when they came through an invite link. */
   inviter: string | null;
 }) {
@@ -38,14 +35,11 @@ export function WelcomeForm({
   const tErr = useTranslations('Errors');
   const [handle, setHandle] = useState('');
   const [displayName, setDisplayName] = useState(initialName);
-  const [picked, setPicked] = useState<string[]>([]);
   const [searchable, setSearchable] = useState(true);
   const [adult, setAdult] = useState(false);
   const [status, setStatus] = useState<HandleStatus | 'checking' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const topicName = useTopicName();
-  const locale = useLocale();
   const typed = handle.trim().toLowerCase().replace(/^@/, '');
 
   // Check availability as they type, debounced; stale answers are ignored.
@@ -72,9 +66,9 @@ export function WelcomeForm({
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      // On success the action moves on to `next`.
+      // On success the action moves on to the invite step, which knows `next`.
       const result = await chooseHandle(
-        { handle: typed, displayName, topics: picked, searchable, ageConfirmed: adult },
+        { handle: typed, displayName, searchable, ageConfirmed: adult },
         next,
       );
       if (result && !result.ok) setError(result.error);
@@ -90,7 +84,8 @@ export function WelcomeForm({
           ? tErr(HANDLE_STATUS_ERROR[status])
           : t('handleHint');
 
-  // Nothing in Quire opens until this is done: a handle, a name and the age; topics are optional.
+  // Nothing in Quire opens until this is done: a handle, a name and the age. The invite link and
+  // topics come after, and are optional.
   const ready = status === 'available' && displayName.trim().length > 0 && adult;
 
   return (
@@ -137,38 +132,6 @@ export function WelcomeForm({
           className="mt-1 w-full rounded-lg border border-line bg-transparent px-3 py-2.5 outline-none focus:border-accent"
         />
       </label>
-      {topics.length > 0 && (
-        <fieldset>
-          <legend className="text-sm font-medium">{t('topicsQuestion')}</legend>
-          <p className="mt-0.5 text-xs text-muted" aria-live="polite">
-            {picked.length === 0
-              ? t('topicsOptional')
-              : t('topicsPicked', { count: picked.length })}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {sortTopics(topics, topicName, locale).map((topic) => {
-              const on = picked.includes(topic.slug);
-              return (
-                <button
-                  key={topic.slug}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() =>
-                    setPicked((list) =>
-                      on ? list.filter((slug) => slug !== topic.slug) : [...list, topic.slug],
-                    )
-                  }
-                  className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-                    on ? 'border-accent text-accent' : 'border-line text-muted hover:text-ink'
-                  }`}
-                >
-                  {topicName(topic)}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      )}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-4">
           <span className="text-sm font-medium">{t('searchable')}</span>

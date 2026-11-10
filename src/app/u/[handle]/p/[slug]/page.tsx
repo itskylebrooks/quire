@@ -31,6 +31,7 @@ import { PostBody } from '@features/posts/post-body';
 import { getReadablePost, getRelatedPosts, isFollowing } from '@features/posts/queries';
 import { profileName } from '@features/profiles/types';
 import { getReactions } from '@features/reactions/queries';
+import { PostReactions } from '@features/reactions/post-reactions';
 import { ReactionsBar } from '@features/reactions/reactions-bar';
 import { formatPostDate } from '@shared/lib/format-date';
 import { blogPath, editorPath, postPath } from '@shared/lib/paths';
@@ -212,77 +213,85 @@ export default async function PostPage({ params }: Props) {
           )}
         </div>
       )}
-      {post.photos ? (
-        <PhotoPostBody photos={post.photos} label={post.title} />
-      ) : (
-        <PostBody content={post.content} publicFiles={post.audience === 'public'} />
-      )}
-      {!isOwner && <ReadTracker postId={post.id} words={post.wordCount} />}
-      {post.topics.length > 0 && showTopics && (
-        <ul className="mt-10 flex flex-wrap gap-2" aria-label={t('topics')}>
-          {post.topics.map((topic) => (
-            <li key={topic.slug}>
-              <Link
-                href={topicPath(topic.slug)}
-                className="block rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:text-ink"
-              >
-                {topicName(topic)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* The bar below and the photos (a double tap likes them) share the post's reactions. */}
+      <PostReactions postId={post.id} initial={reactionsOpen ? reactions : null}>
+        {post.photos ? (
+          <PhotoPostBody photos={post.photos} label={post.title} />
+        ) : (
+          <PostBody content={post.content} publicFiles={post.audience === 'public'} />
+        )}
+        {!isOwner && <ReadTracker postId={post.id} words={post.wordCount} />}
+        {post.topics.length > 0 && showTopics && (
+          <ul className="mt-10 flex flex-wrap gap-2" aria-label={t('topics')}>
+            {post.topics.map((topic) => (
+              <li key={topic.slug}>
+                <Link
+                  href={topicPath(topic.slug)}
+                  className="block rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:text-ink"
+                >
+                  {topicName(topic)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <p className="mt-10 flex flex-wrap gap-x-2 text-[13px] text-muted">
-        {/* Views are the author's alone; the rest only when there's something to count. */}
-        {[
-          <span key="author">@{post.author.handle}</span>,
-          post.liveAt && (
-            <time key="date" dateTime={post.liveAt}>
-              {format.dateTime(new Date(post.liveAt), { dateStyle: 'medium', timeStyle: 'short' })}
-            </time>
-          ),
-          post.viewCount !== null && (
-            <span key="views">{t('views', { count: post.viewCount })}</span>
-          ),
-          reactionTotal > 0 && (
-            <span key="reactions">{t('reactions', { count: reactionTotal })}</span>
-          ),
-          reposts.count > 0 && <span key="reposts">{t('reposts', { count: reposts.count })}</span>,
-          comments.length > 0 && (
-            <a key="replies" href="#comments">
-              {t('replies', { count: comments.length })}
-            </a>
-          ),
-          post.audience === 'friends' && <span key="friends">{t('friendsNote')}</span>,
-        ]
-          .filter(Boolean)
-          .flatMap((item, index) => (index === 0 ? [item] : [<span key={index}>·</span>, item]))}
-      </p>
-      {/* A Friends post isn't for passing on: its link opens only for the friends list. */}
-      {(post.audience === 'public' || !isOwner) && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {post.audience === 'public' && <ShareButton title={post.title} />}
-          {repostable && (
-            <RepostButton
-              postId={post.id}
-              initialCount={reposts.count}
-              initiallyReposted={reposts.reposted}
-              signedIn={!!viewer}
-            />
-          )}
-          {!isOwner && (
-            <SaveButton
-              postId={post.id}
-              slug={post.slug}
-              initiallySaved={saved}
-              signedIn={!!viewer}
-            />
-          )}
-        </div>
-      )}
+        <p className="mt-10 flex flex-wrap gap-x-2 text-[13px] text-muted">
+          {/* Views are the author's alone; the rest only when there's something to count. */}
+          {[
+            <span key="author">@{post.author.handle}</span>,
+            post.liveAt && (
+              <time key="date" dateTime={post.liveAt}>
+                {format.dateTime(new Date(post.liveAt), {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
+              </time>
+            ),
+            post.viewCount !== null && (
+              <span key="views">{t('views', { count: post.viewCount })}</span>
+            ),
+            reactionTotal > 0 && (
+              <span key="reactions">{t('reactions', { count: reactionTotal })}</span>
+            ),
+            reposts.count > 0 && (
+              <span key="reposts">{t('reposts', { count: reposts.count })}</span>
+            ),
+            comments.length > 0 && (
+              <a key="replies" href="#comments">
+                {t('replies', { count: comments.length })}
+              </a>
+            ),
+            post.audience === 'friends' && <span key="friends">{t('friendsNote')}</span>,
+          ]
+            .filter(Boolean)
+            .flatMap((item, index) => (index === 0 ? [item] : [<span key={index}>·</span>, item]))}
+        </p>
+        {/* A Friends post isn't for passing on: its link opens only for the friends list. */}
+        {(post.audience === 'public' || !isOwner) && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {post.audience === 'public' && <ShareButton title={post.title} />}
+            {repostable && (
+              <RepostButton
+                postId={post.id}
+                initialCount={reposts.count}
+                initiallyReposted={reposts.reposted}
+                signedIn={!!viewer}
+              />
+            )}
+            {!isOwner && (
+              <SaveButton
+                postId={post.id}
+                slug={post.slug}
+                initiallySaved={saved}
+                signedIn={!!viewer}
+              />
+            )}
+          </div>
+        )}
 
-      {reactionsOpen && <ReactionsBar postId={post.id} initial={reactions} signedIn={!!viewer} />}
+        {reactionsOpen && <ReactionsBar />}
+      </PostReactions>
       {/* Read next takes three trips to the database of its own; the article doesn't wait for it. */}
       <Suspense fallback={null}>
         <ReadNext postId={post.id} />

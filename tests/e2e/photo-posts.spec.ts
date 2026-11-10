@@ -153,6 +153,32 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   // the screen is too short for the first photo's shape at full width.
   expect(photo.width).toBeLessThan(text.width + 1);
   expect(Math.abs(photo.left - text.left - (text.right - photo.right))).toBeLessThan(2);
+
+  // A friend likes it from the feed with a double tap on the photo: a like, never a heart, and a
+  // second double tap doesn't take it back.
+  const reader = await people.create('ph-reader');
+  const readerContext = await browser.newContext();
+  await people.signIn(readerContext, reader);
+  const feed = await readerContext.newPage();
+  await feed.goto(`/@${writer.handle}`);
+  const readerCard = feed.locator('article', { hasText: 'Morning at the harbour' });
+  const readerPhotos = readerCard.getByRole('region', { name: 'Morning at the harbour' });
+  await readerPhotos.dblclick();
+  const like = readerCard.getByRole('button', { name: 'Like 1' });
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
+  await expect(readerCard.getByRole('button', { name: 'Love 0' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await readerPhotos.dblclick();
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
+  // Stored, and the same on the post page.
+  await feed.goto(postUrl);
+  await expect(feed.getByRole('button', { name: 'Like 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await readerContext.close();
   await context.close();
 });
 

@@ -2,10 +2,11 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 
 import { frameStyle } from '@features/editor/photo-doc';
 import type { CarouselPhoto } from '@features/posts/types';
+import { QUICK_REACTION, useReactions } from '@features/reactions/reactions-state';
 
 /**
  * The colors along a photo's edges, as a gradient for the space beside it: left to right for a
@@ -115,11 +116,17 @@ const MAX_DOTS = 10;
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Two taps this close together, in time (ms) and space (px), are a double tap. */
+const DOUBLE_TAP_MS = 320;
+const DOUBLE_TAP_PX = 30;
+
 /**
  * A photo post's photos side by side: swipe or scroll sideways (they snap into place), use the
  * arrows that appear on hover with a mouse, or the arrow keys. All share one frame, so its height
  * never changes while swiping; each photo shows whole inside it (see PhotoSlide). A tap does
- * nothing: photos are already whole, and a stray tap mid-swipe shouldn't open anything.
+ * nothing: photos are already whole, and a stray tap mid-swipe shouldn't open anything. A double
+ * tap sends a like where the post takes reactions (inside a ReactionsProvider): never a heart,
+ * which is chosen, and never taking the like back.
  */
 export function PhotoCarousel({
   photos,
@@ -141,6 +148,28 @@ export function PhotoCarousel({
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const count = photos.length;
+  const reactions = useReactions();
+  const lastTap = useRef<{ at: number; x: number; y: number; scroll: number } | null>(null);
+  // Counts the double taps, so each one plays the like again.
+  const [burst, setBurst] = useState(0);
+  // A swipe never ends in a pointerup (the browser takes the touch over and cancels it), and a
+  // tap that moved the row isn't a tap.
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (!reactions || event.button !== 0) return;
+    const scroll = event.currentTarget.scrollLeft;
+    const last = lastTap.current;
+    if (
+      last &&
+      event.timeStamp - last.at < DOUBLE_TAP_MS &&
+      Math.hypot(event.clientX - last.x, event.clientY - last.y) < DOUBLE_TAP_PX &&
+      Math.abs(scroll - last.scroll) < 4
+    ) {
+      lastTap.current = null;
+      if (reactions.quick()) setBurst((n) => n + 1);
+      return;
+    }
+    lastTap.current = { at: event.timeStamp, x: event.clientX, y: event.clientY, scroll };
+  };
 
   const go = (to: number) => {
     const el = track.current;
@@ -169,6 +198,7 @@ export function PhotoCarousel({
         ref={track}
         tabIndex={count > 1 ? 0 : undefined}
         onKeyDown={onKeyDown}
+        onPointerUp={onPointerUp}
         onScroll={(event) => {
           const el = event.currentTarget;
           setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
@@ -176,7 +206,10 @@ export function PhotoCarousel({
         // Pinned to the frame's edges rather than h-full: with the frame's height capped by the
         // screen, WebKit resolves a percentage height against the uncapped aspect-ratio height,
         // which pushed photos up. Absolute insets always follow the box as drawn.
-        className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // Where a double tap likes, it mustn't zoom the page instead (pinching still does).
+        className={`absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          reactions ? 'touch-manipulation select-none' : ''
+        }`}
       >
         {photos.map((photo, i) => (
           <div
@@ -188,6 +221,15 @@ export function PhotoCarousel({
         ))}
       </div>
 
+      {burst > 0 && (
+        <span
+          key={burst}
+          aria-hidden
+          className="photo-burst pointer-events-none absolute inset-0 flex items-center justify-center text-[72px] leading-none"
+        >
+          {QUICK_REACTION}
+        </span>
+      )}
       {count > 1 && (
         <>
           <span

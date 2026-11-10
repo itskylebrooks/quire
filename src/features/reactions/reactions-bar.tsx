@@ -1,13 +1,11 @@
 'use client';
 
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, SmilePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
-import { useCallback, useRef, useState, useTransition } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
-import type { ReactionSummary } from '@features/posts/types';
-import { toggleReaction } from '@features/reactions/actions';
 import { useDismiss } from '@shared/ui/use-dismiss';
+import { Popover } from '@shared/ui/popover';
 
 import {
   FEELING_REACTIONS,
@@ -16,60 +14,28 @@ import {
   reactionKey,
   type ReactionChoice,
 } from './emoji-list';
-import { isDefaultReaction } from './summary';
-import { Popover } from '@shared/ui/popover';
-import { useLoginHref } from '@shared/lib/use-login-href';
+import { useReactions } from './reactions-state';
 
-type Props = { postId: string; initial: ReactionSummary[]; signedIn: boolean };
-
-/** Apply a toggle locally so the bar responds before the server does. */
-function applyToggle(list: ReactionSummary[], emoji: string): ReactionSummary[] {
-  const existing = list.find((entry) => entry.emoji === emoji);
-  const next = existing
-    ? list.map((entry) =>
-        entry.emoji === emoji
-          ? { ...entry, mine: !entry.mine, count: entry.count + (entry.mine ? -1 : 1) }
-          : entry,
-      )
-    : [...list, { emoji, count: 1, mine: true }];
-  return next.filter((entry) => entry.count > 0 || isDefaultReaction(entry.emoji));
-}
-
-export function ReactionsBar({ postId, initial, signedIn }: Props) {
+/**
+ * A post's reactions as buttons, with a picker for the rest: under the post on its page, and
+ * smaller (`compact`) at the foot of a card in the feeds, so a friend's photo can be liked where
+ * it's seen. The state comes from the post's ReactionsProvider.
+ */
+export function ReactionsBar({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('Article');
   const tName = useTranslations('Reactions');
-  const router = useRouter();
-  const loginHref = useLoginHref();
-  const [reactions, setReactions] = useState(initial);
+  const state = useReactions();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
   const pickerRef = useRef<HTMLDivElement>(null);
   const closePicker = useCallback(() => setPickerOpen(false), []);
   useDismiss(pickerRef, pickerOpen, closePicker);
+  if (!state) return null;
+  const { reactions, signedIn, error, toggle } = state;
 
   const react = (emoji: string) => {
-    if (!signedIn) {
-      router.push(loginHref);
-      return;
-    }
-    setError(null);
     setPickerOpen(false);
-    const previous = reactions;
-    setReactions(applyToggle(reactions, emoji));
-    startTransition(async () => {
-      const result = await toggleReaction(postId, emoji);
-      const expectedAdded = !previous.find((entry) => entry.emoji === emoji)?.mine;
-      if (!result.ok) {
-        setReactions(previous);
-        setError(result.error);
-      } else if (result.added !== expectedAdded) {
-        // Another tab changed it first: take the server's state.
-        setReactions(previous);
-        router.refresh();
-      }
-    });
+    toggle(emoji);
   };
 
   const name = (emoji: string) => {
@@ -88,9 +54,14 @@ export function ReactionsBar({ postId, initial, signedIn }: Props) {
     { label: t('pickerFun'), choices: FUN_REACTIONS.filter(matches) },
   ].filter((group) => group.choices.length > 0);
 
+  // A card's row: small pills with a count once there is one (never a "0"), and the picker's
+  // button at the end. The page's bar: tiles with the count under the emoji.
+  const tile = compact
+    ? 'flex h-8 min-w-8 items-center justify-center gap-1 rounded-full border px-2 text-[15px] leading-none transition'
+    : 'flex h-[58px] w-[58px] flex-col items-center justify-center rounded-xl border text-xl transition';
   return (
-    <div className="mt-6 border-t border-line pt-6">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className={compact ? '' : 'mt-6 border-t border-line pt-6'}>
+      <div className={`flex flex-wrap items-center ${compact ? 'gap-1.5' : 'gap-2'}`}>
         {reactions.map((entry) => {
           // One from before the set can be taken back, not added.
           const locked = !entry.mine && !isAllowedReaction(entry.emoji);
@@ -104,28 +75,45 @@ export function ReactionsBar({ postId, initial, signedIn }: Props) {
               title={label}
               aria-pressed={entry.mine}
               aria-label={`${label ?? entry.emoji} ${entry.count}`}
-              className={`motion-reveal flex h-[58px] w-[58px] flex-col items-center justify-center rounded-xl border text-xl transition ${
+              className={`motion-reveal ${tile} ${
                 entry.mine
-                  ? 'border-ink bg-line/40 active:scale-95'
+                  ? compact
+                    ? 'border-accent/40 bg-accent-soft active:scale-95'
+                    : 'border-ink bg-line/40 active:scale-95'
                   : locked
                     ? 'border-line'
                     : 'border-line hover:border-muted hover:bg-line/30 active:scale-95'
               }`}
             >
               <span aria-hidden>{entry.emoji}</span>
-              <span className="text-[11px] text-muted">{entry.count}</span>
+              {compact ? (
+                entry.count > 0 && (
+                  <span
+                    className={`text-[12px] tabular-nums ${entry.mine ? 'text-accent' : 'text-muted'}`}
+                  >
+                    {entry.count}
+                  </span>
+                )
+              ) : (
+                <span className="text-[11px] text-muted">{entry.count}</span>
+              )}
             </button>
           );
         })}
         <div ref={pickerRef} className="relative">
           <button
             type="button"
-            onClick={() => (signedIn ? setPickerOpen((value) => !value) : router.push(loginHref))}
+            onClick={() => (signedIn ? setPickerOpen((value) => !value) : state.signIn())}
             aria-label={t('addReaction')}
+            title={compact ? t('addReaction') : undefined}
             aria-expanded={pickerOpen}
-            className="flex h-[58px] w-[58px] items-center justify-center rounded-xl border border-line text-muted hover:border-muted hover:text-ink"
+            className={
+              compact
+                ? 'flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:text-ink'
+                : 'flex h-[58px] w-[58px] items-center justify-center rounded-xl border border-line text-muted hover:border-muted hover:text-ink'
+            }
           >
-            <Plus size={20} />
+            {compact ? <SmilePlus size={17} aria-hidden /> : <Plus size={20} />}
           </button>
           <Popover
             open={pickerOpen}

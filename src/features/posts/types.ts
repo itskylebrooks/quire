@@ -91,6 +91,11 @@ export type PostSummary = {
   editedAt: string | null;
   commentCount: number;
   reactionCount: number;
+  /**
+   * The reactions by emoji, with the reader's own marked, for the bar on a card; null when the
+   * writer turned reactions off on this post.
+   */
+  reactions: ReactionSummary[] | null;
   /** On the reader's Read later list; null on their own posts (nothing to put aside). */
   saved: boolean | null;
   author: Profile;

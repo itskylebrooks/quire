@@ -18,6 +18,7 @@ import { isPlaceholderHandle } from '@features/profiles/handle';
 import { toProfile } from '@features/profiles/to-profile';
 import { plainText } from '@features/editor/photo-doc';
 import { photosFromDoc } from '@features/photos/photos';
+import { summarizeReactions } from '@features/reactions/summary';
 import { publicPhotoUrl } from '@shared/lib/media-path';
 import type { Profile } from '@features/profiles/types';
 
@@ -97,6 +98,22 @@ function fullTextOf(media: { format: string; content: unknown } | undefined): st
   return plainText(media.content as JSONContent) || null;
 }
 
+/** A card's reactions by emoji (post_media counts them); null where they're off. */
+function reactionsOf(
+  media: { reactions_enabled: boolean; reactions: unknown } | undefined,
+): PostSummary['reactions'] {
+  if (!media?.reactions_enabled) return null;
+  const rows = Array.isArray(media.reactions) ? media.reactions : [];
+  const counts: Array<{ emoji: string; count: number }> = [];
+  const mine = new Set<string>();
+  for (const row of rows as Array<Record<string, unknown>>) {
+    if (typeof row?.emoji !== 'string' || typeof row.count !== 'number') continue;
+    counts.push({ emoji: row.emoji, count: row.count });
+    if (row.mine === true) mine.add(row.emoji);
+  }
+  return summarizeReactions(counts, mine);
+}
+
 /** Attach authors, comment/reaction counts and photos to post rows. */
 export async function toSummaries(
   supabase: ServerSupabase,
@@ -168,6 +185,7 @@ export async function toSummaries(
         editedAt: row.edited_at,
         commentCount: Number(count?.comments ?? 0),
         reactionCount: Number(count?.reactions ?? 0),
+        reactions: reactionsOf(mediaById.get(row.id)),
         saved: row.author_id === viewerId ? null : savedIds.has(row.id),
         topics: topics.get(row.id) ?? [],
         author,

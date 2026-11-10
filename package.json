@@ -13,7 +13,7 @@
     "build": "next build",
     "start": "next start",
     "preview": "next start",
-    "db:types": "supabase gen types typescript --local > src/shared/lib/supabase/database.types.ts",
+    "db:types": "supabase gen types typescript > src/shared/lib/supabase/database.types.ts",
     "db:reset": "supabase db reset && pnpm run seed",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "typecheck": "next typegen && tsc --noEmit --pretty false",

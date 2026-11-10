@@ -137,8 +137,9 @@ select throws_ok(format($$insert into public.post_topics (post_id, topic) values
   '42501', null, 'topics are set only through set_post_topics');
 select throws_ok($$update public.topics set name = 'Spam' where slug = 'books'$$,
   '42501', null, 'the topic list is read-only');
+-- Not updatable at all (it joins the counts), so Postgres refuses before checking rights.
 select throws_ok($$update public.topic_stats set name = 'Spam' where slug = 'books'$$,
-  '42501', null, 'topic stats are read-only');
+  '55000', null, 'topic stats are read-only');
 select tests.as_user(:'reader');
 select throws_ok(format($$select public.set_post_topics(%L, array['art'])$$, :'pub'),
   'P0001', null, 'nobody sets topics on someone else''s post');

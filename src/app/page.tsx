@@ -92,7 +92,11 @@ export default async function HomePage({ searchParams }: Props) {
           {tabs.map(([value, label]) => (
             <Link
               key={value}
-              href={`/?tab=${value}`}
+              // The first tab is Home itself, so it shares the bottom bar's and the menu's preload.
+              // The others load in full ahead of a tap too: without it a tap waited on a whole
+              // server render, with nothing on screen saying it had been heard.
+              href={value === tabs[0]![0] ? '/' : `/?tab=${value}`}
+              prefetch
               className={tabClass(tab === value)}
               aria-current={tab === value ? 'page' : undefined}
             >

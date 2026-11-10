@@ -248,3 +248,46 @@ describe('keeping notifications', () => {
     expect(kept!.map((row) => row.id).sort()).toEqual([data![0]!.id, data![2]!.id].sort());
   });
 });
+
+describe('the daily budget', () => {
+  it('holds email back once the day’s budget is spent, and sends it when there is room', async () => {
+    const db = admin();
+    const today = new Date().toISOString().slice(0, 10);
+    await reader.client
+      .from('account_settings')
+      .update({ email_new_posts: true })
+      .eq('user_id', reader.id);
+    const saved = process.env.EMAIL_DAILY_LIMIT;
+    try {
+      process.env.EMAIL_DAILY_LIMIT = '5';
+      await db.from('email_budget').upsert({ day: today, sent: 5 });
+      const slug = `mail-budget-${Date.now().toString(36)}`;
+      const id = await createPost(writer, slug);
+
+      const held = await dispatchEmail();
+      expect(held.sent).toBe(0);
+      const { data: waiting } = await db
+        .from('post_email_queue')
+        .select('sent_at')
+        .eq('post_id', id)
+        .eq('recipient_id', reader.id)
+        .single();
+      expect(waiting).toEqual({ sent_at: null });
+
+      await db.from('email_budget').upsert({ day: today, sent: 0 });
+      const result = await dispatchEmail();
+      expect(result.sent).toBeGreaterThanOrEqual(1);
+      await arrival(reader.email, new RegExp(`Post ${slug}`));
+      // What it sent was taken from the budget; what it didn't need went back.
+      const { data: spent } = await db
+        .from('email_budget')
+        .select('sent')
+        .eq('day', today)
+        .single();
+      expect(spent?.sent).toBe(result.sent + result.activity + result.messages + result.digests);
+    } finally {
+      if (saved === undefined) delete process.env.EMAIL_DAILY_LIMIT;
+      else process.env.EMAIL_DAILY_LIMIT = saved;
+    }
+  });
+});

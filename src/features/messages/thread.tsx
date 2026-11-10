@@ -546,86 +546,89 @@ export function Thread({
           // Without the keyboard it floats as high as the pill it replaces (mobile-nav.tsx: 1rem
           // off the bottom, raised a little more), not on the screen's edge; with it, just
           // above the keyboard.
-          // Wide, over the conversation's pane only, right of the list (split.tsx: 360px).
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[keyboard=up]:pb-2 min-[1025px]:left-[360px]"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[keyboard=up]:pb-2"
         >
-          {replyTo && (
-            <div className="pointer-events-auto mx-auto mb-2 max-w-[600px] px-4 min-[1025px]:max-w-[720px] min-[1025px]:px-6">
-              <div className="glass flex items-center gap-3 rounded-2xl border py-2 pl-3 pr-1.5">
-                <Reply size={16} aria-hidden className="shrink-0 text-accent" />
-                <div className="min-w-0 flex-1 text-[13px] leading-snug">
-                  <p className="font-semibold">
-                    {replyTo.senderId === viewerId
-                      ? t('replyingToSelf')
-                      : t('replyingTo', { name })}
-                  </p>
-                  <p className="truncate text-muted">{quoteText(replyTo)}</p>
+          {/* Wide, over the conversation's pane only: right of the list (split.tsx: 360px), within
+              the panes' width (max-w-shell). */}
+          <div className="mx-auto max-w-shell min-[1025px]:pl-[360px]">
+            {replyTo && (
+              <div className="pointer-events-auto mx-auto mb-2 max-w-[600px] px-4 min-[1025px]:max-w-[720px] min-[1025px]:px-6">
+                <div className="glass flex items-center gap-3 rounded-2xl border py-2 pl-3 pr-1.5">
+                  <Reply size={16} aria-hidden className="shrink-0 text-accent" />
+                  <div className="min-w-0 flex-1 text-[13px] leading-snug">
+                    <p className="font-semibold">
+                      {replyTo.senderId === viewerId
+                        ? t('replyingToSelf')
+                        : t('replyingTo', { name })}
+                    </p>
+                    <p className="truncate text-muted">{quoteText(replyTo)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => setReplyTo(null)}
+                    aria-label={t('cancelReply')}
+                    title={t('cancelReply')}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line/60 hover:text-ink"
+                  >
+                    <X size={16} />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => setReplyTo(null)}
-                  aria-label={t('cancelReply')}
-                  title={t('cancelReply')}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line/60 hover:text-ink"
-                >
-                  <X size={16} />
-                </button>
               </div>
-            </div>
-          )}
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              send();
-            }}
-            className="pointer-events-auto mx-auto flex max-w-[600px] items-end gap-3 px-4 min-[1025px]:max-w-[720px] min-[1025px]:px-6"
-          >
-            <label className="sr-only" htmlFor="message-field">
-              {t('placeholder', { name })}
-            </label>
-            <div className="glass flex min-w-0 flex-1 items-end rounded-[22px] border px-4 py-[7px]">
-              <textarea
-                id="message-field"
-                ref={fieldRef}
-                value={draft}
-                onChange={(event) => {
-                  setDraft(event.target.value.slice(0, MESSAGE_MAX));
-                  grow(event.target);
-                }}
-                onKeyDown={onKey}
-                rows={1}
-                maxLength={MESSAGE_MAX}
-                enterKeyHint={desk ? 'send' : 'enter'}
-                placeholder={t('placeholder', { name })}
-                className="block w-full resize-none bg-transparent py-[3px] text-base leading-snug text-ink outline-none placeholder:text-muted"
-              />
-            </div>
-            <button
-              type="submit"
-              // Keeps the field focused (and a phone's keyboard up) across a send.
-              onMouseDown={(event) => event.preventDefault()}
-              disabled={sending || !draft.trim()}
-              aria-label={t('send')}
-              title={t('send')}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                draft.trim() ? 'border-accent bg-accent-fill text-on-accent' : 'glass text-muted'
-              } disabled:opacity-70`}
+            )}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                send();
+              }}
+              className="pointer-events-auto mx-auto flex max-w-[600px] items-end gap-3 px-4 min-[1025px]:max-w-[720px] min-[1025px]:px-6"
             >
-              <ArrowUp size={20} />
-            </button>
-          </form>
-          {(error || draft.length > MESSAGE_MAX - 200) && (
-            <p className="pointer-events-auto mx-auto max-w-[600px] px-5 pt-2 text-xs min-[1025px]:max-w-[720px] min-[1025px]:px-7">
-              {error ? (
-                <span className="text-danger error-mark">{error}</span>
-              ) : (
-                <span className="text-muted">
-                  {t('left', { count: MESSAGE_MAX - draft.length })}
-                </span>
-              )}
-            </p>
-          )}
+              <label className="sr-only" htmlFor="message-field">
+                {t('placeholder', { name })}
+              </label>
+              <div className="glass flex min-w-0 flex-1 items-end rounded-[22px] border px-4 py-[7px]">
+                <textarea
+                  id="message-field"
+                  ref={fieldRef}
+                  value={draft}
+                  onChange={(event) => {
+                    setDraft(event.target.value.slice(0, MESSAGE_MAX));
+                    grow(event.target);
+                  }}
+                  onKeyDown={onKey}
+                  rows={1}
+                  maxLength={MESSAGE_MAX}
+                  enterKeyHint={desk ? 'send' : 'enter'}
+                  placeholder={t('placeholder', { name })}
+                  className="block w-full resize-none bg-transparent py-[3px] text-base leading-snug text-ink outline-none placeholder:text-muted"
+                />
+              </div>
+              <button
+                type="submit"
+                // Keeps the field focused (and a phone's keyboard up) across a send.
+                onMouseDown={(event) => event.preventDefault()}
+                disabled={sending || !draft.trim()}
+                aria-label={t('send')}
+                title={t('send')}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  draft.trim() ? 'border-accent bg-accent-fill text-on-accent' : 'glass text-muted'
+                } disabled:opacity-70`}
+              >
+                <ArrowUp size={20} />
+              </button>
+            </form>
+            {(error || draft.length > MESSAGE_MAX - 200) && (
+              <p className="pointer-events-auto mx-auto max-w-[600px] px-5 pt-2 text-xs min-[1025px]:max-w-[720px] min-[1025px]:px-7">
+                {error ? (
+                  <span className="text-danger error-mark">{error}</span>
+                ) : (
+                  <span className="text-muted">
+                    {t('left', { count: MESSAGE_MAX - draft.length })}
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
         </div>
       )}
 

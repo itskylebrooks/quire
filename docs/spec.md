@@ -15,8 +15,9 @@ Direction set 2026-11-09 (docs/decisions.md).
 
 Status: **Built** (in the app today), **Next** (planned soon), **Later**.
 
-**Hidden at launch.** Topics, Trending, Explore and Stats are built but switched off
-(`src/shared/lib/features.ts`; `FEATURE_<NAME>=on` brings one back). While hidden: no link or menu
+**Hidden by default.** Topics, Trending, Explore and Stats are built but switched off in the code
+(`src/shared/lib/features.ts`; `FEATURE_<NAME>=on` brings one back). Since the public release,
+production turns on Topics, Explore and Stats; Trending stays hidden. While hidden: no link or menu
 leads to them, their pages answer 404 and the sitemap leaves them out; with Topics and Trending
 off, home is the Following feed alone, and ⌘K does nothing. Hidden with them: topic labels on
 posts and the topic picker when writing (Topics), the digest's Trending half (Trending), the
@@ -41,12 +42,13 @@ posts or promoted placements, on readers' pages or authors'.
   Topics feed, and can be followed later on Explore and topic pages), with Continue whether or
   not any are picked. Then on to where they were going (an inviter's page, when they came
   through one). When the
-  Terms change, a bar on every page asks to accept the new version. Quire is invite-only for now
-  (`INVITE_ONLY`, with sign-ups closed in Supabase): a code goes only to an address that has an
-  account, or to someone who came through a working invite link, whose account the app makes
-  first; anyone else is told Quire is invite-only, and nothing is created or emailed. An account
-  whose code is never entered goes after a week. The sign-in page says so, and without a working
-  invite link the welcome step offers nothing but Sign out. An invite link (`/invite/<token>`) is one
+  Terms change, a bar on every page asks to accept the new version. Sign-ups are open since
+  the public release: a code goes to any address, behind the bot check, and makes its account.
+  An account whose code is never entered goes after a week. Quire can close them again with one
+  switch (`INVITE_ONLY`, with sign-ups closed in Supabase): then a code goes only to an address
+  that has an account, or to someone who came through a working invite link, whose account the
+  app makes first; anyone else is told Quire is invite-only, the sign-in page says so, and
+  without a working invite link the welcome step offers nothing but Sign out. An invite link (`/invite/<token>`) is one
   per account, with a random 128-bit token, good for 7 days and 20 joins; "New link" replaces
   it, which is how one is taken back. The database keeps a hash and an encrypted copy, never
   the token. Who invited whom is recorded on the profile. Until the welcome step is
@@ -344,9 +346,9 @@ A person's place on Quire is their page: what the code and the database still ca
 
 ## 6. Discovery
 
-- **Built** While Quire is invite-only, a signed-out visitor's home (`/`) leads to About: nobody
-  can join from the feed, and a young Quire's public feed is mostly empty. Opening sign-ups
-  brings the feed below back.
+- **Built** Signed out, home (`/`) leads to About while Trending is hidden (or Quire is
+  invite-only): without Trending, both feeds would only ask to sign in. With Trending on, the
+  feed below is a visitor's home.
 - **Built** Home feed with three tabs: **Following** (posts from people you follow, newest
   first), **Topics** (one feed of every topic you follow, ranked by engagement and freshness,
   each card naming its topic), and **Trending** (the formula alone, the same for everyone:

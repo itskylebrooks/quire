@@ -30,9 +30,9 @@ async function skipInvite(page: Page) {
 }
 
 /**
- * Through the sign-in form with a fresh address, to the welcome step. Quire is invite-only
- * (features/legal/operator.ts), so the way in starts at someone's invite link; the sign-in itself
- * then goes where `next` says.
+ * Through the sign-in form with a fresh address, to the welcome step, starting at someone's
+ * invite link (anyone can sign up, but the invited path is the one with the most to check); the
+ * sign-in itself then goes where `next` says.
  */
 async function signUp(page: Page, people: People, next = '/saved') {
   const stamp = Date.now().toString(36);
@@ -52,19 +52,32 @@ async function signUp(page: Page, people: People, next = '/saved') {
   return stamp;
 }
 
-test('without an invite, a new address gets no code and no account', async ({ page, people }) => {
+test('without an invite, a new address signs up and gets to the welcome step', async ({
+  page,
+  people,
+}) => {
   const email = `uninvited-${Date.now().toString(36)}@e2e.quire.test`;
   people.track(email);
   await page.goto('/login');
+  // Sign-ups are open: nothing on the way in says otherwise.
+  await expect(page.getByText(/invite-only/)).toHaveCount(0);
   await page.getByPlaceholder('Email').fill(email);
   await page.getByRole('button', { name: 'Send code' }).click();
-  await expect(
-    page.getByText('Quire is invite-only for now. Come back through someone’s invite link.'),
-  ).toBeVisible();
-  await expect(page.getByPlaceholder('Code')).toHaveCount(0);
-  // Nothing was made for it: Supabase takes no sign-ups, and the app made none without an invite.
+  await expect(page.getByText(`We sent a code to ${email}`)).toBeVisible();
+  await page.getByPlaceholder('Code').fill(await latestCode(email));
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/welcome/);
+  await expect(page.getByRole('heading', { name: 'Welcome to Quire' })).toBeVisible();
+  // Nobody invited them, so nobody is asked to be their friend.
   const { data } = await admin().auth.admin.listUsers({ perPage: 1000 });
-  expect(data.users.some((user) => user.email === email)).toBe(false);
+  const user = data.users.find((u) => u.email === email);
+  expect(user).toBeDefined();
+  const { data: profile } = await admin()
+    .from('profiles')
+    .select('invited_by')
+    .eq('id', user!.id)
+    .single();
+  expect(profile!.invited_by).toBeNull();
 });
 
 test('a new person signs in with an email code, and must pick a handle and name first', async ({

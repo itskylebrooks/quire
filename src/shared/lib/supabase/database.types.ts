@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "account_settings": {
                   Row: {
-                    "activity_emailed_at": string | null,"digest_following": boolean,"digest_next_at": string | null,"digest_trending": boolean,"email_activity": boolean,"email_mentions": boolean,"email_messages": boolean,"email_new_posts": boolean,"locale": string | null,"mentions_from": string,"messages_emailed_at": string | null,"show_recommendations": boolean,"user_id": string
+                    "activity_emailed_at": string | null,"activity_emailed_before": string | null,"activity_retry_at": string | null,"digest_following": boolean,"digest_next_at": string | null,"digest_trending": boolean,"email_activity": boolean,"email_mentions": boolean,"email_messages": boolean,"email_new_posts": boolean,"locale": string | null,"mentions_from": string,"messages_emailed_at": string | null,"show_recommendations": boolean,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"mentions_from"?: string,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id": string
+                    "activity_emailed_at"?: string | null,"activity_emailed_before"?: string | null,"activity_retry_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"mentions_from"?: string,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id": string
                   }
                   Update: {
-                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"mentions_from"?: string,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id"?: string
+                    "activity_emailed_at"?: string | null,"activity_emailed_before"?: string | null,"activity_retry_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"mentions_from"?: string,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -282,6 +282,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"email_budget": {
+                  Row: {
+                    "day": string,"sent": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"sent"?: number
+                  }
+                  Update: {
+                    "day"?: string,"sent"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"follows": {
                   Row: {
@@ -1674,6 +1688,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"give_back_email_budget":
+{ Args: { "p_count": number }; Returns: undefined
+                           },
 "handle_status":
 { Args: { "p_handle": string }; Returns: string
                            },
@@ -1833,6 +1850,9 @@ isOneToOne: false
               "post_id": string,"score": number
             }[]
                            },
+"release_activity_emails":
+{ Args: { "p_users": (string)[] }; Returns: undefined
+                           },
 "release_post_emails":
 { Args: { "p_ids": (number)[] }; Returns: undefined
                            },
@@ -1915,6 +1935,9 @@ isOneToOne: false
                            },
 "take_down_comment":
 { Args: { "p_action": string,"p_comment": number,"p_moderator": string,"p_reason": string,"p_rule"?: string,"p_state": string }; Returns: string
+                           },
+"take_email_budget":
+{ Args: { "p_limit": number,"p_want": number }; Returns: number
                            },
 "topic_counts":
 { Args: Record<PropertyKey, never>; Returns: {

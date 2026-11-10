@@ -33,6 +33,21 @@ anyone who blocked the other, to suspended accounts, or for posts that were take
 scheduled post returned to draft). Nobody gets more than ten new-post emails a day; beyond
 that, the digest has them.
 
+## The daily budget
+
+All of these come out of one budget a day (UTC, as providers count their daily quotas):
+`EMAIL_DAILY_LIMIT`, 90 when unset, which fits Resend's free plan (100 a day) with room for the
+contact form; `0` means no budget. The sender takes from it before claiming anything
+(`take_email_budget`) and gives back what it didn't send (`give_back_email_budget`), so a busy
+day stops at the budget instead of at the provider, where sends would fail. Replies and
+messages emails go first, then new posts, then digests. Whatever doesn't fit waits: new-post
+emails for the next day (more than two days late, they're dropped), replies, messages and
+digests for the next run with budget left.
+
+Sign-in codes don't count: Supabase Auth sends them through its own SMTP settings, on a
+separate provider (Brevo), so notification mail can never use up the quota that signing in
+needs. Raise the budget with the provider's plan.
+
 ## How it works
 
 1. When a post goes live (published, or a scheduled post reaching its time), the database
@@ -46,7 +61,9 @@ that, the digest has them.
 3. It runs right after a post is published (`emailSoon`, after the response), and on a cron
    for scheduled posts, digests, replies and messages emails and anything missed.
 4. A send that fails goes back in the queue (`release_post_emails`): 10, 20, 40 and 80 minutes
-   later, then a fifth and last try. A digest that fails is retried within half an hour.
+   later, then a fifth and last try. A digest that fails is retried within half an hour, and so
+   is a replies email (`release_activity_emails`), once: a second failure that day gives it up
+   until the next one.
 
 Every email is a whole HTML document in the recipient's language (title, character set, a
 hidden preview line for the inbox list, dark colors for mail apps in dark mode), and never links
@@ -67,8 +84,12 @@ person and scope (one blog, all new-post emails, or the digest) and work without
    - `NEXT_PUBLIC_SITE_URL`: links in emails point here.
 2. Call `GET /api/email/dispatch` every five minutes with `Authorization: Bearer $CRON_SECRET`
    (the same secret as the push cron; docs/launch.md §3 has the setup for both).
-3. Use the same SMTP service for Supabase Auth's sign-in codes (Supabase dashboard →
-   Authentication → SMTP), so all mail comes from one verified domain.
+   - `EMAIL_DAILY_LIMIT` (optional): the daily budget above. Unset is 90, for Resend's free
+     plan; set it to the plan's daily quota less a little when that changes, or `0` for none.
+3. Send Supabase Auth's sign-in codes through a second provider (Supabase dashboard →
+   Authentication → SMTP), with the same verified domain: Quire uses Brevo's free plan
+   (`smtp-relay.brevo.com`, port 465, the Brevo login as user and an SMTP key as password).
+   One provider for both would let a busy day of notifications use up the quota sign-in needs.
 
 Without `SMTP_URL`, nothing is sent and the queue simply drains when it's configured (emails
 more than two days late are dropped rather than sent stale).

@@ -72,6 +72,8 @@ const defaults = {
   SMTP_URL: 'smtp://127.0.0.1:54325',
   EMAIL_FROM: 'Quire <hello@quire.test>',
   EMAIL_SECRET: secret(),
+  // No daily budget against Mailpit: the tests send as much as they need.
+  EMAIL_DAILY_LIMIT: '0',
   VAPID_SUBJECT: 'mailto:hello@quire.test',
   // Lets the browser tests switch hidden features on for themselves (src/shared/lib/features.ts).
   FEATURES_FROM_COOKIE: '1',

@@ -27,8 +27,9 @@ order it matters:
 3. The eight legal texts reviewed by a lawyer or a vetted generator, and the Terms'
    `effective` date set once they're final (§8).
 4. The three mailboxes the pages name receive mail: one test message to each (§8).
-5. Supabase's "emails sent per hour" raised from the default (§1): sized for a dev project,
-   it would lock sign-ins out on the first busy evening. Dashboard only.
+5. Sign-in codes through Brevo, not Resend (§2), so notification mail can't use up the quota
+   sign-in needs; then Supabase's "emails sent per hour" raised from the default (§1): sized
+   for a dev project, it would lock sign-ins out on the first busy evening. Dashboard only.
 
 **For the first week**
 
@@ -56,7 +57,7 @@ date above is more than a few weeks old, check the list against production again
       for what differs from local: the site address, one code a minute). Later migrations go
       out the same way; check first with `supabase db push --dry-run --remote` and `supabase config diff`.
 - [ ] Supabase → Authentication → Rate Limits: raise "emails sent per hour" from the default to
-      about 30 (config push doesn't manage it).
+      about 100 (config push doesn't manage it), which Brevo's 300 a day covers.
 - [x] Deploy the app (Vercel is the assumed host). Set every variable in `.env.example`:
       Supabase URL and keys, `NEXT_PUBLIC_SITE_URL=https://quire.blog`, `VIEW_HASH_SECRET`,
       the VAPID keys (`pnpm dlx web-push generate-vapid-keys`), `CRON_SECRET`, `EMAIL_SECRET`.
@@ -88,8 +89,18 @@ date above is more than a few weeks old, check the list against production again
 - [ ] DMARC is `p=none`, which only watches. Add a reporting address (`rua=mailto:…`), and once
       a few weeks of reports show nothing but Resend and iCloud sending as `quire.blog`, move to
       `p=quarantine`.
-- [x] Use the same provider for Supabase Auth's sign-in codes (Supabase → Authentication →
-      SMTP settings), so all mail comes from one verified domain. (Resend, EU region.)
+- [ ] Send Supabase Auth's sign-in codes through Brevo's free plan (300 a day), apart from
+      Quire's own email on Resend's free plan (100 a day, kept to 90 by the sender's budget,
+      docs/email.md). One account for both would let a busy evening of notifications stop
+      sign-in codes until midnight UTC. Until now the codes went through Resend too. 1. Sign up at brevo.com (free plan). Under Senders, Domains & Dedicated IPs → Domains, add
+      `quire.blog` and publish the records Brevo shows (a `brevo-code` TXT and DKIM). Keep
+      the existing Resend records and DMARC as they are. 2. Under Senders, add the address Supabase sends codes from today (its SMTP settings show
+      it; `hello@quire.blog` if unchanged). 3. Under SMTP & API → SMTP, generate an SMTP key (not an API key). 4. Supabase → Authentication → SMTP settings: host `smtp-relay.brevo.com`, port `465`,
+      username the Brevo account's login email, password the SMTP key, the
+      same sender address. Save. 5. Sign in on quire.blog from a private window: the code should arrive from
+      that address. Look at the footer for a "Sent with Brevo" mark (unclear whether the
+      free plan adds one to transactional mail) and check it lands in the inbox. 6. Leave `EMAIL_DAILY_LIMIT` unset on the host while on Resend's free plan; when the plan
+      changes, set it a little under the new daily quota (or `0` for none).
 - [ ] Send yourself one of each from production: a sign-in code, a new-post email, a digest,
       a replies email. Check they land in the inbox (not spam) in Gmail, iCloud and Outlook.
 - [ ] Set up the provider's bounce and complaint webhooks. Today a hard bounce just fails and

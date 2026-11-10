@@ -42,7 +42,7 @@ moderators and suspended accounts, and check what each can read and change.
   unlinking of old views; `25` and `26` invite tokens and accounts by invite; `27` direct
   messages (friends only, who reads what, no read receipts, limits, reports, ending); `28`
   mentions (the list under @, and who can mention me); `29` photos among friends (reactions on
-  cards, private uploads).
+  cards, private uploads); `30` the daily email budget and a failed replies email's second try.
 
 Each file runs in a transaction that's rolled back, so nothing is left behind. Helpers in
 `supabase/tests/helpers.psql`:

@@ -1,9 +1,10 @@
 /**
- * How many emails Quire's sender may send a day (UTC), from EMAIL_DAILY_LIMIT. Unset, it's 90:
- * Resend's free plan allows 100 a day, and the rest is room for the contact form. 0 means no
- * budget. Sign-in codes are sent by Supabase Auth and don't count (docs/email.md).
+ * How many emails Quire's sender may send a day (UTC), from EMAIL_DAILY_LIMIT. Unset, it's
+ * 1,500: a month of that (about 46,500) stays inside Resend Pro's 50,000 with room for sign-in
+ * codes, which Supabase Auth sends through the same account and which don't count here. 0 means
+ * no budget (docs/email.md).
  */
-export const DEFAULT_DAILY_LIMIT = 90;
+export const DEFAULT_DAILY_LIMIT = 1500;
 
 export function dailyLimit(value: string | undefined): number {
   if (value === undefined || value.trim() === '') return DEFAULT_DAILY_LIMIT;

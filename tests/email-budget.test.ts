@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_DAILY_LIMIT, dailyLimit } from '../src/features/email/budget';
 
 describe('the daily email budget', () => {
-  it('fits Resend’s free plan when unset', () => {
+  it('keeps a month inside Resend Pro when unset, with room for sign-in codes', () => {
     expect(dailyLimit(undefined)).toBe(DEFAULT_DAILY_LIMIT);
     expect(dailyLimit('')).toBe(DEFAULT_DAILY_LIMIT);
-    expect(DEFAULT_DAILY_LIMIT).toBeLessThan(100);
+    expect(DEFAULT_DAILY_LIMIT * 31).toBeLessThanOrEqual(50_000 - 3_000);
   });
 
   it('takes a whole number, and 0 for no budget', () => {

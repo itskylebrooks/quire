@@ -9,13 +9,13 @@
  */
 export const FEATURE_DEFAULTS = {
   /** The Topics feed tab, topic pages, the topic picker when writing, topic labels on posts. */
-  topics: false,
-  /** The Trending feed tab (and its section in the weekly digest). */
+  topics: true,
+  /** The Trending feed tab (and its section in the weekly digest). Hidden until posts arrive daily. */
   trending: false,
   /** The Explore page: search, every topic, people to follow. */
-  explore: false,
+  explore: true,
   /** The Stats page. Writers still see each post's views on it. */
-  stats: false,
+  stats: true,
 } as const;
 
 export type Feature = keyof typeof FEATURE_DEFAULTS;

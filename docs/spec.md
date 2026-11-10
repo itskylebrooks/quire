@@ -15,8 +15,9 @@ Direction set 2026-11-09 (docs/decisions.md).
 
 Status: **Built** (in the app today), **Next** (planned soon), **Later**.
 
-**Hidden at launch.** Topics, Trending, Explore and Stats are built but switched off
-(`src/shared/lib/features.ts`; `FEATURE_<NAME>=on` brings one back). While hidden: no link or menu
+**Hidden for now: Trending.** Topics, Explore and Stats are on; Trending is built but switched
+off (`src/shared/lib/features.ts`; `FEATURE_<NAME>=on` or `off` overrides any of them for a
+deployment). While hidden: no link or menu
 leads to them, their pages answer 404 and the sitemap leaves them out; with Topics and Trending
 off, home is the Following feed alone, and ⌘K does nothing. Hidden with them: topic labels on
 posts and the topic picker when writing (Topics), the digest's Trending half (Trending), the

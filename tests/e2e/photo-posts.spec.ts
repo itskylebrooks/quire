@@ -121,6 +121,10 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
     'srcset',
     /-640w\.jpg 640w, .*-1280w\.jpg 1280w, .*\.jpg 1600w$/,
   );
+  // Drawn in Display P3 where the browser can, and the file says so (its color profile), so a
+  // phone's deepest colors aren't flattened to sRGB on the way up.
+  const bytes = await page.request.get(await first.evaluate((el) => (el as HTMLImageElement).src));
+  expect((await bytes.body()).toString('latin1')).toContain('ICC_PROFILE');
   await carousel.getByRole('button', { name: 'Next photo' }).click();
   await expect(carousel.getByText('2/2')).toBeVisible();
   // Swiping stayed on the blog.

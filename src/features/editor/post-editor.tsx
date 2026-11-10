@@ -47,6 +47,7 @@ import { looksLikeImage, pickImageFile, uploadImage } from '@shared/lib/upload-i
 
 import { imageAttrs } from './block-commands';
 
+import { lastAudience } from './last-audience';
 import { PhotoComposer, type PhotoComposerHandle } from './photo-composer';
 import { type Photo, joinPost, splitPost } from './photo-doc';
 import { Avatar } from '@features/profiles/avatar';
@@ -161,14 +162,27 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
   // Whether a live post has unpublished edits. Latched, so the notice does not flicker.
   const [editingLive, setEditingLive] = useState(post.hasPendingEdits);
 
+  // Where new photos go: straight to the private bucket while the post is for friends, or, as a
+  // draft, is likely to be (the publish panel starts on where the last of its kind went).
+  // Publishing moves them if it goes out to everyone after all (features/media/settle.ts).
+  const audienceRef = useRef(settings.audience);
+  useEffect(() => {
+    audienceRef.current = settings.audience;
+  }, [settings.audience]);
+  const uploadsPrivate = useCallback(() => {
+    const remembered =
+      statusRef.current === 'draft' && lastAudience(photoPost ? 'photos' : 'writing');
+    return (remembered || audienceRef.current) === 'friends';
+  }, [photoPost]);
+
   const pickImage = useCallback(async () => {
     const file = await pickImageFile();
     if (!file) return null;
     setMessage(t('uploading'));
-    const result = await uploadImage(file);
+    const result = await uploadImage(file, { private: uploadsPrivate() });
     setMessage('error' in result ? tErr(result.error) : null);
     return 'url' in result ? imageAttrs({ ...result, src: result.url }) : null;
-  }, [t, tErr]);
+  }, [t, tErr, uploadsPrivate]);
 
   // Paste and drop upload images; kept in a ref so the editor's handlers always see the latest.
   const insertImagesRef = useRef<(files: File[], at?: number) => Promise<void>>(async () => {});
@@ -407,7 +421,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           ? t('uploadingMany', { index: index + 1, count: files.length })
           : t('uploading'),
       );
-      const result = await uploadImage(file);
+      const result = await uploadImage(file, { private: uploadsPrivate() });
       if ('error' in result) {
         setMessage(tErr(result.error));
         continue;
@@ -630,7 +644,12 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           style={{ paddingBottom: '0.15em' }}
         />
         {photoPost && (
-          <PhotoComposer ref={composerRef} initial={parts.photos} onChange={changePhotos} />
+          <PhotoComposer
+            ref={composerRef}
+            initial={parts.photos}
+            onChange={changePhotos}
+            uploadsPrivate={uploadsPrivate}
+          />
         )}
         <EditorContent editor={editor} />
       </main>

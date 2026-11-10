@@ -38,3 +38,13 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.post_media(uuid[]) from public;
 grant execute on function public.post_media(uuid[]) to anon, authenticated, service_role;
+
+-- A Friends post's photos go straight to the private bucket from the writer's device, instead of
+-- sitting in the public one (and on its CDN) until the post goes out. Into their own folder only,
+-- as with public uploads; reading stays the app's alone (/media, and links it makes).
+create policy "users upload their own private photos" on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'post-images'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not public.is_suspended((select auth.uid()))
+  );

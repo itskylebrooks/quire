@@ -150,6 +150,10 @@ test('a Friends post and its photos reach the friends list and no one else', asy
     .poll(() => photo.evaluate((el) => (el as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
   expect((await friendPage.request.get(src)).status()).toBe(200);
+  // Straight from storage, by a link of its own, not through Quire's server.
+  await expect(
+    card.getByRole('region', { name: 'Our garden' }).locator('img').first(),
+  ).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/post-images\//);
 
   // A Friends-only section: in the search field's section menu for the friend (with a lock),
   // unknown to the follower, whose page shows no section menu at all.
@@ -184,6 +188,30 @@ test('a Friends post and its photos reach the friends list and no one else', asy
   await expect.poll(async () => (await request.get(publicCopy)).status()).toBe(200);
   const redirect = await request.get(src, { maxRedirects: 0 });
   expect(redirect.status()).toBe(302);
+
+  // The writer's next photo post starts for friends, where the last one went, so its photos go
+  // straight to the private bucket: never public, not even while it's a draft.
+  await page.goto('/write/photos');
+  const nextChooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add photos' }).click();
+  await (await nextChooser).setFiles(await jpeg(page));
+  const draftContent = async () =>
+    JSON.stringify(
+      (
+        await db
+          .from('posts')
+          .select('content')
+          .eq('author_id', writer.id)
+          .eq('status', 'draft')
+          .maybeSingle()
+      ).data?.content ?? '',
+    );
+  await expect.poll(draftContent).toMatch(/\/media\/[^"]+\.jpg/);
+  const draftPath = (await draftContent()).match(/\/media\/([^"]+\.jpg)/)![1]!;
+  expect((await db.storage.from('post-images').download(draftPath)).error).toBeNull();
+  expect(
+    (await request.get(db.storage.from('images').getPublicUrl(draftPath).data.publicUrl)).ok(),
+  ).toBe(false);
 
   // The writer's friends are marked in their own lists, first and with a blue Friend label
   // (the others who follow back say "Follows you"). Settings has no friends list, and nobody

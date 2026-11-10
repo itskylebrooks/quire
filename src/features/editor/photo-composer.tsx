@@ -59,10 +59,13 @@ export type PhotoComposerHandle = {
 export function PhotoComposer({
   initial,
   onChange,
+  uploadsPrivate,
   ref,
 }: {
   initial: Photo[];
   onChange: (photos: Photo[]) => void;
+  /** Whether new photos go straight to the private bucket (a post for friends). */
+  uploadsPrivate?: () => boolean;
   ref?: Ref<PhotoComposerHandle>;
 }) {
   const t = useTranslations('PhotoPost');
@@ -198,7 +201,7 @@ export function PhotoComposer({
     const worker = async () => {
       while (next < chosen.length) {
         const at = next++;
-        const result = await uploadImage(chosen[at]!);
+        const result = await uploadImage(chosen[at]!, { private: uploadsPrivate?.() });
         if ('error' in result) failure = tErr(result.error);
         else {
           uploaded[at] = {

@@ -130,13 +130,14 @@ const randomSuffix = () =>
 
 /**
  * Upload to the public images bucket under the user's own folder, with smaller copies beside it
- * unless `sizes` is false (avatars, link previews). Returns its address and size: a Quire
- * /media address for anything in a post (it follows the post's audience, see
- * features/media/settle.ts), the plain public one for an avatar.
+ * unless `sizes` is false (avatars, link previews), or with `private` to the private bucket, for
+ * a post that's for friends: its photos are never public, not even before it goes out. Returns
+ * its address and size: a Quire /media address for anything in a post (it follows the post's
+ * audience, see features/media/settle.ts), the plain public one for an avatar.
  */
 export async function uploadImage(
   input: File,
-  options: { sizes?: boolean; avatar?: boolean } = {},
+  options: { sizes?: boolean; avatar?: boolean; private?: boolean } = {},
 ): Promise<UploadedImage | { error: UploadError }> {
   const prepared = await prepareImage(input, options);
   if ('error' in prepared) return prepared;
@@ -149,9 +150,10 @@ export async function uploadImage(
   if (!auth.user) return { error: 'signInToUpload' };
 
   const path = `${auth.user.id}/${Date.now().toString(36)}-${randomSuffix()}.${ext}`;
+  const bucket = options.private && !options.avatar ? 'post-images' : 'images';
   const put = (at: string, file: File) =>
     supabase.storage
-      .from('images')
+      .from(bucket)
       .upload(at, file, { contentType: file.type, cacheControl: '31536000' });
   const results = await Promise.all([
     put(path, prepared.file),

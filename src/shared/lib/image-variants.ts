@@ -20,8 +20,16 @@ const pixels = (value: unknown): number | null =>
 
 export type ImageSize = { width: number | null; height: number | null; srcSet: string | undefined };
 
-/** Size and `srcset` for an image node's attributes; nothing when they're missing or odd. */
-export function imageSize(attrs: Record<string, unknown> | undefined, src: string): ImageSize {
+/**
+ * Size and `srcset` for an image node's attributes; nothing when they're missing or odd. `src`
+ * is the address as stored; `address` turns it (and each smaller copy's) into the one pages use
+ * (straight to storage, say).
+ */
+export function imageSize(
+  attrs: Record<string, unknown> | undefined,
+  src: string,
+  address: (stored: string) => string = (stored) => stored,
+): ImageSize {
   const width = pixels(attrs?.width);
   const height = pixels(attrs?.height);
   const variants = Array.isArray(attrs?.variants)
@@ -29,7 +37,10 @@ export function imageSize(attrs: Record<string, unknown> | undefined, src: strin
     : [];
   const srcSet =
     width && variants.length > 0 && /\.[a-z0-9]+$/i.test(src)
-      ? [...variants.map((w) => `${variantUrl(src, w)} ${w}w`), `${src} ${width}w`].join(', ')
+      ? [
+          ...variants.map((w) => `${address(variantUrl(src, w))} ${w}w`),
+          `${address(src)} ${width}w`,
+        ].join(', ')
       : undefined;
   return { width, height: width ? height : null, srcSet };
 }

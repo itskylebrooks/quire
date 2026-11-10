@@ -176,10 +176,10 @@ enable_refresh_token_rotation = true
 # Requires enable_refresh_token_rotation = true.
 refresh_token_reuse_interval = 10
 # Allow/disallow new user signups to your project.
-# Open since the public release: asking for a sign-in code makes an account for a new address,
-# behind the bot check in production. This and INVITE_ONLY (features/legal/operator.ts) change
-# together: closing sign-ups again is false here and true there.
-enable_signup = true
+# Closed while Quire is invite-only: asking for a sign-in code would otherwise make an account for
+# any address. The app makes an invited person's account itself (features/auth/actions.ts).
+# Opening sign-ups takes this and INVITE_ONLY (features/legal/operator.ts) together.
+enable_signup = false
 # Allow/disallow anonymous sign-ins to your project.
 enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts

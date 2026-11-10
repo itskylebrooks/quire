@@ -579,7 +579,9 @@
     "save": "Salva commento",
     "send": "Invia commento",
     "deletedAccount": "Account eliminato",
-    "deletedMention": "account eliminato"
+    "deletedMention": "account eliminato",
+    "mentionList": "Persone da menzionare",
+    "mentionFriend": "Amico"
   },
   "Moderation": {
     "chooseReason": "Scegli un motivo.",
@@ -909,7 +911,8 @@
       "theme": "Tema",
       "display": "Visualizzazione",
       "inQuire": "In Quire",
-      "visibility": "Visibilità"
+      "visibility": "Visibilità",
+      "mentions": "Menzioni"
     },
     "appearanceText": "Chiaro, scuro o come il tuo dispositivo. Ricordato in questo browser.",
     "nav": {
@@ -928,7 +931,14 @@
     "searchableNote": "I motori di ricerca come Google possono mostrare i tuoi post pubblici. Quire blocca ovunque i crawler di IA, ma tutto ciò che è pubblico sul web può comunque essere copiato da bot che ignorano le regole.",
     "showRecommendations": "Mostra i post consigliati dalle persone che seguo",
     "showRecommendationsHint": "I post che consigliano compaiono nel tuo feed Seguiti, con chi li ha consigliati. Disattivato: solo ciò che scrivono loro.",
-    "linksIntro": "Compaiono sotto «Su di te»: il tuo sito, Instagram, Telegram… Fino a 5."
+    "linksIntro": "Compaiono sotto «Su di te»: il tuo sito, Instagram, Telegram… Fino a 5.",
+    "mentionsFrom": "Chi può menzionarmi",
+    "mentionsFromNote": "Chiunque può scrivere il tuo nome utente in un commento, e porta alla tua pagina. Qui scegli quali menzioni ti avvisano.",
+    "mentionsFromChoice": {
+      "everyone": "Tutti",
+      "following": "Chi seguo",
+      "nobody": "Nessuno"
+    }
   },
   "Friends": {
     "add": "Aggiungi amico",

@@ -15,7 +15,14 @@ import { LanguagePicker } from '@i18n/language-picker';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
 import { NotificationPrefs } from './notification-prefs';
-import { LinksForm, OptionSwitch, ProfileForm, SectionsForm } from './settings-forms';
+import type { MentionsFrom } from './actions';
+import {
+  LinksForm,
+  MentionsFromChoice,
+  OptionSwitch,
+  ProfileForm,
+  SectionsForm,
+} from './settings-forms';
 import { SettingsCard, SettingsPage, SettingsPart } from './settings-page';
 
 // The six settings sections. Each loads only what it shows.
@@ -121,10 +128,15 @@ export async function NotificationSettings({ viewer }: { viewer: Profile }) {
 
 export async function PrivacySettings({ viewer }: { viewer: Profile }) {
   const supabase = await createSupabaseServerClient();
-  const [blog, blocked, t] = await Promise.all([
+  const [blog, blocked, t, { data: mentions }] = await Promise.all([
     blogOf(viewer),
     getBlockedProfiles(supabase, viewer.id),
     getTranslations('Settings'),
+    supabase
+      .from('account_settings')
+      .select('mentions_from')
+      .eq('user_id', viewer.id)
+      .maybeSingle(),
   ]);
   return (
     <SettingsPage section="privacy">
@@ -141,6 +153,13 @@ export async function PrivacySettings({ viewer }: { viewer: Profile }) {
             initial={blog.settings.showFollows}
             label={t('showFollows')}
             hint={t('showFollowsNote')}
+          />
+        </SettingsCard>
+      </SettingsPart>
+      <SettingsPart title={t('sections.mentions')}>
+        <SettingsCard>
+          <MentionsFromChoice
+            initial={(mentions?.mentions_from as MentionsFrom | undefined) ?? 'following'}
           />
         </SettingsCard>
       </SettingsPart>

@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "account_settings": {
                   Row: {
-                    "activity_emailed_at": string | null,"digest_following": boolean,"digest_next_at": string | null,"digest_trending": boolean,"email_activity": boolean,"email_mentions": boolean,"email_messages": boolean,"email_new_posts": boolean,"locale": string | null,"messages_emailed_at": string | null,"show_recommendations": boolean,"user_id": string
+                    "activity_emailed_at": string | null,"digest_following": boolean,"digest_next_at": string | null,"digest_trending": boolean,"email_activity": boolean,"email_mentions": boolean,"email_messages": boolean,"email_new_posts": boolean,"locale": string | null,"mentions_from": string,"messages_emailed_at": string | null,"show_recommendations": boolean,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id": string
+                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"mentions_from"?: string,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id": string
                   }
                   Update: {
-                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id"?: string
+                    "activity_emailed_at"?: string | null,"digest_following"?: boolean,"digest_next_at"?: string | null,"digest_trending"?: boolean,"email_activity"?: boolean,"email_mentions"?: boolean,"email_messages"?: boolean,"email_new_posts"?: boolean,"locale"?: string | null,"mentions_from"?: string,"messages_emailed_at"?: string | null,"show_recommendations"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1724,6 +1724,11 @@ isOneToOne: false
                            },
 "media_visible":
 { Args: { "p_owner": string,"p_path": string }; Returns: boolean
+                           },
+"mention_suggestions":
+{ Args: { "p_limit"?: number,"p_post"?: string,"p_query": string }; Returns: {
+              "avatar_url": string,"display_name": string,"friend": boolean,"handle": string,"profile_id": string
+            }[]
                            },
 "moderate_comment":
 { Args: { "p_comment": number,"p_reason"?: string,"p_remove": boolean,"p_rule"?: string }; Returns: undefined

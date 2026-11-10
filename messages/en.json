@@ -579,7 +579,9 @@
     "save": "Save comment",
     "send": "Send comment",
     "deletedAccount": "Deleted account",
-    "deletedMention": "deleted account"
+    "deletedMention": "deleted account",
+    "mentionList": "People to mention",
+    "mentionFriend": "Friend"
   },
   "Moderation": {
     "chooseReason": "Choose a reason.",
@@ -909,7 +911,8 @@
       "theme": "Theme",
       "display": "Display",
       "inQuire": "In Quire",
-      "visibility": "Visibility"
+      "visibility": "Visibility",
+      "mentions": "Mentions"
     },
     "appearanceText": "Light, dark, or the same as your device. Remembered on this browser.",
     "nav": {
@@ -928,7 +931,14 @@
     "searchableNote": "Search engines like Google can list your public posts. Quire blocks AI crawlers everywhere, but anything public on the web can still be copied by bots that ignore the rules.",
     "showRecommendations": "Show posts recommended by people I follow",
     "showRecommendationsHint": "Posts they recommend appear in your Following feed, marked with who recommended them. Off, it's only what they write.",
-    "linksIntro": "Shown under your About text: your site, Instagram, Telegram… Up to 5."
+    "linksIntro": "Shown under your About text: your site, Instagram, Telegram… Up to 5.",
+    "mentionsFrom": "Who can mention me",
+    "mentionsFromNote": "Anyone can write your handle in a comment, and it links to your page. This decides whose mentions notify you.",
+    "mentionsFromChoice": {
+      "everyone": "Everyone",
+      "following": "People I follow",
+      "nobody": "Nobody"
+    }
   },
   "Friends": {
     "add": "Add friend",

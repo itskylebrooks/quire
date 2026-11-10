@@ -242,7 +242,7 @@ export async function buildExport(db: Db, userId: string) {
     db
       .from('account_settings')
       .select(
-        'locale, email_new_posts, email_activity, email_mentions, digest_following, digest_trending',
+        'locale, email_new_posts, email_activity, email_mentions, digest_following, digest_trending, mentions_from',
       )
       .eq('user_id', userId)
       .maybeSingle(),
@@ -360,6 +360,7 @@ export async function buildExport(db: Db, userId: string) {
           emailNewPosts: emailSettings.email_new_posts,
           emailReplies: emailSettings.email_activity,
           emailMentions: emailSettings.email_mentions,
+          mentionsFrom: emailSettings.mentions_from,
           weeklyDigest: {
             following: emailSettings.digest_following,
             trending: emailSettings.digest_trending,

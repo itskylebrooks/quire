@@ -11,6 +11,7 @@ import { pickImageFile, prepareImage, uploadImage } from '@shared/lib/upload-ima
 import { OnOff } from '@shared/ui/on-off';
 
 import {
+  type MentionsFrom,
   type ProfileInput,
   type ProfileOption,
   addLink,
@@ -18,6 +19,7 @@ import {
   removeLink,
   removeSection,
   setSectionAudience,
+  updateMentionsFrom,
   updateOption,
   updateProfile,
 } from './actions';
@@ -89,6 +91,64 @@ export function OptionSwitch({
           {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
         </div>
         <OnOff checked={checked} onChange={change} label={label} />
+      </div>
+      {error && (
+        <p role="alert" className="motion-reveal mt-1 text-sm text-danger error-mark">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const MENTIONS_FROM: MentionsFrom[] = ['everyone', 'following', 'nobody'];
+
+/**
+ * Who can mention me, as a row with the three choices beneath (Everyone, People I follow,
+ * Nobody), saved the moment one is picked. It decides only whether a mention notifies.
+ */
+export function MentionsFromChoice({ initial }: { initial: MentionsFrom }) {
+  const t = useTranslations('Settings');
+  const router = useRouter();
+  const [value, setValue] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+  const change = (next: MentionsFrom) => {
+    const previous = value;
+    setValue(next);
+    setError(null);
+    startTransition(async () => {
+      const result = await updateMentionsFrom(next);
+      if (result.ok) router.refresh();
+      else {
+        setValue(previous);
+        setError(result.error);
+      }
+    });
+  };
+  return (
+    <div className="py-3">
+      <p className="text-sm font-medium">{t('mentionsFrom')}</p>
+      <p className="mt-0.5 text-sm text-muted">{t('mentionsFromNote')}</p>
+      <div
+        role="radiogroup"
+        aria-label={t('mentionsFrom')}
+        className="mt-3 flex rounded-xl bg-line/50 p-1 text-sm"
+      >
+        {MENTIONS_FROM.map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            role="radio"
+            aria-checked={value === choice}
+            onClick={() => value !== choice && change(choice)}
+            className={`flex-1 rounded-lg px-2 py-1 transition-colors ${
+              value === choice ? 'bg-canvas text-ink shadow-sm' : 'text-muted hover:text-ink'
+            }`}
+          >
+            {t(`mentionsFromChoice.${choice}`)}
+          </button>
+        ))}
       </div>
       {error && (
         <p role="alert" className="motion-reveal mt-1 text-sm text-danger error-mark">

@@ -579,7 +579,9 @@
     "save": "Guardar comentario",
     "send": "Enviar comentario",
     "deletedAccount": "Cuenta eliminada",
-    "deletedMention": "cuenta eliminada"
+    "deletedMention": "cuenta eliminada",
+    "mentionList": "Personas para mencionar",
+    "mentionFriend": "Amigo"
   },
   "Moderation": {
     "chooseReason": "Elige un motivo.",
@@ -909,7 +911,8 @@
       "theme": "Tema",
       "display": "Visualización",
       "inQuire": "En Quire",
-      "visibility": "Visibilidad"
+      "visibility": "Visibilidad",
+      "mentions": "Menciones"
     },
     "appearanceText": "Claro, oscuro o como tu dispositivo. Se recuerda en este navegador.",
     "nav": {
@@ -928,7 +931,14 @@
     "searchableNote": "Los buscadores como Google pueden mostrar tus publicaciones públicas. Quire bloquea en todas partes los rastreadores de IA, pero todo lo público en la web puede ser copiado por bots que ignoran las normas.",
     "showRecommendations": "Mostrar publicaciones recomendadas por las personas que sigo",
     "showRecommendationsHint": "Las entradas que recomiendan aparecen en tu feed Siguiendo, con quién las recomendó. Desactivado: solo lo que escriben ellos.",
-    "linksIntro": "Aparecen bajo «Sobre ti»: tu web, Instagram, Telegram… Hasta 5."
+    "linksIntro": "Aparecen bajo «Sobre ti»: tu web, Instagram, Telegram… Hasta 5.",
+    "mentionsFrom": "Quién puede mencionarme",
+    "mentionsFromNote": "Cualquiera puede escribir tu nombre de usuario en un comentario, y lleva a tu página. Aquí decides qué menciones te avisan.",
+    "mentionsFromChoice": {
+      "everyone": "Todos",
+      "following": "Gente que sigo",
+      "nobody": "Nadie"
+    }
   },
   "Friends": {
     "add": "Añadir amigo",
@@ -1273,7 +1283,17 @@
     "moveRight": "Mover a la derecha",
     "remove": "Quitar foto",
     "altPlaceholder": "Qué hay en la foto, para quien no puede verla",
-    "altLabel": "Texto alternativo de la foto {number}"
+    "altLabel": "Texto alternativo de la foto {number}",
+    "frame": "Formato",
+    "frameOriginal": "Original",
+    "framePortrait": "4:5",
+    "frameSquare": "1:1",
+    "frameOriginalTitle": "Cada foto entera, en el formato de la primera",
+    "framePortraitTitle": "Vertical, cada foto lo llena",
+    "frameSquareTitle": "Cuadrado, cada foto lo llena",
+    "adjust": "Elegir el encuadre",
+    "adjustDone": "Listo",
+    "adjustHint": "Arrastra la foto"
   },
   "Photos": {
     "carousel": "carrusel",

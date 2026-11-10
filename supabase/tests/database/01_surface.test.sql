@@ -12,14 +12,13 @@ select is_empty(
   'every table has row-level security'
 );
 
--- Views run with the reader's rights, except topic_stats (counts private topic follows, so
--- it can't, and it's read-only).
-select set_eq(
+-- Views run with the reader's rights, all of them. Counts that need more (topic follows, trending)
+-- come from security-definer functions that return only the counts.
+select is_empty(
   $$ select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'public' and c.relkind = 'v'
        and not coalesce(c.reloptions @> array['security_invoker=true'], false) $$,
-  array['topic_stats'],
-  'only topic_stats runs with its owner''s rights'
+  'every view runs with the reader''s rights'
 );
 
 -- Grants ---------------------------------------------------------------------------------
@@ -93,7 +92,7 @@ select set_eq(
 select set_eq(
   $$select format('%s:%s:%s:%s', c.table_name, c.grantee, c.privilege_type, string_agg(c.column_name, ',' order by c.column_name)) from information_schema.column_privileges c where c.table_schema = 'public' and c.grantee in ('anon', 'authenticated') and not exists (select 1 from information_schema.table_privileges t where t.table_schema = 'public' and t.table_name = c.table_name and t.grantee = c.grantee and t.privilege_type = c.privilege_type) group by c.table_name, c.grantee, c.privilege_type order by 1$$,
   array[
-    'account_settings:authenticated:UPDATE:digest_following,digest_trending,email_activity,email_mentions,email_messages,email_new_posts,locale,show_recommendations',
+    'account_settings:authenticated:UPDATE:digest_following,digest_trending,email_activity,email_mentions,email_messages,email_new_posts,locale,mentions_from,show_recommendations',
     'comments:authenticated:INSERT:author_id,body,parent_id,post_id',
     'comments:authenticated:UPDATE:body',
     'follows:authenticated:INSERT:followee_id,follower_id',
@@ -151,6 +150,7 @@ select set_eq(
     'invite_link_inviter:anon+authenticated',
     'join_by_invite:authenticated',
     'mark_conversation_read:authenticated',
+    'mention_suggestions:authenticated',
     'my_invite_link:authenticated',
     'redeem_invite:authenticated',
     'set_invite_link:authenticated',
@@ -190,6 +190,7 @@ select set_eq(
     'suspend_account:authenticated',
     'suspended_among:anon+authenticated',
     'topic_posts:anon+authenticated',
+    'topic_counts:anon+authenticated',
     'topics_feed:authenticated',
     'trending_scores:anon+authenticated',
     'unread_conversations:authenticated',

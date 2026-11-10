@@ -214,3 +214,18 @@ export async function removeLink(url: string): Promise<ActionResult> {
     .eq('id', userId);
   return error ? failDb(error, 'saveFailed') : { ok: true };
 }
+
+/** Whose mentions notify me: everyone, the people I follow (friends always are), or nobody. */
+export type MentionsFrom = 'everyone' | 'following' | 'nobody';
+
+export async function updateMentionsFrom(value: MentionsFrom): Promise<ActionResult> {
+  const parsed = z.enum(['everyone', 'following', 'nobody']).safeParse(value);
+  if (!parsed.success) return await fail('invalid');
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return await fail('signIn');
+  const { error } = await supabase
+    .from('account_settings')
+    .update({ mentions_from: parsed.data })
+    .eq('user_id', userId);
+  return error ? await fail('saveFailed') : { ok: true };
+}

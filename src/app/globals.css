@@ -679,6 +679,49 @@ html:has([data-scroll-lock]) {
   transform: none;
 }
 
+/* A double tap's like on a photo: it swells in the middle of the frame and fades. */
+.photo-burst {
+  animation: photo-burst 800ms var(--ease-out) forwards;
+  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.35));
+}
+
+@keyframes photo-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  40% {
+    transform: scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-burst {
+    animation-name: photo-burst-still;
+  }
+
+  @keyframes photo-burst-still {
+    0%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
 /* Inline reveals such as the reply box. */
 .motion-reveal {
   animation: reveal var(--motion-base) var(--ease-out);

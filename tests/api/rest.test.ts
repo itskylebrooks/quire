@@ -84,8 +84,12 @@ describe('signed out', () => {
   });
 
   it('cannot write through views', async () => {
-    const { error } = await anon().from('topic_stats').update({ name: 'Spam' }).eq('slug', 'books');
-    expect(denied(error)).toBe(true);
+    // topic_stats joins its counts, so Postgres refuses any write before it checks rights.
+    const { error } = await anon()
+      .from('topic_stats')
+      .update({ name: 'Spam' } as never)
+      .eq('slug', 'books');
+    expect(error?.code).toBe('55000');
   });
 
   it('cannot call member or moderator functions', async () => {

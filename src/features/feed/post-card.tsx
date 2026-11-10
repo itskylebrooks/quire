@@ -14,6 +14,8 @@ import { useFormatter, useLocale, useTimeZone, useTranslations } from 'next-intl
 
 import { PhotoCarousel } from '@features/photos/photo-carousel';
 import { PhotoDescription } from '@features/photos/photo-description';
+import { PostReactions } from '@features/reactions/post-reactions';
+import { ReactionsBar } from '@features/reactions/reactions-bar';
 import { SaveIcon } from '@features/saved/save-icon';
 import type { PostSummary } from '@features/posts/types';
 import { profileName } from '@features/profiles/types';
@@ -59,6 +61,9 @@ export function PostCard({
   const topicName = useTopicName();
   const becauseTopic = post.because?.kind === 'topic' ? post.because.topic : null;
   const canSave = !ownerView && post.saved !== null && post.status !== 'draft';
+  // Reactions right on the card, where the writer left them on: a friend's photo can be liked
+  // where it's seen, by a tap or a double tap on the photo. Not in the writer's own lists.
+  const reactions = !ownerView && post.status === 'published' ? post.reactions : null;
   const date =
     post.status === 'scheduled' && post.liveAt && Date.parse(post.liveAt) > Date.now()
       ? t('goesLive', {
@@ -161,152 +166,161 @@ export function PostCard({
         >
           <Avatar profile={post.author} size={36} />
         </Link>
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-muted">
-            {/* In the writer's own lists (drafts, scheduled), which kind of post it is. */}
-            {ownerView && (
-              <span
-                title={t(post.format === 'photo' ? 'typePhoto' : 'typeText')}
-                className="mr-1.5 inline-block align-[-2px]"
-              >
-                {post.format === 'photo' ? (
-                  <Camera size={14} aria-hidden />
-                ) : (
-                  <PenLine size={14} aria-hidden />
-                )}
-                <span className="sr-only">
-                  {t(post.format === 'photo' ? 'typePhoto' : 'typeText')}
-                </span>
-              </span>
-            )}
-            <Link
-              prefetch={false}
-              href={blogPath(post.author.handle)}
-              className="font-semibold text-ink"
-            >
-              {profileName(post.author)}
-            </Link>
-            <OfficialMark profile={post.author} size={14} className="ml-1" />
-            {date && <> · {date}</>}
-            {post.audience === 'friends' && (
-              <span className="whitespace-nowrap">
-                {' · '}
-                <Users size={12} aria-hidden className="inline align-[-1px]" /> {t('friends')}
-              </span>
-            )}
-            {post.topics[0] && !ownerView && (
-              <IfFeature name="topics">
-                {' · '}
-                <Link
-                  prefetch={false}
-                  href={topicPath(post.topics[0].slug)}
-                  className="hover:text-ink"
+        <PostReactions postId={post.id} initial={reactions}>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] text-muted">
+              {/* In the writer's own lists (drafts, scheduled), which kind of post it is. */}
+              {ownerView && (
+                <span
+                  title={t(post.format === 'photo' ? 'typePhoto' : 'typeText')}
+                  className="mr-1.5 inline-block align-[-2px]"
                 >
-                  {topicName(post.topics[0])}
-                </Link>
-              </IfFeature>
-            )}
-            {showPin && post.pinned && <> · {t('pinned')}</>}
-          </p>
-          <h2 className="mt-1 break-words font-display text-[21px] font-semibold leading-snug">
-            <Link prefetch={false} href={href}>
-              {post.title || t('untitled')}
-            </Link>
-          </h2>
-          {post.photos ? (
-            // A photo post is read right here: swipe the photos, open the description in place.
-            // The title opens the post.
-            <>
-              <div className="mt-3">
-                <PhotoCarousel
-                  photos={post.photos.items}
-                  ratio={post.photos.ratio}
-                  sizes="(min-width: 721px) 520px, 100vw"
-                  label={post.title || t('untitled')}
-                  eager={eager}
-                />
-              </div>
-              {post.photos.description && (
-                <div className="mt-2.5">
-                  <PhotoDescription body={post.photos.body} clamp />
-                </div>
+                  {post.format === 'photo' ? (
+                    <Camera size={14} aria-hidden />
+                  ) : (
+                    <PenLine size={14} aria-hidden />
+                  )}
+                  <span className="sr-only">
+                    {t(post.format === 'photo' ? 'typePhoto' : 'typeText')}
+                  </span>
+                </span>
               )}
-            </>
-          ) : (
-            post.coverUrl && (
-              <Link prefetch={false} href={href} className="mt-3 block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={post.coverUrl}
-                  alt=""
-                  className="w-full rounded-xl"
-                  loading={eager ? 'eager' : 'lazy'}
-                  fetchPriority={eager ? 'high' : undefined}
-                />
+              <Link
+                prefetch={false}
+                href={blogPath(post.author.handle)}
+                className="font-semibold text-ink"
+              >
+                {profileName(post.author)}
               </Link>
-            )
-          )}
-          {/* A short post is read right here, whole; an article shows its opening. */}
-          {post.fullText && !post.photos ? (
-            <p className="mt-1.5 whitespace-pre-line font-serif text-[15px] font-light leading-relaxed">
-              {post.fullText}
-            </p>
-          ) : (
-            post.excerpt &&
-            !post.photos && (
-              <p className="mt-1.5 font-serif text-[15px] font-light leading-relaxed">
-                {post.excerpt}
-              </p>
-            )
-          )}
-          {/* Only what there is: no "0" anywhere. Views are the author's alone. Read later sits at
-              the end, on posts that are out and not the reader's own. */}
-          {!ownerView &&
-            (post.commentCount > 0 ||
-              post.reactionCount > 0 ||
-              post.viewCount !== null ||
-              canSave) && (
-              <div className="mt-3 flex items-center gap-5 text-[13px] text-muted">
-                {post.commentCount > 0 && (
+              <OfficialMark profile={post.author} size={14} className="ml-1" />
+              {date && <> · {date}</>}
+              {post.audience === 'friends' && (
+                <span className="whitespace-nowrap">
+                  {' · '}
+                  <Users size={12} aria-hidden className="inline align-[-1px]" /> {t('friends')}
+                </span>
+              )}
+              {post.topics[0] && !ownerView && (
+                <IfFeature name="topics">
+                  {' · '}
                   <Link
                     prefetch={false}
-                    href={`${href}#comments`}
-                    className="flex items-center gap-1.5"
-                    title={t('commentsTitle')}
-                    aria-label={t('comments', { count: post.commentCount })}
+                    href={topicPath(post.topics[0].slug)}
+                    className="hover:text-ink"
                   >
-                    <MessageSquare size={16} aria-hidden /> {post.commentCount}
+                    {topicName(post.topics[0])}
                   </Link>
-                )}
-                {post.reactionCount > 0 && (
-                  <span
-                    className="flex items-center gap-1.5"
-                    title={t('reactionsTitle')}
-                    aria-label={t('reactions', { count: post.reactionCount })}
-                  >
-                    <Smile size={16} aria-hidden /> {post.reactionCount}
-                  </span>
-                )}
-                {post.viewCount !== null && (
-                  <span
-                    className="flex items-center gap-1.5"
-                    title={t('viewsTitle')}
-                    aria-label={t('views', { count: post.viewCount })}
-                  >
-                    <Eye size={16} aria-hidden /> {post.viewCount}
-                  </span>
-                )}
-                {canSave && (
-                  <SaveIcon
-                    postId={post.id}
-                    slug={post.slug}
-                    title={post.title || t('untitled')}
-                    initiallySaved={post.saved === true}
+                </IfFeature>
+              )}
+              {showPin && post.pinned && <> · {t('pinned')}</>}
+            </p>
+            <h2 className="mt-1 break-words font-display text-[21px] font-semibold leading-snug">
+              <Link prefetch={false} href={href}>
+                {post.title || t('untitled')}
+              </Link>
+            </h2>
+            {post.photos ? (
+              // A photo post is read right here: swipe the photos, open the description in place.
+              // The title opens the post.
+              <>
+                <div className="mt-3">
+                  <PhotoCarousel
+                    photos={post.photos.items}
+                    ratio={post.photos.ratio}
+                    fill={post.photos.fill}
+                    sizes="(min-width: 721px) 520px, 100vw"
+                    label={post.title || t('untitled')}
+                    eager={eager}
                   />
+                </div>
+                {post.photos.description && (
+                  <div className="mt-2.5">
+                    <PhotoDescription body={post.photos.body} clamp />
+                  </div>
                 )}
-              </div>
+              </>
+            ) : (
+              post.coverUrl && (
+                <Link prefetch={false} href={href} className="mt-3 block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={post.coverUrl}
+                    alt=""
+                    className="w-full rounded-xl"
+                    loading={eager ? 'eager' : 'lazy'}
+                    fetchPriority={eager ? 'high' : undefined}
+                  />
+                </Link>
+              )
             )}
-        </div>
+            {/* A short post is read right here, whole; an article shows its opening. */}
+            {post.fullText && !post.photos ? (
+              <p className="mt-1.5 whitespace-pre-line font-serif text-[15px] font-light leading-relaxed">
+                {post.fullText}
+              </p>
+            ) : (
+              post.excerpt &&
+              !post.photos && (
+                <p className="mt-1.5 font-serif text-[15px] font-light leading-relaxed">
+                  {post.excerpt}
+                </p>
+              )
+            )}
+            {/* Only what there is: no "0" anywhere. Views are the author's alone. Read later sits at
+              the end, on posts that are out and not the reader's own. */}
+            {!ownerView &&
+              (reactions ||
+                post.commentCount > 0 ||
+                post.reactionCount > 0 ||
+                post.viewCount !== null ||
+                canSave) && (
+                <div className="mt-3 flex items-center gap-x-5 gap-y-2 text-[13px] text-muted">
+                  {reactions && (
+                    <div className="-my-1 min-w-0">
+                      <ReactionsBar compact />
+                    </div>
+                  )}
+                  {post.commentCount > 0 && (
+                    <Link
+                      prefetch={false}
+                      href={`${href}#comments`}
+                      className="flex shrink-0 items-center gap-1.5"
+                      title={t('commentsTitle')}
+                      aria-label={t('comments', { count: post.commentCount })}
+                    >
+                      <MessageSquare size={16} aria-hidden /> {post.commentCount}
+                    </Link>
+                  )}
+                  {!reactions && post.reactionCount > 0 && (
+                    <span
+                      className="flex items-center gap-1.5"
+                      title={t('reactionsTitle')}
+                      aria-label={t('reactions', { count: post.reactionCount })}
+                    >
+                      <Smile size={16} aria-hidden /> {post.reactionCount}
+                    </span>
+                  )}
+                  {post.viewCount !== null && (
+                    <span
+                      className="flex shrink-0 items-center gap-1.5"
+                      title={t('viewsTitle')}
+                      aria-label={t('views', { count: post.viewCount })}
+                    >
+                      <Eye size={16} aria-hidden /> {post.viewCount}
+                    </span>
+                  )}
+                  {canSave && (
+                    <SaveIcon
+                      postId={post.id}
+                      slug={post.slug}
+                      title={post.title || t('untitled')}
+                      initiallySaved={post.saved === true}
+                    />
+                  )}
+                </div>
+              )}
+          </div>
+        </PostReactions>
       </div>
     </article>
   );

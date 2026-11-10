@@ -5,6 +5,7 @@ import { fail, failDb, failIssue } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
+import type { Profile } from '@features/profiles/types';
 import { pushSoon } from '@features/push/soon';
 
 const Body = z.string().trim().min(1, 'writeSomething').max(5000, 'tooLong');
@@ -79,4 +80,32 @@ export async function toggleCommentLike(
   if (error) return await failDb(error, 'likeFailed');
   pushSoon();
   return { ok: true, liked: true };
+}
+
+/** Someone to mention, as the list under @ shows them. */
+export type MentionSuggestion = Profile & { friend: boolean };
+
+const MentionQuery = z.object({
+  postId: z.string().uuid(),
+  query: z.string().max(33),
+});
+
+/** The people offered while typing an @handle in a comment on this post (best first). */
+export async function suggestMentions(postId: string, query: string): Promise<MentionSuggestion[]> {
+  const parsed = MentionQuery.safeParse({ postId, query });
+  if (!parsed.success) return [];
+  const { supabase, userId } = await signedInClient();
+  if (!userId) return [];
+  const { data } = await supabase.rpc('mention_suggestions', {
+    p_query: parsed.data.query,
+    p_post: parsed.data.postId,
+  });
+  return (data ?? []).map((row) => ({
+    id: row.profile_id,
+    handle: row.handle,
+    displayName: row.display_name,
+    bio: '',
+    avatarUrl: row.avatar_url,
+    friend: row.friend,
+  }));
 }

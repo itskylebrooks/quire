@@ -115,7 +115,7 @@ function renderNode(node: JSONContent, ctx: Context, topLevel = false): ReactNod
       if (!SAFE_URL.test(stored)) return null;
       const src = ctx.publicFiles ? publicPhotoUrl(stored) : stored;
       const caption = node.attrs?.title ? String(node.attrs.title) : null;
-      const size = imageSize(node.attrs, src);
+      const size = imageSize(node.attrs, stored, ctx.publicFiles ? publicPhotoUrl : undefined);
       return (
         <figure id={id}>
           {/* Author images come from arbitrary hosts, so next/image's allowlist does not fit. */}

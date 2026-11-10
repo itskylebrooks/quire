@@ -14,6 +14,7 @@ export function PhotoPostBody({ photos, label }: { photos: PostPhotos; label: st
         <PhotoCarousel
           photos={photos.items}
           ratio={photos.ratio}
+          fill={photos.fill}
           sizes={PAGE_SIZES}
           label={label}
           eager

@@ -49,6 +49,10 @@ export type CarouselPhoto = {
   width: number | null;
   height: number | null;
   srcSet: string | undefined;
+  /** A few pixels of it, shown blurred while it loads (a PNG data address). */
+  preview?: string;
+  /** Where it sits in a frame it fills (percentages); set only when the post crops to a shape. */
+  focus?: { x: number; y: number };
 };
 
 /** Photo posts: every photo, the frame shape they share, and the one description. */
@@ -56,6 +60,8 @@ export type PostPhotos = {
   items: CarouselPhoto[];
   /** Width over height of the carousel frame (see carouselRatio). */
   ratio: number;
+  /** Whether the photos fill the frame, cropped (a shape chosen for the post), or show whole. */
+  fill: boolean;
   /** The description as plain text (checks, previews, emails). */
   description: string;
   /** The description as written: paragraphs, lists and marks (no other blocks in a photo post). */
@@ -91,6 +97,11 @@ export type PostSummary = {
   editedAt: string | null;
   commentCount: number;
   reactionCount: number;
+  /**
+   * The reactions by emoji, with the reader's own marked, for the bar on a card; null when the
+   * writer turned reactions off on this post.
+   */
+  reactions: ReactionSummary[] | null;
   /** On the reader's Read later list; null on their own posts (nothing to put aside). */
   saved: boolean | null;
   author: Profile;

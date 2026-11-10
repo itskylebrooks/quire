@@ -16,8 +16,10 @@ import type { Tables } from '@shared/lib/supabase/database.types';
 import { type ServerSupabase, getViewerId } from '@shared/lib/supabase/server';
 import { isPlaceholderHandle } from '@features/profiles/handle';
 import { toProfile } from '@features/profiles/to-profile';
-import { plainText } from '@features/editor/photo-doc';
+import { plainText, splitPost } from '@features/editor/photo-doc';
+import { privatePhotoPaths, signPrivatePhotos, signedAddress } from '@features/media/signed';
 import { photosFromDoc } from '@features/photos/photos';
+import { summarizeReactions } from '@features/reactions/summary';
 import { publicPhotoUrl } from '@shared/lib/media-path';
 import type { Profile } from '@features/profiles/types';
 
@@ -86,15 +88,57 @@ const toSettings = (
 /** A photo post's photos and description, ready for its carousel; null for text posts. */
 function photosOf(
   media: { format: string; audience: string; content: unknown } | undefined,
+  signed: Map<string, string>,
 ): PostPhotos | null {
   if (media?.format !== 'photo' || !media.content || typeof media.content !== 'object') return null;
-  return photosFromDoc(media.content as JSONContent, { publicFiles: media.audience === 'public' });
+  return photosFromDoc(media.content as JSONContent, {
+    address: media.audience === 'public' ? publicPhotoUrl : signedAddress(signed),
+  });
+}
+
+/**
+ * Links straight to storage for the photos (and covers) of these Friends posts, one request for
+ * the lot: the reader was allowed to see each post, so its writer's own photos are theirs to load.
+ */
+async function signFriendsPhotos(
+  rows: SummaryRow[],
+  media: Array<{ id: string; format: string; audience: string; content: unknown }>,
+): Promise<Map<string, string>> {
+  const authorOf = new Map(rows.map((row) => [row.id, row.author_id]));
+  const coverOf = new Map(rows.map((row) => [row.id, row.preview_image_url]));
+  const paths = media.flatMap((item) => {
+    const author = authorOf.get(item.id);
+    if (item.audience !== 'friends' || !author) return [];
+    const cover = coverOf.get(item.id);
+    const photos =
+      item.format === 'photo' && item.content && typeof item.content === 'object'
+        ? splitPost(item.content as JSONContent).photos
+        : [];
+    return privatePhotoPaths([...photos, ...(cover ? [{ src: cover, variants: [] }] : [])], author);
+  });
+  return paths.length > 0 ? signPrivatePhotos(paths) : new Map();
 }
 
 /** A short text post's text, whole; the database sends content only for those (and photos). */
 function fullTextOf(media: { format: string; content: unknown } | undefined): string | null {
   if (media?.format !== 'text' || !media.content || typeof media.content !== 'object') return null;
   return plainText(media.content as JSONContent) || null;
+}
+
+/** A card's reactions by emoji (post_media counts them); null where they're off. */
+function reactionsOf(
+  media: { reactions_enabled: boolean; reactions: unknown } | undefined,
+): PostSummary['reactions'] {
+  if (!media?.reactions_enabled) return null;
+  const rows = Array.isArray(media.reactions) ? media.reactions : [];
+  const counts: Array<{ emoji: string; count: number }> = [];
+  const mine = new Set<string>();
+  for (const row of rows as Array<Record<string, unknown>>) {
+    if (typeof row?.emoji !== 'string' || typeof row.count !== 'number') continue;
+    counts.push({ emoji: row.emoji, count: row.count });
+    if (row.mine === true) mine.add(row.emoji);
+  }
+  return summarizeReactions(counts, mine);
 }
 
 /** Attach authors, comment/reaction counts and photos to post rows. */
@@ -134,6 +178,7 @@ export async function toSummaries(
         : Promise.resolve({ data: [] as Array<{ post_id: string }> }),
     ]);
   const savedIds = new Set((saved ?? []).map((row) => row.post_id));
+  const signed = await signFriendsPhotos(rows, media ?? []);
   const mediaById = new Map((media ?? []).map((row) => [row.id, row]));
   const authorById = new Map((authors ?? []).map((row) => [row.id, toProfile(row)]));
   const countsById = new Map((counts ?? []).map((row) => [row.post_id, row]));
@@ -148,15 +193,16 @@ export async function toSummaries(
         slug: row.slug,
         title: row.title,
         excerpt: row.preview_description || row.excerpt,
-        // A public post's cover straight from the storage CDN, like its photos: its /media address
-        // would cost every card a server request and an uncached redirect.
-        coverUrl:
-          row.preview_image_url && mediaById.get(row.id)?.audience === 'public'
+        // A cover straight from storage, like the photos: public from its CDN, a Friends post's by
+        // a link of its own. Its /media address would cost every card a server request.
+        coverUrl: !row.preview_image_url
+          ? null
+          : mediaById.get(row.id)?.audience === 'public'
             ? publicPhotoUrl(row.preview_image_url)
-            : row.preview_image_url,
+            : signedAddress(signed)(row.preview_image_url),
         format: mediaById.get(row.id)?.format === 'photo' ? 'photo' : 'text',
         audience: mediaById.get(row.id)?.audience === 'friends' ? 'friends' : 'public',
-        photos: photosOf(mediaById.get(row.id)),
+        photos: photosOf(mediaById.get(row.id), signed),
         fullText: fullTextOf(mediaById.get(row.id)),
         status: row.status as PostSummary['status'],
         pinned: row.pinned,
@@ -168,6 +214,7 @@ export async function toSummaries(
         editedAt: row.edited_at,
         commentCount: Number(count?.comments ?? 0),
         reactionCount: Number(count?.reactions ?? 0),
+        reactions: reactionsOf(mediaById.get(row.id)),
         saved: row.author_id === viewerId ? null : savedIds.has(row.id),
         topics: topics.get(row.id) ?? [],
         author,

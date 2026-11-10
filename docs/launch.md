@@ -336,5 +336,6 @@ languages read the English with a note.
 - [ ] Check `pnpm audit --prod` and Dependabot weekly; update Next.js on its patch releases.
 - [ ] Supabase → Advisors → Security: pin `search_path` on the 25 functions it lists (one
       migration, `set search_path = ''` on each with schema-qualified names inside). The rest of
-      its warnings are expected: `topic_stats` only exposes counts, the functions `anon` may
-      call are lookups, and the password and MFA rules don't apply to sign-in by code.
+      its warnings are expected: the functions `anon` may call are lookups or return only
+      counts, and the password and MFA rules don't apply to sign-in by code. It should show no
+      errors: `topic_stats` reads as the reader since 2026-11-10.

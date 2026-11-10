@@ -579,7 +579,9 @@
     "save": "Enregistrer le commentaire",
     "send": "Envoyer le commentaire",
     "deletedAccount": "Compte supprimé",
-    "deletedMention": "compte supprimé"
+    "deletedMention": "compte supprimé",
+    "mentionList": "Personnes à mentionner",
+    "mentionFriend": "Ami"
   },
   "Moderation": {
     "chooseReason": "Choisissez un motif.",
@@ -909,7 +911,8 @@
       "theme": "Thème",
       "display": "Affichage",
       "inQuire": "Dans Quire",
-      "visibility": "Visibilité"
+      "visibility": "Visibilité",
+      "mentions": "Mentions"
     },
     "appearanceText": "Clair, sombre ou comme votre appareil. Mémorisé dans ce navigateur.",
     "nav": {
@@ -928,7 +931,14 @@
     "searchableNote": "Les moteurs de recherche comme Google peuvent référencer vos articles publics. Quire bloque partout les robots d’IA, mais tout ce qui est public sur le web peut quand même être copié par des robots qui ignorent les règles.",
     "showRecommendations": "Afficher les articles recommandés par les personnes que je suis",
     "showRecommendationsHint": "Les articles qu’ils recommandent apparaissent dans votre fil Abonnements, avec qui les a recommandés. Désactivé : seulement ce qu’ils écrivent.",
-    "linksIntro": "Affichés sous « À propos » : votre site, Instagram, Telegram… Jusqu’à 5."
+    "linksIntro": "Affichés sous « À propos » : votre site, Instagram, Telegram… Jusqu’à 5.",
+    "mentionsFrom": "Qui peut me mentionner",
+    "mentionsFromNote": "Tout le monde peut écrire votre identifiant dans un commentaire, et il mène à votre page. Ici, vous choisissez quelles mentions vous préviennent.",
+    "mentionsFromChoice": {
+      "everyone": "Tout le monde",
+      "following": "Les gens que je suis",
+      "nobody": "Personne"
+    }
   },
   "Friends": {
     "add": "Ajouter en ami",
@@ -1273,7 +1283,17 @@
     "moveRight": "Vers la droite",
     "remove": "Retirer la photo",
     "altPlaceholder": "Ce que montre la photo, pour qui ne peut pas la voir",
-    "altLabel": "Texte alternatif de la photo {number}"
+    "altLabel": "Texte alternatif de la photo {number}",
+    "frame": "Format",
+    "frameOriginal": "Original",
+    "framePortrait": "4:5",
+    "frameSquare": "1:1",
+    "frameOriginalTitle": "Chaque photo en entier, au format de la première",
+    "framePortraitTitle": "Portrait, chaque photo le remplit",
+    "frameSquareTitle": "Carré, chaque photo le remplit",
+    "adjust": "Choisir le cadrage",
+    "adjustDone": "OK",
+    "adjustHint": "Faites glisser la photo"
   },
   "Photos": {
     "carousel": "carrousel",

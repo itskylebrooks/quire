@@ -177,10 +177,13 @@ A person's place on Quire is their page: what the code and the database still ca
   marked "Friends". Never in Topics, Trending, search, RSS, the sitemap, link previews,
   recommendations or suggestions. Notifications, emails and pushes go only to friends; comments
   and reactions are visible only to people who can see the post; moderators see one only after
-  it's reported. Its photos move to a private bucket and are served by `/media/…` only to
-  people who can see the post (a forwarded photo link stops working); photos in public posts
-  redirect to the public CDN. In emails, a Friends post's
-  photos don't show (mail apps have no session).
+  it's reported. Its photos live in a private bucket (uploaded straight there when the post is
+  for friends, or as a draft starts there; moved there otherwise), and only people who can see
+  the post get them: pages give them links of their own straight to storage, made for that
+  post's own writer's files and good for two hours (a forwarded photo link stops working
+  then), and `/media/…` checks the same before redirecting to one. Photos in public posts
+  come from the public CDN. In emails, a Friends post's photos don't show (mail apps have no
+  session).
 - **Built** One check decides who sees a post: `can_view_post(post, viewer)` in the database.
   Every policy, feed, page and email goes through it or through `post_is_listed` (live and
   public), and `supabase/tests/database/03_friends_posts.test.sql` checks every surface.
@@ -274,9 +277,23 @@ A person's place on Quire is their page: what the code and the database still ca
   default).
 - **Built** Reactions: 👍 and ❤️ under every post, and a picker with twelve feelings and thirteen
   for fun, each named (on hover and in search); nothing negative. Each reader can add several.
+  The same, smaller, at the foot of every card in the feeds and on pages (a count beside each
+  once there is one), so a post is reacted to where it's seen. A double tap on a post's photos
+  sends 👍, on a card or the post page, with a 👍 that swells and fades over the photo; never ❤️
+  (a heart says more than a like, so it's chosen, not tapped), and a second double tap doesn't
+  take it back. Signed out, a double tap does nothing.
 - **Built** Comments: sort by date or likes, one level of replies, likes, edit and delete,
   @mentions (kept by account: they show the person's current handle, and read "deleted account"
   once it's gone), report and block, and a link anchor per comment (`#c_<id>`).
+- **Built** Mentioning: typing @ in the comment box opens a list of people (arrows and Enter or
+  Tab to pick, Escape to close): your friends first (marked Friend, for you alone), then people
+  you follow, then the post's author and the people commenting on it, then anyone whose handle or
+  name starts with what's typed. A handle that will count (one of the first five, and someone's)
+  gets a soft mark in the box. On a Friends post, people who can't see it are offered all the
+  same (leaving them out would show who the author's friends are); they just aren't notified.
+  Whether a mention notifies is the mentioned person's choice: Settings → Privacy → "Who can
+  mention me", Everyone, People I follow (the default; friends always are) or Nobody. It changes
+  nothing in the comment, which shows the mention as a link either way.
 - **Built** "Read next": related posts.
 - **Built** Views: one per reader per post per day (signed-out readers counted by a keyed
   hash, never stored in clear). A view that reached the end of the post, after about half the
@@ -298,8 +315,11 @@ A person's place on Quire is their page: what the code and the database still ca
 - **Built** Images by upload, paste or drop, with caption and alt text. They're scaled to at
   most 2048px and re-encoded in the browser before upload, which also strips camera metadata
   (including location); an image the browser can't redraw is refused, never uploaded as is.
-  Photos get 640px and 1280px copies too, and pages pick the right one (`srcset`), with the
-  size known up front so nothing jumps while loading. HEIC (iPhone) photos work where the
+  It's shrunk in halves at high quality (one jump down leaves edges jagged), and drawn in
+  Display P3 where the browser can and the file then carries its color profile, so a phone's
+  deepest colors aren't flattened to sRGB. Photos get 640px and 1280px copies too, and pages
+  pick the right one (`srcset`), with the size known up front so nothing jumps while loading;
+  and a 10px copy stored with the photo, painted blurred in its place until it arrives. HEIC (iPhone) photos work where the
   browser can read them (Safari); elsewhere a message says to save them as JPEG. An upload that
   can't get through gives up after 20 seconds plus a second per 100 KB, says to check the
   connection, and leaves the photo out.
@@ -319,19 +339,23 @@ A person's place on Quire is their page: what the code and the database still ca
   their description, with bold, italic, links and lists (the `/` menu offers only lists; images
   pasted or dropped into it join the photos). Read as a carousel right in the feed: the title,
   the photos side by side (swipe, scroll, arrows on hover, arrow keys; a "2/5" counter and
-  dots), the description with "more" to open it in place. A tap on a photo does nothing (they're
-  already whole; no full-screen viewer); the title opens the post. All photos share one frame
-  in the first photo's shape, kept between 4:5 and 2:1: as wide as the column, or narrower
-  (centered) where that would make it taller than 70% of the screen (75% on phones, which
-  have the height to spare). Reordering the photos
-  reshapes it. Every photo shows whole inside it; one of another shape has the space beside it
-  filled with the colors of its own edges. Up to 20 photos,
-  each with alt text.
+  dots), the description with "more" to open it in place. A tap on a photo does nothing (no
+  full-screen viewer), a double tap likes it (§4); the title opens the post. Once the first
+  photo is in, the next is fetched, so a swipe finds it there. All photos share one frame: as
+  wide as the column, or narrower (centered) where that would make it taller than 70% of the
+  screen (75% on phones, which have the height to spare). Its shape is the writer's choice for
+  the post: **Original**, the first photo's shape kept between 4:5 and 2:1 (reordering the
+  photos reshapes it), where every photo shows whole and one of another shape has the space
+  beside it filled with the colors of its own edges; or **4:5** or **1:1**, which every photo
+  fills, cropped where the writer placed it. Up to 20 photos, each with alt text.
 - **Built** The photo composer shows that same frame, so its height holds while moving between
   photos and it's plain that the first photo sets the shape; the photos swipe sideways in it, as
   for readers, and one picked in the strip slides in. Moving a photo with the arrows leaves it in
   view and slides its thumbnail to the new place. Along the photo's bottom edge: a
-  "1/3" counter on the left; move left, move right and delete as icons on the right. Below, all
+  "1/3" counter on the left; move left, move right and delete as icons on the right. At its
+  top left, the frame for the post: Original, 4:5, 1:1. With 4:5 or 1:1, "Choose what shows"
+  (beside delete) stops the swiping and lets the photo in view be dragged (or moved with the
+  arrow keys) to the part that fills the frame; Done, Enter or Escape ends it. Below, all
   the photos as a strip to pick from and reorder by dragging. Alt text is the last group of the
   publish panel, folded away: each photo with a field beside it.
 - **Built** A photo post needs a title and a photo to go out (the database checks it too); words
@@ -376,8 +400,9 @@ A person's place on Quire is their page: what the code and the database still ca
   opening the post; signed out, it leads to signing in); posts that go back to drafts or are
   removed drop out.
 
-- **Built** Feed cards carry no reading time (that's on the post page) and show comments and
-  reactions only when there are any, never a "0". Views are private to the author: only they
+- **Built** Feed cards carry no reading time (that's on the post page) and never show a "0":
+  comments only when there are any, and the reactions (§4) with a count beside each only once
+  it has one. Views are private to the author: only they
   see them, on their cards, post pages and stats.
 
 ## 7. Notifications and email

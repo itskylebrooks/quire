@@ -1273,7 +1273,17 @@
     "moveRight": "Vers la droite",
     "remove": "Retirer la photo",
     "altPlaceholder": "Ce que montre la photo, pour qui ne peut pas la voir",
-    "altLabel": "Texte alternatif de la photo {number}"
+    "altLabel": "Texte alternatif de la photo {number}",
+    "frame": "Format",
+    "frameOriginal": "Original",
+    "framePortrait": "4:5",
+    "frameSquare": "1:1",
+    "frameOriginalTitle": "Chaque photo en entier, au format de la première",
+    "framePortraitTitle": "Portrait, chaque photo le remplit",
+    "frameSquareTitle": "Carré, chaque photo le remplit",
+    "adjust": "Choisir le cadrage",
+    "adjustDone": "OK",
+    "adjustHint": "Faites glisser la photo"
   },
   "Photos": {
     "carousel": "carrousel",

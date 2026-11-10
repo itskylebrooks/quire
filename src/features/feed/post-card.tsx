@@ -227,6 +227,7 @@ export function PostCard({
                   <PhotoCarousel
                     photos={post.photos.items}
                     ratio={post.photos.ratio}
+                    fill={post.photos.fill}
                     sizes="(min-width: 721px) 520px, 100vw"
                     label={post.title || t('untitled')}
                     eager={eager}

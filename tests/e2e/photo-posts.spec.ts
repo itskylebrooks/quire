@@ -265,3 +265,67 @@ test('an upload that never gets through stops, says so, and leaves the photo out
   await expect(page.getByRole('button', { name: 'Add photos' })).toBeVisible();
   await context.close();
 });
+
+test('a post can crop its photos to one shape, each placed by dragging; they load over a preview', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('ph-frame');
+  const context = await browser.newContext();
+  await people.signIn(context, writer);
+  const page = await context.newPage();
+  await page.goto('/write/photos');
+  await expect(page).toHaveURL(/\/write\/[0-9a-f-]{36}$/);
+  await page.getByRole('textbox', { name: 'Title' }).fill('Square harbour');
+  await addPhotos(page, 'Add photos', [
+    [page, 'wide.jpg', 1500, 1000, '#c0603a'],
+    [page, 'tall.jpg', 900, 1600, '#3a6cc0'],
+  ]);
+  const order = page.getByRole('list', { name: 'Order of the photos' });
+  await expect(order.getByRole('button', { name: 'Photo 2 of 2' })).not.toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
+  const frame = page.getByRole('region', { name: 'Photos' }).locator('[style*="aspect-ratio"]');
+  const shape = async () =>
+    frame.first().evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return box.width / box.height;
+    });
+  // The first photo's shape to start with; square once chosen, every photo filling it.
+  expect(await shape()).toBeCloseTo(1.5, 1);
+  const frames = page.getByRole('radiogroup', { name: 'Frame' });
+  await frames.getByRole('radio', { name: '1:1' }).click();
+  await expect(frames.getByRole('radio', { name: '1:1' })).toHaveAttribute('aria-checked', 'true');
+  expect(await shape()).toBeCloseTo(1, 1);
+
+  // Choose what shows: swiping stops, and dragging the photo moves it in the frame.
+  await page.getByRole('button', { name: 'Choose what shows' }).click();
+  const surface = page.getByRole('application', { name: 'Drag the photo' });
+  const box = (await surface.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByText('Draft saved')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Publish now' }).click();
+  await expect(page).toHaveURL(new RegExp(`/@${writer.handle}/[A-Za-z0-9_-]+$`));
+
+  // Readers get the same square, the first photo moved to its left edge, the second centered.
+  const carousel = page.getByRole('region', { name: 'Square harbour' });
+  const ratio = await carousel.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width / r.height;
+  });
+  expect(ratio).toBeCloseTo(1, 1);
+  const images = carousel.locator('img');
+  await expect(images.nth(0)).toHaveCSS('object-fit', 'cover');
+  await expect(images.nth(0)).toHaveCSS('object-position', '0% 50%');
+  await expect(images.nth(1)).toHaveCSS('object-position', '50% 50%');
+  // Each photo has a few of its pixels stored, painted blurred in its place until it loads.
+  await expect(carousel.locator('[style*="data:image/png;base64,"]')).toHaveCount(2);
+  await context.close();
+});

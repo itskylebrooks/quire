@@ -26,13 +26,16 @@ export function photosFromDoc(
         width: size.width,
         height: size.height,
         srcSet: size.srcSet,
+        ...(photo.preview ? { preview: photo.preview } : {}),
+        ...(post.frame !== 'original' ? { focus: photo.focus ?? { x: 50, y: 50 } } : {}),
       },
     ];
   });
   if (items.length === 0) return null;
   return {
     items,
-    ratio: carouselRatio(items[0]),
+    ratio: carouselRatio(items[0], post.frame),
+    fill: post.frame !== 'original',
     description: post.description,
     body: splitPost(doc).body,
     count: items.length,

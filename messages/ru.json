@@ -1273,7 +1273,17 @@
     "moveRight": "Правее",
     "remove": "Убрать фото",
     "altPlaceholder": "Что на фото — для тех, кто не может его увидеть",
-    "altLabel": "Описание фото {number}"
+    "altLabel": "Описание фото {number}",
+    "frame": "Формат",
+    "frameOriginal": "Исходный",
+    "framePortrait": "4:5",
+    "frameSquare": "1:1",
+    "frameOriginalTitle": "Каждое фото целиком, в формате первого",
+    "framePortraitTitle": "Вертикальный, каждое фото заполняет его",
+    "frameSquareTitle": "Квадрат, каждое фото заполняет его",
+    "adjust": "Выбрать, что видно",
+    "adjustDone": "Готово",
+    "adjustHint": "Перетащите фото"
   },
   "Photos": {
     "carousel": "карусель",

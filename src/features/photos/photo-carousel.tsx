@@ -58,30 +58,55 @@ const frameRatio = (img: HTMLImageElement) => {
 /**
  * One photo, shown whole. The frame rounds the corners; a photo of another shape than the frame
  * as drawn (a later photo, or a tall one under the screen's height cap) leaves space beside it,
- * filled with the colors of its own edges (no blur), so it doesn't sit in empty bars. Also the
- * composer's preview, so writers see the frame readers will.
+ * filled with the colors of its own edges (no blur), so it doesn't sit in empty bars. With
+ * `cover` it fills the frame instead, cropped where its focus says (a post cropped to a shape).
+ * Until it has loaded, its preview (a few of its pixels, blurred) holds its place, so a feed
+ * never shows empty frames. Also the composer's preview, so writers see the frame readers will.
  */
 export function PhotoSlide({
   photo,
   sizes,
   eager,
   cover = false,
+  onLoaded,
 }: {
   photo: CarouselPhoto;
   sizes?: string;
   eager: boolean;
-  /** Fill the frame edge to edge instead (the composer's blurred preview while uploading). */
+  /** Fill the frame edge to edge (a cropped post, or the composer's preview while uploading). */
   cover?: boolean;
+  /** Once the photo is in (to fetch the next one meanwhile). */
+  onLoaded?: () => void;
 }) {
   const ref = useRef<HTMLImageElement>(null);
   const [fill, setFill] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const done = (img: HTMLImageElement) => {
+    setLoaded(true);
+    if (!cover) setFill(edgeFill(img, frameRatio(img)));
+    onLoaded?.();
+  };
   // A photo that loaded before the page came alive missed its load event.
   useEffect(() => {
     const img = ref.current;
-    if (img?.complete && !cover) setFill(edgeFill(img, frameRatio(img)));
+    if (img?.complete && img.naturalWidth > 0) done(img);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mounting
   }, [cover]);
   return (
     <>
+      {photo.preview && (
+        <span
+          aria-hidden
+          className={`absolute inset-0 transition-opacity duration-300 ${loaded ? 'opacity-0' : 'opacity-100'}`}
+          style={{
+            backgroundImage: `url("${photo.preview}")`,
+            backgroundSize: 'cover',
+            backgroundPosition: photo.focus ? `${photo.focus.x}% ${photo.focus.y}%` : 'center',
+            filter: 'blur(16px)',
+            transform: 'scale(1.15)',
+          }}
+        />
+      )}
       <span
         aria-hidden
         className={`absolute inset-0 transition-opacity duration-300 ${fill ? 'opacity-100' : 'opacity-0'}`}
@@ -99,12 +124,13 @@ export function PhotoSlide({
         loading={eager ? 'eager' : 'lazy'}
         crossOrigin="anonymous"
         draggable={false}
-        onLoad={(event) =>
-          !cover && setFill(edgeFill(event.currentTarget, frameRatio(event.currentTarget)))
-        }
+        onLoad={(event) => done(event.currentTarget)}
         className="relative h-full w-full object-contain"
         // Also inline: a photo must never stretch, even with a stylesheet out of date.
-        style={{ objectFit: cover ? 'cover' : 'contain' }}
+        style={{
+          objectFit: cover ? 'cover' : 'contain',
+          objectPosition: cover && photo.focus ? `${photo.focus.x}% ${photo.focus.y}%` : undefined,
+        }}
       />
     </>
   );
@@ -131,12 +157,15 @@ const DOUBLE_TAP_PX = 30;
 export function PhotoCarousel({
   photos,
   ratio,
+  fill = false,
   sizes,
   label,
   eager = false,
 }: {
   photos: CarouselPhoto[];
   ratio: number;
+  /** The photos fill the frame, each cropped where its focus says (a shape chosen for the post). */
+  fill?: boolean;
   /** How wide the carousel shows, for picking each photo's copy. */
   sizes: string;
   /** Names the carousel (the post's name). */
@@ -147,6 +176,9 @@ export function PhotoCarousel({
   const t = useTranslations('Photos');
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  // The photos fetched so far, up to this one: the one in view and the next, so a swipe finds
+  // it there. The first counts once it's in (lazy, it waits until the post is near).
+  const [reach, setReach] = useState(0);
   const count = photos.length;
   const reactions = useReactions();
   const lastTap = useRef<{ at: number; x: number; y: number; scroll: number } | null>(null);
@@ -201,7 +233,9 @@ export function PhotoCarousel({
         onPointerUp={onPointerUp}
         onScroll={(event) => {
           const el = event.currentTarget;
-          setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+          const at = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          setIndex(at);
+          setReach((now) => Math.max(now, at + 1));
         }}
         // Pinned to the frame's edges rather than h-full: with the frame's height capped by the
         // screen, WebKit resolves a percentage height against the uncapped aspect-ratio height,
@@ -216,7 +250,13 @@ export function PhotoCarousel({
             key={`${photo.src}-${i}`}
             className="relative flex h-full w-full shrink-0 snap-center snap-always items-center justify-center"
           >
-            <PhotoSlide photo={photo} sizes={sizes} eager={eager && i === 0} />
+            <PhotoSlide
+              photo={photo}
+              sizes={sizes}
+              eager={(eager && i === 0) || (i > 0 && i <= reach)}
+              cover={fill}
+              onLoaded={i === 0 ? () => setReach((now) => Math.max(now, 1)) : undefined}
+            />
           </div>
         ))}
       </div>

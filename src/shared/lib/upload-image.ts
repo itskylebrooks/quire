@@ -33,6 +33,8 @@ export type UploadedImage = {
   height: number | null;
   /** Widths of the smaller copies stored next to it (see image-variants.ts). */
   variants: number[];
+  /** A few of its pixels, for while it loads (photos only; see `previewOf`). */
+  preview?: string;
 };
 
 /** Images wider or taller than this are scaled down before upload; pages never need more. */
@@ -43,7 +45,26 @@ type Prepared = {
   width: number | null;
   height: number | null;
   variants: Array<{ width: number; file: File }>;
+  preview?: string;
 };
+
+/** How many pixels a preview has along its long edge: enough for its colors, a few hundred bytes. */
+const PREVIEW_EDGE = 10;
+
+/**
+ * The photo in a handful of pixels, as a PNG data address stored with it: pages paint it,
+ * blurred, in the photo's frame until the photo itself arrives, so nothing shows an empty box.
+ */
+function previewOf(source: Source): string | undefined {
+  const scale = PREVIEW_EDGE / Math.max(source.width, source.height);
+  const width = Math.max(1, Math.round(source.width * scale));
+  const canvas = scaled(source, width, 'srgb');
+  try {
+    return canvas?.toDataURL('image/png');
+  } catch {
+    return undefined;
+  }
+}
 
 const isHeic = (file: File) => HEIC.test(file.type) || HEIC.test(file.name);
 
@@ -187,6 +208,7 @@ export async function prepareImage(
       width,
       height: Math.max(1, Math.round(bitmap.height * scale)),
       variants,
+      ...(sizes ? { preview: previewOf(bitmap) } : {}),
     };
   } finally {
     bitmap.close();
@@ -246,6 +268,7 @@ export async function uploadImage(
     width: prepared.width,
     height: prepared.height,
     variants,
+    ...(prepared.preview ? { preview: prepared.preview } : {}),
   };
 }
 

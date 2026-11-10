@@ -49,7 +49,7 @@ import { imageAttrs } from './block-commands';
 
 import { lastAudience } from './last-audience';
 import { PhotoComposer, type PhotoComposerHandle } from './photo-composer';
-import { type Photo, joinPost, splitPost } from './photo-doc';
+import { type Photo, type PhotoFrame, joinPost, splitPost } from './photo-doc';
 import { Avatar } from '@features/profiles/avatar';
 import { Modal } from '@shared/ui/modal';
 import { useDismiss } from '@shared/ui/use-dismiss';
@@ -128,6 +128,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
     : (`bodyPlaceholders.p${1 + (Math.floor(seed / 10) % PLACEHOLDERS.body)}` as const);
   const [parts] = useState(() => splitPost(post.content));
   const photosRef = useRef<Photo[]>(parts.photos);
+  const frameRef = useRef<PhotoFrame>(parts.frame);
   const composerRef = useRef<PhotoComposerHandle>(null);
   const [title, setTitle] = useState(post.title);
   const [status, setStatus] = useState<PostStatus>(post.status);
@@ -315,7 +316,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
     // Snapshot now: on unmount the editor may be gone by the time the request is sent.
     const snapshot = {
       title: titleValue.current,
-      content: joinPost(plainDocument(editor.getJSON()), photosRef.current),
+      content: joinPost(plainDocument(editor.getJSON()), photosRef.current, frameRef.current),
     };
     setSaveState('saving');
     const run = (async () => {
@@ -648,6 +649,10 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
             ref={composerRef}
             initial={parts.photos}
             onChange={changePhotos}
+            initialFrame={parts.frame}
+            onFrameChange={(frame) => {
+              frameRef.current = frame;
+            }}
             uploadsPrivate={uploadsPrivate}
           />
         )}

@@ -1,9 +1,11 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ImagePlus, Move, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   type DragEvent,
+  type KeyboardEvent,
+  type PointerEvent,
   type Ref,
   useEffect,
   useImperativeHandle,
@@ -16,7 +18,18 @@ import { PhotoSlide } from '@features/photos/photo-carousel';
 import { looksLikeImage, pickImageFiles, uploadImage } from '@shared/lib/upload-image';
 
 import { takePendingPhotos } from './pending-photos';
-import { MAX_PHOTOS, type Photo, carouselRatio, copyOf, frameStyle, photoKey } from './photo-doc';
+import {
+  MAX_PHOTOS,
+  PHOTO_FRAMES,
+  type Photo,
+  type PhotoFrame,
+  carouselRatio,
+  copyOf,
+  frameStyle,
+  moveFocus,
+  overflow,
+  photoKey,
+} from './photo-doc';
 
 /** Uploads running at once: fast enough, and gentle on a phone's connection. */
 const PARALLEL = 3;
@@ -53,17 +66,23 @@ export type PhotoComposerHandle = {
  * to swipe between, with what can be done to the one in view on the photo itself, and below it
  * all the photos as a strip to pick from and reorder (by dragging, or with the arrows, which also
  * work on touch screens).
+ * The frame's shape is the first photo's, or one chosen for the post (4:5 or square), which every
+ * photo fills; then "Choose what shows" lets the writer drag the photo in view to where it sits.
  * The post's text is their description; alt text is set in the publish panel. Every change goes
- * to `onChange`.
+ * to `onChange` (the frame to `onFrameChange`).
  */
 export function PhotoComposer({
   initial,
   onChange,
+  initialFrame = 'original',
+  onFrameChange,
   uploadsPrivate,
   ref,
 }: {
   initial: Photo[];
   onChange: (photos: Photo[]) => void;
+  initialFrame?: PhotoFrame;
+  onFrameChange?: (frame: PhotoFrame) => void;
   /** Whether new photos go straight to the private bucket (a post for friends). */
   uploadsPrivate?: () => boolean;
   ref?: Ref<PhotoComposerHandle>;
@@ -76,6 +95,12 @@ export function PhotoComposer({
   const [error, setError] = useState<string | null>(null);
   const [fileOver, setFileOver] = useState(false);
   const [dragged, setDragged] = useState<string | null>(null);
+  const [frame, setFrame] = useState<PhotoFrame>(initialFrame);
+  // Choosing what shows of the photo in view (a cropped frame): swiping stops, dragging moves it.
+  const [adjusting, setAdjusting] = useState(false);
+  // Where the photo sits while it's dragged; stored when it's let go.
+  const [dragFocus, setDragFocus] = useState<{ x: number; y: number } | null>(null);
+  const dragStart = useRef<{ x: number; y: number; focus: { x: number; y: number } } | null>(null);
   // The newest list, for uploads that finish after more edits.
   const latest = useRef(photos);
 
@@ -95,6 +120,65 @@ export function PhotoComposer({
   );
   const current = shown[index];
   const currentPhoto = current && !current.pending ? photos[index] : undefined;
+  const cropped = frame !== 'original';
+  const ratio = carouselRatio(shown[0], frame);
+  const focusOf = (photo: { key: string; focus?: { x: number; y: number } }) =>
+    (adjusting && photo.key === current?.key && dragFocus) || photo.focus || { x: 50, y: 50 };
+
+  const chooseFrame = (next: PhotoFrame) => {
+    if (next === frame) return;
+    setFrame(next);
+    setAdjusting(false);
+    onFrameChange?.(next);
+    // Stored again, so where each photo sits goes in (or out) with the frame.
+    onChange(latest.current);
+  };
+  const setFocus = (key: string, focus: { x: number; y: number }) =>
+    update(latest.current.map((photo) => (photo.key === key ? { ...photo, focus } : photo)));
+  const reach = currentPhoto ? overflow(currentPhoto, ratio) : { x: 0, y: 0 };
+  const onAdjustDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!adjusting || !currentPhoto) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragStart.current = { x: event.clientX, y: event.clientY, focus: focusOf(currentPhoto) };
+  };
+  const onAdjustMove = (event: PointerEvent<HTMLDivElement>) => {
+    const start = dragStart.current;
+    if (!start) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    setDragFocus(
+      moveFocus(
+        start.focus,
+        {
+          dx: (event.clientX - start.x) / Math.max(1, box.width),
+          dy: (event.clientY - start.y) / Math.max(1, box.height),
+        },
+        reach,
+      ),
+    );
+  };
+  const onAdjustUp = () => {
+    if (!dragStart.current) return;
+    dragStart.current = null;
+    if (currentPhoto && dragFocus) setFocus(currentPhoto.key, dragFocus);
+    setDragFocus(null);
+  };
+  // The arrow keys move it too, a step at a time; Escape or Enter is done.
+  const onAdjustKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!adjusting || !currentPhoto) return;
+    const step = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[
+      event.key
+    ];
+    if (step) {
+      event.preventDefault();
+      setFocus(
+        currentPhoto.key,
+        moveFocus(focusOf(currentPhoto), { dx: step[0]! * 0.05, dy: step[1]! * 0.05 }, reach),
+      );
+    } else if (event.key === 'Escape' || event.key === 'Enter') {
+      event.preventDefault();
+      setAdjusting(false);
+    }
+  };
 
   // The chosen photo in view: slid in when it's picked in the strip, at once on opening, when it's
   // moved (it stays put on screen; its thumbnail shows the move) and under "reduce motion". One
@@ -211,6 +295,7 @@ export function PhotoComposer({
             width: result.width,
             height: result.height,
             variants: result.variants,
+            ...(result.preview ? { preview: result.preview } : {}),
           };
         }
       }
@@ -307,19 +392,19 @@ export function PhotoComposer({
         </button>
       ) : (
         <section aria-label={t('photos')} className="space-y-3">
-          {/* The frame readers get: the first photo decides its shape, so it holds still while
-              moving between photos, and each photo shows whole inside it. */}
-          <div
-            className="relative overflow-hidden rounded-xl bg-line/40"
-            style={frameStyle(carouselRatio(shown[0]))}
-          >
+          {/* The frame readers get: the first photo decides its shape (or the one chosen), so it
+              holds still while moving between photos, and each photo shows whole inside it (or
+              fills it, cropped where it sits). */}
+          <div className="relative overflow-hidden rounded-xl bg-line/40" style={frameStyle(ratio)}>
             {/* All the photos side by side, to swipe between like a reader does (they snap into
                 place); the one in view is the chosen one, and choosing one in the strip slides
                 it in. Pinned to the frame's edges, as in the reader's carousel. */}
             <div
               ref={rowRef}
               onScroll={(event) => onSwipe(event.currentTarget)}
-              className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className={`absolute inset-0 flex snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                adjusting ? 'overflow-x-hidden' : 'overflow-x-auto'
+              }`}
             >
               {shown.map((photo) => (
                 <div
@@ -327,8 +412,24 @@ export function PhotoComposer({
                   className="relative h-full w-full shrink-0 snap-center snap-always overflow-hidden"
                 >
                   <div
-                    className="absolute inset-0 flex items-center justify-center"
+                    className={`absolute inset-0 flex items-center justify-center ${
+                      adjusting && photo.key === current.key
+                        ? 'cursor-move touch-none select-none outline-none'
+                        : ''
+                    }`}
                     style={photo.pending ? blurred : undefined}
+                    {...(adjusting && photo.key === current.key
+                      ? {
+                          role: 'application',
+                          'aria-label': t('adjustHint'),
+                          tabIndex: 0,
+                          onPointerDown: onAdjustDown,
+                          onPointerMove: onAdjustMove,
+                          onPointerUp: onAdjustUp,
+                          onPointerCancel: onAdjustUp,
+                          onKeyDown: onAdjustKey,
+                        }
+                      : {})}
                   >
                     <PhotoSlide
                       photo={{
@@ -337,9 +438,10 @@ export function PhotoComposer({
                         alt: photo.alt,
                         width: photo.width,
                         height: photo.height,
+                        ...(cropped ? { focus: focusOf(photo) } : {}),
                       }}
                       eager={photo.key === current.key}
-                      cover={photo.pending}
+                      cover={photo.pending || cropped}
                     />
                   </div>
                   {photo.pending && spinner(44)}
@@ -352,10 +454,47 @@ export function PhotoComposer({
             >
               {index + 1}/{shown.length}
             </span>
+            {/* The frame's shape, for the whole post; while choosing what shows, what to do. */}
+            {adjusting ? (
+              <span className="pointer-events-none absolute left-2.5 top-2.5 glass-dark rounded-full px-2.5 py-1 text-xs font-medium text-white">
+                {t('adjustHint')}
+              </span>
+            ) : (
+              photos.length > 0 && (
+                <div
+                  role="radiogroup"
+                  aria-label={t('frame')}
+                  className="absolute left-2.5 top-2.5 glass-dark flex items-center rounded-full p-0.5 text-white"
+                >
+                  {PHOTO_FRAMES.map((option) => {
+                    const name = {
+                      original: 'frameOriginal',
+                      portrait: 'framePortrait',
+                      square: 'frameSquare',
+                    } as const;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={frame === option}
+                        title={t(`${name[option]}Title`)}
+                        onClick={() => chooseFrame(option)}
+                        className={`rounded-full px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
+                          frame === option ? 'bg-white/90 text-black' : 'hover:bg-white/15'
+                        }`}
+                      >
+                        {t(name[option])}
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            )}
             {/* Nothing to do with a photo until it's up. */}
             {currentPhoto && (
               <div className="absolute bottom-2.5 right-2.5 glass-dark flex items-center rounded-full p-0.5 text-white">
-                {photos.length > 1 && (
+                {photos.length > 1 && !adjusting && (
                   <>
                     <button
                       type="button"
@@ -380,15 +519,32 @@ export function PhotoComposer({
                     <span aria-hidden className="mx-0.5 h-4 w-px bg-white/30" />
                   </>
                 )}
-                <button
-                  type="button"
-                  className={tool}
-                  onClick={() => remove(current.key)}
-                  aria-label={t('remove')}
-                  title={t('remove')}
-                >
-                  <Trash2 size={16} />
-                </button>
+                {cropped && (
+                  <>
+                    <button
+                      type="button"
+                      className={tool}
+                      onClick={() => setAdjusting((now) => !now)}
+                      aria-pressed={adjusting}
+                      aria-label={adjusting ? t('adjustDone') : t('adjust')}
+                      title={adjusting ? t('adjustDone') : t('adjust')}
+                    >
+                      {adjusting ? <Check size={16} /> : <Move size={16} />}
+                    </button>
+                    {!adjusting && <span aria-hidden className="mx-0.5 h-4 w-px bg-white/30" />}
+                  </>
+                )}
+                {!adjusting && (
+                  <button
+                    type="button"
+                    className={tool}
+                    onClick={() => remove(current.key)}
+                    aria-label={t('remove')}
+                    title={t('remove')}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                )}
               </div>
             )}
           </div>

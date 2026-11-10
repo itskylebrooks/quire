@@ -16,7 +16,33 @@ export type Photo = {
   width: number | null;
   height: number | null;
   variants: number[];
+  /** A few pixels of it, as a PNG data address: shown, blurred, while the photo loads. */
+  preview?: string;
+  /**
+   * Where the frame sits on it when the post crops to a shape (`frame` other than original):
+   * percentages from the left and top, as `object-position` takes them. The middle by default.
+   */
+  focus?: { x: number; y: number };
 };
+
+/**
+ * The shape a post's photos share: the first photo's own (kept between 4:5 and 2:1, each photo
+ * shown whole), or one chosen for the post, which every photo fills, cropped where it sits.
+ */
+export type PhotoFrame = 'original' | 'portrait' | 'square';
+export const PHOTO_FRAMES: readonly PhotoFrame[] = ['original', 'portrait', 'square'];
+const FRAME_RATIOS: Record<Exclude<PhotoFrame, 'original'>, number> = {
+  portrait: 4 / 5,
+  square: 1,
+};
+
+/** A stored preview, only if it's what uploads make: a small PNG, nothing else. */
+const PREVIEW = /^data:image\/png;base64,[A-Za-z0-9+/]{16,2000}={0,2}$/;
+
+const percent = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.round(Math.min(100, Math.max(0, value)) * 10) / 10
+    : null;
 
 export const MAX_PHOTOS = 20;
 /** The longest alt text a photo takes. */
@@ -33,8 +59,18 @@ export const photoKey = () => `photo-${nextKey++}`;
 const whole = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
 
+/** A stored focus, kept to the photo (0 to 100 each way); nothing when it's missing or odd. */
+function focusFrom(value: unknown): Photo['focus'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const { x, y } = value as Record<string, unknown>;
+  const fx = percent(x);
+  const fy = percent(y);
+  return fx === null || fy === null ? undefined : { x: fx, y: fy };
+}
+
 function photoFrom(attrs: Record<string, unknown>): Photo | null {
   if (typeof attrs.src !== 'string' || !attrs.src) return null;
+  const focus = focusFrom(attrs.focus);
   return {
     key: photoKey(),
     src: attrs.src,
@@ -44,34 +80,57 @@ function photoFrom(attrs: Record<string, unknown>): Photo | null {
     variants: Array.isArray(attrs.variants)
       ? attrs.variants.map(whole).filter((w): w is number => w !== null)
       : [],
+    ...(typeof attrs.preview === 'string' && PREVIEW.test(attrs.preview)
+      ? { preview: attrs.preview }
+      : {}),
+    ...(focus ? { focus } : {}),
   };
 }
 
-/** A post's photos and the rest of it (the text, as the editor holds it). */
-export function splitPost(doc: JSONContent): { photos: Photo[]; body: JSONContent } {
+/** A stored frame; anything else is the photos' own shape. */
+export const frameFrom = (value: unknown): PhotoFrame =>
+  value === 'portrait' || value === 'square' ? value : 'original';
+
+/** A post's photos, the frame they share, and the rest of it (the text, as the editor holds it). */
+export function splitPost(doc: JSONContent): {
+  photos: Photo[];
+  frame: PhotoFrame;
+  body: JSONContent;
+} {
   const blocks = doc.content ?? [];
   const gallery = blocks.find((node) => node.type === GALLERY);
   const listed = Array.isArray(gallery?.attrs?.photos) ? gallery.attrs.photos : [];
   return {
     photos: listed.flatMap((attrs: Record<string, unknown>) => photoFrom(attrs) ?? []),
+    frame: frameFrom(gallery?.attrs?.frame),
     body: { type: 'doc', content: blocks.filter((node) => node.type !== GALLERY) },
   };
 }
 
-/** The stored document: the gallery first (when there are photos), then the text. */
-export function joinPost(body: JSONContent, photos: Photo[]): JSONContent {
+/**
+ * The stored document: the gallery first (when there are photos), then the text. The frame is
+ * stored only when one was chosen, and a photo's focus only where the frame crops.
+ */
+export function joinPost(
+  body: JSONContent,
+  photos: Photo[],
+  frame: PhotoFrame = 'original',
+): JSONContent {
   const text = (body.content ?? []).filter((node) => node.type !== GALLERY);
   const gallery: JSONContent[] = photos.length
     ? [
         {
           type: GALLERY,
           attrs: {
-            photos: photos.map(({ src, alt, width, height, variants }) => ({
+            ...(frame !== 'original' ? { frame } : {}),
+            photos: photos.map(({ src, alt, width, height, variants, preview, focus }) => ({
               src,
               alt,
               width,
               height,
               variants,
+              ...(preview ? { preview } : {}),
+              ...(focus && frame !== 'original' ? { focus } : {}),
             })),
           },
         },
@@ -105,10 +164,14 @@ export function plainText(doc: JSONContent): string {
     .join('\n\n');
 }
 
-/** A photo post as feeds show it: its photos, and its text as the description. */
-export function photoPostFromDoc(doc: JSONContent): { description: string; photos: Photo[] } {
-  const { photos, body } = splitPost(doc);
-  return { description: plainText(body), photos };
+/** A photo post as feeds show it: its photos, their frame, and its text as the description. */
+export function photoPostFromDoc(doc: JSONContent): {
+  description: string;
+  photos: Photo[];
+  frame: PhotoFrame;
+} {
+  const { photos, frame, body } = splitPost(doc);
+  return { description: plainText(body), photos, frame };
 }
 
 /** Paragraphs from text: a blank line starts a new one, a single newline is a line break. */
@@ -134,13 +197,49 @@ export function docFromPhotoPost(post: { description: string; photos: Photo[] })
 }
 
 /**
- * The shape all of a post's photos share in a carousel: the first photo's, kept between portrait
- * (4:5) and wide (2:1), so the frame doesn't change while swiping. Photos of another shape (or
- * taller than the frame can be) show whole inside it, the space beside them in their own colors.
+ * The shape all of a post's photos share in a carousel, so the frame doesn't change while
+ * swiping: the chosen frame's, or else the first photo's, kept between portrait (4:5) and wide
+ * (2:1). In the first photo's shape, photos of another shape (or taller than the frame can be)
+ * show whole inside it, the space beside them in their own colors; in a chosen one, every photo
+ * fills it.
  */
-export function carouselRatio(first: { width: number | null; height: number | null } | undefined) {
+export function carouselRatio(
+  first: { width: number | null; height: number | null } | undefined,
+  frame: PhotoFrame = 'original',
+) {
+  if (frame !== 'original') return FRAME_RATIOS[frame];
   const ratio = first?.width && first.height ? first.width / first.height : 4 / 3;
   return Math.min(2, Math.max(4 / 5, ratio));
+}
+
+/**
+ * How far a photo reaches past a frame it fills, as a share of the frame each way: what dragging
+ * it can use. A photo wider than the frame overflows sideways, a taller one up and down.
+ */
+export function overflow(
+  photo: { width: number | null; height: number | null },
+  ratio: number,
+): { x: number; y: number } {
+  if (!photo.width || !photo.height) return { x: 0, y: 0 };
+  const own = photo.width / photo.height;
+  return own > ratio ? { x: own / ratio - 1, y: 0 } : { x: 0, y: ratio / own - 1 };
+}
+
+/**
+ * A photo's focus after dragging it by (dx, dy), as shares of the frame's width and height:
+ * dragging right shows more of its left, so the focus moves the other way, by as much of the
+ * photo's overflow as the drag covered.
+ */
+export function moveFocus(
+  focus: { x: number; y: number },
+  drag: { dx: number; dy: number },
+  reach: { x: number; y: number },
+): { x: number; y: number } {
+  const clamp = (value: number) => Math.round(Math.min(100, Math.max(0, value)) * 10) / 10;
+  return {
+    x: reach.x > 0 ? clamp(focus.x - (drag.dx / reach.x) * 100) : focus.x,
+    y: reach.y > 0 ? clamp(focus.y - (drag.dy / reach.y) * 100) : focus.y,
+  };
 }
 
 /**

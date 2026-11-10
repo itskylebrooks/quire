@@ -1437,13 +1437,7 @@ isOneToOne: false
                     "followers": number | null,"name": string | null,"position": number | null,"posts": number | null,"posts_this_week": number | null,"slug": string | null
                   }
                   ComputedFields: never
-                  Insert: {
-                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"posts_this_week"?: never,"slug"?: string | null
-                         }
-                        Update: {
-                           "followers"?: never,"name"?: string | null,"position"?: number | null,"posts"?: never,"posts_this_week"?: never,"slug"?: string | null
-                         }
-                        Relationships: [
+                  Relationships: [
                     
                   ]
                 },"trending_posts": {
@@ -1921,6 +1915,11 @@ isOneToOne: false
                            },
 "take_down_comment":
 { Args: { "p_action": string,"p_comment": number,"p_moderator": string,"p_reason": string,"p_rule"?: string,"p_state": string }; Returns: string
+                           },
+"topic_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "followers": number,"posts": number,"posts_this_week": number,"topic": string
+            }[]
                            },
 "topic_posts":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_sort"?: string,"p_topic": string }; Returns: {

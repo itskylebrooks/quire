@@ -12,14 +12,13 @@ select is_empty(
   'every table has row-level security'
 );
 
--- Views run with the reader's rights, except topic_stats (counts private topic follows, so
--- it can't, and it's read-only).
-select set_eq(
+-- Views run with the reader's rights, all of them. Counts that need more (topic follows, trending)
+-- come from security-definer functions that return only the counts.
+select is_empty(
   $$ select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'public' and c.relkind = 'v'
        and not coalesce(c.reloptions @> array['security_invoker=true'], false) $$,
-  array['topic_stats'],
-  'only topic_stats runs with its owner''s rights'
+  'every view runs with the reader''s rights'
 );
 
 -- Grants ---------------------------------------------------------------------------------
@@ -191,6 +190,7 @@ select set_eq(
     'suspend_account:authenticated',
     'suspended_among:anon+authenticated',
     'topic_posts:anon+authenticated',
+    'topic_counts:anon+authenticated',
     'topics_feed:authenticated',
     'trending_scores:anon+authenticated',
     'unread_conversations:authenticated',

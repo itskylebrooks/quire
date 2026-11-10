@@ -551,7 +551,8 @@ A person's place on Quire is their page: what the code and the database still ca
   `#33201f`. Tokens in `src/app/globals.css` (and Tailwind's `accent`, `accent-fill`,
   `on-accent`, `accent-soft`). Light pages are a warm off-white `#fbf9f5`.
 - Errors and destructive actions: an orange-red (`danger`, light `#c93d14`, dark `#ff7a4d`),
-  always with an icon (errors a circled "!", actions their own: trash, ban, hide…). Unread
+  with filled buttons in a muted, darker one (`danger-fill`, light `#a8452c`, dark `#8c3b26`,
+  white labels) so a Delete button doesn't glare, always with an icon (errors a circled "!", actions their own: trash, ban, hide…). Unread
   dots and badges are neutral: nothing in Quire is urgent.
 - Lucide icons, and Quire's own dropdowns rather than the browser's.
 - Quire's own name and wordmark (quire.blog). No logos, illustrations or copy from other

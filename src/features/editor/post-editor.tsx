@@ -721,7 +721,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
               type="button"
               onClick={remove}
               disabled={deleting}
-              className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-60"
+              className="rounded-lg bg-danger-fill px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-60"
             >
               <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
               {t('delete')}

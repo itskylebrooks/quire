@@ -15,6 +15,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # The app never reads docs/ or a Markdown file, so a pull request that only changes those
+      # skips the database, API and browser tests (formatting still checks them). Pushes to main
+      # and manual runs always run everything.
+      - id: diff
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A pull request is checked out as its merge into main, so the first parent is main.
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          echo "$changed"
+          if echo "$changed" | grep -qvE '(^docs/|\.md$)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only docs changed: the database, API and browser tests are skipped."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   checks:
     name: Format, lint, types and unit tests
     runs-on: ubuntu-latest
@@ -36,10 +65,19 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+  # The browser tests take most of the time, one at a time, so they're split across three
+  # machines, each with its own local Supabase and production build. Each test file runs whole on
+  # one of them, as before.
   tests:
-    name: Database, API and browser tests
+    name: Database, API and browser tests (${{ matrix.shard }}/3)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -57,18 +95,43 @@ jobs:
       - name: Settings for the test runners
         run: grep -E '^[A-Z_]+=' .env.local >> "$GITHUB_ENV"
       - name: Database tests
+        if: matrix.shard == 1
         run: pnpm test:db
       - name: API tests
+        if: matrix.shard == 1
         run: pnpm test:api
       - name: Chromium for the browser tests
         run: pnpm exec playwright install --with-deps chromium
+      # Next's own build cache: only what's unchanged since the last build is reused.
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'messages/**', 'public/**', 'next.config.mjs') }}
+          restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Browser tests (against a production build)
-        run: pnpm test:e2e:prod
+        run: pnpm test:e2e:prod --shard=${{ matrix.shard }}/3
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
           retention-days: 7
+
+  # One result under the check's old name, so what main requires doesn't change: green when every
+  # part passed, or when only docs changed.
+  tests-result:
+    name: Database, API and browser tests
+    needs: [changes, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          echo "changes: $CHANGES, tests: $TESTS"
+          [ "$CHANGES" = success ] || exit 1
+          [ "$TESTS" = success ] || [ "$TESTS" = skipped ] || exit 1

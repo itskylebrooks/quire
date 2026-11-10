@@ -13,7 +13,9 @@ need Chromium once: `pnpm exec playwright install chromium`.
 | `pnpm test:e2e:prod` | The same, against a production build (steadier; what CI runs)     | ~2 min |
 | `pnpm test:all`      | All four, in that order                                           |        |
 
-CI (`.github/workflows/ci.yml`) runs all of them on every push to `main` and on pull requests.
+CI (`.github/workflows/ci.yml`) runs all of them on every push to `main` and on pull requests,
+with the browser tests split across three machines (`--shard`). A pull request that only changes
+`docs/` or Markdown files runs only the formatting, lint, types and unit tests.
 
 The database, API and browser tests first check that the local database has every migration in
 `supabase/migrations` (`scripts/check-migrations.mjs`), and stop with the fix when it doesn't:

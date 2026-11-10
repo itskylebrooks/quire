@@ -42,12 +42,13 @@ posts or promoted placements, on readers' pages or authors'.
   Topics feed, and can be followed later on Explore and topic pages), with Continue whether or
   not any are picked. Then on to where they were going (an inviter's page, when they came
   through one). When the
-  Terms change, a bar on every page asks to accept the new version. Quire is invite-only for now
-  (`INVITE_ONLY`, with sign-ups closed in Supabase): a code goes only to an address that has an
-  account, or to someone who came through a working invite link, whose account the app makes
-  first; anyone else is told Quire is invite-only, and nothing is created or emailed. An account
-  whose code is never entered goes after a week. The sign-in page says so, and without a working
-  invite link the welcome step offers nothing but Sign out. An invite link (`/invite/<token>`) is one
+  Terms change, a bar on every page asks to accept the new version. Sign-ups are open since
+  the public release: a code goes to any address, behind the bot check, and makes its account.
+  An account whose code is never entered goes after a week. One switch closes them again
+  (`INVITE_ONLY`, with sign-ups closed in Supabase): then a code goes only to an address that
+  has an account, or to someone who came through a working invite link, whose account the app
+  makes first; anyone else is told Quire is invite-only, the sign-in page says so, and without
+  a working invite link the welcome step offers nothing but Sign out. An invite link (`/invite/<token>`) is one
   per account, with a random 128-bit token, good for 7 days and 20 joins; "New link" replaces
   it, which is how one is taken back. The database keeps a hash and an encrypted copy, never
   the token. Who invited whom is recorded on the profile. Until the welcome step is
@@ -369,9 +370,9 @@ A person's place on Quire is their page: what the code and the database still ca
 
 ## 6. Discovery
 
-- **Built** While Quire is invite-only, a signed-out visitor's home (`/`) leads to About: nobody
-  can join from the feed, and a young Quire's public feed is mostly empty. Opening sign-ups
-  brings the feed below back.
+- **Built** Signed out, home (`/`) leads to About while Trending is hidden (or Quire is
+  invite-only): without Trending, both feeds would only ask to sign in. With Trending on, the
+  feed below is a visitor's home.
 - **Built** Home feed with three tabs: **Following** (posts from people you follow, newest
   first), **Topics** (one feed of every topic you follow, ranked by engagement and freshness,
   each card naming its topic), and **Trending** (the formula alone, the same for everyone:
@@ -551,7 +552,8 @@ A person's place on Quire is their page: what the code and the database still ca
   `#33201f`. Tokens in `src/app/globals.css` (and Tailwind's `accent`, `accent-fill`,
   `on-accent`, `accent-soft`). Light pages are a warm off-white `#fbf9f5`.
 - Errors and destructive actions: an orange-red (`danger`, light `#c93d14`, dark `#ff7a4d`),
-  always with an icon (errors a circled "!", actions their own: trash, ban, hide…). Unread
+  with filled buttons in a muted, darker one (`danger-fill`, light `#a8452c`, dark `#8c3b26`,
+  white labels) so a Delete button doesn't glare, always with an icon (errors a circled "!", actions their own: trash, ban, hide…). Unread
   dots and badges are neutral: nothing in Quire is urgent.
 - Lucide icons, and Quire's own dropdowns rather than the browser's.
 - Quire's own name and wordmark (quire.blog). No logos, illustrations or copy from other

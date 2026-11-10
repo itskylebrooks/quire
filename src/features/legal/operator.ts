@@ -79,12 +79,12 @@ export const OPERATOR = {
 };
 
 /**
- * Quire opens by invitation for now: a new account needs an invite link from someone already on
- * Quire; signing in to an existing account works as usual. Supabase takes no sign-ups meanwhile
- * (enable_signup in supabase/config.toml): to open them, once the Impressum has its postal
- * address, set this to false and that to true, together.
+ * Whether a new account needs an invite link from someone already on Quire. Off since the public
+ * release: anyone can sign up, and an invite link still makes its newcomer follow the inviter and
+ * ask to be friends. To close sign-ups again, set this to true and enable_signup in
+ * supabase/config.toml to false, together (then `supabase config push`).
  */
-export const INVITE_ONLY = true;
+export const INVITE_ONLY = false;
 
 /**
  * The version of the Terms an account accepts, recorded on its profile: the date the current

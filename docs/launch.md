@@ -5,20 +5,20 @@ is done; these steps need accounts, keys or infrastructure that only exist in pr
 Checked against production on 2026-11-07: a ticked box is one that was seen working, not one
 that was meant to be done.
 
-## Where it stands (2026-11-09)
+## Where it stands (2026-11-10)
 
 The short answer to "what's left before going public", kept current so nobody has to read the
-whole list again; the sections below hold the details. Going public is two switches thrown
-together (§8, the invite-only item): `INVITE_ONLY = false` in `operator.ts` and
-`enable_signup = true` in `supabase/config.toml` (Topics, Explore and Stats are on in the code
-since 2026-11-10; Trending stays hidden). Running: the site on quire.blog, sign-in by email code behind Turnstile, Resend for
+whole list again; the sections below hold the details. Sign-ups are open since the public release
+(§8, the sign-ups item: `INVITE_ONLY = false` in `operator.ts` and `enable_signup = true` in
+`supabase/config.toml`, pushed with `supabase config push`). Topics, Explore and Stats are on
+in the code since 2026-11-10; Trending stays hidden. Running: the site on quire.blog, sign-in by email code behind Turnstile, Resend for
 email, the two crons, error reports to Sentry, daily database backups on Supabase and the
 nightly photo backup to R2. The direction set on 2026-11-09 ("photos and words from people you
 know", docs/decisions.md) is in the app: the About page and site description, "page" for a
 person's place, the invite link in welcome, the publish panel's memory. Still to do, in the
 order it matters:
 
-**Before strangers can sign up**
+**Open while sign-ups are** (Kyle opened them without 1 and 3, by choice)
 
 1. The Impressum's postal address (§8): required by law for a site run from Germany, so a
    fault today, not only at release. A forwarding address service or the home address.
@@ -27,9 +27,9 @@ order it matters:
 3. The eight legal texts reviewed by a lawyer or a vetted generator, and the Terms'
    `effective` date set once they're final (§8).
 4. The three mailboxes the pages name receive mail: one test message to each (§8).
-5. Sign-in codes through Brevo, not Resend (§2), so notification mail can't use up the quota
-   sign-in needs; then Supabase's "emails sent per hour" raised from the default (§1): sized
-   for a dev project, it would lock sign-ins out on the first busy evening. Dashboard only.
+5. Resend on the Pro plan (§2): the free plan's 100 a day is shared by sign-in codes and
+   Quire's own email, so a busy evening would stop sign-in codes until midnight UTC.
+   Supabase's "emails sent per hour" is raised already (§1).
 
 **For the first week**
 
@@ -56,8 +56,8 @@ date above is more than a few weeks old, check the list against production again
       from `supabase/config.toml` (`supabase config push`, which takes `[remotes.production]`
       for what differs from local: the site address, one code a minute). Later migrations go
       out the same way; check first with `supabase db push --dry-run --remote` and `supabase config diff`.
-- [ ] Supabase → Authentication → Rate Limits: raise "emails sent per hour" from the default to
-      about 100 (config push doesn't manage it), which Brevo's 300 a day covers.
+- [x] Supabase → Authentication → Rate Limits: raise "emails sent per hour" from the default to
+      about 100 (config push doesn't manage it).
 - [x] Deploy the app (Vercel is the assumed host). Set every variable in `.env.example`:
       Supabase URL and keys, `NEXT_PUBLIC_SITE_URL=https://quire.blog`, `VIEW_HASH_SECRET`,
       the VAPID keys (`pnpm dlx web-push generate-vapid-keys`), `CRON_SECRET`, `EMAIL_SECRET`.
@@ -89,18 +89,11 @@ date above is more than a few weeks old, check the list against production again
 - [ ] DMARC is `p=none`, which only watches. Add a reporting address (`rua=mailto:…`), and once
       a few weeks of reports show nothing but Resend and iCloud sending as `quire.blog`, move to
       `p=quarantine`.
-- [ ] Send Supabase Auth's sign-in codes through Brevo's free plan (300 a day), apart from
-      Quire's own email on Resend's free plan (100 a day, kept to 90 by the sender's budget,
-      docs/email.md). One account for both would let a busy evening of notifications stop
-      sign-in codes until midnight UTC. Until now the codes went through Resend too. 1. Sign up at brevo.com (free plan). Under Senders, Domains & Dedicated IPs → Domains, add
-      `quire.blog` and publish the records Brevo shows (a `brevo-code` TXT and DKIM). Keep
-      the existing Resend records and DMARC as they are. 2. Under Senders, add the address Supabase sends codes from today (its SMTP settings show
-      it; `hello@quire.blog` if unchanged). 3. Under SMTP & API → SMTP, generate an SMTP key (not an API key). 4. Supabase → Authentication → SMTP settings: host `smtp-relay.brevo.com`, port `465`,
-      username the Brevo account's login email, password the SMTP key, the
-      same sender address. Save. 5. Sign in on quire.blog from a private window: the code should arrive from
-      that address. Look at the footer for a "Sent with Brevo" mark (unclear whether the
-      free plan adds one to transactional mail) and check it lands in the inbox. 6. Leave `EMAIL_DAILY_LIMIT` unset on the host while on Resend's free plan; when the plan
-      changes, set it a little under the new daily quota (or `0` for none).
+- [ ] Move Resend to the Pro plan (50,000 a month, no daily cap) before sign-ups open. On the
+      free plan, sign-in codes (Supabase SMTP) and Quire's own email share 100 a day, and once
+      that's used up nobody gets a code until midnight UTC. Quire's own email keeps to a daily
+      budget sized for Pro (1,500, docs/email.md), so the month stays inside the plan with room
+      for sign-in codes and never runs into overage. Nothing to set on the host.
 - [ ] Send yourself one of each from production: a sign-in code, a new-post email, a digest,
       a replies email. Check they land in the inbox (not spam) in Gmail, iCloud and Outlook.
 - [ ] Set up the provider's bounce and complaint webhooks. Today a hard bounce just fails and
@@ -313,14 +306,12 @@ languages read the English with a note.
       (`official@kylebrooks.me`) also receives the contact form (`/contact`). Appeals get a
       human answer. (`quire.blog`'s mail is at iCloud; send a test to each of the three and see
       it arrive.)
-- [ ] **Quire is invite-only for now** (`INVITE_ONLY = true` in operator.ts): a new account
-      needs someone's invite link (a secret one: 7 days, 20 joins, remade from the Invite friends
-      dialog); the welcome step and the sign-in page say so. Open sign-ups only once the
-      Impressum has a postal address (a forwarding address service or the home address: decide,
-      then fill in `address`), and then with the two switches together: `INVITE_ONLY = false`,
-      `enable_signup = true` under `[auth]` in `supabase/config.toml`, pushed with
-      `supabase config push` (Topics, Explore and Stats are on already). Your own first link: sign in, Invite
-      friends, copy.
+- [x] **Sign-ups open** (the public release): `INVITE_ONLY = false` in operator.ts and
+      `enable_signup = true` under `[auth]` in `supabase/config.toml`, the second pushed with
+      `supabase config push` right after the deploy. Invite links keep working: a newcomer
+      through one follows the inviter and asks to be friends. To close sign-ups again, flip both
+      back together. The Impressum still has no postal address (a forwarding address service or
+      the home address: decide, then fill in `address`).
 - [ ] Keep the Privacy page in step with the code: retention (notifications 30 days,
       moderators' notices a year, views linked to a reader 90 days and kept as counts 400,
       backups 7 days on Supabase Pro, deleted photos 30 days in the photo backup), cookies

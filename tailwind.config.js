@@ -39,6 +39,7 @@ export default {
         'accent-soft': 'rgb(var(--color-accent-soft) / <alpha-value>)',
         // Errors and destructive actions (orange-red, apart from the accent).
         danger: 'rgb(var(--color-danger) / <alpha-value>)',
+        'danger-fill': 'rgb(var(--color-danger-fill) / <alpha-value>)',
         'on-danger': 'rgb(var(--color-on-danger) / <alpha-value>)',
       },
       maxWidth: {

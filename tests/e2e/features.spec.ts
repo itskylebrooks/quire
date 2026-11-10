@@ -104,9 +104,9 @@ for (const { name, on, test } of STATES) {
     page,
     people,
   }) => {
-    // Signed out, home is About while Quire is invite-only, whatever is switched on.
+    // Signed out, home is the feed when Trending gives it something to show, About otherwise.
     await page.goto('/');
-    await expect(page).toHaveURL(/\/about$/);
+    await expect(page).toHaveURL(on ? /\/$/ : /\/about$/);
 
     // Ranking is about Trending and Topics: no tab while both are hidden.
     const moderator = await people.create('ft-mod');

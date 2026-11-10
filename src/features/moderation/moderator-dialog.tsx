@@ -183,7 +183,7 @@ function ModeratorForm({
           type="submit"
           disabled={pending}
           className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60 ${
-            danger ? 'bg-danger text-on-danger' : 'bg-ink text-canvas'
+            danger ? 'bg-danger-fill text-on-danger' : 'bg-ink text-canvas'
           }`}
         >
           {danger && <TriangleAlert size={15} aria-hidden className="mr-2 inline align-[-3px]" />}

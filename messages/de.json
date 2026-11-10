@@ -579,7 +579,9 @@
     "save": "Kommentar speichern",
     "send": "Kommentar senden",
     "deletedAccount": "Gelöschtes Konto",
-    "deletedMention": "gelöschtes Konto"
+    "deletedMention": "gelöschtes Konto",
+    "mentionList": "Personen zum Erwähnen",
+    "mentionFriend": "Freund:in"
   },
   "Moderation": {
     "chooseReason": "Wähle einen Grund.",
@@ -909,7 +911,8 @@
       "theme": "Design",
       "display": "Anzeige",
       "inQuire": "In Quire",
-      "visibility": "Sichtbarkeit"
+      "visibility": "Sichtbarkeit",
+      "mentions": "Erwähnungen"
     },
     "appearanceText": "Hell, dunkel oder wie dein Gerät. Wird in diesem Browser gespeichert.",
     "nav": {
@@ -928,7 +931,14 @@
     "searchableNote": "Suchmaschinen wie Google können deine öffentlichen Beiträge anzeigen. Quire sperrt KI-Crawler überall, doch alles Öffentliche im Netz kann trotzdem von Bots kopiert werden, die sich nicht an Regeln halten.",
     "showRecommendations": "Beiträge zeigen, die Menschen empfehlen, denen ich folge",
     "showRecommendationsHint": "Beiträge, die sie empfehlen, erscheinen im Feed „Gefolgt“, mit dem Hinweis, wer sie empfohlen hat. Aus: nur, was sie selbst schreiben.",
-    "linksIntro": "Stehen unter „Über dich“: deine Website, Instagram, Telegram… Bis zu 5."
+    "linksIntro": "Stehen unter „Über dich“: deine Website, Instagram, Telegram… Bis zu 5.",
+    "mentionsFrom": "Wer mich erwähnen kann",
+    "mentionsFromNote": "Alle können deinen Nutzernamen in einen Kommentar schreiben, und er führt zu deiner Seite. Hier legst du fest, wessen Erwähnungen dich benachrichtigen.",
+    "mentionsFromChoice": {
+      "everyone": "Alle",
+      "following": "Leute, denen ich folge",
+      "nobody": "Niemand"
+    }
   },
   "Friends": {
     "add": "Freund hinzufügen",

@@ -277,6 +277,15 @@ A person's place on Quire is their page: what the code and the database still ca
 - **Built** Comments: sort by date or likes, one level of replies, likes, edit and delete,
   @mentions (kept by account: they show the person's current handle, and read "deleted account"
   once it's gone), report and block, and a link anchor per comment (`#c_<id>`).
+- **Built** Mentioning: typing @ in the comment box opens a list of people (arrows and Enter or
+  Tab to pick, Escape to close): your friends first (marked Friend, for you alone), then people
+  you follow, then the post's author and the people commenting on it, then anyone whose handle or
+  name starts with what's typed. A handle that will count (one of the first five, and someone's)
+  gets a soft mark in the box. On a Friends post, people who can't see it are offered all the
+  same (leaving them out would show who the author's friends are); they just aren't notified.
+  Whether a mention notifies is the mentioned person's choice: Settings → Privacy → "Who can
+  mention me", Everyone, People I follow (the default; friends always are) or Nobody. It changes
+  nothing in the comment, which shows the mention as a link either way.
 - **Built** "Read next": related posts.
 - **Built** Views: one per reader per post per day (signed-out readers counted by a keyed
   hash, never stored in clear). A view that reached the end of the post, after about half the

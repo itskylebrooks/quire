@@ -163,28 +163,33 @@ export function MentionTextarea({
   };
 
   const segments = highlightMentions(value, known);
+  // The copy behind exists only while there's something to mark: otherwise the page would hold
+  // the draft twice, for nothing.
+  const marked = segments.some((segment) => segment.mention);
 
   return (
     <div className="relative grid min-w-0 flex-1">
-      <div
-        aria-hidden
-        className="pointer-events-none col-start-1 row-start-1 min-h-[56px] whitespace-pre-wrap break-words py-1 text-[15px] text-transparent"
-      >
-        {segments.map((segment, i) =>
-          segment.mention ? (
-            <span
-              key={i}
-              className="rounded-[3px] bg-accent-soft shadow-[0_0_0_2px_rgb(var(--color-accent-soft))]"
-            >
-              {segment.text}
-            </span>
-          ) : (
-            <span key={i}>{segment.text}</span>
-          ),
-        )}
-        {/* A last empty line still takes its height. */}
-        {value.endsWith('\n') && ' '}
-      </div>
+      {marked && (
+        <div
+          aria-hidden
+          className="pointer-events-none col-start-1 row-start-1 min-h-[56px] whitespace-pre-wrap break-words py-1 text-[15px] text-transparent"
+        >
+          {segments.map((segment, i) =>
+            segment.mention ? (
+              <span
+                key={i}
+                className="rounded-[3px] bg-accent-soft shadow-[0_0_0_2px_rgb(var(--color-accent-soft))]"
+              >
+                {segment.text}
+              </span>
+            ) : (
+              <span key={i}>{segment.text}</span>
+            ),
+          )}
+          {/* A last empty line still takes its height. */}
+          {value.endsWith('\n') && ' '}
+        </div>
+      )}
       <textarea
         ref={textarea}
         value={value}

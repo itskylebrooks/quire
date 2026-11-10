@@ -121,6 +121,10 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
     'srcset',
     /-640w\.jpg 640w, .*-1280w\.jpg 1280w, .*\.jpg 1600w$/,
   );
+  // Drawn in Display P3 where the browser can, and the file says so (its color profile), so a
+  // phone's deepest colors aren't flattened to sRGB on the way up.
+  const bytes = await page.request.get(await first.evaluate((el) => (el as HTMLImageElement).src));
+  expect((await bytes.body()).toString('latin1')).toContain('ICC_PROFILE');
   await carousel.getByRole('button', { name: 'Next photo' }).click();
   await expect(carousel.getByText('2/2')).toBeVisible();
   // Swiping stayed on the blog.
@@ -153,6 +157,32 @@ test('a photo post is a carousel you read in the feed', async ({ browser, people
   // the screen is too short for the first photo's shape at full width.
   expect(photo.width).toBeLessThan(text.width + 1);
   expect(Math.abs(photo.left - text.left - (text.right - photo.right))).toBeLessThan(2);
+
+  // A friend likes it from the feed with a double tap on the photo: a like, never a heart, and a
+  // second double tap doesn't take it back.
+  const reader = await people.create('ph-reader');
+  const readerContext = await browser.newContext();
+  await people.signIn(readerContext, reader);
+  const feed = await readerContext.newPage();
+  await feed.goto(`/@${writer.handle}`);
+  const readerCard = feed.locator('article', { hasText: 'Morning at the harbour' });
+  const readerPhotos = readerCard.getByRole('region', { name: 'Morning at the harbour' });
+  await readerPhotos.dblclick();
+  const like = readerCard.getByRole('button', { name: 'Like 1' });
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
+  await expect(readerCard.getByRole('button', { name: 'Love 0' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await readerPhotos.dblclick();
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
+  // Stored, and the same on the post page.
+  await feed.goto(postUrl);
+  await expect(feed.getByRole('button', { name: 'Like 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await readerContext.close();
   await context.close();
 });
 
@@ -233,5 +263,69 @@ test('an upload that never gets through stops, says so, and leaves the photo out
   ).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole('button', { name: 'Photo 1 of 1' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Add photos' })).toBeVisible();
+  await context.close();
+});
+
+test('a post can crop its photos to one shape, each placed by dragging; they load over a preview', async ({
+  browser,
+  people,
+}) => {
+  const writer = await people.create('ph-frame');
+  const context = await browser.newContext();
+  await people.signIn(context, writer);
+  const page = await context.newPage();
+  await page.goto('/write/photos');
+  await expect(page).toHaveURL(/\/write\/[0-9a-f-]{36}$/);
+  await page.getByRole('textbox', { name: 'Title' }).fill('Square harbour');
+  await addPhotos(page, 'Add photos', [
+    [page, 'wide.jpg', 1500, 1000, '#c0603a'],
+    [page, 'tall.jpg', 900, 1600, '#3a6cc0'],
+  ]);
+  const order = page.getByRole('list', { name: 'Order of the photos' });
+  await expect(order.getByRole('button', { name: 'Photo 2 of 2' })).not.toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
+  const frame = page.getByRole('region', { name: 'Photos' }).locator('[style*="aspect-ratio"]');
+  const shape = async () =>
+    frame.first().evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return box.width / box.height;
+    });
+  // The first photo's shape to start with; square once chosen, every photo filling it.
+  expect(await shape()).toBeCloseTo(1.5, 1);
+  const frames = page.getByRole('radiogroup', { name: 'Frame' });
+  await frames.getByRole('radio', { name: '1:1' }).click();
+  await expect(frames.getByRole('radio', { name: '1:1' })).toHaveAttribute('aria-checked', 'true');
+  expect(await shape()).toBeCloseTo(1, 1);
+
+  // Choose what shows: swiping stops, and dragging the photo moves it in the frame.
+  await page.getByRole('button', { name: 'Choose what shows' }).click();
+  const surface = page.getByRole('application', { name: 'Drag the photo' });
+  const box = (await surface.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByText('Draft saved')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Publish now' }).click();
+  await expect(page).toHaveURL(new RegExp(`/@${writer.handle}/[A-Za-z0-9_-]+$`));
+
+  // Readers get the same square, the first photo moved to its left edge, the second centered.
+  const carousel = page.getByRole('region', { name: 'Square harbour' });
+  const ratio = await carousel.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width / r.height;
+  });
+  expect(ratio).toBeCloseTo(1, 1);
+  const images = carousel.locator('img');
+  await expect(images.nth(0)).toHaveCSS('object-fit', 'cover');
+  await expect(images.nth(0)).toHaveCSS('object-position', '0% 50%');
+  await expect(images.nth(1)).toHaveCSS('object-position', '50% 50%');
+  // Each photo has a few of its pixels stored, painted blurred in its place until it loads.
+  await expect(carousel.locator('[style*="data:image/png;base64,"]')).toHaveCount(2);
   await context.close();
 });

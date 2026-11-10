@@ -1283,7 +1283,17 @@
     "moveRight": "Move right",
     "remove": "Remove photo",
     "altPlaceholder": "What’s in the photo, for people who can’t see it",
-    "altLabel": "Alt text for photo {number}"
+    "altLabel": "Alt text for photo {number}",
+    "frame": "Frame",
+    "frameOriginal": "Original",
+    "framePortrait": "4:5",
+    "frameSquare": "1:1",
+    "frameOriginalTitle": "Each photo whole, in the first one’s shape",
+    "framePortraitTitle": "Portrait, every photo filling it",
+    "frameSquareTitle": "Square, every photo filling it",
+    "adjust": "Choose what shows",
+    "adjustDone": "Done",
+    "adjustHint": "Drag the photo"
   },
   "Photos": {
     "carousel": "carousel",

@@ -1793,7 +1793,7 @@ isOneToOne: false
                            },
 "post_media":
 { Args: { "p_ids": (string)[] }; Returns: {
-              "audience": string,"content": Json,"cover": Json,"format": string,"id": string,"photo_count": number
+              "audience": string,"comments_enabled": boolean,"content": Json,"cover": Json,"format": string,"id": string,"photo_count": number,"reactions": Json,"reactions_enabled": boolean
             }[]
                            },
 "post_visible":

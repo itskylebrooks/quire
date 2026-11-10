@@ -5,10 +5,13 @@ import {
   frameStyle,
   docFromPhotoPost,
   joinPost,
+  moveFocus,
+  overflow,
   photoPostFromDoc,
   plainText,
   splitPost,
 } from '@features/editor/photo-doc';
+import { photosFromDoc } from '@features/photos/photos';
 import { imageSize, variantUrl, variantWidthsFor } from '@shared/lib/image-variants';
 
 const photo = (src: string) => ({
@@ -114,6 +117,94 @@ describe('photo posts', () => {
     expect(carouselRatio({ width: 1024, height: 1536 })).toBe(4 / 5);
     expect(carouselRatio({ width: 4000, height: 1000 })).toBe(2);
     expect(carouselRatio({ width: null, height: null })).toBeCloseTo(4 / 3);
+  });
+
+  it('give a carousel the shape chosen for the post, whatever the first photo’s', () => {
+    expect(carouselRatio({ width: 4000, height: 1000 }, 'portrait')).toBe(4 / 5);
+    expect(carouselRatio({ width: 1000, height: 3000 }, 'square')).toBe(1);
+    expect(carouselRatio({ width: 1500, height: 1000 }, 'original')).toBe(1.5);
+  });
+
+  it('store a chosen frame, and where each photo sits only while the frame crops', () => {
+    const body = { type: 'doc', content: [{ type: 'paragraph' }] };
+    const placed = { ...photo('/media/a.jpg'), focus: { x: 20, y: 80 } };
+    const square = joinPost(body, [placed], 'square');
+    expect(square.content![0]!.attrs).toMatchObject({
+      frame: 'square',
+      photos: [{ focus: { x: 20, y: 80 } }],
+    });
+    expect(splitPost(square)).toMatchObject({
+      frame: 'square',
+      photos: [{ focus: { x: 20, y: 80 } }],
+    });
+    // Back to the photos' own shape: nothing about frames or focus is stored.
+    const original = joinPost(body, [placed], 'original');
+    expect(original.content![0]!.attrs).not.toHaveProperty('frame');
+    expect(original.content![0]!.attrs!.photos[0]).not.toHaveProperty('focus');
+    expect(splitPost(original).frame).toBe('original');
+  });
+
+  it('read only sensible frames, focus and previews back', () => {
+    const { photos, frame } = splitPost({
+      type: 'doc',
+      content: [
+        {
+          type: 'gallery',
+          attrs: {
+            frame: 'panorama',
+            photos: [
+              {
+                src: '/media/a.jpg',
+                focus: { x: 140, y: -3 },
+                preview: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAH',
+              },
+              { src: '/media/b.jpg', focus: { x: 'left' }, preview: 'javascript:alert(1)' },
+              { src: '/media/c.jpg', preview: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' },
+            ],
+          },
+        },
+      ],
+    });
+    expect(frame).toBe('original');
+    expect(photos[0]).toMatchObject({
+      focus: { x: 100, y: 0 },
+      preview: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAH',
+    });
+    expect(photos[1]).not.toHaveProperty('focus');
+    expect(photos[1]).not.toHaveProperty('preview');
+    expect(photos[2]).not.toHaveProperty('preview');
+  });
+
+  it('show a cropped post’s photos filling the frame, each where it sits (the middle at first)', () => {
+    const doc = joinPost(
+      { type: 'doc', content: [] },
+      [{ ...photo('/media/a.jpg'), focus: { x: 10, y: 50 } }, photo('/media/b.jpg')],
+      'portrait',
+    );
+    const shown = photosFromDoc(doc)!;
+    expect(shown).toMatchObject({ ratio: 4 / 5, fill: true });
+    expect(shown.items.map((item) => item.focus)).toEqual([
+      { x: 10, y: 50 },
+      { x: 50, y: 50 },
+    ]);
+    const whole = photosFromDoc(joinPost({ type: 'doc', content: [] }, [photo('/media/a.jpg')]))!;
+    expect(whole.fill).toBe(false);
+    expect(whole.items[0]).not.toHaveProperty('focus');
+  });
+
+  it('move a photo in its frame by as much as it reaches past it', () => {
+    // A 3:2 photo in a square frame reaches half the frame's width past it, sideways only.
+    expect(overflow({ width: 1500, height: 1000 }, 1)).toEqual({ x: 0.5, y: 0 });
+    expect(overflow({ width: 1000, height: 2000 }, 4 / 5).y).toBeCloseTo(0.6);
+    // Dragging right by a quarter of the frame shows more of its left: half of its reach.
+    expect(moveFocus({ x: 50, y: 50 }, { dx: 0.25, dy: 0.3 }, { x: 0.5, y: 0 })).toEqual({
+      x: 0,
+      y: 50,
+    });
+    expect(moveFocus({ x: 50, y: 50 }, { dx: -0.1, dy: 0 }, { x: 0.5, y: 0 })).toEqual({
+      x: 70,
+      y: 50,
+    });
   });
 
   it('keep the frame’s shape: full width, or narrower when the screen caps its height', () => {

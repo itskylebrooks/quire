@@ -1283,7 +1283,17 @@
     "moveRight": "Nach rechts",
     "remove": "Foto entfernen",
     "altPlaceholder": "Was auf dem Foto ist, für Menschen, die es nicht sehen können",
-    "altLabel": "Alt-Text für Foto {number}"
+    "altLabel": "Alt-Text für Foto {number}",
+    "frame": "Format",
+    "frameOriginal": "Original",
+    "framePortrait": "4:5",
+    "frameSquare": "1:1",
+    "frameOriginalTitle": "Jedes Foto ganz, im Format des ersten",
+    "framePortraitTitle": "Hochformat, jedes Foto füllt es",
+    "frameSquareTitle": "Quadratisch, jedes Foto füllt es",
+    "adjust": "Ausschnitt wählen",
+    "adjustDone": "Fertig",
+    "adjustHint": "Foto verschieben"
   },
   "Photos": {
     "carousel": "Karussell",

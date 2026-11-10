@@ -21,12 +21,26 @@ test('counts appear only when there are any; views are the author’s alone', as
   const quietCard = page.locator('article', { hasText: 'Nobody yet' });
   const talkedCard = page.locator('article', { hasText: 'Talked about' });
   await expect(quietCard).toBeVisible();
-  await expect(quietCard.getByLabel(/comment|reaction|view/i)).toHaveCount(0);
+  await expect(quietCard.getByLabel(/^\d+ (comment|reaction|view)/i)).toHaveCount(0);
+  // Reactions are right on the card: a like and a heart, with no count until there is one.
+  await expect(quietCard.getByRole('button', { name: 'Like 0' })).toBeVisible();
+  await expect(quietCard.getByRole('button', { name: 'Love 0' })).not.toContainText('0');
   await expect(quietCard.getByText(/min read/)).toHaveCount(0);
   // A short post is read whole on its card.
   await expect(quietCard).toContainText('Hello there, reader. This is a test.');
   await expect(talkedCard.getByLabel('1 comment')).toBeVisible();
-  await expect(talkedCard.getByLabel(/reaction|view/i)).toHaveCount(0);
+  await expect(talkedCard.getByLabel(/^\d+ (reaction|view)/i)).toHaveCount(0);
+  // A like from the card itself, without opening the post; it's the reader's own, and it stays.
+  await talkedCard.getByRole('button', { name: 'Like 0' }).click();
+  await expect(talkedCard.getByRole('button', { name: 'Like 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.reload();
+  await expect(talkedCard.getByRole('button', { name: 'Like 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   // The post page: reading time at the top, no views for a reader.
   await page.goto(`/@${writer.handle}/${talked.slug}`);

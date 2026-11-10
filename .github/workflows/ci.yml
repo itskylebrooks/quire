@@ -47,9 +47,9 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
-          version: 2.120.0
+          version: 3.1.0
       # The same one command as on a laptop: dependencies, the local Supabase (every migration),
       # .env.local with throwaway secrets, and the sample blogs. Nothing here needs real secrets.
       - name: Set up (pnpm bootstrap)

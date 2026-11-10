@@ -51,10 +51,10 @@ date above is more than a few weeks old, check the list against production again
 ## 1. Hosting and database
 
 - [x] Create the hosted Supabase project: "Quire", Frankfurt (`ufklaxaazzohfduxlgej`, linked).
-      Migrations applied (`supabase db push`); sign-in settings and both email templates pushed
+      Migrations applied (`supabase db push --remote`); sign-in settings and both email templates pushed
       from `supabase/config.toml` (`supabase config push`, which takes `[remotes.production]`
       for what differs from local: the site address, one code a minute). Later migrations go
-      out the same way; check first with `supabase db push --dry-run` and `supabase config diff`.
+      out the same way; check first with `supabase db push --dry-run --remote` and `supabase config diff`.
 - [ ] Supabase → Authentication → Rate Limits: raise "emails sent per hour" from the default to
       about 30 (config push doesn't manage it).
 - [x] Deploy the app (Vercel is the assumed host). Set every variable in `.env.example`:
@@ -223,7 +223,7 @@ Session replay is off.
 - [ ] Confirm daily backups are on in Supabase (Pro plan: daily, 7 days; PITR if you want
       point-in-time).
 - [ ] Do one restore drill: restore yesterday's backup into a scratch project, run
-      `supabase test db --db-url <its connection string>` against it (`pnpm test:db` checks
+      `supabase test db --remote=<its connection string>` against it (`pnpm test:db` checks
       the local database first), note how long it took. Repeat twice a year.
 - [x] Photos aren't in the database backup. `.github/workflows/photo-backup.yml` copies both
       buckets (`images`, and `post-images` for Friends posts) every night to a separate store.

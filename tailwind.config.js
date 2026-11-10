@@ -44,6 +44,10 @@ export default {
       maxWidth: {
         // 700px of text plus the 16px gutters.
         column: '732px',
+        // The header's row and the two panes of Messages on a wide screen: as wide as Home's three
+        // columns ever reach (the 600px feed, 220px of menu beside it and 340px of aside, from the
+        // middle out), so the header ends where Home does and nothing stretches across a big screen.
+        shell: '1280px',
       },
     },
   },

@@ -21,7 +21,8 @@ export function MessagesSplit({ list, children }: { list: ReactNode; children: R
   const open = handle !== null;
   const split = useMediaQuery(SPLIT);
   return (
-    <div className="min-[1025px]:grid min-[1025px]:grid-cols-[360px_minmax(0,1fr)]">
+    // Kept to the header's width on a big screen, with a hairline either side once there's room.
+    <div className="min-[1025px]:mx-auto min-[1025px]:grid min-[1025px]:max-w-shell min-[1025px]:grid-cols-[360px_minmax(0,1fr)] min-[1281px]:border-x min-[1281px]:border-line">
       {/* The list is fetched with the layout, which stays put while conversations change: it's
           rendered again each time one opens (and every minute) for what's new and what's read.
           On a phone with a conversation open it isn't on screen, so it waits until it is. */}

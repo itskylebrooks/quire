@@ -116,8 +116,8 @@ export function MobileNav({ profile }: { profile: Profile }) {
           transition={spring}
         >
           <m.div
-            className="glass relative inline-flex items-center overflow-hidden rounded-full border"
-            // The glass (globals.css) carries the page-transition name itself (drawn above the
+            className="surface-float surface-sheer relative inline-flex items-center overflow-hidden rounded-full border"
+            // The bar's own pane (globals.css) carries the page-transition name itself (drawn above the
             // changing page): a named ancestor would wall the blur off from the page behind it.
             style={{ viewTransitionName: 'mobile-nav' }}
             initial={false}

@@ -12,8 +12,6 @@ type Props = {
   role?: 'dialog' | 'alertdialog';
   /** Center (dialogs) or the upper third of the screen (search). */
   placement?: 'center' | 'top';
-  /** Blur the page behind, as well as dimming it. */
-  blur?: boolean;
   /** The whole screen, on a dark backdrop (the photo viewer). */
   fullscreen?: boolean;
   className?: string;
@@ -32,7 +30,6 @@ export function Modal({
   labelledBy,
   role = 'dialog',
   placement = 'center',
-  blur = false,
   fullscreen = false,
   className = '',
   children,
@@ -71,7 +68,7 @@ export function Modal({
       }}
       // Its own margins win (!): a dialog placed in a spaced-out column would otherwise take the
       // column's gap as a top margin and sit off center.
-      className={`motion-dialog modal ${blur ? 'modal-blur' : ''} ${fullscreen ? '' : placement === 'top' ? '!mx-auto !mb-auto !mt-[14vh]' : '!m-auto'} ${
+      className={`motion-dialog modal ${fullscreen ? '' : placement === 'top' ? '!mx-auto !mb-auto !mt-[14vh]' : '!m-auto'} ${
         fullscreen
           ? 'modal-dark !m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden'
           : 'max-h-[90vh] w-[calc(100%-2rem)] overflow-visible'

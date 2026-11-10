@@ -60,7 +60,7 @@ export function SlashMenuPopup({ store }: { store: SlashMenuStore }) {
     <div
       ref={listRef}
       role="listbox"
-      className="motion-enter-dropdown fixed z-50 max-h-[320px] w-[260px] overflow-y-auto rounded-xl border border-line bg-canvas p-1.5 shadow-xl"
+      className="motion-enter-dropdown fixed z-50 max-h-[320px] w-[260px] overflow-y-auto surface-pop rounded-xl border p-1.5"
       style={{ ...position, left: Math.max(16, left) }}
     >
       {state.items.length === 0 ? (

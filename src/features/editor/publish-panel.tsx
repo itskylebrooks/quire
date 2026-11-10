@@ -617,7 +617,7 @@ const soon = () => {
 };
 
 /**
- * Schedule: a sheet rising from the bottom of the post settings (which blur behind it), with a
+ * Schedule: a sheet rising from the bottom of the post settings (which fade behind it), with a
  * few likely times, then any day on Quire's own calendar and a time. Once a time is set the
  * button shows it (press it to change), and the main button turns into Schedule. Escape or a
  * press outside closes the sheet, not the panel.
@@ -705,12 +705,10 @@ function WhenPicker({
       {mounted && (
         <div
           data-state={state}
-          className="absolute inset-0 z-20 flex items-end justify-center rounded-2xl bg-canvas/40"
+          className="absolute inset-0 z-20 flex items-end justify-center rounded-2xl bg-canvas/70"
           style={{
             opacity: state === 'open' ? 1 : 0,
             transition: 'opacity 200ms ease-out',
-            backdropFilter: 'blur(3px)',
-            WebkitBackdropFilter: 'blur(3px)',
           }}
           onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}
           onKeyDown={(event) => {

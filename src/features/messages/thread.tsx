@@ -369,7 +369,7 @@ export function Thread({
             Their name opens their blog, which is where blocking (and everything else about them)
             lives: nothing more is needed here. Wide, the list is beside the thread, so there's
             no way back to show, and the bar runs the width of the pane. */}
-        <header className="glass-bar sticky top-[50px] z-30 -mx-4 flex h-12 items-center border-b border-line px-2 min-[1025px]:mx-0">
+        <header className="surface-bar sticky top-[50px] z-30 -mx-4 flex h-12 items-center border-b border-line px-2 min-[1025px]:mx-0">
           <Link
             href="/messages"
             aria-label={t('allMessages')}
@@ -538,7 +538,7 @@ export function Thread({
       </main>
 
       {canSend && (
-        /* Floating, like the pill it replaces: a glass capsule for the words and a round button
+        /* Floating, like the pill it replaces: a capsule for the words and a round button
            beside it, over the thread rather than on a bar of its own. */
         <div
           ref={composerRef}
@@ -553,7 +553,7 @@ export function Thread({
           <div className="mx-auto max-w-shell min-[1025px]:pl-[360px]">
             {replyTo && (
               <div className="pointer-events-auto mx-auto mb-2 max-w-[600px] px-4 min-[1025px]:max-w-[720px] min-[1025px]:px-6">
-                <div className="glass flex items-center gap-3 rounded-2xl border py-2 pl-3 pr-1.5">
+                <div className="surface-float flex items-center gap-3 rounded-2xl border py-2 pl-3 pr-1.5">
                   <Reply size={16} aria-hidden className="shrink-0 text-accent" />
                   <div className="min-w-0 flex-1 text-[13px] leading-snug">
                     <p className="font-semibold">
@@ -586,7 +586,7 @@ export function Thread({
               <label className="sr-only" htmlFor="message-field">
                 {t('placeholder', { name })}
               </label>
-              <div className="glass flex min-w-0 flex-1 items-end rounded-[22px] border px-4 py-[7px]">
+              <div className="surface-float flex min-w-0 flex-1 items-end rounded-[22px] border px-4 py-[7px]">
                 <textarea
                   id="message-field"
                   ref={fieldRef}
@@ -611,7 +611,9 @@ export function Thread({
                 aria-label={t('send')}
                 title={t('send')}
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                  draft.trim() ? 'border-accent bg-accent-fill text-on-accent' : 'glass text-muted'
+                  draft.trim()
+                    ? 'border-accent bg-accent-fill text-on-accent'
+                    : 'surface-float text-muted'
                 } disabled:opacity-70`}
               >
                 <ArrowUp size={20} />

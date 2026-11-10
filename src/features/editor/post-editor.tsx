@@ -523,7 +523,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
     <div>
       <div
         ref={barRef}
-        className="editor-actions glass-bar sticky top-[50px] z-40 border-b border-line"
+        className="editor-actions surface-bar sticky top-[50px] z-40 border-b border-line"
       >
         {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
         {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
@@ -577,7 +577,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           data-hidden={toolsHidden || undefined}
           className="editor-tools pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]"
         >
-          <div className="glass pointer-events-auto relative min-w-0 max-w-full rounded-full border px-1 py-0.5">
+          <div className="surface-float pointer-events-auto relative min-w-0 max-w-full rounded-full border px-1 py-0.5">
             <EditorToolbar
               editor={editor}
               linkOpen={linkOpen}

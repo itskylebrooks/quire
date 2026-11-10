@@ -216,7 +216,7 @@ export function PhotoCarousel({
     event.preventDefault();
   };
   const arrow =
-    'absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center glass rounded-full border text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:flex';
+    'absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center surface-float rounded-full border text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:flex';
 
   return (
     <div
@@ -274,7 +274,7 @@ export function PhotoCarousel({
         <>
           <span
             aria-hidden
-            className="pointer-events-none absolute right-2.5 top-2.5 glass-dark rounded-full px-2 py-0.5 text-xs font-medium tabular-nums text-white"
+            className="pointer-events-none absolute right-2.5 top-2.5 surface-photo rounded-full px-2 py-0.5 text-xs font-medium tabular-nums text-white"
           >
             {index + 1}/{count}
           </span>

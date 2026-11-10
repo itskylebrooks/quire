@@ -209,7 +209,7 @@ A person's place on Quire is their page: what the code and the database still ca
   alphabetical order; sections as a list (create inline); "Pin to the top of your page" (On |
   Off; no separate heading to say "pin" twice); comments and reactions side by side. When it
   goes out is at the bottom, beside the button: **Schedule** on the left, **Publish now** on the
-  right. Schedule opens a sheet rising from the bottom of the panel, the settings blurred behind
+  right. Schedule opens a sheet rising from the bottom of the panel, the settings faded behind
   it: This evening (until 18:00), Tomorrow morning, Monday morning, or any day on Quire's own
   calendar (weeks from Monday, days gone by greyed out) and a time stepped by the hour or five
   minutes, all in the writer's own time zone. The chosen time then shows on that button and the main one becomes Schedule; from
@@ -237,7 +237,7 @@ A person's place on Quire is their page: what the code and the database still ca
   quarter of an hour (time to read it in the app) and comes at most once an hour. Nothing in
   the bell: the dot is the bell's job for messages.
 - **Built** The thread: theirs on the left, yours on the right, days marked between, grown up
-  from the bottom like any chat, with the composer floating over it: a glass capsule for the
+  from the bottom like any chat, with the composer floating over it: a capsule for the
   words and a round button beside it (filled with the accent once there's something to send),
   where the pill would be, and above the keyboard on a phone, which keeps the newest messages
   in view. Enter sends with a keyboard and mouse (Shift+Enter breaks the line); on a phone Enter
@@ -495,7 +495,7 @@ A person's place on Quire is their page: what the code and the database still ca
   page, on a phone too).
 - **Built** Left sidebar on the home page (desktop): Explore, My page, Drafts, Read later,
   Messages (with a dot for new ones), Stats, with About at the bottom. What you use while reading; nothing the header already has.
-- **Built** On phones and tablets (below 1025px), a floating glass pill at the bottom with what's
+- **Built** On phones and tablets (below 1025px), a floating pill at the bottom with what's
   used most: Read later, Home in the middle, Explore (Messages while Explore is hidden, with a
   dot for new ones), My page (Drafts is a tab of it). The current
   place sits on a capsule that slides from one to the next; My page stays lit on any part of your

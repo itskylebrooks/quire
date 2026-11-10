@@ -66,7 +66,7 @@ export function Popover({
       ref={ref}
       role={role}
       data-state={state}
-      className={`glass glass-thick absolute z-40 rounded-xl border ${PLACEMENT[placement]} ${className}`}
+      className={`surface-pop absolute z-40 rounded-xl border ${PLACEMENT[placement]} ${className}`}
     >
       {children}
     </div>

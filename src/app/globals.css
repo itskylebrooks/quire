@@ -27,13 +27,13 @@
   --callout-navy: 226 230 248;
   --callout-purple: 238 232 252;
   --callout-pink: 250 230 240;
+  /* What floats over the page (see the surfaces below): the same paper as the page in light, a
+     step lighter in dark, where a shadow alone doesn't show. */
+  --color-raised: 251 249 245;
   /* Panels that float over the page without dimming it. */
   --shadow-float: 0 12px 40px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.06);
-  /* Glass, the floating controls' material (see .glass below): a faint rim of light on top, a
-     hairline around, a soft shadow under. */
-  --glass-edge: rgb(255 255 255 / 0.6);
-  --glass-border: rgb(var(--color-ink) / 0.07);
-  --glass-shadow: 0 8px 28px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
+  /* Controls that float over the page: the bottom bar, the formatting capsule, the composer. */
+  --shadow-control: 0 6px 20px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
 /* How tall a photo frame may be: more of the screen on phones, which are tall and narrow, measured
@@ -69,10 +69,9 @@
     --callout-navy: 26 32 92;
     --callout-purple: 52 32 88;
     --callout-pink: 82 28 60;
+    --color-raised: 40 40 41;
     --shadow-float: 0 16px 48px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.35);
-    --glass-edge: rgb(255 255 255 / 0.07);
-    --glass-border: rgb(255 255 255 / 0.07);
-    --glass-shadow: 0 10px 32px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.25);
+    --shadow-control: 0 8px 24px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.3);
   }
 }
 
@@ -97,10 +96,9 @@
   --callout-navy: 26 32 92;
   --callout-purple: 52 32 88;
   --callout-pink: 82 28 60;
+  --color-raised: 40 40 41;
   --shadow-float: 0 16px 48px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.35);
-  --glass-edge: rgb(255 255 255 / 0.07);
-  --glass-border: rgb(255 255 255 / 0.07);
-  --glass-shadow: 0 10px 32px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-control: 0 8px 24px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
 :root[data-theme='light'] {
@@ -119,79 +117,67 @@ body {
 }
 
 /*
- * Glass: what floats over the page (the bottom bar, the formatting capsule, pop-ups) is a lightly
- * frosted, slightly tinted pane in the theme's own colors, with a faint rim of light on top and a soft
- * shadow, rather than a flat panel; the page shows through, blurred. Not see-through: enough tint
- * that text on it reads over anything. Content itself (posts, cards, panels) stays solid.
+ * Surfaces: flat, with depth only where something floats. What floats over the page is solid, in
+ * the theme's own colors, with a 1px line around and a soft shadow under; no tint, no rim of light,
+ * no blur. Only the bars that the page scrolls under (the header, the rows under it, the bottom
+ * bar) are slightly see-through, over a light blur: without it, the text under a see-through bar
+ * shows sharp and reads as a mistake.
  *
- * .glass is on the element itself (with Tailwind's `border` for the hairline); .glass-thick for
- * pop-ups that hold text. .glass-bar is for the header and the editor's row under it, from a layer
- * behind their content: a blur on the header itself would also become the frame for the pop-ups
- * that open from it (position: fixed inside), pinning them to the header. .glass-dark is for
- * controls over photos.
+ * .surface-float for controls (with Tailwind's `border`), .surface-pop for pop-ups that hold text
+ * (menus, the account and notifications panels, the install prompt). .surface-sheer makes a
+ * floating control see-through (the bottom bar). .surface-bar is for the header and the rows
+ * under it, from a layer behind their content: a blur on the header itself would also become the
+ * frame for the pop-ups that open from it (position: fixed inside), pinning them to the header.
+ * .surface-photo is for controls over photos.
  */
-.glass {
-  --glass-alpha: 0.68;
-  background-color: color-mix(
-    in srgb,
-    rgb(var(--color-ink)) 4%,
-    rgb(var(--color-canvas) / var(--glass-alpha))
-  );
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  /* Hairlines: half a CSS pixel is about one and a half on a phone's screen. A full pixel read as a
-     thick stroke, unlike Apple's glass, whose edge is a faint rim of light. */
-  border-width: 0.5px;
-  border-color: var(--glass-border);
-  box-shadow:
-    inset 0 0.5px 0 var(--glass-edge),
-    var(--glass-shadow);
+.surface-float,
+.surface-pop {
+  background-color: rgb(var(--color-raised));
+  border-color: rgb(var(--color-line));
+  box-shadow: var(--shadow-control);
 }
-.glass-thick {
-  --glass-alpha: 0.84;
+.surface-pop {
+  box-shadow: var(--shadow-float);
 }
-.glass-bar {
+.surface-sheer {
+  background-color: rgb(var(--color-raised) / 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.surface-bar {
   isolation: isolate;
-  border-bottom-width: 0.5px;
 }
-.glass-bar::before {
+.surface-bar::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: rgb(var(--color-canvas) / 0.76);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  background-color: rgb(var(--color-canvas) / 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
-.glass-dark {
-  background-color: rgb(0 0 0 / 0.38);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  box-shadow:
-    inset 0 0.5px 0 rgb(255 255 255 / 0.2),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+.surface-photo {
+  background-color: rgb(0 0 0 / 0.5);
 }
 /* Solid where blur can't be had, or isn't wanted (iOS's Reduce Transparency, where browsers say
-   so): the same panes, opaque. */
+   so). */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
-  .glass-bar::before {
-    background-color: rgb(var(--color-canvas));
+  .surface-sheer {
+    background-color: rgb(var(--color-raised));
   }
-  .glass-dark {
-    background-color: rgb(0 0 0 / 0.6);
+  .surface-bar::before {
+    background-color: rgb(var(--color-canvas));
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-bar::before {
-    background-color: rgb(var(--color-canvas));
+  .surface-sheer {
+    background-color: rgb(var(--color-raised));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .glass-dark {
-    background-color: rgb(0 0 0 / 0.6);
+  .surface-bar::before {
+    background-color: rgb(var(--color-canvas));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -480,20 +466,16 @@ html:has([data-scroll-lock]) {
 ::view-transition-old(mobile-nav) {
   display: none;
 }
-/* Safari draws frosted glass empty while a page change runs (the bottom bar went see-through for
-   a moment): every glass pane is solid then, without the blur. The mark is set by
+/* Safari draws a blurred pane empty while a page change runs (the bottom bar went see-through for
+   a moment): the see-through bars are solid then, without the blur. The mark is set by
    useMarkViewTransitions (view-transition.tsx): Safari has no :active-view-transition, and a
    rule naming it would be dropped there. */
-:root[data-view-transition] .glass {
-  background-color: color-mix(
-    in srgb,
-    rgb(var(--color-ink)) 4%,
-    rgb(var(--color-canvas))
-  ) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+:root[data-view-transition] .surface-sheer {
+  background-color: rgb(var(--color-raised));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-:root[data-view-transition] .glass-bar::before {
+:root[data-view-transition] .surface-bar::before {
   background-color: rgb(var(--color-canvas));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -758,13 +740,6 @@ html:has([data-scroll-lock]) {
 dialog.modal::backdrop {
   background: rgb(0 0 0 / 0.55);
   transition: opacity var(--motion-base) ease;
-}
-
-/* The search popup: the page behind blurs as well as dims. */
-dialog.modal-blur::backdrop {
-  background: rgb(0 0 0 / 0.2);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 /* The photo viewer: nearly black, so the photo is all there is. */

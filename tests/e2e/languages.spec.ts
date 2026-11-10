@@ -15,7 +15,7 @@ test('signed out: the browser’s language', async ({ browser }) => {
 
   // The language is chosen in Settings only.
   await expect(page.getByRole('combobox')).toHaveCount(0);
-  // Home is About while Quire is invite-only, in the same language.
+  // Signed out with Trending hidden, home is About, in the same language.
   await page.goto('/');
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');

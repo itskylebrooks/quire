@@ -15,9 +15,11 @@ withAll('home, a post, its blog, RSS and topics work signed out', async ({ page,
   const writer = await people.create('pub-writer');
   const post = await createPost(writer, { title: 'Lighthouses at dusk' });
 
-  // While Quire is invite-only, a visitor's home is About: nobody can join from the feed.
-  await page.goto('/?tab=trending');
-  await expect(page).toHaveURL(/\/about$/);
+  // With Trending on, a visitor's home is the feed, Trending first.
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/$/);
+  const feeds = page.getByRole('navigation', { name: 'Feed' });
+  await expect(feeds.locator('[aria-current=page]')).toHaveText('Trending');
 
   await page.goto(`/@${writer.handle}/${post.slug}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Lighthouses at dusk' })).toBeVisible();

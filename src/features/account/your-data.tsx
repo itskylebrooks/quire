@@ -30,7 +30,7 @@ export function YourData({ handle }: { handle: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-4 w-full rounded-xl bg-danger/10 px-5 py-2.5 text-[15px] font-medium text-danger transition-colors hover:bg-danger hover:text-on-danger"
+          className="mt-4 w-full rounded-xl bg-danger/10 px-5 py-2.5 text-[15px] font-medium text-danger transition-colors hover:bg-danger-fill hover:text-on-danger"
         >
           <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
           {t('delete')}
@@ -125,7 +125,7 @@ function DeleteAccountForm({
         <button
           type="submit"
           disabled={!matches || pending}
-          className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-50"
+          className="rounded-lg bg-danger-fill px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-50"
         >
           <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
           {pending ? t('deleting') : t('delete')}

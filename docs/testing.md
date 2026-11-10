@@ -40,8 +40,9 @@ moderators and suspended accounts, and check what each can read and change.
   invite links); `23` the hardening before launch (pending edits, comment deletion, views on
   Friends posts, sizes); `24` statements of reasons, report outcomes, Terms versions and the
   unlinking of old views; `25` and `26` invite tokens and accounts by invite; `27` direct
-  messages (friends only, who reads what, no read receipts, limits, reports, ending); `29`
-  photos among friends (reactions on cards, private uploads).
+  messages (friends only, who reads what, no read receipts, limits, reports, ending); `28`
+  mentions (the list under @, and who can mention me); `29` photos among friends (reactions on
+  cards, private uploads).
 
 Each file runs in a transaction that's rolled back, so nothing is left behind. Helpers in
 `supabase/tests/helpers.psql`:

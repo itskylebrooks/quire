@@ -34,6 +34,7 @@ import { ModeratorDialog } from '@features/moderation/moderator-dialog';
 import { ReportDialog } from '@features/moderation/report-dialog';
 
 import { CommentBody } from './comment-body';
+import { MentionTextarea } from './mention-textarea';
 import { buildThreads, countComments } from './threads';
 import { Popover } from '@shared/ui/popover';
 import { useLoginHref } from '@shared/lib/use-login-href';
@@ -318,7 +319,7 @@ function CommentItem({
             postId={postId}
             parentId={null}
             viewer={viewer}
-            editing={{ id: comment.id, body: comment.body }}
+            editing={{ id: comment.id, body: comment.body, mentions: comment.mentions }}
             onDone={() => setMode('view')}
           />
         </div>
@@ -504,7 +505,7 @@ type FormProps = {
   postId: string;
   parentId: number | null;
   viewer: Profile;
-  editing?: { id: number; body: string };
+  editing?: { id: number; body: string; mentions: Comment['mentions'] };
   autoFocus?: boolean;
   onDone?: () => void;
 };
@@ -551,24 +552,19 @@ function CommentForm({
     <div>
       <div className="flex gap-3 rounded-xl border border-line p-3 focus-within:border-muted">
         <Avatar profile={viewer} size={32} />
-        <textarea
+        <MentionTextarea
+          postId={postId}
           value={body}
-          onChange={(event) => setBody(event.target.value)}
-          onKeyDown={(event) => {
-            if (
-              event.key === 'Enter' &&
-              (event.metaKey || event.ctrlKey) &&
-              !pending &&
-              body.trim()
-            ) {
-              submit();
-            }
+          onChange={setBody}
+          onSubmit={() => {
+            if (!pending && body.trim()) submit();
           }}
+          initialKnown={Object.entries(editing?.mentions ?? {}).flatMap(([written, current]) =>
+            current ? [written] : [],
+          )}
           autoFocus={autoFocus || !!editing}
-          rows={editing ? 3 : 2}
           placeholder={parentId ? t('replyPlaceholder') : t('newPlaceholder')}
-          aria-label={editing ? t('editLabel') : parentId ? t('reply') : t('newLabel')}
-          className="min-h-[56px] flex-1 resize-y bg-transparent py-1 text-[15px] outline-none placeholder:text-muted"
+          label={editing ? t('editLabel') : parentId ? t('reply') : t('newLabel')}
         />
         <button
           type="button"

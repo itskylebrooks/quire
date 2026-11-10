@@ -36,6 +36,10 @@ select throws_ok($$update public.notifications set kind = 'repost'$$, '42501', n
 
 -- Comments --------------------------------------------------------------------------------------
 
+-- Mentions from anyone reach cy (by default only those from people cy follows: 28_mentions).
+reset role;
+select tests.as_nobody();
+update public.account_settings set mentions_from = 'everyone' where user_id = :'cy';
 select tests.as_user(:'ben');
 select lives_ok(format($$insert into public.comments (post_id, author_id, body) values (%L, auth.uid(), 'Nice one @cyd')$$, :'post'), 'ben comments');
 select id as c1 from public.comments where post_id = :'post' and author_id = :'ben' \gset

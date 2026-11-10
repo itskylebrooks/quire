@@ -111,6 +111,7 @@ select tests.as_user(:'asked');
 select is((select count(*) from public.profiles where id = :'asked'), 1::bigint, 'except the account itself');
 reset role;
 select tests.as_nobody();
+update public.account_settings set mentions_from = 'everyone' where user_id = :'asked';
 select tests.as_user(:'bea');
 select is((select count(*) from public.profiles where id = :'asked'), 0::bigint, 'nor anyone signed in');
 insert into public.comments (post_id, author_id, body) values (:'first', :'bea', 'Hello @' || :'asked_handle');

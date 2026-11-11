@@ -80,7 +80,8 @@ A person's place on Quire is their page: what the code and the database still ca
     short: the name beside the avatar and the page menu on one line.
   - Main column: tabs **Posts**, **Recommended** (`/@handle/recommended`, posts by others the
     writer recommended, each with their note but no "Recommended by", since whose page it is
-    says that; on every page, with "Nothing recommended yet." while empty) and, for the writer
+    says that; a note is shown as the writer's, with the post in a card under it; on every page,
+    with "Nothing recommended yet." while empty) and, for the writer
     alone, **Drafts**
     (`/@handle/my/drafts`: anything scheduled or hidden by moderators at the top, then the
     drafts; each card shows a pen or a camera). Posts has search within the page and the posts
@@ -275,7 +276,8 @@ A person's place on Quire is their page: what the code and the database still ca
 - **Built** Share, which opens the device's own share sheet (where there is none, it copies the
   link), and Recommend (public posts only), optionally with a note. In followers' Following feed the
   post appears once, "Recommended by Kyle and Anna", however many recommend it, and moves up when
-  someone does. Readers can turn recommendations off (Settings → Notifications → In Quire; on by
+  someone does. With a note, the card leads with the recommender's avatar and note, and the post
+  sits in a bordered card under it. Readers can turn recommendations off (Settings → Notifications → In Quire; on by
   default).
 - **Built** Reactions: 👍 and ❤️ under every post, and a picker with twelve feelings and thirteen
   for fun, each named (on hover and in search); nothing negative. Each reader can add several.

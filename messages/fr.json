@@ -455,6 +455,7 @@
     "photos": "{count, plural, one {# photo} other {# photos}}",
     "friends": "Amis",
     "recommendedBy": "Recommandé par <who>{name}</who>",
+    "recommendedNote": "<who>{name}</who> recommande",
     "recommendedByMany": "{others, plural, =0 {Recommandé par <who>{name}</who> et <who2>{second}</who2>} one {Recommandé par <who>{name}</who>, <who2>{second}</who2> et # autre personne} other {Recommandé par <who>{name}</who>, <who2>{second}</who2> et # autres personnes}}"
   },
   "Follow": {

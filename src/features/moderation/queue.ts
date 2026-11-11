@@ -7,6 +7,8 @@ import type { Profile } from '@features/profiles/types';
 import { blogPath, postPath } from '@shared/lib/paths';
 import type { Database } from '@shared/lib/supabase/database.types';
 
+import { CHECKS, type Check } from '@features/screening/rules';
+
 import type { ReportReason } from './schema';
 
 type Db = SupabaseClient<Database>;
@@ -19,20 +21,37 @@ export type QueuePreview =
   | { kind: 'message'; body: string; href: string; author: Profile; state: State }
   | { kind: 'profile'; profile: Profile; href: string; suspended: boolean };
 
+/** What the automatic link check found: which check, and the link (src/features/screening). */
+export type QueueFlag = { check: Check; url: string };
+
 export type QueueItem = {
   targetType: 'post' | 'comment' | 'profile' | 'message';
   targetId: string;
   reports: number;
   reasons: ReportReason[];
   details: string[];
+  flags: QueueFlag[];
   lastAt: string;
   preview: QueuePreview | null;
 };
 
+const isCheck = (value: unknown): value is Check =>
+  typeof value === 'string' && (CHECKS as readonly string[]).includes(value);
+
+function flagsOf(value: unknown): QueueFlag[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry: { check?: unknown; url?: unknown } | null) =>
+    isCheck(entry?.check) && typeof entry.url === 'string'
+      ? [{ check: entry.check, url: entry.url }]
+      : [],
+  );
+}
+
 const PROFILE = 'id, handle, display_name, bio, avatar_url';
 
 /**
- * Open reports grouped by what they're about, with a look at each item. `queue` must be the
+ * Open reports and the automatic check's flags, grouped by what they're about, with a look at
+ * each item. `queue` must be the
  * moderator's own client (the database checks the role); `db` reads the reported content and
  * may be the service role, since moderators need to see what was hidden.
  */
@@ -188,6 +207,7 @@ export async function getQueue(queue: Db, db: Db): Promise<QueueItem[]> {
       reports: row.reports,
       reasons: row.reasons as ReportReason[],
       details: row.details ?? [],
+      flags: flagsOf(row.flags),
       lastAt: row.last_at,
       preview,
     };
@@ -401,4 +421,16 @@ function rankingRow(
     score: row.score,
     ranked: row.ranked,
   };
+}
+
+/** The sites moderators block (src/features/screening), for the Blocked sites tab. */
+export async function getBlockedSites(
+  queue: Db,
+): Promise<Array<{ domain: string; note: string; addedBy: string | null }>> {
+  const { data } = await queue.rpc('blocked_sites_list');
+  return (data ?? []).map((row) => ({
+    domain: row.domain,
+    note: row.note,
+    addedBy: row.added_by_handle,
+  }));
 }

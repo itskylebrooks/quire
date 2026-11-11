@@ -77,6 +77,10 @@
       "message_removed": "Moderators removed a message you sent",
       "message_restored": "A message you sent is back"
     },
+    "held": {
+      "post_pending": "Your post <post>{title}</post> is hidden until a moderator looks at it: the automatic check flagged a link to {site}",
+      "comment_pending": "Your comment on <post>{title}</post> is hidden until a moderator looks at it: the automatic check flagged a link to {site}"
+    },
     "emptyTab": "Nothing here yet.",
     "tabs": {
       "label": "Show",
@@ -214,7 +218,8 @@
     "contactBotCheck": "The bot check didn’t pass. Try again.",
     "inviteOnly": "Quire is invite-only for now. Come back through someone’s invite link.",
     "notFriends": "You can only message friends.",
-    "messageFailed": "Couldn’t send the message."
+    "messageFailed": "Couldn’t send the message.",
+    "siteInvalid": "That doesn’t look like a site’s address, like example.com."
   },
   "Welcome": {
     "metaTitle": "Welcome",
@@ -482,7 +487,7 @@
     "minRead": "{count} min read",
     "updated": "Updated {date}",
     "moderatedRemoved": "Moderators hid this post.",
-    "moderatedPending": "This post is hidden while moderators look at reports about it.",
+    "moderatedPending": "This post is hidden until a moderator looks at it.",
     "onlyYou": "Only you can see it.",
     "youModerate": "Readers can’t see it; you can because you moderate.",
     "reason": "Reason: “{reason}”",
@@ -554,7 +559,7 @@
     "signIn": "<link>Sign in</link> to join the conversation.",
     "deleted": "This comment was deleted.",
     "removed": "Removed by moderators.",
-    "pending": "Hidden while moderators look at reports about it.",
+    "pending": "Hidden until a moderator looks at it.",
     "authorSuspended": "Hidden: this account is suspended.",
     "blocked": "You blocked this person.",
     "edited": "edited",
@@ -643,15 +648,24 @@
       "message": "message"
     },
     "reports": "{count, plural, one {# report} other {# reports}}",
+    "automaticCheck": "Automatic check",
+    "checks": {
+      "unsafe_site": "On Google’s list of unsafe sites",
+      "blocked_site": "Site on the blocklist",
+      "short_link": "Short link from a new account",
+      "new_account_link": "Link in a comment from a new account",
+      "repeated_link": "Same site in several comments today"
+    },
     "goneItem": "This is gone (deleted by its author).",
     "suspended": "suspended",
     "untitled": "Untitled",
     "noText": "(no text)",
-    "stateHidden": "Hidden after reports",
+    "stateHidden": "Hidden until a moderator looks",
     "stateRemoved": "Removed",
     "removeComment": "Remove comment",
     "restore": "Restore",
     "dismissReports": "Dismiss reports",
+    "dismissCheck": "Nothing wrong",
     "removeCommentTitle": "Remove this comment?",
     "hidePostQueueText": "Readers stop seeing it everywhere; its author still can, with your reason. You can restore it later.",
     "removeCommentText": "Its text disappears for everyone and is kept in the log, so you can restore it later.",
@@ -659,7 +673,7 @@
     "restoreItText": "It becomes visible again, the reports close, and its author is told.",
     "suspendQueueText": "They can still sign in, export their data or delete the account, but can't publish, comment, react, follow or edit their profile, and their page is hidden.",
     "dismissTitle": "Dismiss these reports?",
-    "dismissText": "The reports close. Anything hidden automatically after these reports comes back; the note is for the log only.",
+    "dismissText": "The reports and the automatic check’s flags close. Anything hidden automatically comes back; the note is for the log only.",
     "dismiss": "Dismiss",
     "restorePostTitle": "Restore this post?",
     "restoreCommentTitle": "Restore this comment?",
@@ -689,6 +703,7 @@
       "hidden": "Hidden",
       "suspended": "Suspended",
       "ranking": "Ranking",
+      "sites": "Blocked sites",
       "log": "Log"
     },
     "actions": {
@@ -699,7 +714,7 @@
       "suspend": "suspended an account",
       "unsuspend": "lifted a suspension",
       "dismiss": "dismissed reports",
-      "auto_hide": "hid something after reports",
+      "auto_hide": "hid something until a moderator looks",
       "unrank": "took a post out of Trending and Topics",
       "rerank": "put a post back in Trending and Topics",
       "remove_message": "removed a message",
@@ -715,7 +730,7 @@
     "emptyHidden": "Nothing is hidden.",
     "emptySuspended": "Nobody is suspended.",
     "emptyLog": "Nothing has happened yet.",
-    "hiddenAfterReports": "hidden after reports",
+    "waitingForModerator": "waiting for a moderator",
     "removedByModerators": "removed by moderators",
     "untitled": "Untitled",
     "noText": "(no text)",
@@ -743,6 +758,14 @@
       "takeOutText": "It stays on the writer’s page, in Following, in search and at its address. They aren’t told. The reason goes in the log.",
       "putBackTitle": "Put this post back in Trending and Topics?",
       "putBackText": "It ranks like any other again. The reason goes in the log."
+    },
+    "sites": {
+      "intro": "Links to these sites, or to any of their subdomains, hold a post or comment until a moderator looks at it, and put a page in the queue. Only what’s written from now on is checked.",
+      "domain": "Site, like example.com",
+      "note": "Why (for moderators only)",
+      "block": "Block",
+      "empty": "No sites are blocked.",
+      "unblock": "Unblock {domain}"
     }
   },
   "Blog": {
@@ -1390,9 +1413,11 @@
     "comment_like": "liked your comment on “{title}”",
     "post_hidden": "Moderators hid your post “{title}”",
     "post_pending": "Your post “{title}” is hidden while moderators look at reports",
+    "post_pendingHeld": "Your post “{title}” is hidden until a moderator checks a link in it",
     "post_restored": "Your post “{title}” is visible again",
     "comment_removed": "Moderators removed your comment on “{title}”",
     "comment_pending": "Your comment on “{title}” is hidden while moderators look at reports",
+    "comment_pendingHeld": "Your comment on “{title}” is hidden until a moderator checks a link in it",
     "comment_restored": "Your comment on “{title}” is back",
     "account_suspended": "Your account was suspended",
     "account_restored": "Your account is active again",

@@ -16,6 +16,8 @@ export type PushSource = {
   postId: string | null;
   /** A friend request from someone who joined through the recipient's invite link. */
   invited?: boolean;
+  /** Held by the automatic link check rather than after reports (post_pending, comment_pending). */
+  held?: boolean;
 };
 
 const shorten = (text: string, max = 80) =>
@@ -83,13 +85,17 @@ export function pushMessage(source: PushSource, t: PushTranslate = english): Pus
   // Reactions to one post replace each other instead of piling up.
   if (PER_POST.includes(source.kind)) {
     return message(
-      t(source.kind, { title, emoji: source.emoji ?? '' }),
+      t(source.held ? `${source.kind}Held` : source.kind, { title, emoji: source.emoji ?? '' }),
       postUrl,
       on(source.postId),
     );
   }
   if (PER_COMMENT.includes(source.kind)) {
-    return message(t(source.kind, { title }), commentUrl, on(source.commentId));
+    return message(
+      t(source.held ? `${source.kind}Held` : source.kind, { title }),
+      commentUrl,
+      on(source.commentId),
+    );
   }
   return null;
 }

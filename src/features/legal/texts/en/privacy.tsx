@@ -73,9 +73,10 @@ export function Privacy() {
           </li>
           <li>
             <strong>Moderation:</strong> reports (with your explanation and, for illegal content,
-            your statement that it&apos;s made in good faith), and what moderators did about them,
-            with the rule and the reason. Kept to handle appeals and repeat abuse, and because the
-            law asks for a record of such decisions.
+            your statement that it&apos;s made in good faith), what the automatic link check
+            flagged, and what moderators did about them, with the rule and the reason. Kept to
+            handle appeals and repeat abuse, and because the law asks for a record of such
+            decisions.
           </li>
         </ul>
       </Part>
@@ -90,8 +91,9 @@ export function Privacy() {
           </li>
           <li>
             No decisions about you are made by a program alone: a person decides what moderation
-            does. Content that several readers report can be hidden automatically until a person
-            looks at it; you&apos;re told when that happens.
+            does. Content that several readers report, or whose links fail the automatic check
+            (fixed rules and lists of unsafe sites, no AI; see the Content rules), can be hidden
+            automatically until a person looks at it; you&apos;re told when that happens.
           </li>
         </ul>
       </Part>
@@ -142,6 +144,7 @@ export function Privacy() {
           {processors.email && <li>{processors.email}</li>}
           {processors.backup && <li>{processors.backup}</li>}
           <li>{processors.botCheck}</li>
+          {processors.linkCheck && <li>{processors.linkCheck}</li>}
           <li>{processors.errors}</li>
           <li>
             Your browser&apos;s push service (Apple, Google or Mozilla) delivers browser

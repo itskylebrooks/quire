@@ -77,6 +77,10 @@
       "message_removed": "La moderación eliminó un mensaje que enviaste",
       "message_restored": "Un mensaje que enviaste ha vuelto"
     },
+    "held": {
+      "post_pending": "Tu publicación <post>{title}</post> está oculta hasta que la revise la moderación: la comprobación automática marcó un enlace a {site}",
+      "comment_pending": "Tu comentario en <post>{title}</post> está oculto hasta que lo revise la moderación: la comprobación automática marcó un enlace a {site}"
+    },
     "emptyTab": "Todavía no hay nada aquí.",
     "tabs": {
       "label": "Mostrar",
@@ -214,7 +218,8 @@
     "contactBotCheck": "La comprobación antibots no pasó. Inténtalo de nuevo.",
     "inviteOnly": "Por ahora Quire es solo por invitación. Vuelve a través del enlace de invitación de alguien.",
     "notFriends": "Solo puedes enviar mensajes a tus amigos.",
-    "messageFailed": "No se pudo enviar el mensaje."
+    "messageFailed": "No se pudo enviar el mensaje.",
+    "siteInvalid": "Eso no parece la dirección de un sitio, como example.com."
   },
   "Welcome": {
     "metaTitle": "Bienvenida",
@@ -482,7 +487,7 @@
     "minRead": "{count} min de lectura",
     "updated": "Actualizado {date}",
     "moderatedRemoved": "La moderación ocultó esta publicación.",
-    "moderatedPending": "Esta publicación está oculta mientras la moderación revisa denuncias sobre ella.",
+    "moderatedPending": "Esta publicación está oculta hasta que la revise la moderación.",
     "onlyYou": "Solo tú puedes verla.",
     "youModerate": "Los lectores no pueden verla; tú sí porque moderas.",
     "reason": "Motivo: «{reason}»",
@@ -554,7 +559,7 @@
     "signIn": "<link>Inicia sesión</link> para unirte a la conversación.",
     "deleted": "Este comentario se eliminó.",
     "removed": "Eliminado por la moderación.",
-    "pending": "Oculto mientras la moderación revisa denuncias sobre él.",
+    "pending": "Oculto hasta que lo revise la moderación.",
     "authorSuspended": "Oculto: esta cuenta está suspendida.",
     "blocked": "Bloqueaste a esta persona.",
     "edited": "editado",
@@ -643,15 +648,24 @@
       "message": "mensaje"
     },
     "reports": "{count, plural, one {# denuncia} other {# denuncias}}",
+    "automaticCheck": "Comprobación automática",
+    "checks": {
+      "unsafe_site": "En la lista de sitios peligrosos de Google",
+      "blocked_site": "Sitio en la lista de bloqueo",
+      "short_link": "Enlace acortado de una cuenta nueva",
+      "new_account_link": "Enlace en un comentario de una cuenta nueva",
+      "repeated_link": "El mismo sitio en varios comentarios hoy"
+    },
     "goneItem": "Ya no existe (lo eliminó su autor).",
     "suspended": "suspendida",
     "untitled": "Sin título",
     "noText": "(sin texto)",
-    "stateHidden": "Oculto tras denuncias",
+    "stateHidden": "Oculto hasta que lo revise la moderación",
     "stateRemoved": "Eliminado",
     "removeComment": "Eliminar comentario",
     "restore": "Restaurar",
     "dismissReports": "Descartar denuncias",
+    "dismissCheck": "Todo en orden",
     "removeCommentTitle": "¿Eliminar este comentario?",
     "hidePostQueueText": "Los lectores dejan de verla en todas partes; su autor sigue viéndola, con tu motivo. Puedes restaurarla más tarde.",
     "removeCommentText": "Su texto desaparece para todos y queda en el registro, para que puedas restaurarlo más tarde.",
@@ -659,7 +673,7 @@
     "restoreItText": "Vuelve a estar visible, las denuncias se cierran y se avisa a su autor.",
     "suspendQueueText": "Podrá seguir iniciando sesión, exportar sus datos o eliminar la cuenta, pero no publicar, comentar, reaccionar, seguir ni editar su perfil, y su página quedará oculta.",
     "dismissTitle": "¿Descartar estas denuncias?",
-    "dismissText": "Las denuncias se cierran. Lo que se ocultó automáticamente por ellas vuelve a verse; la nota es solo para el registro.",
+    "dismissText": "Se cierran las denuncias y las marcas de la comprobación automática. Lo que se ocultó automáticamente vuelve a verse; la nota es solo para el registro.",
     "dismiss": "Descartar",
     "restorePostTitle": "¿Restaurar esta publicación?",
     "restoreCommentTitle": "¿Restaurar este comentario?",
@@ -689,6 +703,7 @@
       "hidden": "Ocultos",
       "suspended": "Suspendidos",
       "ranking": "Ranking",
+      "sites": "Sitios bloqueados",
       "log": "Registro"
     },
     "actions": {
@@ -699,7 +714,7 @@
       "suspend": "suspendió una cuenta",
       "unsuspend": "levantó una suspensión",
       "dismiss": "descartó denuncias",
-      "auto_hide": "ocultó algo tras denuncias",
+      "auto_hide": "ocultó algo hasta que lo revise la moderación",
       "unrank": "sacó una publicación de Tendencias y Temas",
       "rerank": "volvió a poner una publicación en Tendencias y Temas",
       "remove_message": "eliminó un mensaje",
@@ -715,7 +730,7 @@
     "emptyHidden": "No hay nada oculto.",
     "emptySuspended": "No hay nadie suspendido.",
     "emptyLog": "Todavía no ha pasado nada.",
-    "hiddenAfterReports": "oculto tras denuncias",
+    "waitingForModerator": "esperando a la moderación",
     "removedByModerators": "eliminado por la moderación",
     "untitled": "Sin título",
     "noText": "(sin texto)",
@@ -743,6 +758,14 @@
       "takeOutText": "Sigue en la página de quien la publicó, en Siguiendo, en la búsqueda y en su dirección. No se avisa a quien escribe. El motivo queda en el registro.",
       "putBackTitle": "¿Volver a poner esta publicación en Tendencias y Temas?",
       "putBackText": "Vuelve a clasificarse como cualquier otra. El motivo queda en el registro."
+    },
+    "sites": {
+      "intro": "Los enlaces a estos sitios, o a cualquiera de sus subdominios, retienen una publicación o un comentario hasta que lo revise la moderación, y ponen una página en la cola. Solo se comprueba lo que se escriba a partir de ahora.",
+      "domain": "Sitio, como example.com",
+      "note": "Por qué (solo para la moderación)",
+      "block": "Bloquear",
+      "empty": "No hay sitios bloqueados.",
+      "unblock": "Desbloquear {domain}"
     }
   },
   "Blog": {
@@ -1390,9 +1413,11 @@
     "comment_like": "le gustó tu comentario en «{title}»",
     "post_hidden": "La moderación ocultó tu publicación «{title}»",
     "post_pending": "Tu publicación «{title}» está oculta mientras la moderación revisa denuncias",
+    "post_pendingHeld": "Tu publicación «{title}» está oculta hasta que la moderación revise un enlace",
     "post_restored": "Tu publicación «{title}» vuelve a estar visible",
     "comment_removed": "La moderación eliminó tu comentario en «{title}»",
     "comment_pending": "Tu comentario en «{title}» está oculto mientras la moderación revisa denuncias",
+    "comment_pendingHeld": "Tu comentario en «{title}» está oculto hasta que la moderación revise un enlace",
     "comment_restored": "Tu comentario en «{title}» ha vuelto",
     "account_suspended": "Tu cuenta ha sido suspendida",
     "account_restored": "Tu cuenta vuelve a estar activa",

@@ -40,17 +40,27 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
         <span className="rounded bg-line/70 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide">
           {t(`kinds.${item.targetType}`)}
         </span>
-        <span className="font-semibold">{t('reports', { count: item.reports })}</span>
-        <span className="text-muted">
-          ·{' '}
-          {item.reasons
-            .map((reason) =>
-              (REPORT_REASONS as readonly string[]).includes(reason)
-                ? t(`reasons.${reason as ReportReason}`)
-                : reason,
-            )
-            .join(', ')}
-        </span>
+        {item.reports > 0 && (
+          <>
+            <span className="font-semibold">{t('reports', { count: item.reports })}</span>
+            <span className="text-muted">
+              ·{' '}
+              {item.reasons
+                .map((reason) =>
+                  (REPORT_REASONS as readonly string[]).includes(reason)
+                    ? t(`reasons.${reason as ReportReason}`)
+                    : reason,
+                )
+                .join(', ')}
+            </span>
+          </>
+        )}
+        {item.flags.length > 0 && (
+          <span className="font-semibold">
+            {item.reports > 0 && '· '}
+            {t('automaticCheck')}
+          </span>
+        )}
         <span className="ml-auto text-xs text-muted" suppressHydrationWarning>
           {formatPostDate(new Date(item.lastAt), { locale, timeZone })}
         </span>
@@ -94,6 +104,16 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
         </Link>
       )}
 
+      {item.flags.length > 0 && (
+        <ul className="mt-3 space-y-1 text-sm text-muted">
+          {item.flags.map((flag) => (
+            <li key={`${flag.check}:${flag.url}`} className="border-l-2 border-danger/40 pl-2">
+              {t(`checks.${flag.check}`)}: <span className="break-all text-ink">{flag.url}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {item.details.length > 0 && (
         <ul className="mt-3 space-y-1 text-sm text-muted">
           {item.details.map((detail, index) => (
@@ -135,7 +155,7 @@ export function QueueItemCard({ item }: { item: QueueItem }) {
           </button>
         )}
         <button type="button" className={button} onClick={() => setDialog('dismiss')}>
-          {t('dismissReports')}
+          {item.reports > 0 ? t('dismissReports') : t('dismissCheck')}
         </button>
       </div>
 

@@ -63,7 +63,9 @@ function describe(
         ? t.rich('invitedRequest', values)
         : isReportOutcome(n.kind)
           ? t.rich(`kinds.${n.kind}`, { ...values, target })
-          : t.rich(`kinds.${n.kind}`, values);
+          : n.heldSite !== null && (n.kind === 'post_pending' || n.kind === 'comment_pending')
+            ? t.rich(`held.${n.kind}`, { ...values, site: n.heldSite || '?' })
+            : t.rich(`kinds.${n.kind}`, values);
 
   switch (n.kind) {
     case 'report_resolved':

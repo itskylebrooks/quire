@@ -52,8 +52,8 @@ export default async function TopicPage({ params, searchParams }: Props) {
   const tabClass = (active: boolean) =>
     active ? 'font-medium text-ink' : 'text-muted hover:text-ink';
   return (
-    <main className="mx-auto max-w-[640px] pb-16 min-[721px]:border-x min-[721px]:border-line">
-      <div className="px-6 pb-2 pt-10">
+    <main className="mx-auto min-h-[calc(100vh-50px)] max-w-feed border-line pb-16 min-[721px]:border-x">
+      <div className="px-6 pb-2 pt-12">
         {/* Every topic is listed on Explore. */}
         {explore && (
           <Link

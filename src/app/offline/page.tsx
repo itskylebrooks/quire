@@ -14,7 +14,7 @@ export default async function OfflinePage() {
   return (
     <main className="flex min-h-[calc(100vh-50px)] flex-col items-center justify-center px-4 text-center">
       <h1 className="display-heading text-[32px]">{t('title')}</h1>
-      <p className="mt-2 max-w-sm text-muted">{t('text')}</p>
+      <p className="mt-2 max-w-narrow text-muted">{t('text')}</p>
       <TryAgain />
     </main>
   );

@@ -18,7 +18,7 @@ export default async function MessagesLayout({ children }: { children: ReactNode
   return (
     <MessagesSplit
       list={
-        <div className="mx-auto max-w-[600px] pb-24 pt-5 min-[1025px]:pb-6 min-[1025px]:pt-0">
+        <div className="mx-auto max-w-feed pb-24 pt-5 min-[1025px]:pb-6 min-[1025px]:pt-0">
           {/* Wide, a bar as tall as the open conversation's, so their hairlines run as one. */}
           <div className="px-6 min-[1025px]:sticky min-[1025px]:top-0 min-[1025px]:z-10 min-[1025px]:flex min-[1025px]:h-12 min-[1025px]:items-center min-[1025px]:border-b min-[1025px]:border-line min-[1025px]:bg-canvas">
             <h1 className="display-heading text-[40px] min-[1025px]:text-[24px]">{t('title')}</h1>

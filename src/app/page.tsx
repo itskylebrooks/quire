@@ -176,7 +176,7 @@ export default async function HomePage({ searchParams }: Props) {
   // The feed in the middle, two equal columns either side (the menu on the left when signed in),
   // so it's centered at every width. Below 1025px it's the feed alone.
   return (
-    <div className="mx-auto grid max-w-[1440px] justify-center min-[721px]:grid-cols-[minmax(0,600px)] min-[1025px]:grid-cols-[minmax(0,1fr)_600px_minmax(0,1fr)]">
+    <div className="mx-auto grid max-w-shell justify-center min-[721px]:grid-cols-[minmax(0,theme(maxWidth.feed))] min-[1025px]:grid-cols-[minmax(0,1fr)_theme(maxWidth.feed)_minmax(0,1fr)]">
       <aside className="sticky top-[50px] hidden h-[calc(100vh-50px)] justify-end min-[1025px]:flex">
         {/* Signed in, the menu; signed out, where it would be, the way into topics. */}
         <div className="w-full max-w-[220px]">

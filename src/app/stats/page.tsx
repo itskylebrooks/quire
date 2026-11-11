@@ -70,7 +70,7 @@ export default async function StatsPage({ searchParams }: Props) {
   const number = (value: number) => format.number(value);
 
   return (
-    <main className="mx-auto max-w-[860px] px-4 pb-24 pt-12">
+    <main className="mx-auto max-w-wide px-4 pb-24 pt-12">
       <h1 className="display-heading text-[40px]">{t('title')}</h1>
       <p className="mt-2 text-muted">{t('intro')}</p>
       <nav className="mt-6 flex gap-5 border-b border-line text-[15px]" aria-label={t('period')}>

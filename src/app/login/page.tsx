@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: Props) {
   if (viewerId) redirect(safeNextPath(next));
   return (
     <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4">
-      <div className="w-full max-w-[340px]">
+      <div className="w-full max-w-narrow">
         <h1 className="display-heading mb-2 text-center text-[32px]">{t('title')}</h1>
         <p className="mb-6 text-center text-sm text-muted">{t('subtitle')}</p>
         {error === 'oauth' && (

@@ -42,9 +42,18 @@ export default {
         'danger-fill': 'rgb(var(--color-danger-fill) / <alpha-value>)',
         'on-danger': 'rgb(var(--color-on-danger) / <alpha-value>)',
       },
+      // Every page takes one of these five widths (docs/spec.md, "Page widths"). A new page picks
+      // the one its kind of content has; nothing else sets a page's width.
       maxWidth: {
-        // 700px of text plus the 16px gutters.
+        // One task in the middle of the screen: sign-in, welcome, an invite, errors.
+        narrow: '400px',
+        // A column of posts or people, hairlines either side: Home's middle, Read later, Explore,
+        // a topic. Rows bring their own 24px gutters.
+        feed: '600px',
+        // Reading and writing, and the single-column tools: 700px of text plus the 16px gutters.
         column: '732px',
+        // A page with a column at its side, or a dashboard: a writer's page, Settings, Stats, About.
+        wide: '960px',
         // The header's row and the two panes of Messages on a wide screen: as wide as Home's three
         // columns ever reach (the 600px feed, 220px of menu beside it and 340px of aside, from the
         // middle out), so the header ends where Home does and nothing stretches across a big screen.

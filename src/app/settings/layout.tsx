@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations('Settings');
   return (
-    <div className="mx-auto max-w-[880px] px-4 pb-12 pt-6 md:grid md:py-12 md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
+    <div className="mx-auto max-w-wide px-4 pb-12 pt-6 md:grid md:py-12 md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
       <aside className="hidden md:block">
         <Steady name="settings-menu">
           <div className="sticky top-[74px]">
@@ -25,7 +25,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
           </div>
         </Steady>
       </aside>
-      <main className="min-w-0 max-w-[640px]">{children}</main>
+      <main className="min-w-0">{children}</main>
     </div>
   );
 }

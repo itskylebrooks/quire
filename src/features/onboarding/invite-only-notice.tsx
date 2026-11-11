@@ -10,7 +10,7 @@ export async function InviteOnlyNotice() {
   const t = await getTranslations('Welcome');
   return (
     <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4 py-10">
-      <div className="w-full max-w-[380px] text-center">
+      <div className="w-full max-w-narrow text-center">
         <h1 className="display-heading mb-3 text-[32px]">{t('inviteOnlyTitle')}</h1>
         <p className="text-[15px] leading-relaxed text-muted">{t('inviteOnlyText')}</p>
         <form action={signOut} className="mt-8">

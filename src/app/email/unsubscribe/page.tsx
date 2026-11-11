@@ -34,7 +34,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
           : t('activity');
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-50px)] max-w-[460px] flex-col justify-center px-4 text-center">
+    <main className="mx-auto box-content flex min-h-[calc(100vh-50px)] max-w-narrow flex-col justify-center px-4 text-center">
       {!valid ? (
         <>
           <h1 className="display-heading text-[32px]">{t('badTitle')}</h1>

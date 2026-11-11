@@ -66,7 +66,7 @@ export async function LegalPage({ page }: { page: LegalPageKey }) {
           current: item.key === page,
         }))}
       />
-      <main className="mx-auto max-w-[680px] px-5 pb-16 pt-8 text-[16px] leading-relaxed sm:px-6 sm:pt-12">
+      <main className="mx-auto max-w-column px-4 pb-16 pt-8 text-[16px] leading-relaxed sm:pt-12">
         <h1 className="display-heading text-[40px] leading-tight">{t(page)}</h1>
         {page !== 'impressum' && (
           <p className="mt-2 text-sm text-muted">

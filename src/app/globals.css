@@ -15,8 +15,10 @@
   --color-accent-fill: 110 42 51; /* buttons and other filled surfaces */
   --color-on-accent: 255 255 255; /* text on the fill */
   --color-accent-soft: 241 227 229; /* #f1e3e5: Friend label, selected states */
-  /* Errors and destructive actions: an orange-red, never to be mistaken for the accent. */
+  /* Errors and destructive actions: an orange-red, never to be mistaken for the accent. Text and
+     icons use the brighter one; filled buttons a muted, darker one so they don't glare. */
   --color-danger: 201 61 20; /* #c93d14 */
+  --color-danger-fill: 168 69 44; /* #a8452c */
   --color-on-danger: 255 255 255;
   --callout-gray: 240 240 242;
   --callout-brown: 240 232 224;
@@ -58,8 +60,9 @@
     --color-accent-fill: 122 46 56; /* #7a2e38: deep oxblood for buttons */
     --color-on-accent: 255 255 255;
     --color-accent-soft: 51 32 31; /* #33201f */
-    --color-danger: 255 122 77; /* #ff7a4d */
-    --color-on-danger: 30 30 30;
+    --color-danger: 255 122 77; /* #ff7a4d: text needs light on dark */
+    --color-danger-fill: 140 59 38; /* #8c3b26: deep orange-red for buttons */
+    --color-on-danger: 255 255 255;
     --callout-gray: 48 48 52;
     --callout-brown: 63 49 39;
     --callout-orange: 94 57 8;
@@ -85,8 +88,9 @@
   --color-accent-fill: 122 46 56; /* #7a2e38: deep oxblood for buttons */
   --color-on-accent: 255 255 255;
   --color-accent-soft: 51 32 31; /* #33201f */
-  --color-danger: 255 122 77; /* #ff7a4d */
-  --color-on-danger: 30 30 30;
+  --color-danger: 255 122 77; /* #ff7a4d: text needs light on dark */
+  --color-danger-fill: 140 59 38; /* #8c3b26: deep orange-red for buttons */
+  --color-on-danger: 255 255 255;
   --callout-gray: 48 48 52;
   --callout-brown: 63 49 39;
   --callout-orange: 94 57 8;

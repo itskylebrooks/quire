@@ -15,7 +15,7 @@ import { useShell } from './shell-context';
 const iconButton =
   'relative flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-line/60 hover:text-ink';
 
-/** Signed-in header controls: new post and new photo post (two doors, so the type of post is
+/** Signed-in header controls: new photo post and new post (two doors, so the type of post is
  * clear from the start), notifications and the account panel. Home is the wordmark; Explore (and
  * search) is in the menu and the bar along the bottom, and ⌘K. */
 export function HeaderActions({
@@ -32,10 +32,10 @@ export function HeaderActions({
   return (
     <>
       <nav className="flex items-center gap-1 text-sm" aria-label={t('mainNav')}>
+        <NewPhotoPostButton label={t('newPhotoPost')} className={iconButton} />
         <Link href="/write" aria-label={t('newPost')} title={t('newPost')} className={iconButton}>
           <PenLine size={19} />
         </Link>
-        <NewPhotoPostButton label={t('newPhotoPost')} className={iconButton} />
         <button
           type="button"
           onClick={() => togglePanel('notifications')}

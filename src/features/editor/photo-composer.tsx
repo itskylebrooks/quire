@@ -186,14 +186,18 @@ export function PhotoComposer({
   // ones it passes on the way don't count as chosen. Before paint, so a move never flashes the
   // photo that took its place.
   const rowRef = useRef<HTMLDivElement>(null);
+  const order = shown.map((photo) => photo.key).join();
   const placed = useRef(false);
   const moved = useRef(false);
   const swiped = useRef(false);
   const sliding = useRef<{ to: number; until: number } | null>(null);
+  // Until when a slide started here may still be moving (onSwipe can clear `sliding` sooner).
+  const slideEnds = useRef(0);
   useLayoutEffect(() => {
     const row = rowRef.current;
     if (!row) return;
-    const still = !placed.current || moved.current || reducedMotion();
+    const wasMoved = moved.current;
+    const still = !placed.current || wasMoved || reducedMotion();
     placed.current = true;
     moved.current = false;
     if (swiped.current) {
@@ -201,15 +205,24 @@ export function PhotoComposer({
       return;
     }
     const left = index * row.clientWidth;
-    if (Math.abs(row.scrollLeft - left) < 2) return;
-    sliding.current = still ? null : { to: index, until: Date.now() + 800 };
-    row.scrollTo({ left, behavior: still ? 'instant' : 'smooth' });
-  }, [index, shown.length]);
+    // A slide that's still going is headed for the photo chosen before: steer it here instead.
+    // Leaving it (scrollLeft can still read where it started) let it land on the old photo and
+    // choose that one, and an instant scroll doesn't reliably stop it, leaving the frame stuck
+    // between two photos.
+    const slideGoing = Date.now() < slideEnds.current;
+    // After a move, placed again even when the chosen photo's place didn't change (a drag onto
+    // the photo in view): left alone, the browser re-snaps the row to the photo that was in view,
+    // now somewhere else, and onSwipe takes that for a swipe and chooses it.
+    if (!slideGoing && !wasMoved && Math.abs(row.scrollLeft - left) < 2) return;
+    const smooth = slideGoing || !still;
+    sliding.current = smooth ? { to: index, until: Date.now() + 800 } : null;
+    slideEnds.current = smooth ? Date.now() + 800 : 0;
+    row.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
+  }, [index, shown.length, order]);
   // Thumbnails glide to their new places when the order changes (a move, a drag, a removal),
   // from where each one was drawn before.
   const stripRef = useRef<HTMLOListElement>(null);
   const thumbLefts = useRef(new Map<string, number>());
-  const order = shown.map((photo) => photo.key).join();
   useLayoutEffect(() => {
     const strip = stripRef.current;
     const lefts = new Map<string, number>();

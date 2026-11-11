@@ -158,7 +158,7 @@ export function ProfileActions({
                 setConfirming(false);
                 remove();
               }}
-              className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger"
+              className="rounded-lg bg-danger-fill px-4 py-2 text-sm font-medium text-on-danger"
             >
               <UserMinus size={15} aria-hidden className="mr-2 inline align-[-3px]" />
               {t('removeConfirm')}

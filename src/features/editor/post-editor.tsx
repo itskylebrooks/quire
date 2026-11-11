@@ -521,18 +521,25 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
 
   return (
     <div>
+      {/* The editor's tools float in a capsule of their own a little below the header, apart from
+          it, the way the phone's formatting floats at the bottom: formatting first, then what to do
+          with the post; no words but Publish. The strip it sits in lets clicks through to the text.
+          On a phone it holds only preview, delete and Publish, at the right. */}
       <div
         ref={barRef}
-        className="editor-actions surface-bar sticky top-[50px] z-40 border-b border-line"
+        className="editor-actions pointer-events-none sticky top-[50px] z-40 flex px-4 pt-3"
       >
-        {/* Formatting on the left, what to do with the post on the right; no words, only icons. */}
-        {/* As wide as the post's column, so publishing lines up with the text's right edge. */}
-        <div className="mx-auto flex max-w-column flex-wrap items-center gap-1 px-4 py-2">
+        <div
+          role="toolbar"
+          aria-label={t('tools')}
+          // 22px: round at one row's height (44px), a rounded box if a narrow tablet wraps it.
+          className={`pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center surface-float rounded-[22px] border p-1 ${phone ? 'ml-auto' : 'mx-auto'}`}
+        >
           {/* Formatting, always at hand. In a photo post, only what its description shows; images
               go in an essay's text, a photo post's photos above it. On a phone it's in the bar at
               the bottom instead. */}
           {editor && !phone && (
-            <div className="relative min-w-0 flex-1 sm:flex-none">
+            <div className="relative min-w-0">
               <EditorToolbar
                 editor={editor}
                 linkOpen={linkOpen}
@@ -545,24 +552,27 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
               />
             </div>
           )}
-          <span className="ml-auto" />
-          <IconButton title={t('preview')} onClick={openPreview}>
-            <Eye size={18} />
-          </IconButton>
-          <IconButton title={t('deletePost')} onClick={() => setConfirmDelete(true)}>
-            <Trash2 size={18} />
-          </IconButton>
-          {/* A named pill, not a lone arrow: it says what it does. */}
-          <button
-            type="button"
-            onClick={openPanel}
-            disabled={!editor || saveState === 'saving'}
-            title={t('publishShortcut')}
-            className="ml-1 flex h-8 items-center gap-1 rounded-full bg-accent-fill pl-3 pr-2.5 text-sm font-medium text-on-accent disabled:opacity-60"
-          >
-            {t('publish')}
-            <ArrowUp size={16} aria-hidden />
-          </button>
+          {/* Together, so a window too narrow for one row moves them down as one, at the right. */}
+          <div className="ml-auto flex shrink-0 items-center">
+            {editor && !phone && <span className="mx-1.5 h-5 w-px shrink-0 bg-line" aria-hidden />}
+            <IconButton title={t('preview')} onClick={openPreview}>
+              <Eye size={18} />
+            </IconButton>
+            <IconButton title={t('deletePost')} onClick={() => setConfirmDelete(true)}>
+              <Trash2 size={18} />
+            </IconButton>
+            {/* A named pill, not a lone arrow: it says what it does. */}
+            <button
+              type="button"
+              onClick={openPanel}
+              disabled={!editor || saveState === 'saving'}
+              title={t('publishShortcut')}
+              className="ml-1 flex h-8 items-center gap-1 rounded-full bg-accent-fill pl-3 pr-2.5 text-sm font-medium text-on-accent disabled:opacity-60"
+            >
+              {t('publish')}
+              <ArrowUp size={16} aria-hidden />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -721,7 +731,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
               type="button"
               onClick={remove}
               disabled={deleting}
-              className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-60"
+              className="rounded-lg bg-danger-fill px-4 py-2 text-sm font-medium text-on-danger disabled:opacity-60"
             >
               <Trash2 size={15} aria-hidden className="mr-2 inline align-[-3px]" />
               {t('delete')}
@@ -820,7 +830,7 @@ function IconButton({
       // What's on (bold, a link…) is filled, in the accent, so it reads at a glance.
       className={`transition-colors disabled:opacity-40 ${
         active ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-line/50 hover:text-ink'
-      } ${large ? 'shrink-0 rounded-full p-3 [&_svg]:h-5 [&_svg]:w-5' : 'rounded-md p-2'}`}
+      } ${large ? 'shrink-0 rounded-full p-3 [&_svg]:h-5 [&_svg]:w-5' : 'rounded-full p-2'}`}
     >
       {children}
     </button>

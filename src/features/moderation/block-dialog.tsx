@@ -70,7 +70,7 @@ export function BlockDialog({ open, onClose, profile, blocked, onChange }: Props
             onClick={confirm}
             disabled={pending}
             className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60 ${
-              blocked ? 'bg-ink text-canvas' : 'bg-danger text-on-danger'
+              blocked ? 'bg-ink text-canvas' : 'bg-danger-fill text-on-danger'
             }`}
           >
             {!blocked && <Ban size={15} aria-hidden className="mr-2 inline align-[-3px]" />}

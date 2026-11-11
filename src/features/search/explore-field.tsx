@@ -3,7 +3,7 @@
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { EXPLORE_FIELD_ID, MAX_QUERY_LENGTH, explorePath } from './query';
 
@@ -16,6 +16,15 @@ export function ExploreField({ initial, tab }: { initial: string; tab: 'posts' |
   const router = useRouter();
   const [q, setQ] = useState(initial);
   const [pending, startTransition] = useTransition();
+  const field = useRef<HTMLInputElement>(null);
+
+  // Ready to type into on wide screens. Not on phones and tablets: a phone doesn't raise its
+  // keyboard for a field focused on its own, so the focus only hid the bar along the bottom
+  // (it steps aside while a field has focus) and left Explore without it. The width is the bar's.
+  useEffect(() => {
+    if (!initial && window.matchMedia('(min-width: 1025px)').matches) field.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arriving
+  }, []);
 
   useEffect(() => {
     const query = q.trim();
@@ -41,12 +50,12 @@ export function ExploreField({ initial, tab }: { initial: string; tab: 'posts' |
       >
         <Search size={18} className="shrink-0 text-muted" aria-hidden />
         <input
+          ref={field}
           id={EXPLORE_FIELD_ID}
           type="search"
           name="q"
           value={q}
           onChange={(event) => setQ(event.target.value)}
-          autoFocus={!initial}
           maxLength={MAX_QUERY_LENGTH}
           placeholder={t('placeholder')}
           aria-label={t('label')}

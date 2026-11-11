@@ -393,7 +393,8 @@ A person's place on Quire is their page: what the code and the database still ca
 - **Built** Explore (`/explore`): search at the top (posts by their words, pages by name;
   results follow the words as they're typed, Posts and Pages as tabs), and until something is
   typed, "People you might like" and then every topic (with Follow). ⌘K opens it from anywhere (or focuses its
-  field); `/search?q=` and `/topics` lead there.
+  field); `/search?q=` and `/topics` lead there. The field is ready to type into on arrival on
+  wide screens only; on phones and tablets it waits for a tap.
 - **Built** Topics: a fixed list of 24 curated by Quire, named in every interface language
   and always listed in alphabetical order of those names (addresses stay English,
   `/topics/tech`); topic pages (`/topics/<slug>`) with Top and Latest; follow topics.
@@ -499,15 +500,15 @@ A person's place on Quire is their page: what the code and the database still ca
 - **Built** Left sidebar on the home page (desktop): Explore, My page, Drafts, Read later,
   Messages (with a dot for new ones), Stats, with About at the bottom. What you use while reading; nothing the header already has.
 - **Built** On phones and tablets (below 1025px), a floating pill at the bottom with what's
-  used most: Read later, Home in the middle, Explore (Messages while Explore is hidden, with a
-  dot for new ones), My page (Drafts is a tab of it). The current
+  used most: Home, Explore, Messages (with a dot for new ones), My page (Drafts is a tab of it);
+  three, without Explore, while Explore is hidden. The current
   place sits on a capsule that slides from one to the next; My page stays lit on any part of your
   page. Scrolling down shrinks it to its icons, scrolling up or changing page brings the labels
   back, all on springs (instant under "reduce motion"). It keeps its place during page transitions.
   Not while writing, nor on the welcome step, nor in a conversation (the composer sits there),
   and it steps aside while a text field has focus (the keyboard is up). (From Ritus.)
-- **Built** Account pop-up: the person (a link to their page), Stats and, while Explore is on,
-  Messages (phones only; desktop has them in the sidebar), Settings, Moderation for moderators, Send feedback, Sign out. Send feedback
+- **Built** Account pop-up: the person (a link to their page), Read later and Stats (phones only;
+  desktop has them in the sidebar), Settings, Moderation for moderators, Send feedback, Sign out. Send feedback
   opens Sentry's feedback form in Quire's colors and language: a message and an optional
   screenshot (no name or email fields; the account ID and language go with it). Only there once
   Sentry has a key.

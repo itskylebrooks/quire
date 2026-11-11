@@ -44,14 +44,15 @@ withAll(
       'aria-current',
       'page',
     );
-    // The bar holds what's used most: Read later, Home, Explore, My page. Stats is in the account
-    // pop-up on phones.
+    // The bar holds what's used most: Home, Explore, Messages, My page. Read later and Stats are
+    // in the account pop-up on phones.
     // (Each label is drawn twice, crossfading with the blue capsule; the names are what count.)
-    for (const name of ['Home', 'Explore', 'Read later', 'My page']) {
+    for (const name of ['Home', 'Explore', 'Messages', 'My page']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(nav.getByRole('link')).toHaveCount(4);
-    await nav.getByRole('link', { name: 'Read later' }).click();
+    await page.getByRole('button', { name: /^Account:/ }).click();
+    await page.getByRole('link', { name: 'Read later' }).click();
     await expect(page).toHaveURL(/\/saved$/);
     await page.getByRole('button', { name: /^Account:/ }).click();
     await page.getByRole('link', { name: 'Stats' }).click();

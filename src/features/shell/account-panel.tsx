@@ -1,10 +1,10 @@
 'use client';
 
 import {
+  Bookmark,
   ChartColumn,
   ChevronRight,
   LogOut,
-  MessageCircle,
   MessageSquare,
   Settings,
   Shield,
@@ -57,12 +57,11 @@ export function AccountPanel({
 }) {
   const t = useTranslations('Shell');
   const stats = useFeature('stats');
-  const explore = useFeature('explore');
   const tInvite = useTranslations('Invite');
   const tFeedback = useTranslations('Feedback');
   const locale = useLocale();
   const router = useRouter();
-  const { panel, closePanel, unreadMessages } = useShell();
+  const { panel, closePanel } = useShell();
   const titleId = useId();
   const item = 'flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-line/50';
 
@@ -85,23 +84,14 @@ export function AccountPanel({
         <ChevronRight size={18} aria-hidden className="ml-auto shrink-0 text-muted" />
       </Link>
       <nav className="p-2 text-[15px]" aria-label={t('accountNav')}>
-        {/* Phones: Stats is here (the bar along the bottom has Read later); wide screens have it
-            in the home page's side menu. */}
+        {/* Phones: Read later and Stats are here; wide screens have them in the home page's
+            side menu. */}
+        <Link href="/saved" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
+          <Bookmark size={18} aria-hidden /> {t('navSaved')}
+        </Link>
         {stats && (
           <Link href="/stats" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
             <ChartColumn size={18} aria-hidden /> {t('stats')}
-          </Link>
-        )}
-        {/* Phones, while Explore has the pill's fourth place (see mobile-nav.tsx). */}
-        {explore && (
-          <Link href="/messages" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
-            <MessageCircle size={18} aria-hidden /> {t('messages')}
-            {unreadMessages > 0 && (
-              <span
-                aria-label={t('messagesUnread')}
-                className="ml-auto h-2.5 w-2.5 rounded-full bg-accent"
-              />
-            )}
           </Link>
         )}
         {!profile.official && (

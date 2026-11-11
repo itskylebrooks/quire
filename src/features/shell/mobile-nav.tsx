@@ -15,8 +15,11 @@ import { UnreadDot } from './app-menu';
 import { useShell } from './shell-context';
 
 // The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
-const COMPACT = { width: 56, gap: 6, padding: 6, height: 44 };
-const EXPANDED = { width: 72, gap: 8, padding: 8, height: 56 };
+const COMPACT = { width: 56, padding: 6, height: 44 };
+const EXPANDED = { width: 72, padding: 8, height: 56 };
+/** The space between tabs, the same at both sizes: Motion doesn't animate `gap` (it stayed at
+ * its first value while the capsule moved by another, so the capsule slid off its tab). */
+const GAP = 8;
 
 /** The animation features, loaded with the bar rather than with every page (motion-features.ts). */
 const loadFeatures = () => import('./motion-features').then((mod) => mod.default);
@@ -110,10 +113,9 @@ export function MobileNav({ profile }: { profile: Profile }) {
             className="surface-float surface-sheer relative inline-flex items-center overflow-hidden rounded-full border"
             // The bar's own pane (globals.css) carries the page-transition name itself (drawn above the
             // changing page): a named ancestor would wall the blur off from the page behind it.
-            style={{ viewTransitionName: 'mobile-nav' }}
+            style={{ viewTransitionName: 'mobile-nav', gap: GAP }}
             initial={false}
             animate={{
-              gap: size.gap,
               paddingLeft: size.padding,
               paddingRight: size.padding,
               paddingTop: size.padding,
@@ -130,7 +132,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
                 className="absolute left-0 top-0 rounded-full bg-accent-fill"
                 initial={false}
                 animate={{
-                  x: size.padding + index * (size.width + size.gap),
+                  x: size.padding + index * (size.width + GAP),
                   y: size.padding,
                   width: size.width,
                   height: size.height,

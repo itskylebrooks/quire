@@ -143,6 +143,8 @@ withRanking(
     await admin().from('moderators').insert({ user_id: moderator.id, role: 'moderator' });
     const writer = await people.create('rank-writer');
     const post = await createPost(writer, { title: 'Suddenly everywhere' });
+    // Another post keeps Trending from falling back to the newest posts once this one is out.
+    await createPost(await people.create('rank-other'), { title: 'Quietly read' });
     const reason = `A ring of accounts ${Date.now().toString(36)}`;
     await admin().from('post_topics').insert({ post_id: post.id, topic: 'books' });
 

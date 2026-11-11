@@ -126,6 +126,8 @@ withExplore(
     const newcomer = await people.create('rl-new');
     const writer = await people.create('rl-followed');
     await createPost(writer, { title: 'From someone I follow' });
+    // Someone left to suggest once the newcomer follows the writer.
+    await createPost(await people.create('rl-other'), { title: 'Elsewhere' });
 
     const context = await browser.newContext();
     await people.signIn(context, newcomer);

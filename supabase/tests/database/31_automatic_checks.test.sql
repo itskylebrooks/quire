@@ -168,6 +168,13 @@ select isnt_empty(format($$ select id from public.listed_posts where id = %L $$,
   'but it''s listed: on the blog and in followers'' feeds');
 reset role;
 select tests.as_nobody();
+select tests.as_user(:'mod');
+select is_empty(format($$ select post_id from public.ranking_breakdown(100) where post_id = %L $$, :'new_post'),
+  'nor on the moderators'' Ranking tab');
+select isnt_empty(format($$ select post_id from public.ranking_breakdown(100) where post_id = %L $$, :'old_post'),
+  'which shows what Trending ranks');
+reset role;
+select tests.as_nobody();
 update public.profiles set created_at = now() - interval '4 days' where id = :'newbie';
 select tests.as_anon();
 select isnt_empty(format($$ select post_id from public.topic_posts('books', 'latest') where post_id = %L $$, :'new_post'),

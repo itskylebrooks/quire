@@ -187,6 +187,41 @@ language sql stable security invoker as $$
   limit least(greatest(p_limit, 1), 20);
 $$;
 
+-- The moderators' Ranking tab shows what Trending can rank, so new accounts are left out there too.
+create or replace function public.ranking_breakdown(p_limit int default 20)
+returns table (
+  post_id uuid, title text, slug text, author_id uuid, live_at timestamptz, word_count int,
+  views int, reads int, reactors int, commenters int, reposters int,
+  interest float8, age_hours float8, slowness float8, score float8, ranked boolean
+)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.require_moderator();
+  return query
+  with scored as (
+    select l.id, l.title, l.slug, l.author_id, l.live_at, l.word_count, l.view_count, l.read_count,
+      e.reactors, e.commenters, e.reposters, l.ranked,
+      public.post_interest(l.view_count, l.read_count, e.reactors, e.commenters, e.reposters) as interest,
+      public.ranking_age(l.live_at, l.word_count) as age
+    from public.listed_posts l
+    cross join lateral public.post_engagement(l.id, l.author_id) e
+    where l.live_at > now() - interval '30 days'
+      and public.is_settled(l.author_id)
+  ),
+  placed as (
+    select s.*, s.interest / power(s.age, 1.5) as raw from scored s
+  )
+  select p.id, p.title, p.slug, p.author_id, p.live_at, p.word_count, p.view_count, p.read_count,
+    p.reactors, p.commenters, p.reposters, p.interest,
+    (greatest(extract(epoch from (now() - p.live_at)), 0) / 3600)::float8, public.fade_slowness(p.word_count),
+    p.raw * power(0.5, least(row_number() over (partition by p.author_id order by p.raw desc) - 1, 30)),
+    p.ranked
+  from placed p
+  order by p.ranked, 15 desc
+  limit least(greatest(p_limit, 1), 100);
+end;
+$$;
+
 create or replace function public.trending_scores()
 returns table (
   id uuid, author_id uuid, slug text, status text, title text, excerpt text, preview_image_url text,

@@ -556,6 +556,19 @@ A person's place on Quire is their page: what the code and the database still ca
   (posts, excerpts, comments; Latin and Cyrillic); the device's system font, a touch
   bolder than regular, for everything else (menus, buttons, forms, settings).
 - Reading column about 700px wide; generous type and line height.
+- Page widths: every page takes one of five, by the kind of content it holds (Tailwind
+  `max-w-*`, set in `tailwind.config.js`), so moving between pages of one kind nothing jumps:
+  - `narrow`, 400px: one task in the middle of the screen (sign-in, welcome, an invite,
+    unsubscribe, offline, errors).
+  - `feed`, 600px: a column of posts or people, with a hairline either side from 721px (Home's
+    middle, Read later, Explore, a topic, the conversations on Messages).
+  - `column`, 732px (700px of text): reading and writing (a post, the editor, its preview), the
+    legal pages and Contact, and the single-column tools (Import, Moderation).
+  - `wide`, 960px: a page with a column at its side, or a dashboard (a writer's page,
+    Settings, Stats, About).
+  - `shell`, 1280px: the header's row, Home's three columns and Messages' two panes.
+    A page with a title starts it 48px below the header on a tablet or computer; the post page
+    and the editor keep their own 56px.
 - Accent color: Oxblood, for links, primary buttons, active tabs, the Friend label, focus and
   "you engaged with this". Light: `#6e2a33`, white labels, soft `#f1e3e5`. Dark: text `#d9909b`
   (oxblood itself is unreadable as text there), buttons a deep `#7a2e38` with white labels, soft

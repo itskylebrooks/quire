@@ -45,7 +45,7 @@ export default async function InvitePage({ params }: Props) {
   if (!inviter) {
     return (
       <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[400px] text-center">
+        <div className="w-full max-w-narrow text-center">
           <h1 className="display-heading text-[32px] leading-tight">{t('goneTitle')}</h1>
           <p className="mt-4 text-muted">{t('goneText')}</p>
           <p className="mt-6 text-sm">
@@ -61,7 +61,7 @@ export default async function InvitePage({ params }: Props) {
   const name = profileName(inviter);
   return (
     <main className="flex min-h-[calc(100vh-50px)] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-[400px] text-center">
+      <div className="w-full max-w-narrow text-center">
         <div className="flex justify-center">
           <Avatar profile={inviter} size={72} />
         </div>

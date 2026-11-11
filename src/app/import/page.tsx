@@ -17,7 +17,7 @@ export default async function ImportPage() {
   if (!viewer) redirect('/login?next=/import');
   const t = await getTranslations('Import');
   return (
-    <main className="mx-auto max-w-[600px] px-4 pb-24 pt-12">
+    <main className="mx-auto max-w-column px-4 pb-24 pt-12">
       <h1 className="display-heading text-[40px]">{t('title')}</h1>
       <p className="mt-2 text-muted">{t('intro')}</p>
       <div className="mt-8">

@@ -84,7 +84,7 @@ export default async function ModerationPage({ searchParams }: Props) {
   ]);
 
   return (
-    <main className="mx-auto max-w-[720px] px-4 pb-24 pt-12">
+    <main className="mx-auto max-w-column px-4 pb-24 pt-12">
       <h1 className="display-heading text-[40px]">{t('title')}</h1>
       <nav
         className="-mx-4 mt-4 flex gap-6 overflow-x-auto whitespace-nowrap border-b border-line px-4 pb-3 text-[15px]"

@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage() {
   const t = await getTranslations('Contact');
   return (
-    <main className="mx-auto max-w-[560px] px-6 py-14 text-[16px] leading-relaxed">
+    <main className="mx-auto max-w-column px-4 pb-16 pt-8 text-[16px] leading-relaxed sm:pt-12">
       <h1 className="display-heading text-[40px] leading-tight">{t('title')}</h1>
       <p className="mt-3 text-muted">
         {t.rich('lead', {

@@ -22,7 +22,7 @@ export default async function SavedPage() {
     getTranslations('Saved'),
   ]);
   return (
-    <main className="mx-auto max-w-[600px] pb-24 pt-12">
+    <main className="mx-auto min-h-[calc(100vh-50px)] max-w-feed border-line pb-24 pt-12 min-[721px]:border-x">
       <div className="px-6">
         <h1 className="display-heading text-[40px]">{t('title')}</h1>
         <p className="mt-2 text-muted">{t('intro')}</p>

@@ -159,7 +159,7 @@ export async function BlogPage({
     `relative py-3 ${current ? 'font-medium text-ink' : 'text-muted hover:text-ink'}`;
 
   return (
-    <div className="mx-auto grid max-w-[960px] md:grid-cols-[300px_1fr]">
+    <div className="mx-auto grid max-w-wide md:grid-cols-[300px_1fr]">
       <BlogSidebar
         blog={
           // A suspended blog keeps its name, but not its links, sections or bio, for readers.

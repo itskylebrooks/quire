@@ -44,8 +44,8 @@ export default async function ExplorePage({ searchParams }: Props) {
   ]);
 
   return (
-    <main className="mx-auto max-w-[760px] pb-24">
-      <div className="px-6 pt-10">
+    <main className="mx-auto min-h-[calc(100vh-50px)] max-w-feed border-line pb-24 min-[721px]:border-x">
+      <div className="px-6 pt-12">
         <h1 className="display-heading mb-5 text-[40px]">{t('title')}</h1>
         <ExploreField key={tab} initial={q} tab={tab} />
       </div>

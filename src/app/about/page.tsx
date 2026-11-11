@@ -44,7 +44,7 @@ function Row({ title, children }: { title: string; children: ReactNode }) {
 export default async function AboutPage() {
   const [t, tLegal] = await Promise.all([getTranslations('About'), getTranslations('Legal')]);
   return (
-    <main className="mx-auto max-w-[1040px] px-6 pb-16 pt-12 md:pt-20">
+    <main className="mx-auto max-w-wide px-6 pb-16 pt-12 md:pt-20">
       <div className="grid items-center gap-10 pb-6 md:pb-16 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-12">
         <div>
           <h1 className="display-heading text-5xl leading-[1.06] lg:text-6xl">{t('title')}</h1>

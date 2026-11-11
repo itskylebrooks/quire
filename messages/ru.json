@@ -455,6 +455,7 @@
     "photos": "{count, plural, one {# фото} few {# фото} many {# фото} other {# фото}}",
     "friends": "Для друзей",
     "recommendedBy": "Рекомендует <who>{name}</who>",
+    "recommendedNote": "<who>{name}</who> рекомендует",
     "recommendedByMany": "{others, plural, =0 {Рекомендуют <who>{name}</who> и <who2>{second}</who2>} one {Рекомендуют <who>{name}</who>, <who2>{second}</who2> и ещё # человек} few {Рекомендуют <who>{name}</who>, <who2>{second}</who2> и ещё # человека} many {Рекомендуют <who>{name}</who>, <who2>{second}</who2> и ещё # человек} other {Рекомендуют <who>{name}</who>, <who2>{second}</who2> и ещё # человека}}"
   },
   "Follow": {

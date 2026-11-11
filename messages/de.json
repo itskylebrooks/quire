@@ -77,6 +77,10 @@
       "message_removed": "Die Moderation hat eine Nachricht von dir entfernt",
       "message_restored": "Eine Nachricht von dir ist wieder da"
     },
+    "held": {
+      "post_pending": "Dein Beitrag <post>{title}</post> ist ausgeblendet, bis die Moderation ihn ansieht: Die automatische Prüfung hat einen Link zu {site} markiert",
+      "comment_pending": "Dein Kommentar zu <post>{title}</post> ist ausgeblendet, bis die Moderation ihn ansieht: Die automatische Prüfung hat einen Link zu {site} markiert"
+    },
     "emptyTab": "Hier ist noch nichts.",
     "tabs": {
       "label": "Anzeigen",
@@ -214,7 +218,8 @@
     "contactBotCheck": "Die Bot-Prüfung ist fehlgeschlagen. Versuch es noch einmal.",
     "inviteOnly": "Quire ist vorerst nur auf Einladung zugänglich. Komm über den Einladungslink einer Person zurück.",
     "notFriends": "Nachrichten kannst du nur Freunden schicken.",
-    "messageFailed": "Die Nachricht konnte nicht gesendet werden."
+    "messageFailed": "Die Nachricht konnte nicht gesendet werden.",
+    "siteInvalid": "Das sieht nicht nach der Adresse einer Website aus, etwa example.com."
   },
   "Welcome": {
     "metaTitle": "Willkommen",
@@ -482,7 +487,7 @@
     "minRead": "{count} Min. Lesezeit",
     "updated": "Aktualisiert {date}",
     "moderatedRemoved": "Die Moderation hat diesen Beitrag ausgeblendet.",
-    "moderatedPending": "Dieser Beitrag ist ausgeblendet, während die Moderation Meldungen dazu prüft.",
+    "moderatedPending": "Dieser Beitrag ist ausgeblendet, bis die Moderation ihn ansieht.",
     "onlyYou": "Nur du kannst ihn sehen.",
     "youModerate": "Lesende sehen ihn nicht; du siehst ihn, weil du moderierst.",
     "reason": "Grund: „{reason}“",
@@ -554,7 +559,7 @@
     "signIn": "<link>Melde dich an</link>, um mitzureden.",
     "deleted": "Dieser Kommentar wurde gelöscht.",
     "removed": "Von der Moderation entfernt.",
-    "pending": "Ausgeblendet, während die Moderation Meldungen dazu prüft.",
+    "pending": "Ausgeblendet, bis die Moderation ihn ansieht.",
     "authorSuspended": "Ausgeblendet: Dieses Konto ist gesperrt.",
     "blocked": "Du hast diese Person blockiert.",
     "edited": "bearbeitet",
@@ -643,15 +648,24 @@
       "message": "Nachricht"
     },
     "reports": "{count, plural, one {# Meldung} other {# Meldungen}}",
+    "automaticCheck": "Automatische Prüfung",
+    "checks": {
+      "unsafe_site": "Auf Googles Liste unsicherer Websites",
+      "blocked_site": "Website auf der Sperrliste",
+      "short_link": "Kurzlink von einem neuen Konto",
+      "new_account_link": "Link in einem Kommentar von einem neuen Konto",
+      "repeated_link": "Dieselbe Website heute in mehreren Kommentaren"
+    },
     "goneItem": "Das ist weg (von der Person selbst gelöscht).",
     "suspended": "gesperrt",
     "untitled": "Ohne Titel",
     "noText": "(kein Text)",
-    "stateHidden": "Nach Meldungen ausgeblendet",
+    "stateHidden": "Ausgeblendet, bis die Moderation es ansieht",
     "stateRemoved": "Entfernt",
     "removeComment": "Kommentar entfernen",
     "restore": "Wiederherstellen",
     "dismissReports": "Meldungen verwerfen",
+    "dismissCheck": "Alles in Ordnung",
     "removeCommentTitle": "Diesen Kommentar entfernen?",
     "hidePostQueueText": "Lesende sehen ihn nirgends mehr; die Person selbst sieht ihn weiterhin, mit deinem Grund. Du kannst ihn später wiederherstellen.",
     "removeCommentText": "Der Text verschwindet für alle und bleibt im Protokoll, sodass du ihn später wiederherstellen kannst.",
@@ -659,7 +673,7 @@
     "restoreItText": "Es wird wieder sichtbar, die Meldungen werden geschlossen und die Person wird benachrichtigt.",
     "suspendQueueText": "Die Person kann sich weiter anmelden, ihre Daten exportieren oder das Konto löschen, aber nicht veröffentlichen, kommentieren, reagieren, folgen oder ihr Profil bearbeiten, und ihre Seite wird ausgeblendet.",
     "dismissTitle": "Diese Meldungen verwerfen?",
-    "dismissText": "Die Meldungen werden geschlossen. Was wegen dieser Meldungen automatisch ausgeblendet wurde, kommt zurück; die Notiz ist nur für das Protokoll.",
+    "dismissText": "Die Meldungen und die Markierungen der automatischen Prüfung werden geschlossen. Was automatisch ausgeblendet wurde, kommt zurück; die Notiz ist nur für das Protokoll.",
     "dismiss": "Verwerfen",
     "restorePostTitle": "Diesen Beitrag wiederherstellen?",
     "restoreCommentTitle": "Diesen Kommentar wiederherstellen?",
@@ -689,6 +703,7 @@
       "hidden": "Ausgeblendet",
       "suspended": "Gesperrt",
       "ranking": "Ranking",
+      "sites": "Gesperrte Websites",
       "log": "Protokoll"
     },
     "actions": {
@@ -699,7 +714,7 @@
       "suspend": "hat ein Konto gesperrt",
       "unsuspend": "hat eine Sperre aufgehoben",
       "dismiss": "hat Meldungen verworfen",
-      "auto_hide": "hat nach Meldungen etwas ausgeblendet",
+      "auto_hide": "hat etwas ausgeblendet, bis die Moderation es ansieht",
       "unrank": "hat einen Beitrag aus Trending und Themen genommen",
       "rerank": "hat einen Beitrag zurück in Trending und Themen gestellt",
       "remove_message": "hat eine Nachricht entfernt",
@@ -715,7 +730,7 @@
     "emptyHidden": "Nichts ist ausgeblendet.",
     "emptySuspended": "Niemand ist gesperrt.",
     "emptyLog": "Bisher ist nichts passiert.",
-    "hiddenAfterReports": "nach Meldungen ausgeblendet",
+    "waitingForModerator": "wartet auf die Moderation",
     "removedByModerators": "von der Moderation entfernt",
     "untitled": "Ohne Titel",
     "noText": "(kein Text)",
@@ -743,6 +758,14 @@
       "takeOutText": "Er bleibt auf der Seite der Person, im Folge-Feed, in der Suche und unter seiner Adresse. Die Person wird nicht benachrichtigt. Der Grund kommt ins Protokoll.",
       "putBackTitle": "Diesen Beitrag zurück in Trending und Themen stellen?",
       "putBackText": "Er wird wieder wie jeder andere eingeordnet. Der Grund kommt ins Protokoll."
+    },
+    "sites": {
+      "intro": "Links zu diesen Websites oder einer ihrer Subdomains halten einen Beitrag oder Kommentar zurück, bis die Moderation ihn ansieht, und bringen eine Seite in die Warteschlange. Geprüft wird nur, was ab jetzt geschrieben wird.",
+      "domain": "Website, etwa example.com",
+      "note": "Warum (nur für die Moderation)",
+      "block": "Sperren",
+      "empty": "Keine Websites gesperrt.",
+      "unblock": "{domain} entsperren"
     }
   },
   "Blog": {
@@ -1390,9 +1413,11 @@
     "comment_like": "gefällt dein Kommentar zu „{title}“",
     "post_hidden": "Die Moderation hat deinen Beitrag „{title}“ ausgeblendet",
     "post_pending": "Dein Beitrag „{title}“ ist ausgeblendet, während die Moderation Meldungen prüft",
+    "post_pendingHeld": "Dein Beitrag „{title}“ ist ausgeblendet, bis die Moderation einen Link darin prüft",
     "post_restored": "Dein Beitrag „{title}“ ist wieder sichtbar",
     "comment_removed": "Die Moderation hat deinen Kommentar zu „{title}“ entfernt",
     "comment_pending": "Dein Kommentar zu „{title}“ ist ausgeblendet, während die Moderation Meldungen prüft",
+    "comment_pendingHeld": "Dein Kommentar zu „{title}“ ist ausgeblendet, bis die Moderation einen Link darin prüft",
     "comment_restored": "Dein Kommentar zu „{title}“ ist wieder da",
     "account_suspended": "Dein Konto wurde gesperrt",
     "account_restored": "Dein Konto ist wieder aktiv",

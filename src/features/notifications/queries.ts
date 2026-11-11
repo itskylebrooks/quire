@@ -18,7 +18,10 @@ const snippet = (text: string) => {
   return flat.length > SNIPPET_LENGTH ? `${flat.slice(0, SNIPPET_LENGTH).trimEnd()}…` : flat;
 };
 
-function textOf(data: unknown, key: 'reason' | 'rule' | 'target'): string | null {
+function textOf(
+  data: unknown,
+  key: 'reason' | 'rule' | 'target' | 'check' | 'site',
+): string | null {
   const value = (data as Record<string, unknown> | null)?.[key];
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
@@ -97,6 +100,7 @@ export async function getNotifications(
         reason: textOf(row.data, 'reason'),
         rule: textOf(row.data, 'rule'),
         target: textOf(row.data, 'target'),
+        heldSite: textOf(row.data, 'check') ? (textOf(row.data, 'site') ?? '') : null,
         invited: (row.data as { invited?: unknown } | null)?.invited === true,
       },
     ];

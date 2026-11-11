@@ -150,6 +150,7 @@ export async function dispatchPush({ limit = 200 } = {}): Promise<DispatchResult
             emoji: row.emoji,
             postId: row.post_id,
             invited: (row.data as { invited?: unknown } | null)?.invited === true,
+            held: typeof (row.data as { check?: unknown } | null)?.check === 'string',
           },
           translators.get(localeOf.get(row.recipient_id) ?? 'en') ?? translators.get('en'),
         )

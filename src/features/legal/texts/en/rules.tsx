@@ -73,6 +73,19 @@ export function Rules() {
             back if the reports were unfounded. That step is automatic and you are told when it
             happens; every lasting decision is a person&apos;s.
           </li>
+          <li>
+            Links get the same kind of automatic check, by fixed rules and no AI: a post or comment
+            waits for a moderator when it links to a site on a list of phishing, malware or spam
+            sites (moderators&apos; own, and Google&apos;s), and, from an account in its first two
+            days, when it has a short link (like bit.ly) or is a comment with any link. So does a
+            comment linking to a site its writer already linked in three comments that day. You are
+            told when it happens, and the moderator who looks decides.
+          </li>
+          <li>
+            Posts from accounts less than three days old don&apos;t appear in Explore, Topics or
+            Trending yet; they&apos;re on the writer&apos;s page and in their followers&apos; feeds
+            from the start.
+          </li>
           <li>You can also block anyone: they can no longer follow you, comment or react.</li>
           <li>
             To appeal a decision, write to{' '}

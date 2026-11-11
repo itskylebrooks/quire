@@ -80,10 +80,10 @@ export function Privacy() {
           </li>
           <li>
             <strong>Moderation:</strong> Meldungen (mit deiner Begründung und, bei rechtswidrigen
-            Inhalten, deiner Erklärung, dass sie in gutem Glauben erfolgt) und was die Moderation
-            daraufhin getan hat, mit Regel und Grund. Aufbewahrt, um Einsprüche und wiederholten
-            Missbrauch zu bearbeiten, und weil das Gesetz eine Aufzeichnung solcher Entscheidungen
-            verlangt.
+            Inhalten, deiner Erklärung, dass sie in gutem Glauben erfolgt), was die automatische
+            Linkprüfung markiert hat, und was die Moderation daraufhin getan hat, mit Regel und
+            Grund. Aufbewahrt, um Einsprüche und wiederholten Missbrauch zu bearbeiten, und weil das
+            Gesetz eine Aufzeichnung solcher Entscheidungen verlangt.
           </li>
         </ul>
       </Part>
@@ -101,8 +101,9 @@ export function Privacy() {
           </li>
           <li>
             Kein Programm entscheidet allein über dich: Ein Mensch entscheidet, was die Moderation
-            tut. Was mehrere Leser melden, kann automatisch verborgen werden, bis ein Mensch es
-            prüft; du erfährst, wenn das passiert.
+            tut. Was mehrere Leser melden oder dessen Links die automatische Prüfung nicht bestehen
+            (feste Regeln und Listen unsicherer Websites, keine KI; siehe die Inhaltsregeln), kann
+            automatisch verborgen werden, bis ein Mensch es prüft; du erfährst, wenn das passiert.
           </li>
         </ul>
       </Part>
@@ -155,6 +156,7 @@ export function Privacy() {
           {processors.email && <li>{processors.email}</li>}
           {processors.backup && <li>{processors.backup}</li>}
           <li>{processors.botCheck}</li>
+          {processors.linkCheck && <li>{processors.linkCheck}</li>}
           <li>{processors.errors}</li>
           <li>
             Der Push-Dienst deines Browsers (Apple, Google oder Mozilla) stellt

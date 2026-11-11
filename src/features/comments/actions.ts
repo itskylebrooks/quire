@@ -7,6 +7,7 @@ import type { ActionResult } from '@shared/lib/action-result';
 import { signedInClient } from '@shared/lib/supabase/server';
 import type { Profile } from '@features/profiles/types';
 import { pushSoon } from '@features/push/soon';
+import { screenNow } from '@features/screening/screen';
 
 const Body = z.string().trim().min(1, 'writeSomething').max(5000, 'tooLong');
 const Target = z.object({
@@ -37,6 +38,8 @@ export async function addComment(
     .select('id')
     .single();
   if (error || !data) return await failDb(error, 'cannotComment');
+  // A comment whose links fail waits for a moderator (src/features/screening).
+  await screenNow('comment', data.id);
   pushSoon();
   return { ok: true, id: data.id };
 }
@@ -51,7 +54,9 @@ export async function editComment(id: number, body: string): Promise<ActionResul
     .update({ body: parsed.data }, { count: 'exact' })
     .eq('id', id)
     .eq('author_id', userId);
-  return count ? { ok: true } : await fail('commentSaveFailed');
+  if (!count) return await fail('commentSaveFailed');
+  await screenNow('comment', id);
+  return { ok: true };
 }
 
 export async function deleteComment(id: number): Promise<ActionResult> {

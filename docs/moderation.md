@@ -62,6 +62,52 @@ on why and a good-faith confirmation.
 
 - **Publishing:** at most 3 new posts a day for accounts younger than a day, otherwise 20.
 - **Reports:** at most 20 a day per person.
+- **New accounts wait for Explore and Topics.** Posts from accounts younger than three days
+  don't appear in Topics (Home's tab and each topic's page), Explore's post search, suggested
+  blogs or Trending (`is_settled`). They are on the writer's page and in followers' feeds from
+  the start, and blog search finds the account by name, so friends can.
+
+## The automatic link check
+
+Fixed rules, no AI, and nothing about what the words mean: only links are looked at. A post or
+comment that fails is **held**: hidden until a moderator looks, exactly like content hidden
+after reports, and its writer gets a notice that says the automatic check flagged a link to
+which site. A profile that fails goes to the queue as it is (a page can't be held). Moderators'
+and Quire's own content is never held, and neither is anything a moderator already looked at
+since it last changed.
+
+| Check                                | Applies to                | When                                                                  |
+| ------------------------------------ | ------------------------- | --------------------------------------------------------------------- |
+| On Google's list of unsafe sites     | posts, comments, profiles | Web Risk lists it (phishing, malware, unwanted software)              |
+| Site on the blocklist                | posts, comments, profiles | moderators blocked the site (or a parent domain)                      |
+| Short link from a new account        | posts, comments, profiles | bit.ly, t.co and the like, from an account under two days old         |
+| Link in a comment from a new account | comments                  | any link, from an account under two days old                          |
+| Same site in several comments today  | comments                  | the writer already linked that site in three comments in the last day |
+
+What it found shows in the **Reports** tab beside readers' reports, as "Automatic check" with
+the link as plain text (not clickable, on purpose). **Restore** or **Nothing wrong** brings the
+item back and closes the flags; hiding or removing it works as for any report.
+
+**Blocked sites** (a tab of its own): type a domain (`example.com`, `www.` and a whole link
+work too) and an optional note for other moderators. A domain covers its subdomains. Only what's
+written from then on is checked against it.
+
+**When it runs.** Triggers queue every post when it goes out and whenever its words change,
+every comment when written or edited, and a profile when its links change
+(`screening_queue`). The app checks right away in the same request, before followers are
+notified; the push cron (every minute) sweeps up whatever no request checked, such as content
+written straight through the API, imports, or a check that failed.
+
+**Web Risk.** Set `WEB_RISK_API_KEY` (a Google Cloud project with the Web Risk API on and a
+billing account; the first 100,000 lookups a month are free, then $0.50 per 1,000). Only the
+link goes to Google. Each link is looked up once: a threat is kept until Google's expiry, a clean
+answer for a day (`link_verdicts`). Lookups are counted per month (`link_check_usage`) and stop
+at `WEB_RISK_MONTHLY_LIMIT` (90,000 when unset), so the free tier is never passed; after that
+links get only the rules above until the month turns. Without the key, the rules and the
+blocklist still run.
+
+Direct messages aren't checked: they're between friends only, they're private, and reports
+already work there.
 
 ## Reading history
 

@@ -71,6 +71,14 @@ export const OPERATOR = {
     /** The nightly copy of photos (docs/launch.md §6). */
     backup: 'Cloudflare, Inc. (R2: the nightly copy of photos, kept in the EU)' as string | null,
     botCheck: 'Cloudflare, Inc. (bot check on sign-in)',
+    /**
+     * Google Web Risk, which checks links against lists of unsafe sites (src/features/screening).
+     * Null while WEB_RISK_API_KEY isn't set. The name is the contracting party of a Google Cloud
+     * account billed in the EU; check it against the account's terms.
+     */
+    linkCheck:
+      'Google Cloud EMEA Limited (Web Risk: links in posts, comments and profiles checked against lists of unsafe sites; only the address is sent)' as
+        string | null,
     errors:
       'Functional Software, Inc. (Sentry: error reports with personal data removed, and feedback you send)',
     /** Sign-in through them is their own service, under their own privacy policies. */

@@ -49,6 +49,34 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"blocked_sites": {
+                  Row: {
+                    "added_by": string | null,"created_at": string,"domain": string,"note": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"created_at"?: string,"domain": string,"note"?: string
+                  }
+                  Update: {
+                    "added_by"?: string | null,"created_at"?: string,"domain"?: string,"note"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"auto_flags": {
+                  Row: {
+                    "check_name": string,"created_at": string,"id": number,"status": string,"target_id": string,"target_type": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_name": string,"created_at"?: string,"id"?: never,"status"?: string,"target_id": string,"target_type": string,"url": string
+                  }
+                  Update: {
+                    "check_name"?: string,"created_at"?: string,"id"?: never,"status"?: string,"target_id"?: string,"target_type"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"blocks": {
                   Row: {
                     "blocked_id": string,"blocker_id": string,"created_at": string
@@ -462,6 +490,34 @@ isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"link_verdicts": {
+                  Row: {
+                    "checked_at": string,"expires_at": string,"threat": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string,"expires_at": string,"threat"?: string,"url": string
+                  }
+                  Update: {
+                    "checked_at"?: string,"expires_at"?: string,"threat"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"link_check_usage": {
+                  Row: {
+                    "calls": number,"month": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calls"?: number,"month": string
+                  }
+                  Update: {
+                    "calls"?: number,"month"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"messages": {
                   Row: {
@@ -1175,6 +1231,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"screening_queue": {
+                  Row: {
+                    "queued_at": string,"target_id": string,"target_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "queued_at"?: string,"target_id": string,"target_type": string
+                  }
+                  Update: {
+                    "queued_at"?: string,"target_id"?: string,"target_type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"sections": {
                   Row: {
                     "audience": string,"id": string,"owner_id": string,"position": number,"slug": string,"title": string,"section_visible": boolean | null
@@ -1512,6 +1582,14 @@ isOneToOne: false
 "befriend":
 { Args: { "p_a": string,"p_b": string }; Returns: undefined
                            },
+"blocked_sites_list":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "added_by_handle": string,"created_at": string,"domain": string,"note": string
+            }[]
+                           },
+"block_site":
+{ Args: { "p_domain": string,"p_note"?: string }; Returns: undefined
+                           },
 "blocked_with_me":
 { Args: { "p_other": string }; Returns: boolean
                            },
@@ -1694,6 +1772,9 @@ isOneToOne: false
 "handle_status":
 { Args: { "p_handle": string }; Returns: string
                            },
+"hold_for_review":
+{ Args: { "p_check": string,"p_id": string,"p_type": string,"p_url": string }; Returns: boolean
+                           },
 "invite_link_inviter":
 { Args: { "p_hash": string }; Returns: string
                            },
@@ -1723,6 +1804,9 @@ isOneToOne: false
                            },
 "is_service_role":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_settled":
+{ Args: { "p_profile": string }; Returns: boolean
                            },
 "is_suspended":
 { Args: { "p_user": string }; Returns: boolean
@@ -1758,7 +1842,7 @@ isOneToOne: false
                            },
 "moderation_queue":
 { Args: { "p_limit"?: number }; Returns: {
-              "details": (string)[],"first_at": string,"last_at": string,"reasons": (string)[],"reports": number,"target_id": string,"target_type": string
+              "details": (string)[] | null,"first_at": string,"flags": Json,"last_at": string,"reasons": (string)[],"reports": number,"target_id": string,"target_type": string
             }[]
                            },
 "moderator_may_open":
@@ -1939,6 +2023,9 @@ isOneToOne: false
 "take_email_budget":
 { Args: { "p_limit": number,"p_want": number }; Returns: number
                            },
+"take_link_check":
+{ Args: { "p_limit": number }; Returns: boolean
+                           },
 "topic_counts":
 { Args: Record<PropertyKey, never>; Returns: {
               "followers": number,"posts": number,"posts_this_week": number,"topic": string
@@ -1958,6 +2045,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "author_id": string,"edited_at": string,"excerpt": string,"id": string,"live_at": string,"pin_color": string,"pinned": boolean,"preview_description": string,"preview_image_url": string,"published_at": string,"ranked": boolean,"raw": number,"read_count": number,"scheduled_at": string,"score": number,"search_vector": unknown,"slug": string,"status": string,"title": string,"view_count": number,"word_count": number
             }[]
+                           },
+"unblock_site":
+{ Args: { "p_domain": string }; Returns: undefined
                            },
 "unnotify":
 { Args: { "p_actor": string,"p_comment"?: number,"p_emoji"?: string,"p_kind": string,"p_post"?: string,"p_recipient": string }; Returns: undefined

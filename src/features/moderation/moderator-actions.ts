@@ -202,3 +202,35 @@ export async function rankPost(
     }),
   );
 }
+
+/** A domain as moderators type it: "Example.com", "www.example.com" or a whole link. */
+const Site = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .transform((value) => {
+    try {
+      return new URL(/^https?:\/\//.test(value) ? value : `https://${value}`).hostname;
+    } catch {
+      return '';
+    }
+  })
+  .transform((host) => host.replace(/^www\./, '').replace(/\.$/, ''))
+  .pipe(z.string().regex(/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]{2,63}$/, 'siteInvalid'));
+
+/**
+ * Block a site: links to it (or any of its subdomains) in posts, comments and profiles written
+ * from now on are held for a moderator. What's already out there isn't checked again.
+ */
+export async function blockSite(domain: string, note = ''): Promise<ActionResult> {
+  const site = Site.safeParse(domain);
+  if (!site.success) return await failIssue(site.error.issues);
+  const why = z.string().trim().max(200, 'tooLong').safeParse(note);
+  if (!why.success) return await failIssue(why.error.issues);
+  return run((supabase) => supabase.rpc('block_site', { p_domain: site.data, p_note: why.data }));
+}
+
+export async function unblockSite(domain: string): Promise<ActionResult> {
+  if (typeof domain !== 'string' || domain.length > 253) return await fail('invalid');
+  return run((supabase) => supabase.rpc('unblock_site', { p_domain: domain }));
+}

@@ -480,6 +480,13 @@ A person's place on Quire is their page: what the code and the database still ca
   accounts, pending review.
 - **Built** Rate limits on posting, commenting, following and reporting. See
   docs/moderation.md.
+- **Built** An automatic link check, by fixed rules and no AI: links in posts, comments and
+  profiles against moderators' blocklist of sites (a Blocked sites tab) and Google Web Risk;
+  short links from accounts under two days old, any link in their comments, and a site linked in
+  more than three comments a day. A post or comment that fails is hidden until a moderator looks
+  (the writer is told the site and that it was automatic); a profile goes to the queue. Posts
+  from accounts under three days old stay out of Explore, Topics and Trending. Direct messages
+  aren't checked. See docs/moderation.md.
 
 - **Built** AI crawlers (training and AI search: GPTBot, ClaudeBot, PerplexityBot, CCBot and
   others) are refused on every page: robots.txt asks them to stay out and the middleware

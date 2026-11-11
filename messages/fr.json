@@ -77,6 +77,10 @@
       "message_removed": "La modération a retiré un message que vous avez envoyé",
       "message_restored": "Un message que vous avez envoyé est de retour"
     },
+    "held": {
+      "post_pending": "Votre article <post>{title}</post> est masqué jusqu’à ce que la modération l’examine : la vérification automatique a signalé un lien vers {site}",
+      "comment_pending": "Votre commentaire sur <post>{title}</post> est masqué jusqu’à ce que la modération l’examine : la vérification automatique a signalé un lien vers {site}"
+    },
     "emptyTab": "Rien pour l’instant.",
     "tabs": {
       "label": "Afficher",
@@ -214,7 +218,8 @@
     "contactBotCheck": "La vérification anti-robot a échoué. Réessayez.",
     "inviteOnly": "Quire est sur invitation pour l’instant. Revenez par le lien d’invitation de quelqu’un.",
     "notFriends": "Vous ne pouvez écrire qu’à vos amis.",
-    "messageFailed": "Le message n’a pas pu être envoyé."
+    "messageFailed": "Le message n’a pas pu être envoyé.",
+    "siteInvalid": "Cela ne ressemble pas à l’adresse d’un site, comme example.com."
   },
   "Welcome": {
     "metaTitle": "Bienvenue",
@@ -482,7 +487,7 @@
     "minRead": "{count} min de lecture",
     "updated": "Mis à jour {date}",
     "moderatedRemoved": "La modération a masqué cet article.",
-    "moderatedPending": "Cet article est masqué pendant que la modération examine des signalements.",
+    "moderatedPending": "Cet article est masqué jusqu’à ce que la modération l’examine.",
     "onlyYou": "Vous seul pouvez le voir.",
     "youModerate": "Les lecteurs ne le voient pas ; vous le voyez parce que vous modérez.",
     "reason": "Motif : « {reason} »",
@@ -554,7 +559,7 @@
     "signIn": "<link>Connectez-vous</link> pour participer à la conversation.",
     "deleted": "Ce commentaire a été supprimé.",
     "removed": "Retiré par la modération.",
-    "pending": "Masqué pendant que la modération examine des signalements.",
+    "pending": "Masqué jusqu’à ce que la modération l’examine.",
     "authorSuspended": "Masqué : ce compte est suspendu.",
     "blocked": "Vous avez bloqué cette personne.",
     "edited": "modifié",
@@ -643,15 +648,24 @@
       "message": "message"
     },
     "reports": "{count, plural, one {# signalement} other {# signalements}}",
+    "automaticCheck": "Vérification automatique",
+    "checks": {
+      "unsafe_site": "Sur la liste des sites dangereux de Google",
+      "blocked_site": "Site sur la liste de blocage",
+      "short_link": "Lien raccourci d’un nouveau compte",
+      "new_account_link": "Lien dans un commentaire d’un nouveau compte",
+      "repeated_link": "Le même site dans plusieurs commentaires aujourd’hui"
+    },
     "goneItem": "Ce contenu n’existe plus (supprimé par son auteur).",
     "suspended": "suspendu",
     "untitled": "Sans titre",
     "noText": "(sans texte)",
-    "stateHidden": "Masqué après signalements",
+    "stateHidden": "Masqué jusqu’à l’examen",
     "stateRemoved": "Retiré",
     "removeComment": "Retirer le commentaire",
     "restore": "Restaurer",
     "dismissReports": "Classer les signalements",
+    "dismissCheck": "Rien à redire",
     "removeCommentTitle": "Retirer ce commentaire ?",
     "hidePostQueueText": "Les lecteurs ne le voient plus nulle part ; son auteur le voit toujours, avec votre motif. Vous pourrez le restaurer plus tard.",
     "removeCommentText": "Son texte disparaît pour tout le monde et reste dans le journal, pour que vous puissiez le restaurer plus tard.",
@@ -659,7 +673,7 @@
     "restoreItText": "Le contenu redevient visible, les signalements sont clos et son auteur est prévenu.",
     "suspendQueueText": "Cette personne pourra toujours se connecter, exporter ses données ou supprimer son compte, mais pas publier, commenter, réagir, suivre ni modifier son profil, et sa page sera masquée.",
     "dismissTitle": "Classer ces signalements ?",
-    "dismissText": "Les signalements sont clos. Ce qui avait été masqué automatiquement à cause d’eux réapparaît ; la note ne sert qu’au journal.",
+    "dismissText": "Les signalements et les alertes de la vérification automatique sont clos. Ce qui avait été masqué automatiquement réapparaît ; la note ne sert qu’au journal.",
     "dismiss": "Classer",
     "restorePostTitle": "Restaurer cet article ?",
     "restoreCommentTitle": "Restaurer ce commentaire ?",
@@ -689,6 +703,7 @@
       "hidden": "Masqués",
       "suspended": "Suspendus",
       "ranking": "Classement",
+      "sites": "Sites bloqués",
       "log": "Journal"
     },
     "actions": {
@@ -699,7 +714,7 @@
       "suspend": "a suspendu un compte",
       "unsuspend": "a levé une suspension",
       "dismiss": "a classé des signalements",
-      "auto_hide": "a masqué un contenu après signalements",
+      "auto_hide": "a masqué un contenu jusqu’à l’examen",
       "unrank": "a retiré un article des Tendances et des Thèmes",
       "rerank": "a remis un article dans les Tendances et les Thèmes",
       "remove_message": "a retiré un message",
@@ -715,7 +730,7 @@
     "emptyHidden": "Rien n’est masqué.",
     "emptySuspended": "Personne n’est suspendu.",
     "emptyLog": "Rien ne s’est encore passé.",
-    "hiddenAfterReports": "masqué après signalements",
+    "waitingForModerator": "en attente de la modération",
     "removedByModerators": "retiré par la modération",
     "untitled": "Sans titre",
     "noText": "(sans texte)",
@@ -743,6 +758,14 @@
       "takeOutText": "Il reste sur la page de son auteur, dans Abonnements, dans la recherche et à son adresse. L’auteur n’est pas prévenu. La raison va dans le journal.",
       "putBackTitle": "Remettre cet article dans les Tendances et les Thèmes ?",
       "putBackText": "Il est classé comme les autres à nouveau. La raison va dans le journal."
+    },
+    "sites": {
+      "intro": "Les liens vers ces sites, ou vers l’un de leurs sous-domaines, retiennent un article ou un commentaire jusqu’à ce que la modération l’examine, et mettent une page dans la file. Seul ce qui est écrit à partir de maintenant est vérifié.",
+      "domain": "Site, comme example.com",
+      "note": "Pourquoi (pour la modération seulement)",
+      "block": "Bloquer",
+      "empty": "Aucun site bloqué.",
+      "unblock": "Débloquer {domain}"
     }
   },
   "Blog": {
@@ -1390,9 +1413,11 @@
     "comment_like": "a aimé votre commentaire sur « {title} »",
     "post_hidden": "La modération a masqué votre article « {title} »",
     "post_pending": "Votre article « {title} » est masqué pendant l’examen des signalements",
+    "post_pendingHeld": "Votre article « {title} » est masqué jusqu’à ce que la modération vérifie un lien",
     "post_restored": "Votre article « {title} » est de nouveau visible",
     "comment_removed": "La modération a retiré votre commentaire sur « {title} »",
     "comment_pending": "Votre commentaire sur « {title} » est masqué pendant l’examen des signalements",
+    "comment_pendingHeld": "Votre commentaire sur « {title} » est masqué jusqu’à ce que la modération vérifie un lien",
     "comment_restored": "Votre commentaire sur « {title} » est de retour",
     "account_suspended": "Votre compte a été suspendu",
     "account_restored": "Votre compte est de nouveau actif",

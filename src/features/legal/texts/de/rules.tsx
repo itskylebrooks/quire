@@ -82,6 +82,21 @@ export function Rules() {
             erfährst, wenn er passiert; jede bleibende Entscheidung trifft ein Mensch.
           </li>
           <li>
+            Links werden ebenso automatisch geprüft, nach festen Regeln und ohne KI: Ein Beitrag
+            oder Kommentar wartet auf die Moderation, wenn er auf eine Website auf einer Liste von
+            Phishing-, Schadsoftware- oder Spam-Seiten verlinkt (der eigenen Liste der Moderation
+            und der von Google), und bei einem Konto in seinen ersten zwei Tagen, wenn er einen
+            Kurzlink (etwa bit.ly) enthält oder ein Kommentar mit irgendeinem Link ist. Ebenso ein
+            Kommentar, der auf eine Website verlinkt, die dasselbe Konto an dem Tag schon in drei
+            Kommentaren verlinkt hat. Du erfährst, wenn das passiert, und wer von der Moderation es
+            ansieht, entscheidet.
+          </li>
+          <li>
+            Beiträge von Konten, die jünger als drei Tage sind, erscheinen noch nicht unter
+            Entdecken, Themen oder Im Trend; auf der eigenen Seite und in den Feeds der Follower
+            sind sie von Anfang an.
+          </li>
+          <li>
             Du kannst außerdem jede Person blockieren: Sie kann dir dann nicht mehr folgen,
             kommentieren oder reagieren.
           </li>

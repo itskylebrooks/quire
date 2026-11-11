@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
+import { BlockedSites } from '@features/moderation/blocked-sites';
 import {
+  getBlockedSites,
   getHidden,
   getLog,
   getQueue,
@@ -30,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Props = { searchParams: Promise<{ tab?: string }> };
 
-const TABS = ['queue', 'hidden', 'suspended', 'ranking', 'log'] as const;
+const TABS = ['queue', 'hidden', 'suspended', 'ranking', 'sites', 'log'] as const;
 type Tab = (typeof TABS)[number];
 
 const ACTIONS = [
@@ -72,12 +74,13 @@ export default async function ModerationPage({ searchParams }: Props) {
   // it. Without the key, previews show only what the moderator could see anyway.
   const content = getAdminClient() ?? supabase;
 
-  const [queue, hidden, suspensions, log, ranking] = await Promise.all([
+  const [queue, hidden, suspensions, log, ranking, sites] = await Promise.all([
     tab === 'queue' ? getQueue(supabase, content) : [],
     tab === 'hidden' ? getHidden(content) : [],
     tab === 'suspended' ? getSuspensions(supabase) : [],
     tab === 'log' ? getLog(supabase) : [],
     tab === 'ranking' ? getRanking(supabase) : [],
+    tab === 'sites' ? getBlockedSites(supabase) : [],
   ]);
 
   return (
@@ -120,7 +123,9 @@ export default async function ModerationPage({ searchParams }: Props) {
                 <Link href={entry.href} className="min-w-0 flex-1">
                   <span className="block text-xs uppercase tracking-wide text-muted">
                     {t(`kinds.${entry.kind}`)} ·{' '}
-                    {entry.state === 'pending' ? t('hiddenAfterReports') : t('removedByModerators')}
+                    {entry.state === 'pending'
+                      ? t('waitingForModerator')
+                      : t('removedByModerators')}
                   </span>
                   <span className="mt-0.5 block font-semibold">
                     {entry.kind === 'post'
@@ -221,6 +226,8 @@ export default async function ModerationPage({ searchParams }: Props) {
             </table>
           </div>
         ))}
+
+      {tab === 'sites' && <BlockedSites sites={sites} />}
 
       {tab === 'log' &&
         (log.length === 0 ? (

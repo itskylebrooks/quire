@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { fail, failDb, failHandle, failIssue } from '@i18n/fail';
 
 import { HandleSchema } from '@features/profiles/handle';
+import { screenNow } from '@features/screening/screen';
 import type { ActionResult } from '@shared/lib/action-result';
 import { isStoredAvatar } from '@shared/lib/media-path';
 import { signedInClient } from '@shared/lib/supabase/server';
@@ -201,7 +202,10 @@ export async function addLink(url: string): Promise<ActionResult> {
     .from('profiles')
     .update({ links: [...links, parsed.data] })
     .eq('id', userId);
-  return error ? failDb(error, 'saveFailed') : { ok: true };
+  if (error) return failDb(error, 'saveFailed');
+  // A link that fails the automatic check puts the page in the moderators' queue.
+  await screenNow('profile', userId);
+  return { ok: true };
 }
 
 export async function removeLink(url: string): Promise<ActionResult> {

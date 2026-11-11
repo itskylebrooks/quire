@@ -125,6 +125,8 @@ select set_eq(
   $$select format('%s:%s', p.proname, concat_ws('+', case when has_function_privilege('anon', p.oid, 'execute') then 'anon' end, case when has_function_privilege('authenticated', p.oid, 'execute') then 'authenticated' end)) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and p.prorettype <> 'trigger'::regtype and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) order by 1$$,
   array[
     'accept_friend_request:authenticated',
+    'block_site:authenticated',
+    'blocked_sites_list:authenticated',
     'blocked_with_me:anon+authenticated',
     'blocks_me:anon+authenticated',
     'blog_posts:anon+authenticated',
@@ -145,6 +147,7 @@ select set_eq(
     'is_reserved_handle:anon+authenticated',
     'is_retired_handle:anon+authenticated',
     'is_service_role:anon+authenticated',
+    'is_settled:anon+authenticated',
     'media_visible:anon+authenticated',
     'is_suspended:anon+authenticated',
     'invite_link_inviter:anon+authenticated',
@@ -194,6 +197,7 @@ select set_eq(
     'topics_feed:authenticated',
     'trending_scores:anon+authenticated',
     'unread_conversations:authenticated',
+    'unblock_site:authenticated',
     'unsuspend_account:authenticated',
     'valid_profile_links:authenticated',
     'writer_stats:authenticated'

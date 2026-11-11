@@ -178,6 +178,12 @@ misbehaving client; it doesn't stop a flood across instances. Add rules at the h
   - [x] Set the same secret as `TURNSTILE_SECRET_KEY` in the host's environment: the contact
         form (`/contact`) checks its own tokens with Cloudflare. Without it the form has only
         its rate limit (5 an hour per address) and the hidden field.
+- [ ] Link check (docs/moderation.md, "The automatic link check"): in Google Cloud, create a
+      project, link a billing account (a card; the first 100,000 lookups a month are free),
+      enable the **Web Risk API**, and create an API key restricted to it. Set it as
+      `WEB_RISK_API_KEY` in the host's environment, and optionally a budget alert in Google
+      Cloud. Until it's set, the blocklist and the spam rules still run; if it's never set,
+      make `processors.linkCheck` in `operator.ts` null so the Privacy page doesn't name Google.
 
 ## 5. Error monitoring
 

@@ -64,6 +64,11 @@ export type AppNotification = {
   rule: string | null;
   /** For report outcomes: what the report was about (post, comment, profile). */
   target: string | null;
+  /**
+   * For a post or comment held by the automatic link check (not by reports): the site of the
+   * link it flagged, '' if unknown. Null otherwise.
+   */
+  heldSite: string | null;
   /** A friend request from someone who joined through the recipient's invite link. */
   invited: boolean;
 };

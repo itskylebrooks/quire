@@ -17,6 +17,7 @@ import { splitPost } from './photo-doc';
 import { docToJson } from '@shared/lib/supabase/json';
 import { emailSoon } from '@features/email/soon';
 import { pushSoon } from '@features/push/soon';
+import { screenNow } from '@features/screening/screen';
 
 const Doc = z.custom<JSONContent>(
   (value) => typeof value === 'object' && value !== null && (value as JSONContent).type === 'doc',
@@ -170,6 +171,10 @@ export async function publishPost(
     p_topics: settings.topics,
   });
   if (topicsError) return await fail('topicsNotSaved');
+
+  // Links are checked before followers hear about it: one that fails holds the post for a
+  // moderator (src/features/screening).
+  await screenNow('post', id);
 
   const { data: profile } = await supabase
     .from('profiles')

@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 /** How long a page change may take before the line shows: one the browser kept lands within it. */
@@ -13,12 +13,16 @@ const GIVE_UP_MS = 15_000;
  * new page nothing on the screen changes, and when the page isn't one the browser kept (a first
  * visit, or one visited a while ago; next.config.mjs, staleTimes) that is half a second to a
  * second on a phone, which read as the app not responding. The line shows once the wait is felt
- * (150ms), creeps toward the end while it lasts, and runs out the moment the address changes. A
+ * (150ms), creeps toward the end while it lasts, and runs out the moment the address changes
+ * (its path or its query: Home's tabs differ only in `?tab=`). A
  * tap on a link and the back gesture start it; nothing else does, so a page that changes by
  * itself (a refresh after saving, say) shows no line.
  */
 export function NavigationProgress() {
   const pathname = usePathname();
+  // The query too: a change of tab (Home's, Explore's, moderation's) keeps the path, and the line
+  // waiting on the path alone crept on for its whole 15 seconds after the tab had come.
+  const search = useSearchParams().toString();
   const [state, setState] = useState<'idle' | 'waiting' | 'done'>('idle');
   const timer = useRef(0);
 
@@ -54,7 +58,7 @@ export function NavigationProgress() {
   useEffect(() => {
     window.clearTimeout(timer.current);
     setState((current) => (current === 'waiting' ? 'done' : 'idle'));
-  }, [pathname]);
+  }, [pathname, search]);
 
   useEffect(() => {
     if (state === 'idle') return;

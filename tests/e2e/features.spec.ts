@@ -84,15 +84,27 @@ for (const { name, on, test } of STATES) {
     expect(sitemap.includes('/explore</loc>')).toBe(on);
     expect(sitemap.includes('/topics/books</loc>')).toBe(on);
 
-    // On a phone: the bar along the bottom holds four either way (Messages takes Explore's place
-    // while Explore is hidden), and Stats is in the account pop-up.
+    // On a phone: the bar along the bottom has Messages either way, and Explore while it's on;
+    // Stats is in the account pop-up.
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto('/saved');
     const bar = page.getByRole('navigation', { name: 'Your Quire' });
     await expect(bar.getByRole('link', { name: 'Read later', exact: true })).toBeVisible();
     await expect(bar.getByRole('link', { name: 'Explore', exact: true })).toHaveCount(on ? 1 : 0);
-    await expect(bar.getByRole('link', { name: 'Messages', exact: true })).toHaveCount(on ? 0 : 1);
-    await expect(bar.getByRole('link')).toHaveCount(4);
+    await expect(bar.getByRole('link', { name: 'Messages', exact: true })).toBeVisible();
+    await expect(bar.getByRole('link')).toHaveCount(on ? 5 : 4);
+    if (on) {
+      // Explore from the bar keeps the bar: its search waits for a tap rather than taking the
+      // focus (with focus in a field the bar steps aside for a keyboard that never came up).
+      await bar.getByRole('link', { name: 'Explore', exact: true }).click();
+      await expect(page).toHaveURL(/\/explore$/);
+      await expect(page.locator('#explore-search')).not.toBeFocused();
+      await expect(bar).not.toHaveAttribute('inert');
+      await expect(bar.getByRole('link', { name: 'Explore', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    }
     await page.getByRole('button', { name: /^Account:/ }).click();
     await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Stats' })).toHaveCount(on ? 1 : 0);

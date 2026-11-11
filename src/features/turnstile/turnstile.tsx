@@ -12,6 +12,7 @@ type Widget = {
       sitekey: string;
       action: string;
       theme: 'auto';
+      size: 'flexible';
       callback: (token: string) => void;
       'expired-callback': () => void;
       'error-callback': () => void;
@@ -79,6 +80,8 @@ export function Turnstile({
           sitekey: siteKey,
           action,
           theme: 'auto',
+          // As wide as the form, so it lines up with the fields and the button (300px at least).
+          size: 'flexible',
           callback: (token) => tell.current(token),
           'expired-callback': () => tell.current(null),
           'error-callback': () => tell.current(null),
@@ -93,5 +96,5 @@ export function Turnstile({
   }, [siteKey, action, nonce]);
 
   if (!siteKey) return null;
-  return <div ref={box} className="mt-3 min-h-[65px]" />;
+  return <div ref={box} className="min-h-[65px]" />;
 }

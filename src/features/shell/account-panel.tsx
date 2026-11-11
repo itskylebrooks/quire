@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Bookmark,
   ChartColumn,
   ChevronRight,
   LogOut,
@@ -83,8 +84,11 @@ export function AccountPanel({
         <ChevronRight size={18} aria-hidden className="ml-auto shrink-0 text-muted" />
       </Link>
       <nav className="p-2 text-[15px]" aria-label={t('accountNav')}>
-        {/* Phones: Stats is here (the bar along the bottom has Read later); wide screens have it
-            in the home page's side menu. */}
+        {/* Phones: Read later and Stats are here; wide screens have them in the home page's
+            side menu. */}
+        <Link href="/saved" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
+          <Bookmark size={18} aria-hidden /> {t('navSaved')}
+        </Link>
         {stats && (
           <Link href="/stats" className={`${item} min-[1025px]:hidden`} onClick={closePanel}>
             <ChartColumn size={18} aria-hidden /> {t('stats')}

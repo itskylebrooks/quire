@@ -1,6 +1,6 @@
 'use client';
 
-import { Bookmark, Compass, House, MessageCircle, User } from 'lucide-react';
+import { Compass, House, MessageCircle, User } from 'lucide-react';
 import { LazyMotion, type Transition, m, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -14,10 +14,9 @@ import { useTyping } from '@shared/ui/use-typing';
 import { UnreadDot } from './app-menu';
 import { useShell } from './shell-context';
 
-// The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed so five fit
-// a 375px phone with room either side).
-const COMPACT = { width: 52, gap: 4, padding: 6, height: 44 };
-const EXPANDED = { width: 64, gap: 4, padding: 6, height: 56 };
+// The floating pill's sizes, full and shrunk to icons (from Ritus, with tabs narrowed to fit four).
+const COMPACT = { width: 56, gap: 6, padding: 6, height: 44 };
+const EXPANDED = { width: 72, gap: 8, padding: 8, height: 56 };
 
 /** The animation features, loaded with the bar rather than with every page (motion-features.ts). */
 const loadFeatures = () => import('./motion-features').then((mod) => mod.default);
@@ -31,8 +30,8 @@ const FADE: Transition = { duration: 0.18, ease: 'easeOut' };
 
 /**
  * On narrow screens the left menu is gone, so the places used most float in a pill at the bottom:
- * Read later, Explore, Home, Messages, My page (drafts are a tab of it; stats are in the account
- * pop-up).
+ * Home, Explore, Messages, My page (drafts are a tab of it; Read later and stats are in the
+ * account pop-up).
  * The current one sits on a capsule, which fades from one place to the next. Scrolling down
  * shrinks the pill to its icons; scrolling up or changing page brings the labels back. Not while
  * writing (the editor's formatting bar takes its place), nor on the welcome page (every place here
@@ -56,16 +55,9 @@ export function MobileNav({ profile }: { profile: Profile }) {
     return null;
 
   const blog = blogPath(profile.handle);
-  // Home in the middle, under the thumb: Read later and Explore to its left, Messages and My
-  // page to its right. Explore only while it's on (@shared/lib/features).
+  // Home first, where the eye starts; Explore only while it's on (@shared/lib/features).
   const items = [
-    {
-      href: '/saved',
-      icon: Bookmark,
-      label: t('navSaved'),
-      active: pathname.startsWith('/saved'),
-      dot: false,
-    },
+    { href: '/', icon: House, label: t('homeFeed'), active: pathname === '/', dot: false },
     ...(explore
       ? [
           {
@@ -77,7 +69,6 @@ export function MobileNav({ profile }: { profile: Profile }) {
           },
         ]
       : []),
-    { href: '/', icon: House, label: t('homeFeed'), active: pathname === '/', dot: false },
     {
       href: '/messages',
       icon: MessageCircle,
@@ -193,7 +184,7 @@ export function MobileNav({ profile }: { profile: Profile }) {
                         </m.span>
                         <m.span
                           className="block overflow-hidden whitespace-nowrap text-center"
-                          style={{ fontSize: 10, transformOrigin: 'top center' }}
+                          style={{ fontSize: 11, transformOrigin: 'top center' }}
                           initial={false}
                           animate={label}
                           transition={labelSpring}

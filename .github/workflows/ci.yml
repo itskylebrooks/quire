@@ -100,8 +100,19 @@ jobs:
       - name: API tests
         if: matrix.shard == 1
         run: pnpm test:api
+      # The browser comes from Playwright's own download servers. Its system packages come from
+      # Ubuntu's mirrors, which the runners sometimes can't reach; the runner image already has the
+      # libraries Chromium needs (what's left is extra fonts), so that half retries and then goes on
+      # with a warning rather than failing the run before a single test.
       - name: Chromium for the browser tests
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install chromium
+      - name: Chromium's system packages
+        run: |
+          for attempt in 1 2; do
+            timeout 180 pnpm exec playwright install-deps chromium && exit 0
+            echo "install-deps failed (attempt $attempt)"; sleep 20
+          done
+          echo "::warning::Ubuntu's package mirrors were unreachable; running the browser tests with the runner image's libraries."
       # Next's own build cache: only what's unchanged since the last build is reused.
       - uses: actions/cache@v4
         with:

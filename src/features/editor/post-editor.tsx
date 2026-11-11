@@ -533,7 +533,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           role="toolbar"
           aria-label={t('tools')}
           // 22px: round at one row's height (44px), a rounded box if a narrow tablet wraps it.
-          className={`pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center rounded-[22px] border border-line bg-canvas p-1 ${phone ? 'ml-auto' : 'mx-auto'}`}
+          className={`pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center surface-float rounded-[22px] border p-1 ${phone ? 'ml-auto' : 'mx-auto'}`}
         >
           {/* Formatting, always at hand. In a photo post, only what its description shows; images
               go in an essay's text, a photo post's photos above it. On a phone it's in the bar at
@@ -587,7 +587,7 @@ export function PostEditor({ post, author, sections, topics, seed = 0 }: Props) 
           data-hidden={toolsHidden || undefined}
           className="editor-tools pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]"
         >
-          <div className="glass pointer-events-auto relative min-w-0 max-w-full rounded-full border px-1 py-0.5">
+          <div className="surface-float pointer-events-auto relative min-w-0 max-w-full rounded-full border px-1 py-0.5">
             <EditorToolbar
               editor={editor}
               linkOpen={linkOpen}

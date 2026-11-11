@@ -21,7 +21,7 @@ const ViewTransition = (['unstable_ViewTransition', 'ViewTransition']
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // For the glass, solid while pages change (globals.css).
+  // For the see-through bars, solid while pages change (globals.css).
   useMarkViewTransitions();
   return (
     <ViewTransition key={pathname} enter="page-in" exit="page-out" update="none" default="none">

@@ -16,7 +16,7 @@ export async function SiteHeader() {
   // Choosing a handle comes first, so there's nowhere else to go yet: the wordmark alone.
   if (viewer && isPlaceholderHandle(viewer.handle)) {
     return (
-      <header className="site-header glass-bar sticky top-0 z-[60] h-[50px] border-b border-line">
+      <header className="site-header surface-bar sticky top-0 z-[60] h-[50px] border-b border-line">
         <div className="mx-auto flex h-full max-w-shell items-center px-5">
           <span className="wordmark text-[24px] leading-none">Quire</span>
         </div>
@@ -25,7 +25,7 @@ export async function SiteHeader() {
   }
   // The bar runs edge to edge; what's on it keeps to the middle on a wide screen (max-w-shell).
   return (
-    <header className="site-header glass-bar sticky top-0 z-[60] h-[50px] border-b border-line">
+    <header className="site-header surface-bar sticky top-0 z-[60] h-[50px] border-b border-line">
       <div className="mx-auto flex h-full max-w-shell items-center justify-between px-5">
         <Link href="/" className="wordmark text-[24px] leading-none" aria-label={t('home')}>
           Quire

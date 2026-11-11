@@ -60,7 +60,7 @@ export function NotificationsPanel() {
   };
 
   return (
-    <HeaderPanel open={open} onClose={closePanel} labelledBy={titleId} width={380} solid>
+    <HeaderPanel open={open} onClose={closePanel} labelledBy={titleId} width={380}>
       {/* The tabs say what this is; the title is for screen readers. */}
       <h2 id={titleId} className="sr-only">
         {t('title')}

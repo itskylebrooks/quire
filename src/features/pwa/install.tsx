@@ -234,7 +234,7 @@ export function InstallAsk() {
     <div
       role="dialog"
       aria-labelledby={titleId}
-      className="motion-reveal fixed inset-x-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 glass glass-thick rounded-2xl border p-5"
+      className="motion-reveal fixed inset-x-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 surface-pop rounded-2xl border p-5"
     >
       <div className="flex gap-3">
         <Download size={20} aria-hidden className="mt-0.5 shrink-0 text-accent" />

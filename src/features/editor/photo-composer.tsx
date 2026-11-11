@@ -463,13 +463,13 @@ export function PhotoComposer({
             </div>
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-2.5 left-2.5 glass-dark rounded-full px-2 py-0.5 text-xs font-medium tabular-nums text-white"
+              className="pointer-events-none absolute bottom-2.5 left-2.5 surface-photo rounded-full px-2 py-0.5 text-xs font-medium tabular-nums text-white"
             >
               {index + 1}/{shown.length}
             </span>
             {/* The frame's shape, for the whole post; while choosing what shows, what to do. */}
             {adjusting ? (
-              <span className="pointer-events-none absolute left-2.5 top-2.5 glass-dark rounded-full px-2.5 py-1 text-xs font-medium text-white">
+              <span className="pointer-events-none absolute left-2.5 top-2.5 surface-photo rounded-full px-2.5 py-1 text-xs font-medium text-white">
                 {t('adjustHint')}
               </span>
             ) : (
@@ -477,7 +477,7 @@ export function PhotoComposer({
                 <div
                   role="radiogroup"
                   aria-label={t('frame')}
-                  className="absolute left-2.5 top-2.5 glass-dark flex items-center rounded-full p-0.5 text-white"
+                  className="absolute left-2.5 top-2.5 surface-photo flex items-center rounded-full p-0.5 text-white"
                 >
                   {PHOTO_FRAMES.map((option) => {
                     const name = {
@@ -506,7 +506,7 @@ export function PhotoComposer({
             )}
             {/* Nothing to do with a photo until it's up. */}
             {currentPhoto && (
-              <div className="absolute bottom-2.5 right-2.5 glass-dark flex items-center rounded-full p-0.5 text-white">
+              <div className="absolute bottom-2.5 right-2.5 surface-photo flex items-center rounded-full p-0.5 text-white">
                 {photos.length > 1 && !adjusting && (
                   <>
                     <button

@@ -84,7 +84,7 @@ function Ask({ publicKey }: { publicKey: string | null }) {
     <div
       role="dialog"
       aria-labelledby={titleId}
-      className="motion-reveal fixed inset-x-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-line bg-canvas p-5 shadow-[var(--shadow-float)] min-[1025px]:inset-x-auto min-[1025px]:bottom-6 min-[1025px]:right-6 min-[1025px]:w-[360px]"
+      className="motion-reveal fixed inset-x-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 surface-pop rounded-2xl border p-5 min-[1025px]:inset-x-auto min-[1025px]:bottom-6 min-[1025px]:right-6 min-[1025px]:w-[360px]"
     >
       <div className="flex gap-3">
         <BellRing size={20} aria-hidden className="mt-0.5 shrink-0 text-accent" />

@@ -40,6 +40,11 @@ for (const { name, on, test } of STATES) {
       expect(await tabs(page)).toEqual(['Following', 'Topics', 'Trending']);
       const feeds = page.getByRole('navigation', { name: 'Feed' });
       await expect(feeds.locator('[aria-current=page]')).toHaveText('Trending');
+      // Changing tab keeps the path: the line along the top still runs out once the tab is here
+      // (it used to creep on for 15 seconds).
+      await feeds.getByRole('link', { name: 'Topics' }).click();
+      await expect(feeds.locator('[aria-current=page]')).toHaveText('Topics');
+      await expect(page.locator('.nav-progress')).toHaveCount(0, { timeout: 3_000 });
     } else {
       await expect(page.getByRole('navigation', { name: 'Feed' })).toHaveCount(0);
     }

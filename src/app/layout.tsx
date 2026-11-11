@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 
 import { getUnreadConversations } from '@features/messages/queries';
 import { getUnreadCount } from '@features/notifications/queries';
@@ -100,7 +100,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               initialUnreadMessages={unreadMessages}
             >
               <ServiceWorker />
-              <NavigationProgress />
+              {/* It reads the query, which a page made ahead of time doesn't have until it loads. */}
+              <Suspense fallback={null}>
+                <NavigationProgress />
+              </Suspense>
               <TimeZoneSync />
               {viewer && <PanelFromAddress />}
               <SiteHeader />

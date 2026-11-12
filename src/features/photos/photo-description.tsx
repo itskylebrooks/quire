@@ -7,16 +7,17 @@ import { Fragment, type ReactNode, useLayoutEffect, useRef, useState } from 'rea
 import { renderMarks } from '@features/posts/render-marks';
 
 /**
- * A description's blocks: paragraphs and lists, with line breaks and marks. Collapsed, line breaks
- * are spaces (and CSS runs the blocks together), so the few lines shown are all words.
+ * A description's blocks: paragraphs and lists, with line breaks and marks. Collapsed, CSS starts
+ * each block on a new line without the gap between them, and line breaks stay, so a poem's first
+ * lines show as lines.
  */
-function render(node: JSONContent, key: number, collapsed: boolean): ReactNode {
-  const children = (node.content ?? []).map((child, index) => render(child, index, collapsed));
+function render(node: JSONContent, key: number): ReactNode {
+  const children = (node.content ?? []).map((child, index) => render(child, index));
   switch (node.type) {
     case 'text':
       return <Fragment key={key}>{renderMarks(node.text ?? '', node.marks)}</Fragment>;
     case 'hardBreak':
-      return collapsed ? ' ' : <br key={key} />;
+      return <br key={key} />;
     case 'paragraph':
       return children.length > 0 ? <p key={key}>{children}</p> : null;
     case 'bulletList':
@@ -54,7 +55,7 @@ export function PhotoDescription({ body, clamp = false }: { body: JSONContent; c
           clamp ? 'text-[15px]' : 'text-[18px]'
         } ${clamped ? 'photo-description-clamped line-clamp-3' : ''}`}
       >
-        {(body.content ?? []).map((node, index) => render(node, index, clamped))}
+        {(body.content ?? []).map((node, index) => render(node, index))}
       </div>
       {clamped && overflows && (
         <button

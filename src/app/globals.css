@@ -232,7 +232,12 @@ html:has([data-scroll-lock]) {
   display: inline;
 }
 
-.photo-description-clamped > * + *::before,
+/* Clamped, blocks are inline (so the clamp counts lines across them) and start on a new line. */
+.photo-description-clamped > * + *::before {
+  content: '\A';
+  white-space: pre;
+}
+
 .photo-description-clamped li + li::before {
   content: ' ';
 }

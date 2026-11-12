@@ -193,7 +193,9 @@ export function PostCard({
       ) : (
         post.excerpt &&
         !post.photos && (
-          <p className="mt-1.5 font-serif text-[15px] font-light leading-relaxed">{post.excerpt}</p>
+          <p className="mt-1.5 whitespace-pre-line font-serif text-[15px] font-light leading-relaxed">
+            {post.excerpt}
+          </p>
         )
       )}
     </>

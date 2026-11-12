@@ -343,7 +343,7 @@ A person's place on Quire is their page: what the code and the database still ca
   their description, with bold, italic, links and lists (the `/` menu offers only lists; images
   pasted or dropped into it join the photos). Read as a carousel right in the feed: the title,
   the photos side by side (swipe, scroll, arrows on hover, arrow keys; a "2/5" counter and
-  dots), the description with "more" to open it in place. A tap on a photo does nothing (no
+  dots), the description (its first three lines, line breaks kept) with "more" to open it in place. A tap on a photo does nothing (no
   full-screen viewer), a double tap likes it (§4); the title opens the post. Once the first
   photo is in, the next is fetched, so a swipe finds it there. All photos share one frame: as
   wide as the column, or narrower (centered) where that would make it taller than 70% of the

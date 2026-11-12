@@ -69,7 +69,7 @@ plan changes, change the budget with it.
 
 Every email is a whole HTML document in the recipient's language (title, character set, a
 hidden preview line for the inbox list, dark colors for mail apps in dark mode), and never links
-alone: a post without an excerpt gets a sentence instead. Every email carries a footer saying why it came, a link to Email settings, an unsubscribe link
+alone: a post without an excerpt gets a sentence instead. Excerpts keep their line breaks and blank lines, so a poem arrives as lines and stanzas. Every email carries a footer saying why it came, a link to Email settings, an unsubscribe link
 to a page that asks before changing anything (so link scanners can't unsubscribe anyone), and
 `List-Unsubscribe` / `List-Unsubscribe-Post` headers for mail apps' one-click unsubscribe
 (RFC 8058, `POST /api/email/unsubscribe`). Unsubscribe links are signed with an HMAC per

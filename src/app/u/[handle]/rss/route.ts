@@ -1,6 +1,7 @@
 import type { JSONContent } from '@tiptap/core';
 
 import { renderDocHtml } from '@features/posts/doc-html';
+import { excerptLine } from '@features/posts/excerpt';
 import { profileName } from '@features/profiles/types';
 import { buildRss } from '@features/rss/build';
 import { isRetiredHandle, renamedTo } from '@features/profiles/old-handles';
@@ -66,7 +67,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ han
         title: row.title || 'Untitled',
         link,
         pubDate: row.live_at!,
-        description: row.preview_description || row.excerpt || '',
+        description: row.preview_description || excerptLine(row.excerpt ?? ''),
         html: content ? absolutize(renderDocHtml(content), link) : '',
       };
     }),

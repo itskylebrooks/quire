@@ -51,6 +51,21 @@ describe('email templates', () => {
     expect(replies.html).toMatch(/display:none[^>]*>Mira replied to your comment on “Ma view”/);
   });
 
+  it('keep a poem’s line breaks in the body and run them together in the preview', async () => {
+    const excerpt = 'Als die Sonne schien,\nAls die Hoffnung war.\n\nAuf den Bergen <weht>';
+    const mail = await newPostEmail('en', USER, { ...post, excerpt });
+    expect(mail.html).toContain(
+      'Als die Sonne schien,<br>Als die Hoffnung war.<br><br>Auf den Bergen &#60;weht&#62;</p>',
+    );
+    expect(mail.text).toContain(excerpt);
+    const preview = /<div style="display:none[^"]*">([^<]*?)&#847;/.exec(mail.html)?.[1];
+    expect(preview).toBe(
+      'Als die Sonne schien, Als die Hoffnung war. Auf den Bergen &#60;weht&#62;',
+    );
+    const digest = await digestEmail('en', USER, [{ ...post, excerpt, section: 'following' }]);
+    expect(digest.html).toContain('Als die Sonne schien,<br>Als die Hoffnung war.<br><br>');
+  });
+
   it('cut a long preview where a mail app would', async () => {
     const mail = await newPostEmail('en', USER, { ...post, excerpt: 'word '.repeat(60) });
     const preview = /<div style="display:none[^"]*">([^&<]*)/.exec(mail.html)?.[1] ?? '';

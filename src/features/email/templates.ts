@@ -14,6 +14,8 @@ const emailTranslator = (locale: string) => translatorFor(locale, 'Email');
 type Translate = Awaited<ReturnType<typeof emailTranslator>>;
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Escaped, with its line breaks kept: an excerpt keeps a poem's lines and stanzas. */
+const escapeLines = (text: string) => escape(text).replace(/\n/g, '<br>');
 
 export type EmailPost = {
   title: string;
@@ -85,7 +87,7 @@ function postBlock(post: EmailPost, t: Translate, withAuthor: boolean, fallback 
   return `<div style="margin:0 0 22px">
 <a class="q-ink" href="${urlOf(post)}" style="font-family:Literata,Georgia,serif;font-size:19px;font-weight:bold;line-height:1.3;color:#1e1e1e;text-decoration:none">${title}</a>
 ${withAuthor ? `<p class="q-muted" style="margin:4px 0 0;font-size:14px;color:#6b6b6b">${escape(authorOf(post))}</p>` : ''}
-${body ? `<p class="q-ink" style="margin:6px 0 0;font-family:Literata,Georgia,serif;font-size:16px;line-height:1.5">${escape(body)}</p>` : ''}
+${body ? `<p class="q-ink" style="margin:6px 0 0;font-family:Literata,Georgia,serif;font-size:16px;line-height:1.5">${escapeLines(body)}</p>` : ''}
 </div>`;
 }
 

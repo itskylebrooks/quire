@@ -9,6 +9,7 @@ import { RelatedPosts } from '@features/article/related-posts';
 import { AccountGone } from '@features/blog/account-gone';
 import { ShareButton } from '@features/article/share-button';
 import { PhotoPostBody } from '@features/photos/photo-post-body';
+import { excerptLine } from '@features/posts/excerpt';
 import { updatedAt } from '@features/posts/reading-time';
 import { RepostButton } from '@features/reposts/repost-button';
 import { getRepostState } from '@features/reposts/queries';
@@ -57,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const indexable = post.authorSearchable && post.audience === 'public';
   return {
     title: post.title,
-    description: post.excerpt,
+    description: excerptLine(post.excerpt),
     robots: indexable ? undefined : { index: false, follow: false },
     alternates: {
       canonical: postPath(post.author.handle, post.slug),
@@ -67,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: 'Quire',
       url: postPath(post.author.handle, post.slug),
       title: settings.socialTitle ?? post.title,
-      description: settings.socialDescription ?? post.excerpt,
+      description: settings.socialDescription ?? excerptLine(post.excerpt),
       type: 'article',
       publishedTime: post.liveAt ?? undefined,
       images: [settings.socialImageUrl ?? post.coverUrl].filter((url): url is string => !!url),

@@ -327,5 +327,14 @@ test('a post can crop its photos to one shape, each placed by dragging; they loa
   await expect(images.nth(1)).toHaveCSS('object-position', '50% 50%');
   // Each photo has a few of its pixels stored, painted blurred in its place until it loads.
   await expect(carousel.locator('[style*="data:image/png;base64,"]')).toHaveCount(2);
+  // The preview is drawn larger than its photo, but the row still scrolls only sideways, and
+  // only as far as its photos: it used to drag past them in every direction.
+  const extent = await carousel.locator(':scope > div').evaluate((el) => ({
+    over: el.scrollWidth - el.clientWidth * 2,
+    down: el.scrollHeight - el.clientHeight,
+  }));
+  // (Within a pixel: widths are rounded.)
+  expect(Math.abs(extent.over)).toBeLessThanOrEqual(1);
+  expect(extent.down).toBeLessThanOrEqual(1);
   await context.close();
 });

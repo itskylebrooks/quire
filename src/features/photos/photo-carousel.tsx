@@ -241,14 +241,17 @@ export function PhotoCarousel({
         // screen, WebKit resolves a percentage height against the uncapped aspect-ratio height,
         // which pushed photos up. Absolute insets always follow the box as drawn.
         // Where a double tap likes, it mustn't zoom the page instead (pinching still does).
-        className={`absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        // Sideways only: overflow-x alone makes the other axis scroll too.
+        className={`absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           reactions ? 'touch-manipulation select-none' : ''
         }`}
       >
         {photos.map((photo, i) => (
+          // Clipped: the loading preview is drawn a bit larger than its slide (to hide the blur's
+          // soft edges), and unclipped it made the row scrollable past every photo, both ways.
           <div
             key={`${photo.src}-${i}`}
-            className="relative flex h-full w-full shrink-0 snap-center snap-always items-center justify-center"
+            className="relative flex h-full w-full shrink-0 snap-center snap-always items-center justify-center overflow-hidden"
           >
             <PhotoSlide
               photo={photo}

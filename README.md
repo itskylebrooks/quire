@@ -1,10 +1,68 @@
 # Quire
 
-A calm place to write and read: essays and photo posts on personal pages, followed through
-feeds (Following, Topics, Trending), email and browser notifications, with Public or Friends
-posts and stats for writers, in six languages. No ads, no AI, nothing pushed at you that you
-didn't choose. See [docs/spec.md](docs/spec.md) for the product and
-[docs/decisions.md](docs/decisions.md) for why it is the way it is.
+**Photos and words from people you know.** Quire is a calm place to share photos and writing
+with your friends, and with everyone when you want to. It runs at [quire.blog](https://quire.blog).
+
+![The home feed: posts from people you follow, in the order they shared](docs/screenshots/home-light.png)
+
+Every post has a title: sometimes a few photos from a weekend, sometimes an essay thought about
+for weeks. For each post the writer decides whether it is for their friends or for everyone.
+
+## What it stands for
+
+- **No ads.** Nothing on Quire is for sale, including attention. It will be paid for by people
+  who want more from it.
+- **No AI.** No AI features, and AI crawlers are blocked from people's posts.
+- **A feed in order.** Following shows the people you follow, in the order they shared. Topics
+  is ranked by one plain formula, the same for everyone, never by what you did.
+- **Friends are friends.** Friends posts reach friends only, and nobody learns who your friends
+  are.
+- **Photos keep their secrets.** Location and camera data are removed before a photo leaves the
+  device.
+- **Your words stay yours.** Import from other platforms, export everything in one click, delete
+  the account for good.
+
+[docs/decisions.md](docs/decisions.md) says why each of these is the way it is.
+
+## What's in it
+
+<p>
+  <img src="docs/screenshots/phone-home-dark.png" width="24%" alt="The Following feed on a phone, dark theme">
+  <img src="docs/screenshots/phone-profile-light.png" width="24%" alt="A person's page on a phone">
+  <img src="docs/screenshots/phone-photos-light.png" width="24%" alt="A photo post on a phone">
+  <img src="docs/screenshots/phone-messages-dark.png" width="24%" alt="A conversation on a phone, dark theme">
+</p>
+
+- **Posts:** essays in a block editor (headings, quotes, callouts, images, embeds) and photo
+  posts (a carousel of photos with one description); Public or Friends, drafts, scheduling,
+  pinned posts, sections on a page.
+- **Pages made for reading:** a narrow column, generous type, light and dark themes, reading
+  time, comments with mentions, reactions, recommendations, Read later.
+- **Following along:** the Following and Topics feeds, Explore and search, new posts by email
+  or as a weekly digest (with or without an account), browser notifications, RSS, an
+  installable app.
+- **Friends and messages:** a friends list for Friends posts, and private messages.
+- **For writers:** stats only the writer sees, import from Substack, Medium, Telegraph and
+  Teletype, a full export.
+- **Safety:** reports, a moderators' queue, blocks, automatic checks without AI, rate limits.
+- **Six languages:** English, German, Spanish, French, Italian and Russian.
+
+| Writing                                                       | Reading                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------- |
+| ![The editor with a draft](docs/screenshots/editor-light.png) | ![An essay, dark theme](docs/screenshots/post-dark.png) |
+
+![Messages, dark theme](docs/screenshots/messages-dark.png)
+
+The screenshots show sample content like the one `pnpm bootstrap` loads; its "photos" are drawn by
+the seed script. [docs/spec.md](docs/spec.md) describes everything Quire does, in detail.
+
+## Rights
+
+Quire is not open source. The code is published so anyone can read it, learn from it and check
+that Quire does what it says. All rights are reserved: see [LICENSE.md](LICENSE.md). In short,
+you may read the code and run it on your own machine to try it or to prepare a contribution;
+you may not deploy it, publicly or privately, or redistribute it. Contributions are welcome:
+see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Stack
 
@@ -19,7 +77,7 @@ start --cpu 2 --memory 4`) and the Supabase CLI (`brew install supabase/tap/supa
 
 ```sh
 corepack enable   # pnpm, at the version the project pins
-pnpm bootstrap    # dependencies, the local Supabase, .env.local, sample blogs
+pnpm bootstrap    # dependencies, the local Supabase, .env.local, sample pages
 pnpm dev          # http://localhost:3000
 ```
 
@@ -54,23 +112,6 @@ space back on its own; it trims weekly while running, and this returns it any ti
 
 Browser tests need Chromium once: `pnpm exec playwright install chromium`. GitHub Actions
 (`.github/workflows/ci.yml`) runs everything on every push to `main` and on pull requests.
-
-## Commits
-
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org):
-
-```text
-type(scope): what changed, in the imperative
-
-Why it changed, when that isn't obvious. Wrapped at 100 columns.
-```
-
-- **Types:** `feat` (something new for people using Quire), `fix` (a bug), `docs`, `style`
-  (formatting only), `refactor`, `perf`, `test`, `build` (dependencies, tooling), `ci`, `chore`.
-- **Scope** (optional): the area, usually a folder under `src/features` or `db` for migrations,
-  e.g. `feat(editor): heading buttons in the top bar`, `fix(db): keep three pins at most`.
-- **Subject:** lowercase, no period, up to about 72 characters.
-- **Breaking changes:** `feat(api)!: …`, with a `BREAKING CHANGE:` line in the body.
 
 ## Docs
 

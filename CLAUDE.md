@@ -1,6 +1,6 @@
 # Working on Quire
 
-- **Commits:** Conventional Commits, as in the README's "Commits" section:
+- **Commits:** Conventional Commits, as in CONTRIBUTING.md's "Commits" section:
   `type(scope): imperative summary` (feat, fix, docs, style, refactor, perf, test, build, ci,
   chore), a body that says why when it isn't obvious.
 - **Language:** American English in the interface, docs and code comments.

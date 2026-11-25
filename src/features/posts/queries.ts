@@ -226,19 +226,12 @@ export async function toSummaries(
 /** The topics ranking goes this deep; past it there is nothing more to ask for. */
 const TOPICS_DEPTH = 1000;
 
-type FeedPick = {
-  post_id: string;
-  reason: string;
-  reason_topic: string | null;
-  reason_user: string | null;
-  reason_kind: string | null;
-};
+type TopicPick = { post_id: string; topic: string };
 
-/** Ranked picks as cards, each saying why it was picked. */
-async function toPicks(supabase: ServerSupabase, picks: FeedPick[]): Promise<PostSummary[]> {
+/** Topics-feed picks as cards, each naming the followed topic it came from. */
+async function toTopicCards(supabase: ServerSupabase, picks: TopicPick[]): Promise<PostSummary[]> {
   if (picks.length === 0) return [];
-  const userIds = [...new Set(picks.flatMap((pick) => pick.reason_user ?? []))];
-  const [{ data: rows }, { data: users }, { data: topics }] = await Promise.all([
+  const [{ data: rows }, { data: topics }] = await Promise.all([
     supabase
       .from('listed_posts')
       .select(SUMMARY_COLUMNS)
@@ -247,40 +240,15 @@ async function toPicks(supabase: ServerSupabase, picks: FeedPick[]): Promise<Pos
         picks.map((pick) => pick.post_id),
       )
       .returns<SummaryRow[]>(),
-    userIds.length
-      ? supabase.from('profiles').select(PROFILE_COLUMNS).in('id', userIds)
-      : Promise.resolve({ data: [] }),
     supabase.from('topics').select('slug, name'),
   ]);
   const posts = new Map((await toSummaries(supabase, rows ?? [])).map((post) => [post.id, post]));
-  const userById = new Map((users ?? []).map((row) => [row.id, toProfile(row)]));
   const topicName = new Map((topics ?? []).map((row) => [row.slug, row.name]));
   return picks.flatMap((pick) => {
     const post = posts.get(pick.post_id);
     if (!post) return [];
-    const user = pick.reason_user ? userById.get(pick.reason_user) : undefined;
-    const because: PostSummary['because'] =
-      pick.reason === 'friends' && user
-        ? {
-            kind: 'friends',
-            user,
-            did:
-              pick.reason_kind === 'commented' || pick.reason_kind === 'reposted'
-                ? pick.reason_kind
-                : 'reacted',
-          }
-        : pick.reason === 'topic' && pick.reason_topic
-          ? {
-              kind: 'topic',
-              topic: {
-                slug: pick.reason_topic,
-                name: topicName.get(pick.reason_topic) ?? pick.reason_topic,
-              },
-            }
-          : pick.reason === 'popular'
-            ? { kind: 'popular' }
-            : undefined;
-    return [{ ...post, feedKey: `fy:${post.id}`, because }];
+    const fromTopic = { slug: pick.topic, name: topicName.get(pick.topic) ?? pick.topic };
+    return [{ ...post, feedKey: `topics:${post.id}`, fromTopic }];
   });
 }
 
@@ -372,15 +340,8 @@ export async function getFeedPage(
       p_limit: PAGE_SIZE + 1,
     });
     const { items: rows, more } = pageOf(data ?? []);
-    const picks: FeedPick[] = rows.map((row) => ({
-      post_id: row.post_id,
-      reason: 'topic',
-      reason_topic: row.topic,
-      reason_user: null,
-      reason_kind: null,
-    }));
     return {
-      items: await toPicks(supabase, picks),
+      items: await toTopicCards(supabase, rows),
       nextCursor:
         more && offset + PAGE_SIZE <= TOPICS_DEPTH ? encodeOffset(offset + PAGE_SIZE) : null,
     };
@@ -543,10 +504,6 @@ export async function getBlogPage(
   };
 }
 
-/**
- * Up to three other posts from the same blog for the end of an article: ones sharing a section
- * first, then the newest.
- */
 /** "Read next": posts sharing this one's topics, and the author's other posts (ranked in SQL). */
 export async function getRelatedPosts(
   supabase: ServerSupabase,

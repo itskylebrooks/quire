@@ -111,17 +111,11 @@ export type PostSummary = {
    * many in all, and the newest note one of them added.
    */
   recommended?: { by: Profile[]; count: number; note: { by: Profile; text: string } | null };
-  /** In For you: why this post was picked. */
-  because?: FeedReason;
-  /** Unique within a feed, where the same post can appear as itself and as a repost. */
+  /** In the Topics feed: the topic the reader follows that this post came from. */
+  fromTopic?: Topic;
+  /** A key for lists where one post can show more than once (a blog's Recommended tab). */
   feedKey?: string;
 };
-
-/** Why For you picked a post (blogs you follow need no explanation). */
-export type FeedReason =
-  | { kind: 'friends'; user: Profile; did: 'reacted' | 'commented' | 'reposted' }
-  | { kind: 'topic'; topic: Topic }
-  | { kind: 'popular' };
 
 export type { PublishSettings } from './schema';
 import type { PublishSettings } from './schema';
@@ -144,7 +138,6 @@ export type EditablePost = {
   title: string;
   content: JSONContent;
   hasPendingEdits: boolean;
-  /** The preview key the author shared, if any. */
   /** Autosave's optimistic-concurrency token; see editVersion in queries.ts. */
   version: string;
   settings: PublishSettings;

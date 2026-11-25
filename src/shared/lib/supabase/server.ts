@@ -11,7 +11,7 @@ import type { Database } from './database.types';
 export async function createSupabaseServerClient() {
   const config = getSupabaseConfig();
   if (!config) {
-    throw new Error('Supabase is not configured. See "Supabase" in README.md.');
+    throw new Error('Supabase is not configured. See "Getting started" in README.md.');
   }
   const cookieStore = await cookies();
 

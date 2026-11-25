@@ -11,6 +11,6 @@ import type { Database } from './database.types';
  */
 export function createSupabasePublicClient() {
   const config = getSupabaseConfig();
-  if (!config) throw new Error('Supabase is not configured. See "Supabase" in README.md.');
+  if (!config) throw new Error('Supabase is not configured. See "Getting started" in README.md.');
   return createClient<Database>(config.url, config.anonKey, { auth: { persistSession: false } });
 }

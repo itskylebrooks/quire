@@ -442,10 +442,7 @@
   },
   "PostCard": {
     "goesLive": "выйдет {when}",
-    "becauseCommented": "прокомментировал(а) это",
-    "becauseReposted": "рекомендует это",
-    "becauseLiked": "отметил(а) это",
-    "becauseTopic": "В теме <topic></topic>, на которую вы подписаны",
+    "fromTopic": "В теме <topic></topic>, на которую вы подписаны",
     "minRead": "{count} мин чтения",
     "pinned": "Закреплено",
     "typeText": "Текстовый пост",

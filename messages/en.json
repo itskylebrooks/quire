@@ -442,10 +442,7 @@
   },
   "PostCard": {
     "goesLive": "goes live {when}",
-    "becauseCommented": "commented on this",
-    "becauseReposted": "recommended this",
-    "becauseLiked": "liked this",
-    "becauseTopic": "In <topic></topic>, a topic you follow",
+    "fromTopic": "In <topic></topic>, a topic you follow",
     "minRead": "{count} min read",
     "pinned": "Pinned",
     "typeText": "Text post",

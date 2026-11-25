@@ -1,6 +1,6 @@
 'use server';
 
-import { allow, clientAddress } from '@shared/lib/rate-limit';
+import { withinRateLimit, clientAddress } from '@shared/lib/rate-limit';
 import type { ActionResult } from '@shared/lib/action-result';
 import { fail, failIssue } from '@i18n/fail';
 
@@ -23,7 +23,7 @@ export async function sendContactMessage(input: ContactInput): Promise<ActionRes
   if (!parsed.success) return await failIssue(parsed.error.issues);
   const { name, email, message, turnstileToken } = parsed.data;
   if (!OPERATOR.email) return await fail('contactUnavailable');
-  if (!(await allow('contact', PER_HOUR, 3_600_000))) return await fail('contactLimit');
+  if (!(await withinRateLimit('contact', PER_HOUR, 3_600_000))) return await fail('contactLimit');
   if (!(await verifyTurnstile(turnstileToken, await clientAddress()))) {
     return await fail('contactBotCheck');
   }

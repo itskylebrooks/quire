@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { fail, failDb, failIssue } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 import type { Profile } from '@features/profiles/types';
 import { pushSoon } from '@features/push/soon';
 import { screenNow } from '@features/screening/screen';
@@ -24,7 +24,7 @@ export async function addComment(
   if (!parsed.success) return await failIssue(parsed.error.issues);
   const target = Target.safeParse({ postId, parentId });
   if (!target.success) return await fail('cannotComment');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
 
   const { data, error } = await supabase
@@ -47,7 +47,7 @@ export async function addComment(
 export async function editComment(id: number, body: string): Promise<ActionResult> {
   const parsed = Body.safeParse(body);
   if (!parsed.success) return await failIssue(parsed.error.issues);
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const { count } = await supabase
     .from('comments')
@@ -60,7 +60,7 @@ export async function editComment(id: number, body: string): Promise<ActionResul
 }
 
 export async function deleteComment(id: number): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   // The comment's author or the post's author may delete. A comment with replies is blanked
   // instead, so other people's replies stay.
@@ -71,7 +71,7 @@ export async function deleteComment(id: number): Promise<ActionResult> {
 export async function toggleCommentLike(
   commentId: number,
 ): Promise<ActionResult<{ liked: boolean }>> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const { count } = await supabase
     .from('comment_likes')
@@ -99,7 +99,7 @@ const MentionQuery = z.object({
 export async function suggestMentions(postId: string, query: string): Promise<MentionSuggestion[]> {
   const parsed = MentionQuery.safeParse({ postId, query });
   if (!parsed.success) return [];
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return [];
   const { data } = await supabase.rpc('mention_suggestions', {
     p_query: parsed.data.query,

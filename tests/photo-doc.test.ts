@@ -6,7 +6,7 @@ import {
   docFromPhotoPost,
   joinPost,
   moveFocus,
-  overflow,
+  photoOverflow,
   photoPostFromDoc,
   plainText,
   splitPost,
@@ -194,8 +194,8 @@ describe('photo posts', () => {
 
   it('move a photo in its frame by as much as it reaches past it', () => {
     // A 3:2 photo in a square frame reaches half the frame's width past it, sideways only.
-    expect(overflow({ width: 1500, height: 1000 }, 1)).toEqual({ x: 0.5, y: 0 });
-    expect(overflow({ width: 1000, height: 2000 }, 4 / 5).y).toBeCloseTo(0.6);
+    expect(photoOverflow({ width: 1500, height: 1000 }, 1)).toEqual({ x: 0.5, y: 0 });
+    expect(photoOverflow({ width: 1000, height: 2000 }, 4 / 5).y).toBeCloseTo(0.6);
     // Dragging right by a quarter of the frame shows more of its left: half of its reach.
     expect(moveFocus({ x: 50, y: 50 }, { dx: 0.25, dy: 0.3 }, { x: 0.5, y: 0 })).toEqual({
       x: 0,

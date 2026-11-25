@@ -1,10 +1,9 @@
 import 'server-only';
 
 import { variantUrl } from '@shared/lib/image-variants';
-import { MEDIA_PREFIX, isMediaPath } from '@shared/lib/media-path';
+import { MEDIA_PREFIX, PRIVATE_BUCKET, isMediaPath } from '@shared/lib/media-path';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 
-const PRIVATE = 'post-images';
 /** How long a link to a private photo works. */
 const VALID_SECONDS = 2 * 60 * 60;
 /**
@@ -54,7 +53,9 @@ export async function signPrivatePhotos(
   }
   const admin = missing.length > 0 ? getAdminClient() : null;
   if (!admin) return found;
-  const { data } = await admin.storage.from(PRIVATE).createSignedUrls(missing, VALID_SECONDS);
+  const { data } = await admin.storage
+    .from(PRIVATE_BUCKET)
+    .createSignedUrls(missing, VALID_SECONDS);
   for (const row of data ?? []) {
     if (row.error || !row.path || !row.signedUrl) continue;
     found.set(row.path, row.signedUrl);

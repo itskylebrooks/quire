@@ -11,7 +11,7 @@ import { PublishSettingsSchema, SLUG_PATTERN } from '@features/posts/schema';
 import type { PublishSettings } from '@features/posts/types';
 import type { ActionResult } from '@shared/lib/action-result';
 import { postPath } from '@shared/lib/paths';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 import { settlePostImages } from '@features/media/settle';
 import { splitPost } from './photo-doc';
 import { docToJson } from '@shared/lib/supabase/json';
@@ -45,7 +45,7 @@ export async function saveDraft(input: z.input<typeof DraftInput>): Promise<Save
   const parsed = DraftInput.safeParse(input);
   if (!parsed.success) return await fail('postUnreadable');
   const { id, title, content, version } = parsed.data;
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signInToSave');
 
   const { data: post } = await supabase
@@ -100,7 +100,7 @@ export async function publishPost(
     return failIssue(parsed.error.issues);
   }
   const settings = parsed.data;
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signInToPublish');
 
   const { data: post } = await supabase
@@ -195,7 +195,7 @@ export async function publishPost(
 /** A scheduled post back to the drafts: it won't go out, and it leaves the blog's pins. */
 export async function unschedulePost(id: unknown): Promise<ActionResult<{ version: string }>> {
   if (!z.string().uuid().safeParse(id).success) return fail('postGone');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const { data } = await supabase
     .from('posts')
@@ -211,14 +211,14 @@ export async function unschedulePost(id: unknown): Promise<ActionResult<{ versio
 
 export async function checkSlug(slug: string, postId: string): Promise<boolean> {
   if (!SLUG_PATTERN.test(slug)) return false;
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return false;
   const { data } = await supabase.rpc('slug_available', { p_slug: slug, p_post_id: postId });
   return data === true;
 }
 
 export async function deletePost(id: string): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error, count } = await supabase
     .from('posts')

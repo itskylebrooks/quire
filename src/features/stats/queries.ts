@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { ViewSource } from '@features/article/view-source';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
 export const STAT_PERIODS = [7, 30, 90, 365] as const;
@@ -18,8 +19,6 @@ export type PostStat = {
   comments: number;
   reposts: number;
 };
-
-export type ViewSource = 'direct' | 'quire' | 'search' | 'social' | 'email' | 'link';
 
 export type WriterStats = {
   days: number;

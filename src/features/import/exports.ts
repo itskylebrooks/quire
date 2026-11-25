@@ -46,7 +46,7 @@ const ENTITIES: Record<string, string> = {
 };
 
 /** Plain text from a small piece of exported HTML (a title). */
-export function plainText(html: string): string {
+export function textFromHtml(html: string): string {
   return html
     .replace(/<[^>]*>/g, '')
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
@@ -130,7 +130,7 @@ export function readSubstackExport(bytes: Uint8Array): ReadExport | null {
     const key = `substack:${postId.slice(0, 200)}`;
     posts.push({
       key,
-      title: plainText(row[title] ?? ''),
+      title: textFromHtml(row[title] ?? ''),
       date: !draft && date >= 0 && row[date] ? row[date].trim() : null,
       draft,
       file: path,
@@ -165,7 +165,7 @@ export function readMediumExport(bytes: Uint8Array): ReadExport | null {
     const key = (canonical && !draft ? canonical : `medium:${name}`).slice(0, 500);
     posts.push({
       key,
-      title: plainText(/<h1 class="p-name">([\s\S]*?)<\/h1>/.exec(page)?.[1] ?? ''),
+      title: textFromHtml(/<h1 class="p-name">([\s\S]*?)<\/h1>/.exec(page)?.[1] ?? ''),
       date: draft
         ? null
         : (/<time class="dt-published" datetime="([^"]+)"/.exec(page)?.[1] ?? null),

@@ -30,7 +30,7 @@ export const SHORTENERS = [
 ] as const;
 
 /** An address as checked: absolute, http(s), at most 2,048 characters. Null for anything else. */
-export function normalizeLink(href: string): string | null {
+export function checkableLink(href: string): string | null {
   const raw = href.trim();
   const absolute = raw.startsWith('//') ? `https:${raw}` : raw;
   if (!/^https?:\/\//i.test(absolute) || absolute.length > 2048) return null;
@@ -65,7 +65,7 @@ export function postLinks(content: JSONContent | null | undefined): string[] {
   const walk = (node: JSONContent) => {
     for (const mark of node.marks ?? []) {
       if (mark.type !== 'link') continue;
-      const link = normalizeLink(String(mark.attrs?.href ?? ''));
+      const link = checkableLink(String(mark.attrs?.href ?? ''));
       if (link) found.push(link);
     }
     for (const child of node.content ?? []) walk(child);
@@ -78,7 +78,7 @@ export function postLinks(content: JSONContent | null | undefined): string[] {
 export function commentLinks(body: string): string[] {
   return unique(
     segmentComment(body, {}).flatMap((segment) => {
-      const link = segment.type === 'link' ? normalizeLink(segment.href) : null;
+      const link = segment.type === 'link' ? checkableLink(segment.href) : null;
       return link ? [link] : [];
     }),
   );
@@ -88,7 +88,7 @@ export function commentLinks(body: string): string[] {
 export function profileLinks(links: readonly string[]): string[] {
   return unique(
     links.flatMap((link) => {
-      const normal = normalizeLink(link);
+      const normal = checkableLink(link);
       return normal ? [normal] : [];
     }),
   );

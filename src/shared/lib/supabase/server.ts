@@ -50,7 +50,7 @@ export const getViewerId = cache(async (): Promise<string | null> =>
 );
 
 /** The Supabase client together with the signed-in user's id (null when signed out). */
-export async function signedInClient() {
+export async function clientWithViewer() {
   const supabase = await createSupabaseServerClient();
   return { supabase, userId: await viewerIdOf(supabase) };
 }

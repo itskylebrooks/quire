@@ -4,7 +4,7 @@ import {
   MAX_LINKS,
   commentLinks,
   isUnder,
-  normalizeLink,
+  checkableLink,
   postLinks,
   profileLinks,
   siteOf,
@@ -15,13 +15,13 @@ const DAY = 86_400_000;
 
 describe('links', () => {
   it('keeps web links only, made absolute', () => {
-    expect(normalizeLink('https://Example.com/a?b=1')).toBe('https://example.com/a?b=1');
-    expect(normalizeLink('//cdn.example.com/x')).toBe('https://cdn.example.com/x');
-    expect(normalizeLink('mailto:me@example.com')).toBeNull();
-    expect(normalizeLink('/@mira/river')).toBeNull();
-    expect(normalizeLink('#heading')).toBeNull();
-    expect(normalizeLink('javascript:alert(1)')).toBeNull();
-    expect(normalizeLink(`https://example.com/${'a'.repeat(2100)}`)).toBeNull();
+    expect(checkableLink('https://Example.com/a?b=1')).toBe('https://example.com/a?b=1');
+    expect(checkableLink('//cdn.example.com/x')).toBe('https://cdn.example.com/x');
+    expect(checkableLink('mailto:me@example.com')).toBeNull();
+    expect(checkableLink('/@mira/river')).toBeNull();
+    expect(checkableLink('#heading')).toBeNull();
+    expect(checkableLink('javascript:alert(1)')).toBeNull();
+    expect(checkableLink(`https://example.com/${'a'.repeat(2100)}`)).toBeNull();
   });
 
   it('names the site without www', () => {

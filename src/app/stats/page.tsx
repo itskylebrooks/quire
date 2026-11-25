@@ -3,14 +3,10 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getFormatter, getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
+import type { ViewSource } from '@features/article/view-source';
 import { getViewer } from '@features/profiles/viewer';
 import { DailyChart } from '@features/stats/daily-chart';
-import {
-  STAT_PERIODS,
-  type StatPeriod,
-  type ViewSource,
-  getWriterStats,
-} from '@features/stats/queries';
+import { STAT_PERIODS, type StatPeriod, getWriterStats } from '@features/stats/queries';
 
 const SOURCES: ViewSource[] = ['quire', 'direct', 'email', 'search', 'social', 'link'];
 import { requireFeature } from '@shared/lib/features-server';

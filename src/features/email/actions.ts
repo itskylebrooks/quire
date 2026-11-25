@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { fail } from '@i18n/fail';
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 const Prefs = z.object({
   newPosts: z.boolean(),
@@ -21,7 +21,7 @@ export async function saveEmailSettings(
 ): Promise<ActionResult<{ nextDigestAt: string | null }>> {
   const parsed = Prefs.safeParse(input);
   if (!parsed.success) return fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const { data, error } = await supabase
     .from('account_settings')

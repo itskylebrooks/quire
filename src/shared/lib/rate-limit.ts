@@ -47,13 +47,17 @@ export async function clientAddress(): Promise<string | null> {
  * address there is nobody to count against: everyone would share one count, and readers would
  * be stopped along with a script, so nothing is (the host's firewall is the real limit).
  */
-export async function allow(name: string, limit: number, windowMs: number): Promise<boolean> {
+export async function withinRateLimit(
+  name: string,
+  limit: number,
+  windowMs: number,
+): Promise<boolean> {
   const address = await clientAddress();
-  return address === null || allowFor(`${name}:${address}`, limit, windowMs);
+  return address === null || withinRateLimitFor(`${name}:${address}`, limit, windowMs);
 }
 
 /** The count itself: whether `key` may go again, at most `limit` times per `windowMs`. */
-export function allowFor(key: string, limit: number, windowMs: number): boolean {
+export function withinRateLimitFor(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   sweep(now);
   const bucket = buckets.get(key);

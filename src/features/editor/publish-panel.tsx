@@ -32,7 +32,7 @@ import { usePresence } from '@shared/ui/use-presence';
 
 import { checkSlug, publishPost, unschedulePost } from './actions';
 import { type PostKind, lastAudience, rememberAudience } from './last-audience';
-import { MAX_ALT, type Photo, copyOf } from './photo-doc';
+import { MAX_ALT, type Photo, smallerCopy } from './photo-doc';
 
 type Props = {
   open: boolean;
@@ -521,7 +521,7 @@ function PublishForm(props: Omit<Props, 'open'> & { titleId: string }) {
                   <div key={photo.key} className="flex items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element -- uploads live on Supabase Storage */}
                     <img
-                      src={copyOf(photo, 640)}
+                      src={smallerCopy(photo, 640)}
                       alt=""
                       className="h-12 w-12 shrink-0 rounded-lg object-cover"
                     />

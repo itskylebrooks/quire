@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 import { fail } from '@i18n/fail';
 
 import { TERMS_VERSION } from './operator';
@@ -13,7 +13,7 @@ import { TERMS_VERSION } from './operator';
  * welcome step does the same for new accounts; this is for everyone else after the Terms change.
  */
 export async function acceptTerms(): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase
     .from('profiles')

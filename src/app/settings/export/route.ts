@@ -1,13 +1,13 @@
 import { buildExport } from '@features/account/export';
 import { errorText } from '@i18n/fail';
 import { getAdminClient } from '@shared/lib/supabase/admin';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
 /** Download everything you put into Quire, as JSON. */
 export async function GET() {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) {
     return new Response(await errorText('signIn'), {
       status: 401,

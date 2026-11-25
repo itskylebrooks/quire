@@ -1,11 +1,9 @@
 import 'server-only';
 
 import { VARIANT_WIDTHS, variantUrl } from '@shared/lib/image-variants';
-import { mediaPathsIn } from '@shared/lib/media-path';
+import { PRIVATE_BUCKET, PUBLIC_BUCKET, mediaPathsIn } from '@shared/lib/media-path';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 
-const PUBLIC = 'images';
-const PRIVATE = 'post-images';
 /** How many files move at the same time. */
 const MOVES_AT_ONCE = 12;
 
@@ -28,7 +26,8 @@ export async function settlePostImages(postId: string): Promise<void> {
   const paths = mediaPathsIn(JSON.stringify(post)).filter((path) =>
     path.startsWith(`${post.author_id}/`),
   );
-  const [from, to] = post.audience === 'friends' ? [PUBLIC, PRIVATE] : [PRIVATE, PUBLIC];
+  const [from, to] =
+    post.audience === 'friends' ? [PUBLIC_BUCKET, PRIVATE_BUCKET] : [PRIVATE_BUCKET, PUBLIC_BUCKET];
   const files = paths.flatMap((path) => [
     path,
     ...VARIANT_WIDTHS.map((width) => variantUrl(path, width)),

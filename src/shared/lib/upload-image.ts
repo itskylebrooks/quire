@@ -1,7 +1,7 @@
 'use client';
 
 import { variantUrl, variantWidthsFor } from './image-variants';
-import { mediaUrl } from './media-path';
+import { PRIVATE_BUCKET, PUBLIC_BUCKET, mediaUrl } from './media-path';
 import { createSupabaseBrowserClient } from './supabase/browser';
 import { timedOut } from './supabase/upload-timeout';
 
@@ -246,7 +246,7 @@ export async function uploadImage(
   if (!auth.user) return { error: 'signInToUpload' };
 
   const path = `${auth.user.id}/${Date.now().toString(36)}-${randomSuffix()}.${ext}`;
-  const bucket = options.private && !options.avatar ? 'post-images' : 'images';
+  const bucket = options.private && !options.avatar ? PRIVATE_BUCKET : PUBLIC_BUCKET;
   const put = (at: string, file: File) =>
     supabase.storage
       .from(bucket)
@@ -263,7 +263,7 @@ export async function uploadImage(
     .map((variant) => variant.width);
   return {
     url: options.avatar
-      ? supabase.storage.from('images').getPublicUrl(path).data.publicUrl
+      ? supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl
       : mediaUrl(path),
     width: prepared.width,
     height: prepared.height,

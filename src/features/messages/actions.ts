@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { fail, failDb } from '@i18n/fail';
 import { pushSoon } from '@features/push/soon';
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import { reportError } from '@shared/lib/report-error';
 
@@ -40,7 +40,7 @@ export async function sendMessage(
     .safeParse({ toId, body, replyTo });
   if (!args.success)
     return await fail(args.error.issues[0]?.message === 'tooLong' ? 'tooLong' : 'writeSomething');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { data: id, error } = await supabase.rpc('send_message', {
     p_to: args.data.toId,
@@ -76,7 +76,7 @@ export async function sendMessage(
 }
 
 /** New messages since one (the thread's poll), or the ones before one (scrolling up). */
-export async function loadMessages(
+export async function loadThreadMessages(
   conversationId: string,
   cursor: { after: number } | { before: number },
 ): Promise<ActionResult<{ messages: Message[]; more: boolean }>> {
@@ -87,7 +87,7 @@ export async function loadMessages(
     })
     .safeParse({ conversationId, cursor });
   if (!args.success) return await fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   try {
     return {
@@ -102,7 +102,7 @@ export async function loadMessages(
 /** Everything in the conversation has been seen: the dot goes. */
 export async function markConversationRead(conversationId: string): Promise<void> {
   if (!Uuid.safeParse(conversationId).success) return;
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return;
   await supabase.rpc('mark_conversation_read', { p_conversation: conversationId });
 }

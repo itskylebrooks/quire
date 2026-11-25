@@ -7,9 +7,9 @@ import { HandleSchema } from '@features/profiles/handle';
 import { screenNow } from '@features/screening/screen';
 import type { ActionResult } from '@shared/lib/action-result';
 import { isStoredAvatar } from '@shared/lib/media-path';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
-type Supabase = Awaited<ReturnType<typeof signedInClient>>['supabase'];
+type Supabase = Awaited<ReturnType<typeof clientWithViewer>>['supabase'];
 
 /** New sections go to the end of the owner's list. */
 async function nextPosition(supabase: Supabase, table: 'sections', ownerId: string) {
@@ -42,7 +42,7 @@ export async function updateProfile(
 ): Promise<ActionResult<{ handle: string }>> {
   const parsed = ProfileInput.safeParse(input);
   if (!parsed.success) return await failIssue(parsed.error.issues);
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const p = parsed.data;
   if (p.avatarUrl && !isStoredAvatar(p.avatarUrl, userId)) return await fail('avatarLink');
@@ -85,7 +85,7 @@ export async function updateOption(option: ProfileOption, value: boolean): Promi
     })
     .safeParse({ option, value });
   if (!parsed.success) return await fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const key = parsed.data.option;
   const { error } =
@@ -120,7 +120,7 @@ const slugify = (title: string) =>
 export async function addSection(title: string): Promise<ActionResult<{ id: string }>> {
   const clean = title.trim();
   if (!clean || clean.length > 60) return fail('sectionName');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const slug = slugify(clean) || `section-${Date.now().toString(36)}`;
   const { data, error } = await supabase
@@ -150,7 +150,7 @@ export async function setSectionAudience(
   id: string,
   audience: 'public' | 'friends',
 ): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const { count } = await supabase
     .from('sections')
@@ -161,7 +161,7 @@ export async function setSectionAudience(
 }
 
 export async function removeSection(id: string): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const { count } = await supabase
     .from('sections')
@@ -193,7 +193,7 @@ async function ownLinks(supabase: Supabase, userId: string) {
 export async function addLink(url: string): Promise<ActionResult> {
   const parsed = LinkInput.safeParse(url);
   if (!parsed.success) return await failIssue(parsed.error.issues);
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const links = await ownLinks(supabase, userId);
   if (links.includes(parsed.data)) return { ok: true };
@@ -209,7 +209,7 @@ export async function addLink(url: string): Promise<ActionResult> {
 }
 
 export async function removeLink(url: string): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const links = await ownLinks(supabase, userId);
   const { error } = await supabase
@@ -225,7 +225,7 @@ export type MentionsFrom = 'everyone' | 'following' | 'nobody';
 export async function updateMentionsFrom(value: MentionsFrom): Promise<ActionResult> {
   const parsed = z.enum(['everyone', 'following', 'nobody']).safeParse(value);
   if (!parsed.success) return await fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase
     .from('account_settings')

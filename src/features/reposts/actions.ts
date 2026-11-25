@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { fail, failDb, failIssue } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
 
 const Repost = z.object({
@@ -18,7 +18,7 @@ export async function repost(
 ): Promise<ActionResult<{ reposted: true }>> {
   const parsed = Repost.safeParse({ postId, comment });
   if (!parsed.success) return await failIssue(parsed.error.issues);
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase.from('reposts').insert({
     user_id: userId,
@@ -35,7 +35,7 @@ export async function repost(
 
 export async function undoRepost(postId: string): Promise<ActionResult<{ reposted: false }>> {
   if (!z.string().uuid().safeParse(postId).success) return await fail('unknownPost');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error, count } = await supabase
     .from('reposts')

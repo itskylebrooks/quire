@@ -35,7 +35,8 @@ moderators and suspended accounts, and check what each can read and change.
 - `02` posts (states, slugs, pins, topics); `03` Friends posts on every surface; `04` social
   features; `05` moderation; `06` discovery; `07` accounts; `08` push notifications; `09`
   private settings, email queues, digests and writer stats; `10` email to accounts only,
-  retries, where readers come from and drafts kept private; `11` saved posts and grouped notifications; `12` notification emails;
+  retries, where readers come from and drafts kept private; `11` saved posts and grouped
+  notifications; `12` notification emails;
   `13` photo posts; `14` recommendations; `15` follow lists (their order, "Follows you",
   private lists, and friends kept private); `16` friend requests; `17` to `22` later features
   (Friends-only sections, the age confirmation, Quire's own account, reader days, ranking,
@@ -44,7 +45,8 @@ moderators and suspended accounts, and check what each can read and change.
   unlinking of old views; `25` and `26` invite tokens and accounts by invite; `27` direct
   messages (friends only, who reads what, no read receipts, limits, reports, ending); `28`
   mentions (the list under @, and who can mention me); `29` photos among friends (reactions on
-  cards, private uploads); `30` the daily email budget and a failed replies email's second try.
+  cards, private uploads); `30` the daily email budget and a failed replies email's second try;
+  `31` the automatic link checks (what is held, the blocked sites, the queue).
 
 Each file runs in a transaction that's rolled back, so nothing is left behind. Helpers in
 `supabase/tests/helpers.psql`:
@@ -70,11 +72,12 @@ blocks, the moderation loop, renaming, exporting and deleting an account, and cr
 accounts.
 
 - They reuse a running `pnpm dev` on port 3000, or start one (`E2E_BASE_URL` points elsewhere).
-- They see Quire as launched, with Topics, Trending, Explore and Stats hidden
-  (`src/shared/lib/features.ts`). Tests of those features run with them on:
-  `testWith('topics')('…', …)` gives every browser the test opens a `quire-features` cookie,
-  which the server honors only with `FEATURES_FROM_COOKIE=1` (set by `pnpm bootstrap` in
-  `.env.local`; never in production). `features.spec.ts` checks every hidden surface both ways.
+- They see Quire with the features that are on by default (`src/shared/lib/features.ts`:
+  today everything but Trending). A test that needs another setting switches it for itself:
+  `testWith('trending')('…', …)` gives every browser the test opens a `quire-features` cookie
+  (`!stats` turns one off), which the server honors only with `FEATURES_FROM_COOKIE=1` (set by
+  `pnpm bootstrap` in `.env.local`; never in production). `features.spec.ts` checks every
+  surface a switch hides, both ways.
 - Each test creates its own accounts and deletes them afterwards, so your local data is
   untouched.
 - Sign-in emails are rate-limited by Supabase; `supabase/config.toml` raises the local limit to

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import type { Suggestion } from '@features/posts/queries';
+import type { Suggestion } from '@features/social/queries';
 import { profileName } from '@features/profiles/types';
 import { blogPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';

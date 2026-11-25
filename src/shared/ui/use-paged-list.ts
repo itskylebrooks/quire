@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type PageResult<T> = { items: T[]; nextCursor: string | null };
+import type { Page } from '@shared/lib/page';
 
 /**
  * Appends pages to a list: one request at a time, items deduplicated by key (so a post that
@@ -16,7 +16,7 @@ export function usePagedList<T>({
 }: {
   initial: T[];
   initialCursor: string | null;
-  load: (cursor: string) => Promise<PageResult<T>>;
+  load: (cursor: string) => Promise<Page<T>>;
   keyOf: (item: T) => string;
 }) {
   const [items, setItems] = useState(initial);

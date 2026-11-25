@@ -7,7 +7,7 @@ import { YourData } from '@features/account/your-data';
 import { getEmailSettings } from '@features/email/queries';
 import { BlockedList } from '@features/moderation/blocked-list';
 import { getBlockedProfiles } from '@features/moderation/queries';
-import { getBlog } from '@features/posts/queries';
+import { getBlog } from '@features/blog/queries';
 import type { Profile } from '@features/profiles/types';
 import type { PushKind } from '@features/push/kinds';
 import { ThemeSwitch } from '@features/shell/theme-switch';

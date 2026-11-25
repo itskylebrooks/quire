@@ -1,13 +1,7 @@
 import 'server-only';
 
-import {
-  type Page,
-  PAGE_SIZE,
-  SUMMARY_COLUMNS,
-  type SummaryRow,
-  pageOf,
-  toSummaries,
-} from '@features/posts/queries';
+import { SUMMARY_COLUMNS, type SummaryRow, toSummaries } from '@features/posts/queries';
+import { type Page, PAGE_SIZE, pageOf } from '@shared/lib/page';
 import type { PostSummary } from '@features/posts/types';
 import { decodeOffset, encodeOffset } from '@shared/lib/cursor';
 import type { ServerSupabase } from '@shared/lib/supabase/server';

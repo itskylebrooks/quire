@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { type ReactNode, createContext, useContext, useState, useTransition } from 'react';
 
-import type { ReactionSummary } from '@features/posts/types';
+import type { ReactionSummary } from './types';
 import { useLoginHref } from '@shared/lib/use-login-href';
 
 import { toggleReaction } from './actions';

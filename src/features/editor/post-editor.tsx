@@ -36,7 +36,8 @@ import {
   useState,
 } from 'react';
 
-import type { EditablePost, PostStatus, PublishSettings, Section } from '@features/posts/types';
+import type { Section } from '@features/blog/types';
+import type { EditablePost, PostStatus, PublishSettings } from '@features/posts/types';
 import type { Topic } from '@features/topics/types';
 import type { Profile } from '@features/profiles/types';
 import { profileName } from '@features/profiles/types';

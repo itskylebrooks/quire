@@ -7,14 +7,11 @@ import { TopicStrip } from '@features/topics/topic-strip';
 import { getFollowedTopics, getTopics } from '@features/topics/queries';
 import { WhoToFollow } from '@features/feed/who-to-follow';
 import { loadFeedPage } from '@features/paging/actions';
-import {
-  getFeedPage,
-  getFollowedIds,
-  getLatestDrafts,
-  getSuggestedProfiles,
-} from '@features/posts/queries';
+import { getFeedPage } from '@features/feed/queries';
+import { getLatestDrafts } from '@features/posts/queries';
+import { getFollowedIds, getSuggestedProfiles } from '@features/social/queries';
 import { ContinueWriting } from '@features/editor/continue-writing';
-import type { FeedTab } from '@features/posts/types';
+import type { FeedTab } from '@features/feed/types';
 import { InviteButton } from '@features/invites/invite-dialog';
 import { INVITE_ONLY } from '@features/legal/operator';
 import { ReadLaterStrip } from '@features/saved/read-later-strip';

@@ -1,39 +1,8 @@
 import type { JSONContent } from '@tiptap/core';
 
 import type { Profile } from '@features/profiles/types';
+import type { ReactionSummary } from '@features/reactions/types';
 import type { Topic } from '@features/topics/types';
-
-export type BlogSettings = {
-  /** Where else to find the writer: up to five web addresses, shown under the bio. */
-  links: string[];
-  showSections: boolean;
-  notifyNewPosts: boolean;
-  /** Search engines may list the blog (AI crawlers never may). */
-  searchable: boolean;
-  /** Others may see who follows the writer and whom they follow (the numbers always show). */
-  showFollows: boolean;
-};
-
-export type ProfileStats = {
-  followers: number;
-  following: number;
-  posts: number;
-};
-
-export type Section = {
-  id: string;
-  slug: string;
-  title: string;
-  /** Who sees it: everyone, or the writer's friends (its posts may still be public). */
-  audience: 'public' | 'friends';
-};
-
-export type Blog = {
-  profile: Profile;
-  settings: BlogSettings;
-  stats: ProfileStats;
-  sections: Section[];
-};
 
 export type PostStatus = 'draft' | 'published' | 'scheduled';
 
@@ -143,39 +112,3 @@ export type EditablePost = {
   settings: PublishSettings;
   author: Profile;
 };
-
-export type ReactionSummary = {
-  emoji: string;
-  count: number;
-  mine: boolean;
-};
-
-export type Comment = {
-  id: number;
-  parentId: number | null;
-  body: string;
-  /** Blanked because its author deleted it while it had replies. */
-  deleted: boolean;
-  /** Written by someone the viewer blocked: shown collapsed, without its text. */
-  blockedAuthor: boolean;
-  /** Hidden by moderators (removed), or after reports until they look (pending). */
-  moderation: 'visible' | 'pending' | 'removed';
-  /** Its author is suspended: shown without its text. */
-  authorSuspended: boolean;
-  /**
-   * The accounts @mentioned in the body, by the handle as written: their current handle, or
-   * null for a deleted account (handles nobody had stay plain text).
-   */
-  mentions: Record<string, string | null>;
-  createdAt: string;
-  edited: boolean;
-  likeCount: number;
-  likedByViewer: boolean;
-  author: Profile;
-};
-
-export type CommentThread = Comment & { replies: Comment[] };
-
-export type CommentSort = 'date' | 'likes';
-
-export type FeedTab = 'following' | 'topics' | 'trending';

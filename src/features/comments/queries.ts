@@ -2,7 +2,7 @@ import 'server-only';
 
 import { getBlockedIds } from '@features/moderation/queries';
 import { toProfile } from '@features/profiles/to-profile';
-import type { Comment } from '@features/posts/types';
+import type { Comment } from './types';
 import type { Profile } from '@features/profiles/types';
 
 import type { ServerSupabase } from '@shared/lib/supabase/server';

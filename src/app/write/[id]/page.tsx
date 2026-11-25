@@ -5,7 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { PostEditor } from '@features/editor/post-editor';
 import { getEditablePost } from '@features/posts/queries';
 import { editorPath } from '@shared/lib/paths';
-import type { Section } from '@features/posts/types';
+import type { Section } from '@features/blog/types';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 import { getViewer } from '@features/profiles/viewer';
 

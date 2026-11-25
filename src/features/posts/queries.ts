@@ -2,44 +2,37 @@ import 'server-only';
 
 import type { JSONContent } from '@tiptap/core';
 
-import { getTopicsForPosts } from '@features/topics/queries';
-import { toPrefixTsQuery } from '@features/search/query';
-import {
-  decodeFeedCursor,
-  decodeKeyset,
-  decodeOffset,
-  encodeFeedCursor,
-  encodeKeyset,
-  encodeOffset,
-} from '@shared/lib/cursor';
-import type { Tables } from '@shared/lib/supabase/database.types';
-import { type ServerSupabase, getViewerId } from '@shared/lib/supabase/server';
-import { isPlaceholderHandle } from '@features/profiles/handle';
-import { toProfile } from '@features/profiles/to-profile';
 import { plainText, splitPost } from '@features/editor/photo-doc';
 import { privatePhotoPaths, signPrivatePhotos, signedAddress } from '@features/media/signed';
 import { photosFromDoc } from '@features/photos/photos';
+import { getProfileByHandle } from '@features/profiles/queries';
+import { PROFILE_COLUMNS, toProfile } from '@features/profiles/to-profile';
 import { summarizeReactions } from '@features/reactions/summary';
+import { getTopicsForPosts } from '@features/topics/queries';
 import { publicPhotoUrl } from '@shared/lib/media-path';
-import type { Profile } from '@features/profiles/types';
+import type { Tables } from '@shared/lib/supabase/database.types';
+import { type ServerSupabase, getViewerId } from '@shared/lib/supabase/server';
 
 import { isLive } from './live';
 import { readingMinutes } from './reading-time';
 
 import type {
-  Blog,
   EditablePost,
-  FeedTab,
   OwnerList,
   Post,
   PostFormat,
   PostPhotos,
   PostSummary,
   PublishSettings,
-  Section,
 } from './types';
 
-const PROFILE_COLUMNS = 'id, handle, display_name, bio, avatar_url, official';
+/**
+ * Posts as the database holds them, turned into what pages show: a card (`PostSummary`), a whole
+ * post for reading, a post for its writer's editor, and the writer's own lists. The lists other
+ * features page through build on `toSummaries`: the home feeds (features/feed/queries.ts), a
+ * blog (features/blog/queries.ts), search, topics, Read later and recommendations.
+ */
+
 export const SUMMARY_COLUMNS = `id, slug, title, excerpt, preview_image_url, preview_description, status,
   pinned, pin_color, published_at, scheduled_at, view_count, author_id, word_count, edited_at`;
 
@@ -223,287 +216,6 @@ export async function toSummaries(
   });
 }
 
-/** The topics ranking goes this deep; past it there is nothing more to ask for. */
-const TOPICS_DEPTH = 1000;
-
-type TopicPick = { post_id: string; topic: string };
-
-/** Topics-feed picks as cards, each naming the followed topic it came from. */
-async function toTopicCards(supabase: ServerSupabase, picks: TopicPick[]): Promise<PostSummary[]> {
-  if (picks.length === 0) return [];
-  const [{ data: rows }, { data: topics }] = await Promise.all([
-    supabase
-      .from('listed_posts')
-      .select(SUMMARY_COLUMNS)
-      .in(
-        'id',
-        picks.map((pick) => pick.post_id),
-      )
-      .returns<SummaryRow[]>(),
-    supabase.from('topics').select('slug, name'),
-  ]);
-  const posts = new Map((await toSummaries(supabase, rows ?? [])).map((post) => [post.id, post]));
-  const topicName = new Map((topics ?? []).map((row) => [row.slug, row.name]));
-  return picks.flatMap((pick) => {
-    const post = posts.get(pick.post_id);
-    if (!post) return [];
-    const fromTopic = { slug: pick.topic, name: topicName.get(pick.topic) ?? pick.topic };
-    return [{ ...post, feedKey: `topics:${post.id}`, fromTopic }];
-  });
-}
-
-type FeedEntry = {
-  feed_key: string;
-  post_id: string;
-  recommender_ids: string[];
-  recommender_count: number;
-  note: string | null;
-  note_by: string | null;
-};
-
-/** Following-feed entries as cards: each post once, with who recommends it when anyone does. */
-async function toFeedItems(supabase: ServerSupabase, entries: FeedEntry[]): Promise<PostSummary[]> {
-  if (entries.length === 0) return [];
-  const postIds = [...new Set(entries.map((entry) => entry.post_id))];
-  const peopleIds = [
-    ...new Set(
-      entries.flatMap((entry) => [
-        ...entry.recommender_ids,
-        ...(entry.note_by ? [entry.note_by] : []),
-      ]),
-    ),
-  ];
-  const [{ data: rows }, { data: people }] = await Promise.all([
-    // Friends posts the viewer may see belong in Following (row-level security decides).
-    supabase
-      .from('visible_posts')
-      .select(SUMMARY_COLUMNS)
-      .in('id', postIds)
-      .returns<SummaryRow[]>(),
-    peopleIds.length
-      ? supabase.from('profiles').select(PROFILE_COLUMNS).in('id', peopleIds)
-      : Promise.resolve({ data: [] }),
-  ]);
-  const posts = new Map((await toSummaries(supabase, rows ?? [])).map((post) => [post.id, post]));
-  const personById = new Map((people ?? []).map((row) => [row.id, toProfile(row)]));
-  return entries.flatMap((entry) => {
-    const post = posts.get(entry.post_id);
-    if (!post) return [];
-    const by = entry.recommender_ids.flatMap((id) => personById.get(id) ?? []);
-    const noteBy = entry.note_by ? personById.get(entry.note_by) : undefined;
-    return [
-      {
-        ...post,
-        feedKey: entry.feed_key,
-        recommended:
-          entry.recommender_count > 0 && by.length > 0
-            ? {
-                by,
-                count: entry.recommender_count,
-                note: entry.note && noteBy ? { by: noteBy, text: entry.note } : null,
-              }
-            : undefined,
-      },
-    ];
-  });
-}
-
-export type Page<T> = { items: T[]; nextCursor: string | null };
-
-export const PAGE_SIZE = 20;
-
-/** Trim a fetched page of PAGE_SIZE + 1 rows and say whether more follow. */
-export function pageOf<T>(rows: T[]): { items: T[]; more: boolean } {
-  return { items: rows.slice(0, PAGE_SIZE), more: rows.length > PAGE_SIZE };
-}
-
-const keysetAfter = (row: { live_at: string | null; id: string | null } | undefined) =>
-  row?.live_at && row.id ? encodeKeyset({ at: row.live_at, id: row.id }) : null;
-
-/**
- * A page of the home feed. Trending is ranked in the database over the last 30 days and pages
- * by position; Following pages by date. A malformed cursor gives an empty page.
- */
-export async function getFeedPage(
-  supabase: ServerSupabase,
-  tab: FeedTab,
-  viewerId: string | null,
-  cursor: string | null = null,
-): Promise<Page<PostSummary>> {
-  if (tab === 'topics') {
-    // Posts from every topic the reader follows, each card naming the topic it came from.
-    if (!viewerId) return { items: [], nextCursor: null };
-    const offset = cursor === null ? 0 : decodeOffset(cursor);
-    if (offset === null) return { items: [], nextCursor: null };
-    const { data } = await supabase.rpc('topics_feed', {
-      p_offset: offset,
-      p_limit: PAGE_SIZE + 1,
-    });
-    const { items: rows, more } = pageOf(data ?? []);
-    return {
-      items: await toTopicCards(supabase, rows),
-      nextCursor:
-        more && offset + PAGE_SIZE <= TOPICS_DEPTH ? encodeOffset(offset + PAGE_SIZE) : null,
-    };
-  }
-
-  if (tab === 'trending') {
-    const offset = cursor === null ? 0 : decodeOffset(cursor);
-    if (offset === null) return { items: [], nextCursor: null };
-    const { data } = await supabase
-      .from('trending_posts')
-      .select(SUMMARY_COLUMNS)
-      .order('score', { ascending: false })
-      .order('id', { ascending: false })
-      .range(offset, offset + PAGE_SIZE)
-      .returns<SummaryRow[]>();
-    const { items, more } = pageOf(data ?? []);
-    if (offset === 0 && items.length === 0) {
-      // A quiet month: show the newest posts instead of an empty front page.
-      const { data: latest } = await supabase
-        .from('listed_posts')
-        .select(SUMMARY_COLUMNS)
-        .order('live_at', { ascending: false })
-        .limit(PAGE_SIZE)
-        .returns<SummaryRow[]>();
-      return { items: await toSummaries(supabase, latest ?? []), nextCursor: null };
-    }
-    return {
-      items: await toSummaries(supabase, items),
-      nextCursor: more ? encodeOffset(offset + PAGE_SIZE) : null,
-    };
-  }
-
-  if (!viewerId) return { items: [], nextCursor: null };
-  const after = cursor === null ? null : decodeFeedCursor(cursor);
-  if (cursor !== null && !after) return { items: [], nextCursor: null };
-  const { data } = await supabase.rpc('following_feed', {
-    p_before_at: after?.at,
-    p_before_key: after?.key,
-    p_limit: PAGE_SIZE + 1,
-  });
-  const { items: entries, more } = pageOf(data ?? []);
-  const last = entries.at(-1);
-  return {
-    items: await toFeedItems(supabase, entries),
-    nextCursor: more && last ? encodeFeedCursor({ at: last.feed_at, key: last.feed_key }) : null,
-  };
-}
-
-export async function getProfileByHandle(supabase: ServerSupabase, handle: string) {
-  const { data } = await supabase
-    .from('profiles')
-    .select(`${PROFILE_COLUMNS}, links, show_sections, notify_new_posts, searchable, show_follows`)
-    .eq('handle', handle)
-    .maybeSingle();
-  return data;
-}
-
-export async function getBlog(supabase: ServerSupabase, handle: string): Promise<Blog | null> {
-  const row = await getProfileByHandle(supabase, handle);
-  // An account still on its temporary handle has no blog yet.
-  if (!row || isPlaceholderHandle(row.handle)) return null;
-  const [stats, sections] = await Promise.all([
-    supabase.from('profile_stats').select('followers, following, posts').eq('id', row.id).single(),
-    supabase
-      .from('sections')
-      .select('id, slug, title, audience')
-      .eq('owner_id', row.id)
-      .order('position')
-      .returns<Section[]>(),
-  ]);
-  return {
-    profile: toProfile(row),
-    settings: {
-      links: row.links,
-      showSections: row.show_sections,
-      notifyNewPosts: row.notify_new_posts,
-      searchable: row.searchable,
-      showFollows: row.show_follows,
-    },
-    stats: {
-      followers: Number(stats.data?.followers ?? 0),
-      following: Number(stats.data?.following ?? 0),
-      posts: Number(stats.data?.posts ?? 0),
-    },
-    sections: sections.data ?? [],
-  };
-}
-
-/**
- * How many posts the section menu lists under each choice, counted as the page lists them: every
- * live post the viewer may see (Friends ones for friends), so a number always matches the list it
- * opens. Two queries: all of them, and the ones in any section with their sections.
- */
-export async function getSectionCounts(
-  supabase: ServerSupabase,
-  authorId: string,
-): Promise<{ all: number; bySection: Map<string, number> }> {
-  const [all, linked] = await Promise.all([
-    supabase
-      .from('visible_posts')
-      .select('id', { count: 'exact', head: true })
-      .eq('author_id', authorId),
-    supabase
-      .from('visible_posts')
-      .select('post_sections!inner(section_id)')
-      .eq('author_id', authorId)
-      .returns<Array<{ post_sections: Array<{ section_id: string }> }>>(),
-  ]);
-  const bySection = new Map<string, number>();
-  for (const post of linked.data ?? []) {
-    for (const { section_id } of post.post_sections) {
-      bySection.set(section_id, (bySection.get(section_id) ?? 0) + 1);
-    }
-  }
-  return { all: all.count ?? 0, bySection };
-}
-
-/**
- * A page of one blog: newest first, optionally within a section or matching a search. On the
- * first page of the plain blog view the pinned posts (up to three, newest first) lead, and are
- * left out of later pages.
- */
-export async function getBlogPage(
-  supabase: ServerSupabase,
-  authorId: string,
-  options: { sectionId?: string | null; search?: string | null; cursor?: string | null } = {},
-): Promise<Page<PostSummary>> {
-  const cursor = options.cursor ?? null;
-  const after = cursor === null ? null : decodeKeyset(cursor);
-  if (cursor !== null && !after) return { items: [], nextCursor: null };
-  const query = options.search ? toPrefixTsQuery(options.search) : null;
-  if (options.search && !query) return { items: [], nextCursor: null };
-  const plainView = !options.sectionId && !query;
-
-  const [{ data }, pinned] = await Promise.all([
-    supabase.rpc('blog_posts', {
-      p_author_id: authorId,
-      p_section_id: options.sectionId ?? undefined,
-      p_query: query ?? undefined,
-      p_exclude_pinned: plainView,
-      p_before_at: after?.at,
-      p_before_id: after?.id,
-      p_limit: PAGE_SIZE + 1,
-    }),
-    plainView && !after
-      ? supabase
-          .from('listed_posts')
-          .select(SUMMARY_COLUMNS)
-          .eq('author_id', authorId)
-          .eq('pinned', true)
-          .order('published_at', { ascending: false })
-          .limit(3)
-          .returns<SummaryRow[]>()
-      : Promise.resolve({ data: [] as SummaryRow[] }),
-  ]);
-  const { items, more } = pageOf(data ?? []);
-  return {
-    items: await toSummaries(supabase, [...(pinned.data ?? []), ...(items as SummaryRow[])]),
-    nextCursor: more ? keysetAfter(items.at(-1)) : null,
-  };
-}
-
 /** "Read next": posts sharing this one's topics, and the author's other posts (ranked in SQL). */
 export async function getRelatedPosts(
   supabase: ServerSupabase,
@@ -669,68 +381,4 @@ export async function getEditablePost(
  */
 export function editVersion(live: boolean, postUpdatedAt: string, pendingUpdatedAt: string | null) {
   return live ? (pendingUpdatedAt ?? 'none') : postUpdatedAt;
-}
-
-export type SuggestionReason = 'mutual' | 'topic' | 'popular';
-
-export type Suggestion = { profile: Profile; followers: number; reason: SuggestionReason };
-
-export async function getSuggestedProfiles(
-  supabase: ServerSupabase,
-  limit: number,
-  viewerId: string | null,
-): Promise<Suggestion[]> {
-  // Ranked in the database: people your follows follow, blogs in your topics, then popular
-  // ones; never yourself, people you follow, blocked either way, or suspended accounts.
-  const { data: picks } = await supabase.rpc('suggested_blogs', { p_limit: limit });
-  const ids = (picks ?? []).map((pick) => pick.profile_id).filter((id) => id !== viewerId);
-  if (ids.length === 0) return [];
-  const [{ data: profiles }, { data: stats }] = await Promise.all([
-    supabase.from('profiles').select(PROFILE_COLUMNS).in('id', ids),
-    supabase.from('profile_stats').select('id, followers').in('id', ids),
-  ]);
-  const byId = new Map((profiles ?? []).map((row) => [row.id, toProfile(row)]));
-  const followers = new Map((stats ?? []).map((row) => [row.id, Number(row.followers ?? 0)]));
-  const reasons = new Map((picks ?? []).map((pick) => [pick.profile_id, pick.reason]));
-  return ids.flatMap((id) => {
-    const profile = byId.get(id);
-    return profile
-      ? [
-          {
-            profile,
-            followers: followers.get(id) ?? 0,
-            reason: reasons.get(id) as SuggestionReason,
-          },
-        ]
-      : [];
-  });
-}
-
-export async function isFollowing(
-  supabase: ServerSupabase,
-  viewerId: string | null,
-  profileId: string,
-): Promise<boolean> {
-  if (!viewerId || viewerId === profileId) return false;
-  const { count } = await supabase
-    .from('follows')
-    .select('*', { count: 'exact', head: true })
-    .eq('follower_id', viewerId)
-    .eq('followee_id', profileId);
-  return (count ?? 0) > 0;
-}
-
-/** Which of these profiles the viewer follows. */
-export async function getFollowedIds(
-  supabase: ServerSupabase,
-  viewerId: string | null,
-  profileIds: string[],
-): Promise<Set<string>> {
-  if (!viewerId || profileIds.length === 0) return new Set();
-  const { data } = await supabase
-    .from('follows')
-    .select('followee_id')
-    .eq('follower_id', viewerId)
-    .in('followee_id', profileIds);
-  return new Set((data ?? []).map((row) => row.followee_id));
 }

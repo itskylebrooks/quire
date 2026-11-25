@@ -21,7 +21,8 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from 'react';
 
 import { SLUG_PATTERN } from '@features/posts/schema';
-import type { PostStatus, PublishSettings, Section } from '@features/posts/types';
+import type { Section } from '@features/blog/types';
+import type { PostStatus, PublishSettings } from '@features/posts/types';
 import { MAX_POST_TOPICS, sortTopics, type Topic, useTopicName } from '@features/topics/types';
 import { useFeature } from '@shared/ui/features';
 import { addSection } from '@features/settings/actions';

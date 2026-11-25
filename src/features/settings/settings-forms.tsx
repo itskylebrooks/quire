@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useLayoutEffect, useRef, useState, useTransition } from 'react';
 
-import type { Section } from '@features/posts/types';
+import type { Section } from '@features/blog/types';
 import { shortAddress } from '@shared/lib/short-address';
 import { pickImageFile, prepareImage, uploadImage } from '@shared/lib/upload-image';
 import { OnOff } from '@shared/ui/on-off';

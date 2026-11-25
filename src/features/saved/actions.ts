@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { fail, failDb } from '@i18n/fail';
 
-import type { Page } from '@features/posts/queries';
+import type { Page } from '@shared/lib/page';
 import type { PostSummary } from '@features/posts/types';
 import type { ActionResult } from '@shared/lib/action-result';
 import { clientWithViewer } from '@shared/lib/supabase/server';

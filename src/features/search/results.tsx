@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { PagedPostList } from '@features/feed/paged-post-list';
 import { loadSearchPage } from '@features/paging/actions';
-import { getFollowedIds } from '@features/posts/queries';
+import { getFollowedIds } from '@features/social/queries';
 import { ProfileRow } from '@features/social/profile-row';
 import type { createSupabaseServerClient } from '@shared/lib/supabase/server';
 

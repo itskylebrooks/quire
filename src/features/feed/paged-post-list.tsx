@@ -2,7 +2,8 @@
 
 import type { PostSummary } from '@features/posts/types';
 import { LoadMore } from '@shared/ui/load-more';
-import { type PageResult, usePagedList } from '@shared/ui/use-paged-list';
+import type { Page } from '@shared/lib/page';
+import { usePagedList } from '@shared/ui/use-paged-list';
 
 import { PostCard } from './post-card';
 
@@ -10,7 +11,7 @@ type Props = {
   initial: PostSummary[];
   initialCursor: string | null;
   /** A server action bound to this list's filters, taking the cursor. */
-  loadMore: (cursor: string) => Promise<PageResult<PostSummary>>;
+  loadMore: (cursor: string) => Promise<Page<PostSummary>>;
   empty: string;
   showPin?: boolean;
 };

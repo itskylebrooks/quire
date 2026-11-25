@@ -1,7 +1,7 @@
 import { Link2, Rss } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import type { Blog } from '@features/posts/types';
+import type { Blog } from './types';
 import { profileName } from '@features/profiles/types';
 import { blogPath } from '@shared/lib/paths';
 import { shortAddress } from '@shared/lib/short-address';

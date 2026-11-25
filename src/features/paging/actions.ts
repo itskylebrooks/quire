@@ -2,7 +2,9 @@
 
 import { z } from 'zod';
 
-import { type Page, getBlogPage, getFeedPage } from '@features/posts/queries';
+import { getBlogPage } from '@features/blog/queries';
+import { getFeedPage } from '@features/feed/queries';
+import { type Page } from '@shared/lib/page';
 import type { PostSummary } from '@features/posts/types';
 import { searchPostsPage } from '@features/search/queries';
 import { getTopicPage } from '@features/topics/feed';

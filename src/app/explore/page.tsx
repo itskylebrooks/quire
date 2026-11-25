@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { WhoToFollow } from '@features/feed/who-to-follow';
 import { TopicGrid } from '@features/topics/topic-grid';
-import { getFollowedIds, getSuggestedProfiles } from '@features/posts/queries';
+import { getFollowedIds, getSuggestedProfiles } from '@features/social/queries';
 import { ExploreField } from '@features/search/explore-field';
 import { MAX_QUERY_LENGTH, explorePath } from '@features/search/query';
 import { BlogResults, PostResults } from '@features/search/results';

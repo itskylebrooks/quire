@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { fail, failDb } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import { TOPIC_SLUG } from './types';
 
@@ -15,7 +15,7 @@ export async function setTopicFollow(
   follow: boolean,
 ): Promise<ActionResult<{ following: boolean }>> {
   if (!Slug.safeParse(slug).success) return await fail('unknownTopic');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   if (!follow) {
     const { error } = await supabase
@@ -34,7 +34,7 @@ export async function setTopicFollow(
 export async function followTopics(slugs: string[]): Promise<ActionResult> {
   const parsed = z.array(Slug).max(30).safeParse(slugs);
   if (!parsed.success) return await fail('unknownTopic');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   if (parsed.data.length === 0) return { ok: true };
   const { error } = await supabase.from('topic_follows').upsert(

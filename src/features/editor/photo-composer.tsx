@@ -24,10 +24,10 @@ import {
   type Photo,
   type PhotoFrame,
   carouselRatio,
-  copyOf,
+  smallerCopy,
   frameStyle,
   moveFocus,
-  overflow,
+  photoOverflow,
   photoKey,
 } from './photo-doc';
 
@@ -111,7 +111,7 @@ export function PhotoComposer({
   };
   // What's shown: the photos, then any still uploading (each keeps its key once it's up).
   const shown = [
-    ...photos.map((photo) => ({ ...photo, url: copyOf(photo, 1280), pending: false })),
+    ...photos.map((photo) => ({ ...photo, url: smallerCopy(photo, 1280), pending: false })),
     ...uploading.map((item) => ({ ...item, alt: '', pending: true })),
   ];
   const index = Math.max(
@@ -135,7 +135,7 @@ export function PhotoComposer({
   };
   const setFocus = (key: string, focus: { x: number; y: number }) =>
     update(latest.current.map((photo) => (photo.key === key ? { ...photo, focus } : photo)));
-  const reach = currentPhoto ? overflow(currentPhoto, ratio) : { x: 0, y: 0 };
+  const reach = currentPhoto ? photoOverflow(currentPhoto, ratio) : { x: 0, y: 0 };
   const onAdjustDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!adjusting || !currentPhoto) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -607,7 +607,7 @@ export function PhotoComposer({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- uploads live on Supabase Storage */}
                   <img
-                    src={photo.pending ? photo.url : copyOf(photos[i]!, 640)}
+                    src={photo.pending ? photo.url : smallerCopy(photos[i]!, 640)}
                     alt=""
                     draggable={false}
                     className="h-full w-full object-cover"

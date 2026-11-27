@@ -6,6 +6,7 @@ import { cache } from 'react';
 
 import { AccountGone } from '@features/blog/account-gone';
 import { BlogSidebar } from '@features/blog/blog-sidebar';
+import { getBlog, getBlogPage, getSectionCounts } from '@features/blog/queries';
 import { type SectionChoice, SectionPicker } from '@features/blog/section-picker';
 import { isBlocking } from '@features/moderation/queries';
 import { isModerator, isSuspended } from '@features/moderation/roles';
@@ -15,14 +16,8 @@ import { blogPath, ownerListPath, sectionPath } from '@shared/lib/paths';
 import { PostList } from '@features/feed/post-card';
 import { PagedPostList } from '@features/feed/paged-post-list';
 import { loadBlogPage } from '@features/paging/actions';
-import {
-  getBlog,
-  getBlogPage,
-  getOwnPublishedPosts,
-  getOwnerPosts,
-  getSectionCounts,
-  isFollowing,
-} from '@features/posts/queries';
+import { getOwnerPosts, getOwnPublishedPosts } from '@features/posts/queries';
+import { isFollowing } from '@features/social/queries';
 import type { OwnerList } from '@features/posts/types';
 import type { FollowList } from '@features/social/types';
 import { TabIndicator } from '@shared/ui/view-transition';

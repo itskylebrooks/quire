@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { fail, failDb } from '@i18n/fail';
 import { pushSoon } from '@features/push/soon';
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import type { FriendState } from './queries';
 
@@ -20,7 +20,7 @@ export async function sendFriendRequest(
   profileId: string,
 ): Promise<ActionResult<{ state: FriendState }>> {
   if (!Uuid.safeParse(profileId).success) return await fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { data, error } = await supabase.rpc('send_friend_request', { p_to: profileId });
   if (error) return await failDb(error, 'saveThatFailed');
@@ -30,7 +30,7 @@ export async function sendFriendRequest(
 
 export async function acceptFriendRequest(profileId: string): Promise<ActionResult> {
   if (!Uuid.safeParse(profileId).success) return await fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase.rpc('accept_friend_request', { p_from: profileId });
   if (error) return await failDb(error, 'saveThatFailed');
@@ -41,7 +41,7 @@ export async function acceptFriendRequest(profileId: string): Promise<ActionResu
 /** Take back a request you sent, or quietly decline one you got. */
 export async function withdrawFriendRequest(profileId: string): Promise<ActionResult> {
   if (!Uuid.safeParse(profileId).success) return await fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase
     .from('friend_requests')
@@ -55,7 +55,7 @@ export async function withdrawFriendRequest(profileId: string): Promise<ActionRe
 /** End a friendship (both sides; the follows stay). Nobody is told. */
 export async function removeFriend(profileId: string): Promise<ActionResult> {
   if (!Uuid.safeParse(profileId).success) return await fail('invalid');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase
     .from('friends')

@@ -3,7 +3,6 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
-/** @type {import('next').NextConfig} */
 /**
  * Security headers on every response: no framing (clickjacking), no MIME sniffing, HTTPS only
  * (ignored on plain http, so local development is unaffected), less in the Referer, and no
@@ -21,6 +20,7 @@ const SECURITY_HEADERS = [
   },
 ];
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   experimental: {

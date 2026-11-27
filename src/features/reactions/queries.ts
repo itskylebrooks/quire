@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { ReactionSummary } from '@features/posts/types';
+import type { ReactionSummary } from './types';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
 import { summarizeReactions } from './summary';

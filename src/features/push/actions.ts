@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { fail } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import { sendToDevice } from './dispatch';
 import { isAllowedPushEndpoint } from './endpoints';
@@ -24,7 +24,7 @@ export async function savePushSubscription(input: unknown): Promise<ActionResult
   if (!parsed.success || !isAllowedPushEndpoint(parsed.data.endpoint)) {
     return await fail('pushUnsupported');
   }
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const userAgent = (await headers()).get('user-agent') ?? '';
   const { error } = await supabase.rpc('register_push_subscription', {
@@ -39,7 +39,7 @@ export async function savePushSubscription(input: unknown): Promise<ActionResult
 /** This device stops getting pushes. */
 export async function removePushSubscription(endpoint: string): Promise<ActionResult> {
   if (typeof endpoint !== 'string' || endpoint.length > 1000) return await fail('unknownDevice');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase
     .from('push_subscriptions')
@@ -55,7 +55,7 @@ export async function setPushKinds(kinds: string[]): Promise<ActionResult> {
     .max(PUSH_KINDS.length)
     .safeParse(kinds);
   if (!parsed.success) return await fail('unknownPushKind');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase
     .from('profiles')
@@ -67,7 +67,7 @@ export async function setPushKinds(kinds: string[]): Promise<ActionResult> {
 /** A test notification to this device (only ever one of your own). */
 export async function sendTestPush(endpoint: string): Promise<ActionResult> {
   if (typeof endpoint !== 'string' || endpoint.length > 1000) return await fail('unknownDevice');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { data: device } = await supabase
     .from('push_subscriptions')

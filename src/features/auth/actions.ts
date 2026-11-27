@@ -10,7 +10,7 @@ import { INVITE_ONLY } from '@features/legal/operator';
 import { fail } from '@i18n/fail';
 import { DEFAULT_LOCALE, isLocale } from '@i18n/locales';
 import type { ActionResult } from '@shared/lib/action-result';
-import { allow } from '@shared/lib/rate-limit';
+import { withinRateLimit } from '@shared/lib/rate-limit';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
@@ -44,7 +44,8 @@ export async function prepareSignIn(email: string, locale: string): Promise<Acti
   const inviter = await getInviterByToken(await createSupabaseServerClient(), token);
   if (!inviter) return { ok: true };
 
-  if (!(await allow('sign-in-check', CHECKS_PER_HOUR, 3_600_000))) return await fail('rateLimited');
+  if (!(await withinRateLimit('sign-in-check', CHECKS_PER_HOUR, 3_600_000)))
+    return await fail('rateLimited');
   const admin = getAdminClient();
   // Without the service key nothing can be made; Supabase decides alone (a developer's machine).
   if (!admin) return { ok: true };

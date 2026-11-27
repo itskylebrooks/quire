@@ -1,4 +1,4 @@
-import type { ReactionSummary } from '@features/posts/types';
+import type { ReactionSummary } from './types';
 
 import { DEFAULT_REACTIONS } from './emoji-list';
 

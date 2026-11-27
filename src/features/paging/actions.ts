@@ -2,7 +2,9 @@
 
 import { z } from 'zod';
 
-import { type Page, getBlogPage, getFeedPage } from '@features/posts/queries';
+import { getBlogPage } from '@features/blog/queries';
+import { getFeedPage } from '@features/feed/queries';
+import { type Page } from '@shared/lib/page';
 import type { PostSummary } from '@features/posts/types';
 import { searchPostsPage } from '@features/search/queries';
 import { getTopicPage } from '@features/topics/feed';
@@ -11,8 +13,8 @@ import { MAX_QUERY_LENGTH } from '@features/search/query';
 import { getFollowPage } from '@features/social/queries';
 import type { FollowEntry } from '@features/social/types';
 import { feature } from '@shared/lib/features-server';
-import { allow } from '@shared/lib/rate-limit';
-import { createSupabaseServerClient, signedInClient } from '@shared/lib/supabase/server';
+import { withinRateLimit } from '@shared/lib/rate-limit';
+import { createSupabaseServerClient, clientWithViewer } from '@shared/lib/supabase/server';
 
 // "Load more" for every paged list. These are public endpoints, so every argument is
 // validated; row-level security still decides what any caller can see. Lists of a hidden
@@ -28,7 +30,7 @@ export async function loadFeedPage(tab: unknown, cursor: unknown): Promise<Page<
     .safeParse({ tab, cursor });
   if (!args.success) return EMPTY;
   if (args.data.tab !== 'following' && !(await feature(args.data.tab))) return EMPTY;
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   return getFeedPage(supabase, args.data.tab, userId, args.data.cursor);
 }
 
@@ -56,7 +58,7 @@ export async function loadSearchPage(search: unknown, cursor: unknown): Promise<
     .object({ search: z.string().max(MAX_QUERY_LENGTH), cursor: Cursor })
     .safeParse({ search, cursor });
   if (!args.success || !(await feature('explore'))) return EMPTY;
-  if (!(await allow('search', 60, 60_000))) return EMPTY;
+  if (!(await withinRateLimit('search', 60, 60_000))) return EMPTY;
   return searchPostsPage(await createSupabaseServerClient(), args.data.search, args.data.cursor);
 }
 
@@ -79,7 +81,7 @@ export async function loadFollowPage(
     })
     .safeParse({ profileId, tab, query, cursor });
   if (!args.success) return EMPTY;
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   const q = args.data.query || null;
   return getFollowPage(supabase, args.data.profileId, args.data.tab, userId, q, args.data.cursor);
 }

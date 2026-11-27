@@ -24,8 +24,6 @@ function settings() {
   return { key, limit: Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_MONTHLY_LIMIT };
 }
 
-export const webRiskConfigured = () => !!settings().key;
-
 type Answer = { threat?: { threatTypes?: string[]; expireTime?: string } };
 
 /**

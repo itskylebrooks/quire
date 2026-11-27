@@ -4,12 +4,12 @@ import { getTranslations } from 'next-intl/server';
 
 import { WhoToFollow } from '@features/feed/who-to-follow';
 import { TopicGrid } from '@features/topics/topic-grid';
-import { getFollowedIds, getSuggestedProfiles } from '@features/posts/queries';
+import { getFollowedIds, getSuggestedProfiles } from '@features/social/queries';
 import { ExploreField } from '@features/search/explore-field';
 import { MAX_QUERY_LENGTH, explorePath } from '@features/search/query';
 import { BlogResults, PostResults } from '@features/search/results';
 import { feature, requireFeature } from '@shared/lib/features-server';
-import { allow } from '@shared/lib/rate-limit';
+import { withinRateLimit } from '@shared/lib/rate-limit';
 import { createSupabaseServerClient, getViewerId } from '@shared/lib/supabase/server';
 
 type Props = { searchParams: Promise<{ q?: string | string[]; tab?: string | string[] }> };
@@ -51,7 +51,7 @@ export default async function ExplorePage({ searchParams }: Props) {
       </div>
       {q ? (
         // Results come while typing, so the same limit as before keeps one client from flooding.
-        (await allow('search', 60, 60_000)) ? (
+        (await withinRateLimit('search', 60, 60_000)) ? (
           <>
             <nav
               className="mt-6 flex gap-6 border-b border-line px-6 pb-3 text-[15px]"

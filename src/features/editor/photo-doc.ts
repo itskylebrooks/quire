@@ -49,7 +49,7 @@ export const MAX_PHOTOS = 20;
 export const MAX_ALT = 500;
 
 /** A smaller copy of a photo when one exists (thumbnails, the editor's preview). */
-export const copyOf = (photo: Photo, width: number) =>
+export const smallerCopy = (photo: Photo, width: number) =>
   photo.variants.includes(width) ? variantUrl(photo.src, width) : photo.src;
 export const GALLERY = 'gallery';
 
@@ -216,7 +216,7 @@ export function carouselRatio(
  * How far a photo reaches past a frame it fills, as a share of the frame each way: what dragging
  * it can use. A photo wider than the frame overflows sideways, a taller one up and down.
  */
-export function overflow(
+export function photoOverflow(
   photo: { width: number | null; height: number | null },
   ratio: number,
 ): { x: number; y: number } {

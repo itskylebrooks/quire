@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 
 import { SECURE_COOKIES } from '@shared/lib/cookies';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import { LOCALE_COOKIE, isLocale } from './locales';
 
@@ -16,7 +16,7 @@ export async function setLocale(locale: string): Promise<void> {
     sameSite: 'lax',
     secure: SECURE_COOKIES,
   });
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return;
   await Promise.all([
     supabase.from('account_settings').update({ locale }).eq('user_id', userId),

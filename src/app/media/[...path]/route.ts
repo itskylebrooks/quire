@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { signPrivatePhotos } from '@features/media/signed';
-import { isMediaPath } from '@shared/lib/media-path';
+import { PUBLIC_BUCKET, isMediaPath } from '@shared/lib/media-path';
 import { getAdminClient } from '@shared/lib/supabase/admin';
 import { createSupabaseServerClient } from '@shared/lib/supabase/server';
 
@@ -31,7 +31,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
   });
   const signed = allowed ? (await signPrivatePhotos([path], { fresh: true })).get(path) : undefined;
   if (!signed) {
-    const url = admin.storage.from('images').getPublicUrl(path).data.publicUrl;
+    const url = admin.storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl;
     return NextResponse.redirect(url, {
       status: 302,
       // Kept by no one. A draft's photo is public until its post goes out to Friends, and then it

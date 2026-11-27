@@ -3,10 +3,10 @@
 import { headers } from 'next/headers';
 import { z } from 'zod';
 
-import { allow, clientAddress } from '@shared/lib/rate-limit';
+import { withinRateLimit, clientAddress } from '@shared/lib/rate-limit';
 import { reportError } from '@shared/lib/report-error';
 import { getAdminClient } from '@shared/lib/supabase/admin';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import { viewSource } from './view-source';
 import { isBot, viewerKey } from './viewer-key';
@@ -35,10 +35,10 @@ export async function recordView(
 
   const userAgent = (await headers()).get('user-agent') ?? '';
   if (isBot(userAgent)) return;
-  if (!(await allow('views', PER_MINUTE, 60_000))) return;
+  if (!(await withinRateLimit('views', PER_MINUTE, 60_000))) return;
   const ip = (await clientAddress()) ?? 'unknown';
 
-  const { userId } = await signedInClient();
+  const { userId } = await clientWithViewer();
   if (userId) {
     const { data: post } = await admin
       .from('posts')
@@ -72,9 +72,9 @@ export async function recordRead(postId: unknown): Promise<void> {
 
   const userAgent = (await headers()).get('user-agent') ?? '';
   if (isBot(userAgent)) return;
-  if (!(await allow('reads', PER_MINUTE, 60_000))) return;
+  if (!(await withinRateLimit('reads', PER_MINUTE, 60_000))) return;
   const ip = (await clientAddress()) ?? 'unknown';
-  const { userId } = await signedInClient();
+  const { userId } = await clientWithViewer();
   const { error } = await admin.rpc('record_read', {
     p_post_id: id.data,
     p_viewer: viewerKey({ userId, ip, userAgent, secret }),

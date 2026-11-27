@@ -1,9 +1,10 @@
 import 'server-only';
 
-import { PAGE_SIZE, type Page } from '@features/posts/queries';
-import { toProfile } from '@features/profiles/to-profile';
+import { PROFILE_COLUMNS, toProfile } from '@features/profiles/to-profile';
+import type { Profile } from '@features/profiles/types';
 import { likePattern } from '@features/search/query';
 import { decodeOffset, encodeOffset } from '@shared/lib/cursor';
+import { PAGE_SIZE, type Page } from '@shared/lib/page';
 import type { ServerSupabase } from '@shared/lib/supabase/server';
 
 import type { FollowEntry, FollowList } from './types';
@@ -72,4 +73,70 @@ export async function getFollowPage(
     items,
     nextCursor: rows.length > PAGE_SIZE ? encodeOffset(offset + PAGE_SIZE) : null,
   };
+}
+
+export type SuggestionReason = 'mutual' | 'topic' | 'popular';
+
+export type Suggestion = { profile: Profile; followers: number; reason: SuggestionReason };
+
+/** People worth following, with why each was picked: for Explore and the signed-out home. */
+export async function getSuggestedProfiles(
+  supabase: ServerSupabase,
+  limit: number,
+  viewerId: string | null,
+): Promise<Suggestion[]> {
+  // Ranked in the database: people your follows follow, blogs in your topics, then popular
+  // ones; never yourself, people you follow, blocked either way, or suspended accounts.
+  const { data: picks } = await supabase.rpc('suggested_blogs', { p_limit: limit });
+  const ids = (picks ?? []).map((pick) => pick.profile_id).filter((id) => id !== viewerId);
+  if (ids.length === 0) return [];
+  const [{ data: profiles }, { data: stats }] = await Promise.all([
+    supabase.from('profiles').select(PROFILE_COLUMNS).in('id', ids),
+    supabase.from('profile_stats').select('id, followers').in('id', ids),
+  ]);
+  const byId = new Map((profiles ?? []).map((row) => [row.id, toProfile(row)]));
+  const followers = new Map((stats ?? []).map((row) => [row.id, Number(row.followers ?? 0)]));
+  const reasons = new Map((picks ?? []).map((pick) => [pick.profile_id, pick.reason]));
+  return ids.flatMap((id) => {
+    const profile = byId.get(id);
+    return profile
+      ? [
+          {
+            profile,
+            followers: followers.get(id) ?? 0,
+            reason: reasons.get(id) as SuggestionReason,
+          },
+        ]
+      : [];
+  });
+}
+
+/** Whether the viewer follows this profile (never themselves). */
+export async function isFollowing(
+  supabase: ServerSupabase,
+  viewerId: string | null,
+  profileId: string,
+): Promise<boolean> {
+  if (!viewerId || viewerId === profileId) return false;
+  const { count } = await supabase
+    .from('follows')
+    .select('*', { count: 'exact', head: true })
+    .eq('follower_id', viewerId)
+    .eq('followee_id', profileId);
+  return (count ?? 0) > 0;
+}
+
+/** Which of these profiles the viewer follows. */
+export async function getFollowedIds(
+  supabase: ServerSupabase,
+  viewerId: string | null,
+  profileIds: string[],
+): Promise<Set<string>> {
+  if (!viewerId || profileIds.length === 0) return new Set();
+  const { data } = await supabase
+    .from('follows')
+    .select('followee_id')
+    .eq('follower_id', viewerId)
+    .in('followee_id', profileIds);
+  return new Set((data ?? []).map((row) => row.followee_id));
 }

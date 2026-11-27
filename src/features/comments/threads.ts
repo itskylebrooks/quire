@@ -1,4 +1,4 @@
-import type { Comment, CommentSort, CommentThread } from '@features/posts/types';
+import type { Comment, CommentSort, CommentThread } from './types';
 
 const byDate = (a: Comment, b: Comment) => a.createdAt.localeCompare(b.createdAt);
 const byLikes = (a: Comment, b: Comment) => b.likeCount - a.likeCount || byDate(a, b);

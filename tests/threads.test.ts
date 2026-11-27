@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildThreads, countComments } from '@features/comments/threads';
-import type { Comment } from '@features/posts/types';
+import type { Comment } from '@features/comments/types';
 
 const author = { id: 'u', handle: 'u', displayName: 'U', bio: '', avatarUrl: null };
 const comment = (id: number, parentId: number | null, minute: number, likes = 0): Comment => ({

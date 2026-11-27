@@ -4,9 +4,10 @@ import { redirect } from 'next/navigation';
 import { fail } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
+import { PRIVATE_BUCKET, PUBLIC_BUCKET } from '@shared/lib/media-path';
 import { reportError } from '@shared/lib/report-error';
 import { getAdminClient } from '@shared/lib/supabase/admin';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import { listImagePaths } from './export';
 
@@ -16,7 +17,7 @@ import { listImagePaths } from './export';
  * images are removed right after.
  */
 export async function deleteAccount(confirmation: string): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const admin = getAdminClient();
   if (!admin) return await fail('deleteUnavailable');
@@ -31,7 +32,7 @@ export async function deleteAccount(confirmation: string): Promise<ActionResult>
     return await fail('confirmHandle');
   }
 
-  const buckets = ['images', 'post-images'] as const;
+  const buckets = [PUBLIC_BUCKET, PRIVATE_BUCKET] as const;
   const images = await Promise.all(
     buckets.map((bucket) => listImagePaths(admin, userId, bucket).catch(() => [])),
   );

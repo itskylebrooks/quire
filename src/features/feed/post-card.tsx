@@ -59,7 +59,7 @@ export function PostCard({
   const timeZone = useTimeZone();
   const format = useFormatter();
   const topicName = useTopicName();
-  const becauseTopic = post.because?.kind === 'topic' ? post.because.topic : null;
+  const fromTopic = post.fromTopic;
   const canSave = !ownerView && post.saved !== null && post.status !== 'draft';
   // Reactions right on the card, where the writer left them on: a friend's photo can be liked
   // where it's seen, by a tap or a double tap on the photo. Not in the writer's own lists.
@@ -268,38 +268,21 @@ export function PostCard({
           <span>{recommendedBy}</span>
         </p>
       )}
-      {post.because && post.because.kind !== 'popular' && (
+      {fromTopic && (
         <p className="mb-2 flex items-center gap-1.5 pl-[48px] text-[13px] text-muted">
           <Sparkles size={13} aria-hidden />
           <span>
-            {post.because.kind === 'friends' ? (
-              <>
+            {t.rich('fromTopic', {
+              topic: () => (
                 <Link
                   prefetch={false}
-                  href={blogPath(post.because.user.handle)}
+                  href={topicPath(fromTopic.slug)}
                   className="font-semibold hover:text-ink"
                 >
-                  {profileName(post.because.user)}
-                </Link>{' '}
-                {post.because.did === 'commented'
-                  ? t('becauseCommented')
-                  : post.because.did === 'reposted'
-                    ? t('becauseReposted')
-                    : t('becauseLiked')}
-              </>
-            ) : (
-              t.rich('becauseTopic', {
-                topic: () => (
-                  <Link
-                    prefetch={false}
-                    href={topicPath(becauseTopic!.slug)}
-                    className="font-semibold hover:text-ink"
-                  >
-                    {topicName(becauseTopic!)}
-                  </Link>
-                ),
-              })
-            )}
+                  {topicName(fromTopic)}
+                </Link>
+              ),
+            })}
           </span>
         </p>
       )}

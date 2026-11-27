@@ -1,12 +1,7 @@
 import 'server-only';
 
-import {
-  PAGE_SIZE,
-  type Page,
-  type SummaryRow,
-  pageOf,
-  toSummaries,
-} from '@features/posts/queries';
+import { type SummaryRow, toSummaries } from '@features/posts/queries';
+import { type Page, PAGE_SIZE, pageOf } from '@shared/lib/page';
 import type { PostSummary } from '@features/posts/types';
 import { toProfile } from '@features/profiles/to-profile';
 import type { Profile } from '@features/profiles/types';

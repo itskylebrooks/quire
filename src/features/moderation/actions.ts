@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import type { ActionResult } from '@shared/lib/action-result';
 import { getAdminClient } from '@shared/lib/supabase/admin';
-import { type ServerSupabase, signedInClient } from '@shared/lib/supabase/server';
+import { type ServerSupabase, clientWithViewer } from '@shared/lib/supabase/server';
 import { fail, failDb, failIssue } from '@i18n/fail';
 
 import { type ReportInput, ReportSchema, type ReportTarget } from './schema';
@@ -48,7 +48,7 @@ async function ownerOf(
 }
 
 export async function reportContent(input: ReportInput): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   const parsed = ReportSchema.safeParse(input);
   if (!parsed.success) return await failIssue(parsed.error.issues);
@@ -82,7 +82,7 @@ export async function setBlocked(
   blocked: boolean,
 ): Promise<ActionResult<{ blocked: boolean }>> {
   if (!z.string().uuid().safeParse(profileId).success) return await fail('noSuchBlog');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
   if (profileId === userId) return await fail('cannotBlockSelf');
 

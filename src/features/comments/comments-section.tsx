@@ -14,15 +14,10 @@ import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useRef, useState, useTransition } from 'react';
 
-import type { Comment, CommentSort } from '@features/posts/types';
+import type { Comment, CommentSort } from './types';
 import type { Profile } from '@features/profiles/types';
 import { profileName } from '@features/profiles/types';
-import {
-  addComment,
-  deleteComment,
-  editComment,
-  toggleCommentLike,
-} from '@features/comments/actions';
+import { addComment, deleteComment, editComment, toggleCommentLike } from './actions';
 import { formatPostDate } from '@shared/lib/format-date';
 import { blogPath } from '@shared/lib/paths';
 import { Avatar } from '@features/profiles/avatar';

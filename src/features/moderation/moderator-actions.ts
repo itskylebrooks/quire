@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { fail, failIssue } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
 
 import { CONTENT_RULES, type ContentRule } from './schema';
@@ -24,11 +24,11 @@ const Uuid = z.string().uuid();
 const CommentId = z.number().int().positive();
 
 async function run(
-  call: (supabase: Awaited<ReturnType<typeof signedInClient>>['supabase']) => PromiseLike<{
+  call: (supabase: Awaited<ReturnType<typeof clientWithViewer>>['supabase']) => PromiseLike<{
     error: { code?: string; message: string } | null;
   }>,
 ): Promise<ActionResult> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await call(supabase);
   if (error) {

@@ -3,7 +3,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database } from '@shared/lib/supabase/database.types';
-import { mediaUrl } from '@shared/lib/media-path';
+import { PRIVATE_BUCKET, PUBLIC_BUCKET, mediaUrl } from '@shared/lib/media-path';
 import { absoluteUrl } from '@shared/lib/site-url';
 
 type Db = SupabaseClient<Database>;
@@ -39,7 +39,7 @@ async function handlesOf(db: Db, ids: string[]): Promise<Map<string, string>> {
 export async function listImagePaths(
   db: Db,
   userId: string,
-  bucket: 'images' | 'post-images' = 'images',
+  bucket: typeof PUBLIC_BUCKET | typeof PRIVATE_BUCKET = PUBLIC_BUCKET,
 ): Promise<Array<{ path: string; size: number | null; createdAt: string | null }>> {
   const files: Array<{ path: string; size: number | null; createdAt: string | null }> = [];
   for (let offset = 0; ; offset += PAGE) {
@@ -189,7 +189,7 @@ export async function buildExport(db: Db, userId: string) {
         .range(from, to),
     ),
     listImagePaths(db, userId),
-    listImagePaths(db, userId, 'post-images'),
+    listImagePaths(db, userId, PRIVATE_BUCKET),
     all((from, to) =>
       db
         .from('conversations')
@@ -405,7 +405,7 @@ export async function buildExport(db: Db, userId: string) {
     images: [
       ...images.map((image) => ({
         ...image,
-        url: db.storage.from('images').getPublicUrl(image.path).data.publicUrl,
+        url: db.storage.from(PUBLIC_BUCKET).getPublicUrl(image.path).data.publicUrl,
       })),
       // Photos of Friends posts: their Quire address, which opens for their owner.
       ...privateImages.map((image) => ({ ...image, url: absoluteUrl(mediaUrl(image.path)) })),

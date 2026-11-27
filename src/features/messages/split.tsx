@@ -9,7 +9,7 @@ import { Steady } from '@shared/ui/view-transition';
 import { Refresher } from './refresher';
 
 /** Where Messages turns into two panes (the same width the bottom pill gives way at). */
-export const SPLIT = '(min-width: 1025px)';
+export const TWO_PANES = '(min-width: 1025px)';
 
 /**
  * Messages as messengers lay it out on a wide screen: the conversations down the left, the open
@@ -19,7 +19,7 @@ export const SPLIT = '(min-width: 1025px)';
 export function MessagesSplit({ list, children }: { list: ReactNode; children: ReactNode }) {
   const handle = useSelectedLayoutSegment();
   const open = handle !== null;
-  const split = useMediaQuery(SPLIT);
+  const split = useMediaQuery(TWO_PANES);
   return (
     // Kept to the header's width on a big screen, with a hairline either side once there's room.
     <div className="min-[1025px]:mx-auto min-[1025px]:grid min-[1025px]:max-w-shell min-[1025px]:grid-cols-[360px_minmax(0,1fr)] min-[1281px]:border-x min-[1281px]:border-line">

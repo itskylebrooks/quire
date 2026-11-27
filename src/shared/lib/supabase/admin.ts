@@ -8,9 +8,10 @@ import type { Database } from './database.types';
 let admin: SupabaseClient<Database> | null = null;
 
 /**
- * The service-role client, which bypasses row-level security. Server-only and used solely for
- * work readers must not be able to do themselves (today: counting views). Null when the key is
- * not configured, in which case those features quietly do nothing.
+ * The service-role client, which bypasses row-level security. Server-only, and used solely for
+ * work a signed-in reader must not be able to do themselves, such as counting views, sending
+ * email and pushes, moving photos between buckets and checking links. Null when the key is not
+ * configured, in which case those features quietly do nothing.
  */
 export function getAdminClient(): SupabaseClient<Database> | null {
   const config = getSupabaseConfig();

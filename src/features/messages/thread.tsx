@@ -23,9 +23,9 @@ import { useShell } from '@features/shell/shell-context';
 import { blogPath } from '@shared/lib/paths';
 import { useMediaQuery } from '@shared/ui/use-media-query';
 
-import { loadMessages, markConversationRead, sendMessage } from './actions';
+import { loadThreadMessages, markConversationRead, sendMessage } from './actions';
 import { MessageText } from './message-text';
-import { SPLIT } from './split';
+import { TWO_PANES } from './split';
 import { MESSAGE_MAX, type Message, type QuotedMessage } from './types';
 
 /** How often the thread looks for new messages while it's on screen. */
@@ -88,7 +88,7 @@ export function Thread({
   const desk = useMediaQuery('(hover: hover) and (pointer: fine)');
   // Wide, the list of conversations is beside the thread: it's told when this one is read or
   // gets a new message, so its order, last lines and unread marks follow.
-  const split = useMediaQuery(SPLIT);
+  const split = useMediaQuery(TWO_PANES);
   const splitRef = useRef(split);
   splitRef.current = split;
   const refreshList = useCallback(() => {
@@ -168,7 +168,7 @@ export function Thread({
     let stale = false;
     const look = () => {
       if (document.visibilityState !== 'visible' || lastId === null) return;
-      loadMessages(conversationId, { after: lastId }).then(
+      loadThreadMessages(conversationId, { after: lastId }).then(
         (result) => {
           if (!stale && result.ok) appendNew(result.messages);
         },
@@ -276,7 +276,7 @@ export function Thread({
       // A reply may have come in meanwhile (and the message itself, if it wasn't read back).
       const since = lastId;
       if (since !== null) {
-        const fresh = await loadMessages(thread, { after: since });
+        const fresh = await loadThreadMessages(thread, { after: since });
         if (fresh.ok) appendNew(fresh.messages);
       }
     });
@@ -287,7 +287,7 @@ export function Thread({
     if (!conversationId || !first || loadingOlder) return;
     startLoadingOlder(async () => {
       const before = document.documentElement.scrollHeight;
-      const result = await loadMessages(conversationId, { before: first.id });
+      const result = await loadThreadMessages(conversationId, { before: first.id });
       if (!result.ok) return;
       setMessages((current) => [...result.messages, ...current]);
       setOlder(result.more);

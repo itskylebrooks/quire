@@ -4,6 +4,11 @@
  */
 export const MEDIA_PREFIX = '/media/';
 
+/** Storage's bucket anyone may load from: photos of public posts and drafts, and avatars. */
+export const PUBLIC_BUCKET = 'images';
+/** Storage's bucket for the photos of Friends posts: read only through signed links. */
+export const PRIVATE_BUCKET = 'post-images';
+
 const PATH = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,120}$/;
 
 export const isMediaPath = (path: string) => PATH.test(path);
@@ -20,7 +25,7 @@ export function publicPhotoUrl(src: string): string {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base || !src.startsWith(MEDIA_PREFIX)) return src;
   const path = src.slice(MEDIA_PREFIX.length);
-  return isMediaPath(path) ? `${base}/storage/v1/object/public/images/${path}` : src;
+  return isMediaPath(path) ? `${base}/storage/v1/object/public/${PUBLIC_BUCKET}/${path}` : src;
 }
 
 /** Every photo path a post's stored JSON mentions (content, preview and share images). */
@@ -40,7 +45,7 @@ export function mediaPathsIn(text: string): string[] {
 export function isStoredAvatar(url: string, owner?: string): boolean {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) return false;
-  const prefix = `${base}/storage/v1/object/public/images/`;
+  const prefix = `${base}/storage/v1/object/public/${PUBLIC_BUCKET}/`;
   if (!url.startsWith(prefix)) return false;
   const path = url.slice(prefix.length);
   return isMediaPath(path) && (!owner || path.startsWith(`${owner}/`));

@@ -442,10 +442,7 @@
   },
   "PostCard": {
     "goesLive": "se publica el {when}",
-    "becauseCommented": "comentó esto",
-    "becauseReposted": "lo recomienda",
-    "becauseLiked": "le gustó esto",
-    "becauseTopic": "En <topic></topic>, un tema que sigues",
+    "fromTopic": "En <topic></topic>, un tema que sigues",
     "minRead": "{count} min de lectura",
     "pinned": "Fijada",
     "typeText": "Publicación de texto",

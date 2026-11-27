@@ -5,8 +5,9 @@ import { type ErrorKey, errorText, fail } from '@i18n/fail';
 
 import { ensureAnchors } from '@features/posts/anchors';
 import type { ActionResult } from '@shared/lib/action-result';
+import { PUBLIC_BUCKET } from '@shared/lib/media-path';
 import { randomSlug } from '@shared/lib/random-slug';
-import { type ServerSupabase, signedInClient } from '@shared/lib/supabase/server';
+import { type ServerSupabase, clientWithViewer } from '@shared/lib/supabase/server';
 
 import { ImportFetchError, fetchAllowed } from './fetch';
 import { extractMediumArticle, extractTeletypeArticle, substackNodes } from './html';
@@ -85,10 +86,10 @@ async function copyImages(
       if (!kind) continue;
       const path = `${userId}/${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.${kind.ext}`;
       const { error } = await supabase.storage
-        .from('images')
+        .from(PUBLIC_BUCKET)
         .upload(path, bytes, { contentType: kind.type, cacheControl: '31536000' });
       if (error) continue;
-      copied.set(src, supabase.storage.from('images').getPublicUrl(path).data.publicUrl);
+      copied.set(src, supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl);
     } catch {
       // Skip this image; the post still imports.
     }
@@ -192,7 +193,7 @@ async function attempt(key: string, run: () => Promise<Omit<ImportResult, 'key'>
 }
 
 async function signedInWithRoom() {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) throw new ImportError('signIn');
   if ((await remainingToday(supabase, userId)) === 0)
     throw new ImportError('importDailyLimit', { count: MAX_PER_DAY });
@@ -203,7 +204,7 @@ async function signedInWithRoom() {
 export async function importStatus(
   keys: string[],
 ): Promise<ActionResult<{ imported: string[]; remainingToday: number }>> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   if (!Array.isArray(keys) || keys.length > MAX_KEYS) return await fail('invalid');
   const wanted = keys.filter((key) => typeof key === 'string' && key.length <= 500);

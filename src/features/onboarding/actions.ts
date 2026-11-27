@@ -11,7 +11,7 @@ import { INVITE_ONLY, TERMS_VERSION } from '@features/legal/operator';
 import { HandleSchema, type HandleStatus } from '@features/profiles/handle';
 import type { ActionResult } from '@shared/lib/action-result';
 import { getAdminClient } from '@shared/lib/supabase/admin';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 
 import { welcomeStepPath } from './steps';
 
@@ -19,7 +19,7 @@ import { welcomeStepPath } from './steps';
 export async function checkHandle(input: string): Promise<HandleStatus> {
   const parsed = HandleSchema.safeParse(input);
   if (!parsed.success) return 'invalid';
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return 'invalid';
   const { data } = await supabase.rpc('handle_status', { p_handle: parsed.data });
   return (data as HandleStatus | null) ?? 'invalid';
@@ -55,7 +55,7 @@ export async function chooseHandle(
 ): Promise<ActionResult> {
   const parsed = Choice.safeParse(input);
   if (!parsed.success) return await failIssue(parsed.error.issues);
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   // Not open to the public yet: only someone who came through a working invite link gets a
   // blog. An account made through one has its join counted already (prepareSignIn), so it may go

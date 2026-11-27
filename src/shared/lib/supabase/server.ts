@@ -11,7 +11,7 @@ import type { Database } from './database.types';
 export async function createSupabaseServerClient() {
   const config = getSupabaseConfig();
   if (!config) {
-    throw new Error('Supabase is not configured. See "Supabase" in README.md.');
+    throw new Error('Supabase is not configured. See "Getting started" in README.md.');
   }
   const cookieStore = await cookies();
 
@@ -50,7 +50,7 @@ export const getViewerId = cache(async (): Promise<string | null> =>
 );
 
 /** The Supabase client together with the signed-in user's id (null when signed out). */
-export async function signedInClient() {
+export async function clientWithViewer() {
   const supabase = await createSupabaseServerClient();
   return { supabase, userId: await viewerIdOf(supabase) };
 }

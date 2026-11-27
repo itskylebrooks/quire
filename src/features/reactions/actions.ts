@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { fail, failDb } from '@i18n/fail';
 
 import type { ActionResult } from '@shared/lib/action-result';
-import { signedInClient } from '@shared/lib/supabase/server';
+import { clientWithViewer } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
 
 import { isAllowedReaction } from './emoji-list';
@@ -27,7 +27,7 @@ export async function toggleReaction(
   emoji: string,
 ): Promise<ActionResult<{ added: boolean }>> {
   if (!Emoji.safeParse(emoji).success) return await fail('notReaction');
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return fail('signIn');
 
   const { count } = await supabase

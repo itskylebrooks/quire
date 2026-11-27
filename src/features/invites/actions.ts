@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import type { ActionResult } from '@shared/lib/action-result';
 import { SECURE_COOKIES } from '@shared/lib/cookies';
 import { blogPath } from '@shared/lib/paths';
-import { createSupabaseServerClient, signedInClient } from '@shared/lib/supabase/server';
+import { createSupabaseServerClient, clientWithViewer } from '@shared/lib/supabase/server';
 import { fail } from '@i18n/fail';
 
 import { INVITE_COOKIE, INVITE_DAYS, invitePath, isInviteToken } from './invite';
@@ -17,7 +17,7 @@ export type InviteLink = { path: string; expiresAt: string; uses: number };
 
 /** Your current link, or null when there is none that still works. */
 export async function getInviteLink(): Promise<InviteLink | null> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return null;
   const { data } = await supabase.rpc('my_invite_link').maybeSingle();
   if (!data) return null;
@@ -27,7 +27,7 @@ export async function getInviteLink(): Promise<InviteLink | null> {
 
 /** A fresh link for 7 days; the old one stops working. */
 export async function newInviteLink(): Promise<ActionResult<{ link: InviteLink }>> {
-  const { supabase, userId } = await signedInClient();
+  const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const token = newInviteToken();
   const sealed = sealInviteToken(token);

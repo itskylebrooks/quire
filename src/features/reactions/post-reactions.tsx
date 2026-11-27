@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import type { ReactionSummary } from '@features/posts/types';
+import type { ReactionSummary } from './types';
 import { useShell } from '@features/shell/shell-context';
 
 import { ReactionsProvider } from './reactions-state';

@@ -1417,6 +1417,8 @@
     "comment_pendingHeld": "Dein Kommentar zu „{title}“ ist ausgeblendet, bis die Moderation einen Link darin prüft",
     "comment_restored": "Dein Kommentar zu „{title}“ ist wieder da",
     "account_suspended": "Dein Konto wurde gesperrt",
+    "message_removed": "Die Moderation hat eine Nachricht von dir entfernt",
+    "message_restored": "Eine Nachricht von dir ist wieder da",
     "account_restored": "Dein Konto ist wieder aktiv",
     "testBody": "Benachrichtigungen funktionieren auf diesem Gerät.",
     "report_resolved": "Danke für deine Meldung: Die Moderation hat gehandelt",

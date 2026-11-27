@@ -1417,6 +1417,8 @@
     "comment_pendingHeld": "Votre commentaire sur « {title} » est masqué jusqu’à ce que la modération vérifie un lien",
     "comment_restored": "Votre commentaire sur « {title} » est de retour",
     "account_suspended": "Votre compte a été suspendu",
+    "message_removed": "La modération a retiré un message que vous avez envoyé",
+    "message_restored": "Un message que vous avez envoyé est de retour",
     "account_restored": "Votre compte est de nouveau actif",
     "testBody": "Les notifications fonctionnent sur cet appareil.",
     "report_resolved": "Merci pour votre signalement : les modérateurs ont agi",

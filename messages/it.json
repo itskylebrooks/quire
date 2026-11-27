@@ -1417,6 +1417,8 @@
     "comment_pendingHeld": "Il tuo commento su «{title}» è nascosto finché un moderatore non controlla un link",
     "comment_restored": "Il tuo commento su «{title}» è tornato",
     "account_suspended": "Il tuo account è stato sospeso",
+    "message_removed": "I moderatori hanno rimosso un messaggio che hai inviato",
+    "message_restored": "Un messaggio che hai inviato è tornato",
     "account_restored": "Il tuo account è di nuovo attivo",
     "testBody": "Le notifiche funzionano su questo dispositivo.",
     "report_resolved": "Grazie per la segnalazione: i moderatori sono intervenuti",

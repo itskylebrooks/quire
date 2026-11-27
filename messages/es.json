@@ -1417,6 +1417,8 @@
     "comment_pendingHeld": "Tu comentario en «{title}» está oculto hasta que la moderación revise un enlace",
     "comment_restored": "Tu comentario en «{title}» ha vuelto",
     "account_suspended": "Tu cuenta ha sido suspendida",
+    "message_removed": "La moderación eliminó un mensaje que enviaste",
+    "message_restored": "Un mensaje que enviaste ha vuelto",
     "account_restored": "Tu cuenta vuelve a estar activa",
     "testBody": "Las notificaciones funcionan en este dispositivo.",
     "report_resolved": "Gracias por tu denuncia: los moderadores han actuado",

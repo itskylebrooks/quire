@@ -1417,6 +1417,8 @@
     "comment_pendingHeld": "Your comment on “{title}” is hidden until a moderator checks a link in it",
     "comment_restored": "Your comment on “{title}” is back",
     "account_suspended": "Your account was suspended",
+    "message_removed": "Moderators removed a message you sent",
+    "message_restored": "A message you sent is back",
     "account_restored": "Your account is active again",
     "testBody": "Notifications work on this device.",
     "report_resolved": "Thanks for your report: moderators acted on it",

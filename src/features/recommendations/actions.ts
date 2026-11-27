@@ -7,33 +7,35 @@ import type { ActionResult } from '@shared/lib/action-result';
 import { clientWithViewer } from '@shared/lib/supabase/server';
 import { pushSoon } from '@features/push/soon';
 
-const Repost = z.object({
+const Recommendation = z.object({
   postId: z.string().uuid(),
-  comment: z.string().trim().max(500, 'max500').default(''),
+  note: z.string().trim().max(500, 'max500').default(''),
 });
 
-export async function repost(
+/** Recommend a post to your followers, with an optional note. */
+export async function recommend(
   postId: string,
-  comment = '',
-): Promise<ActionResult<{ reposted: true }>> {
-  const parsed = Repost.safeParse({ postId, comment });
+  note = '',
+): Promise<ActionResult<{ recommended: true }>> {
+  const parsed = Recommendation.safeParse({ postId, note });
   if (!parsed.success) return await failIssue(parsed.error.issues);
   const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
   const { error } = await supabase.from('reposts').insert({
     user_id: userId,
     post_id: parsed.data.postId,
-    comment: parsed.data.comment,
+    comment: parsed.data.note,
   });
-  // Already reposted (another tab): that's what was asked for.
+  // Already recommended (another tab): that's what was asked for.
   if (!error || error.code === '23505') {
     pushSoon();
-    return { ok: true, reposted: true };
+    return { ok: true, recommended: true };
   }
-  return await failDb(error, 'cannotRepost');
+  return await failDb(error, 'cannotRecommend');
 }
 
-export async function undoRepost(postId: string): Promise<ActionResult<{ reposted: false }>> {
+/** Take a recommendation back. */
+export async function undoRecommend(postId: string): Promise<ActionResult<{ recommended: false }>> {
   if (!z.string().uuid().safeParse(postId).success) return await fail('unknownPost');
   const { supabase, userId } = await clientWithViewer();
   if (!userId) return await fail('signIn');
@@ -43,5 +45,7 @@ export async function undoRepost(postId: string): Promise<ActionResult<{ reposte
     .eq('user_id', userId)
     .eq('post_id', postId);
   // Nothing deleted can mean it was already undone elsewhere; anything else is an error.
-  return error || count === null ? await fail('undoRepostFailed') : { ok: true, reposted: false };
+  return error || count === null
+    ? await fail('undoRecommendFailed')
+    : { ok: true, recommended: false };
 }

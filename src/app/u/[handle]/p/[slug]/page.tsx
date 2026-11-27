@@ -11,8 +11,8 @@ import { ShareButton } from '@features/article/share-button';
 import { PhotoPostBody } from '@features/photos/photo-post-body';
 import { excerptLine } from '@features/posts/excerpt';
 import { updatedAt } from '@features/posts/reading-time';
-import { RepostButton } from '@features/reposts/repost-button';
-import { getRepostState } from '@features/reposts/queries';
+import { RecommendButton } from '@features/recommendations/recommend-button';
+import { getRecommendationState } from '@features/recommendations/queries';
 import { SaveButton } from '@features/saved/save-button';
 import { isSaved } from '@features/saved/queries';
 import { isRetiredHandle, redirectIfRenamed } from '@features/profiles/old-handles';
@@ -105,7 +105,7 @@ export default async function PostPage({ params }: Props) {
     comments,
     following,
     blocking,
-    reposts,
+    recommendations,
     saved,
   ] = await Promise.all([
     getViewer(),
@@ -122,12 +122,12 @@ export default async function PostPage({ params }: Props) {
     getComments(supabase, post.id, viewerId),
     isFollowing(supabase, viewerId, post.author.id),
     isBlocking(supabase, viewerId, post.author.id),
-    getRepostState(supabase, post.id, viewerId),
+    getRecommendationState(supabase, post.id, viewerId),
     isSaved(supabase, post.id, viewerId),
   ]);
   const isOwner = viewer?.id === post.author.id;
   // Only public posts can be recommended, and never by their author.
-  const repostable = !isOwner && post.audience === 'public';
+  const recommendable = !isOwner && post.audience === 'public';
   const reactionsOpen = post.settings.reactionsEnabled;
   const commentsOpen = post.settings.commentsEnabled;
   const updated = updatedAt(post.liveAt, post.editedAt);
@@ -256,8 +256,10 @@ export default async function PostPage({ params }: Props) {
             reactionTotal > 0 && (
               <span key="reactions">{t('reactions', { count: reactionTotal })}</span>
             ),
-            reposts.count > 0 && (
-              <span key="reposts">{t('reposts', { count: reposts.count })}</span>
+            recommendations.count > 0 && (
+              <span key="recommendations">
+                {t('recommendations', { count: recommendations.count })}
+              </span>
             ),
             comments.length > 0 && (
               <a key="replies" href="#comments">
@@ -273,11 +275,11 @@ export default async function PostPage({ params }: Props) {
         {(post.audience === 'public' || !isOwner) && (
           <div className="mt-4 flex flex-wrap gap-2">
             {post.audience === 'public' && <ShareButton title={post.title} />}
-            {repostable && (
-              <RepostButton
+            {recommendable && (
+              <RecommendButton
                 postId={post.id}
-                initialCount={reposts.count}
-                initiallyReposted={reposts.reposted}
+                initialCount={recommendations.count}
+                initiallyRecommended={recommendations.recommended}
                 signedIn={!!viewer}
               />
             )}

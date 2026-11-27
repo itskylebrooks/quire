@@ -61,7 +61,7 @@ export async function listImagePaths(
 
 /**
  * Everything the person put into Quire, as one JSON document: their profile and settings, posts
- * (drafts and unpublished edits included), sections, comments, reactions, reposts, saved
+ * (drafts and unpublished edits included), sections, comments, reactions, recommendations (`reposts`), saved
  * posts, likes, follows, blocks, reports, direct messages and uploaded images. Other people's
  * content is referred to, never copied (a conversation is the two people's, so both sides of
  * it are here).

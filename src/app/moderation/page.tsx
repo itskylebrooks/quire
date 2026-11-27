@@ -209,7 +209,7 @@ export default async function ModerationPage({ searchParams }: Props) {
                     <td className="py-2 pr-3 text-right tabular-nums">{row.reads}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{row.reactors}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{row.commenters}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{row.reposters}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{row.recommenders}</td>
                     <td
                       className="py-2 pr-3 text-right tabular-nums"
                       title={t('ranking.slowness', { factor: row.slowness.toFixed(1) })}

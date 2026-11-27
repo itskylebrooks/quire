@@ -30,7 +30,7 @@ export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export type NotificationPost = { slug: string; title: string; authorHandle: string };
 
-/** The inbox's tabs. Moderation notices, reposts and new posts appear under All only. */
+/** The inbox's tabs. Moderation notices, recommendations and new posts appear under All only. */
 export const NOTIFICATION_TABS = ['all', 'comments', 'likes', 'follows'] as const;
 export type NotificationTab = (typeof NOTIFICATION_TABS)[number];
 
@@ -40,7 +40,7 @@ export const QUIET_KINDS = ['reaction', 'comment_like'] as const;
 export const HIDDEN_KINDS = ['message'] as const;
 
 /**
- * One inbox entry. Likes, reposts and follows of the same thing on the same day are grouped:
+ * One inbox entry. Likes, recommendations and follows of the same thing on the same day are grouped:
  * `actor` is the newest person, `second` the one before, `actorCount` everyone.
  */
 export type AppNotification = {

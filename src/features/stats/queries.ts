@@ -17,7 +17,7 @@ export type PostStat = {
   totalViews: number;
   reactions: number;
   comments: number;
-  reposts: number;
+  recommendations: number;
 };
 
 export type WriterStats = {
@@ -30,7 +30,7 @@ export type WriterStats = {
   newFollowersBefore: number;
   reactions: number;
   comments: number;
-  reposts: number;
+  recommendations: number;
   daily: DailyStat[];
   posts: PostStat[];
 };
@@ -83,7 +83,7 @@ export async function getWriterStats(
     newFollowersBefore: raw.new_followers_before,
     reactions: raw.reactions,
     comments: raw.comments,
-    reposts: raw.reposts,
+    recommendations: raw.reposts,
     daily: raw.daily ?? [],
     posts: raw.posts.map((post) => ({
       id: post.id,
@@ -94,7 +94,7 @@ export async function getWriterStats(
       totalViews: post.total_views,
       reactions: post.reactions,
       comments: post.comments,
-      reposts: post.reposts,
+      recommendations: post.reposts,
     })),
   };
 }

@@ -39,7 +39,7 @@ describe('paging cursors', () => {
 
 describe('feed cursors', () => {
   const at = '2026-10-07T10:00:00.000Z';
-  it('round-trip posts and reposts', () => {
+  it('round-trip posts and recommendations', () => {
     for (const key of ['p6f9c1d2e-3b4a-4c5d-8e7f-0a1b2c3d4e5f', 'r0000000000000000042']) {
       expect(decodeFeedCursor(encodeFeedCursor({ at, key }))).toEqual({ at, key });
     }

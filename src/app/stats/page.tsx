@@ -60,7 +60,7 @@ export default async function StatsPage({ searchParams }: Props) {
         },
         { label: t('reactions'), value: stats.reactions, note: null },
         { label: t('comments'), value: stats.comments, note: null },
-        { label: t('reposts'), value: stats.reposts, note: null },
+        { label: t('recommendations'), value: stats.recommendations, note: null },
       ]
     : [];
   const number = (value: number) => format.number(value);
@@ -152,7 +152,7 @@ export default async function StatsPage({ searchParams }: Props) {
                         <th className="px-2 py-2 text-right font-medium">{t('allTime')}</th>
                         <th className="px-2 py-2 text-right font-medium">{t('reactions')}</th>
                         <th className="px-2 py-2 text-right font-medium">{t('comments')}</th>
-                        <th className="py-2 pl-2 text-right font-medium">{t('reposts')}</th>
+                        <th className="py-2 pl-2 text-right font-medium">{t('recommendations')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -177,7 +177,9 @@ export default async function StatsPage({ searchParams }: Props) {
                           </td>
                           <td className="px-2 text-right tabular-nums">{number(post.reactions)}</td>
                           <td className="px-2 text-right tabular-nums">{number(post.comments)}</td>
-                          <td className="pl-2 text-right tabular-nums">{number(post.reposts)}</td>
+                          <td className="pl-2 text-right tabular-nums">
+                            {number(post.recommendations)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

@@ -3,7 +3,7 @@ export const PUSH_GROUPS = [
   { kinds: ['comment', 'reply'], label: 'comments' },
   { kinds: ['mention'], label: 'mentions' },
   { kinds: ['follow', 'friend_request', 'friend_accepted'], label: 'followers' },
-  { kinds: ['repost'], label: 'reposts' },
+  { kinds: ['repost'], label: 'recommendations' },
   { kinds: ['new_post'], label: 'newPosts' },
   { kinds: ['reaction', 'comment_like'], label: 'reactions' },
   { kinds: ['message'], label: 'messages' },

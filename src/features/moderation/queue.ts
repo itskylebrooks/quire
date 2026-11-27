@@ -374,7 +374,7 @@ export type RankingRow = {
   reads: number;
   reactors: number;
   commenters: number;
-  reposters: number;
+  recommenders: number;
   interest: number;
   ageHours: number;
   slowness: number;
@@ -414,7 +414,7 @@ function rankingRow(
     reads: row.reads,
     reactors: row.reactors,
     commenters: row.commenters,
-    reposters: row.reposters,
+    recommenders: row.reposters,
     interest: row.interest,
     ageHours: row.age_hours,
     slowness: row.slowness,

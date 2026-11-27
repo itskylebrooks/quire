@@ -47,7 +47,7 @@ The features, by what they are about:
 | Reading          | `feed` (the home feeds, post cards), `blog` (a person's page), `article` (a post's page: views, reads, sharing) |
 | Finding          | `topics`, `search`, `rss`                                                                                       |
 | People           | `profiles`, `social` (follows), `friends`, `invites`, `messages`                                                |
-| Answering        | `comments`, `reactions`, `reposts` (recommendations), `saved` (Read later)                                      |
+| Answering        | `comments`, `reactions`, `recommendations`, `saved` (Read later)                                                |
 | Hearing about it | `notifications` (the bell), `email`, `push`, `pwa` (the installable app)                                        |
 | Accounts         | `auth`, `turnstile` (the bot check), `onboarding`, `settings`, `account` (export, deletion)                     |
 | Safety           | `moderation` (reports, blocks, the moderators' queue), `screening` (automatic link checks)                      |
@@ -58,12 +58,12 @@ The features, by what they are about:
 
 The interface and the code don't always use the same word. Where they differ:
 
-| In the interface       | In the code and the database  |
-| ---------------------- | ----------------------------- |
-| Page ("My page")       | `blog`; its owner's `profile` |
-| Recommend, recommended | `repost`, `reposts`           |
-| Read later             | `saved`, `saved_posts`        |
-| Friends post           | `audience: 'friends'`         |
+| In the interface       | In the code and the database                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| Page ("My page")       | `blog`; its owner's `profile`                                                           |
+| Recommend, recommended | `recommendations` in code; `reposts` and the `repost` notification kind in the database |
+| Read later             | `saved`, `saved_posts`                                                                  |
+| Friends post           | `audience: 'friends'`                                                                   |
 
 And who is who: the **viewer** is whoever is signed in and looking (`getViewer`, `viewerId`;
 null when signed out); a **reader** is the viewer on someone else's post; the **author** or

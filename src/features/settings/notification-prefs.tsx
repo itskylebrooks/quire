@@ -28,7 +28,7 @@ const ROWS: Array<{
   { label: 'messages', email: 'messages', push: ['message'] },
   { label: 'newPosts', email: 'newPosts', push: ['new_post'] },
   { label: 'followers', email: null, push: ['follow'] },
-  { label: 'reposts', email: null, push: ['repost'] },
+  { label: 'recommendations', email: null, push: ['repost'] },
   { label: 'reactions', email: null, push: ['reaction', 'comment_like'] },
 ];
 

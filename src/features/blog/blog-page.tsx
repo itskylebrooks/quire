@@ -10,7 +10,7 @@ import { getBlog, getBlogPage, getSectionCounts } from '@features/blog/queries';
 import { type SectionChoice, SectionPicker } from '@features/blog/section-picker';
 import { isBlocking } from '@features/moderation/queries';
 import { isModerator, isSuspended } from '@features/moderation/roles';
-import { REPOSTS_SHOWN, getBlogReposts } from '@features/reposts/queries';
+import { RECOMMENDATIONS_SHOWN, getBlogRecommendations } from '@features/recommendations/queries';
 import { isRetiredHandle, redirectIfRenamed } from '@features/profiles/old-handles';
 import { blogPath, ownerListPath, sectionPath } from '@shared/lib/paths';
 import { PostList } from '@features/feed/post-card';
@@ -48,11 +48,11 @@ export async function BlogPage({
   recommended,
   openList,
 }: Props) {
-  const [supabase, viewerId, t, tReposts] = await Promise.all([
+  const [supabase, viewerId, t, tRecommendations] = await Promise.all([
     createSupabaseServerClient(),
     getViewerId(),
     getTranslations('Blog'),
-    getTranslations('Reposts'),
+    getTranslations('Recommendations'),
   ]);
   const blog = await loadBlog(handle);
   if (!blog) {
@@ -98,7 +98,7 @@ export async function BlogPage({
     ]);
   // Tabs: Posts and Recommended on every blog (what the writer recommends is part of it, for
   // anyone to read), and on the writer's own blog, Drafts.
-  const reposts = recommended ? await getBlogReposts(supabase, blog.profile) : null;
+  const recommendations = recommended ? await getBlogRecommendations(supabase, blog.profile) : null;
   const current = ownerList ? 'drafts' : recommended ? 'recommended' : 'posts';
   const tabs = [
     { id: 'posts', href: blogPath(blog.profile.handle), label: t('postsTab') },
@@ -209,7 +209,7 @@ export async function BlogPage({
             {heading}
           </h2>
         )}
-        {!ownerList && !reposts && (
+        {!ownerList && !recommendations && (
           // Searches the section shown (the form keeps the address), or the whole page.
           <form className="border-b border-line px-6 py-4" role="search">
             {/* Lit while typing, not while the section menu is open. */}
@@ -250,12 +250,12 @@ export async function BlogPage({
               <PostList posts={ownerLists.drafts} ownerView empty={t('lists.drafts.empty')} />
             </section>
           </>
-        ) : reposts ? (
+        ) : recommendations ? (
           <>
-            <PostList posts={reposts} empty={tReposts('empty')} noRecommender />
-            {reposts.length === REPOSTS_SHOWN && (
+            <PostList posts={recommendations} empty={tRecommendations('empty')} noRecommender />
+            {recommendations.length === RECOMMENDATIONS_SHOWN && (
               <p className="px-6 py-6 text-center text-sm text-muted">
-                {tReposts('showingLatest', { count: REPOSTS_SHOWN })}
+                {tRecommendations('showingLatest', { count: RECOMMENDATIONS_SHOWN })}
               </p>
             )}
           </>

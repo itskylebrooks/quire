@@ -6,7 +6,7 @@ import { BlogPage } from '@features/blog/blog-page';
 type Props = { params: Promise<{ handle: string }> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('Reposts');
+  const t = await getTranslations('Recommendations');
   return { title: t('metaTitle'), robots: { index: false } };
 }
 

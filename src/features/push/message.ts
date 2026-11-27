@@ -42,7 +42,7 @@ const PER_COMMENT = [
   'comment_pending',
   'comment_restored',
 ];
-const FROM_QUIRE = /^(post|comment|account|report)_/;
+const FROM_QUIRE = /^(post|comment|message|account|report)_/;
 
 /** The message for a notification, or null for kinds that are never pushed. */
 export function pushMessage(source: PushSource, t: PushTranslate = english): PushMessage | null {
@@ -77,6 +77,10 @@ export function pushMessage(source: PushSource, t: PushTranslate = english): Pus
   }
   if (source.kind === 'account_suspended' || source.kind === 'account_restored') {
     return message(t(source.kind), '/settings', 'account');
+  }
+  // A message removed or restored by moderators: says no more than that, and leads to Messages.
+  if (source.kind === 'message_removed' || source.kind === 'message_restored') {
+    return message(t(source.kind), '/messages', source.kind);
   }
   // The outcome of a report: what was reported may be hidden now, so it leads to the bell.
   if (source.kind === 'report_resolved' || source.kind === 'report_dismissed') {

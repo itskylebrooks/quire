@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isAllowedPushEndpoint } from '@features/push/endpoints';
+import { isModerationNotice } from '@features/push/kinds';
 import { pushMessage } from '@features/push/message';
 
 describe('isAllowedPushEndpoint', () => {
@@ -81,6 +82,25 @@ describe('pushMessage', () => {
       body: 'reacted 🔥 to “The forgotten river stairs”',
       tag: 'reaction:p1',
     });
+  });
+
+  it('tells the sender when moderators remove or restore a message', () => {
+    expect(pushMessage({ ...base, kind: 'message_removed', actor: null, post: null })).toEqual({
+      title: 'Quire',
+      body: 'Moderators removed a message you sent',
+      url: '/messages',
+      tag: 'message_removed',
+    });
+    expect(pushMessage({ ...base, kind: 'message_restored', actor: null, post: null })?.body).toBe(
+      'A message you sent is back',
+    );
+  });
+
+  it('always pushes moderation notices, about messages too', () => {
+    for (const kind of ['post_hidden', 'comment_removed', 'message_removed', 'message_restored']) {
+      expect(isModerationNotice(kind)).toBe(true);
+    }
+    expect(isModerationNotice('message')).toBe(false);
   });
 
   it('speaks for Quire, not a moderator, on moderation notices', () => {

@@ -15,4 +15,4 @@ export const PUSH_KINDS: PushKind[] = PUSH_GROUPS.flatMap((group) => [...group.k
 
 /** Notices from moderators always go out (not a choice). */
 export const isModerationNotice = (kind: string) =>
-  /^(post|comment|account)_(hidden|restored|pending|removed|suspended)$/.test(kind);
+  /^(post|comment|message|account)_(hidden|restored|pending|removed|suspended)$/.test(kind);

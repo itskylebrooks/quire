@@ -34,7 +34,7 @@
   "dependencies": {
     "@sentry/nextjs": "^11.26.0",
     "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.117.2",
+    "@supabase/supabase-js": "^2.120.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-image": "^3.35.2",
     "@tiptap/extension-text-align": "^3.35.2",

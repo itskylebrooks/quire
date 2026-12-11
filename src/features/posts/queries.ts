@@ -56,7 +56,24 @@ export type SummaryRow = Pick<
 >;
 
 const toSettings = (
-  row: Tables<'posts'>,
+  // Only the columns it reads: a `*` select doesn't return the computed fields that the posts
+  // Row type carries, and supabase-js 2.120 stopped typing them on such rows.
+  row: Pick<
+    Tables<'posts'>,
+    | 'status'
+    | 'audience'
+    | 'scheduled_at'
+    | 'slug'
+    | 'preview_image_url'
+    | 'preview_description'
+    | 'social_image_url'
+    | 'social_title'
+    | 'social_description'
+    | 'pinned'
+    | 'pin_color'
+    | 'comments_enabled'
+    | 'reactions_enabled'
+  >,
   sectionIds: string[],
   topics: string[],
 ): PublishSettings => ({

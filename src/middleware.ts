@@ -47,7 +47,7 @@ export async function middleware(request: NextRequest) {
     },
   });
   // Who is signed in, from the session's token: checked against the project's signing key
-  // without a round trip to Auth when the key is asymmetric (docs/launch.md §1), by asking Auth
+  // without a round trip to Auth when the key is asymmetric (docs/deploying.md §1), by asking Auth
   // otherwise. Either way an expired session is refreshed here, for every page after.
   const { data: session } = await supabase.auth.getClaims();
   const userId = session?.claims.sub ?? null;

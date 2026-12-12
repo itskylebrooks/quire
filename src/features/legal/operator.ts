@@ -1,7 +1,7 @@
 /**
  * Who runs Quire, for the Terms, the Privacy policy, the Content rules and the Impressum. A detail
  * left null is left out of the texts, not shown as a blank: fill in the rest as it's decided
- * (docs/launch.md §8).
+ * (docs/deploying.md §8).
  *
  * Plain constants only: the notifications panel and the welcome step (client components) read
  * the contact addresses and the Terms' version from here.
@@ -68,7 +68,7 @@ export const OPERATOR = {
     email:
       'Plus Five Five, Inc. (Resend: sign-in codes and notification emails, sent from the EU)' as
         string | null,
-    /** The nightly copy of photos (docs/launch.md §6). */
+    /** The nightly copy of photos (docs/deploying.md §6). */
     backup: 'Cloudflare, Inc. (R2: the nightly copy of photos, kept in the EU)' as string | null,
     botCheck: 'Cloudflare, Inc. (bot check on sign-in)',
     /**

@@ -56,13 +56,24 @@ for weeks. For each post the writer decides whether it is for their friends or f
 The screenshots show sample content like the one `pnpm bootstrap` loads; its "photos" are drawn by
 the seed script. [docs/spec.md](docs/spec.md) describes everything Quire does, in detail.
 
-## Rights
+## License
 
-Quire is not open source. The code is published so anyone can read it, learn from it and check
-that Quire does what it says. All rights are reserved: see [LICENSE.md](LICENSE.md). In short,
-you may read the code and run it on your own machine to try it or to prepare a contribution;
-you may not deploy it, publicly or privately, or redistribute it. Contributions are welcome:
-see [CONTRIBUTING.md](CONTRIBUTING.md).
+Quire is open source under the [GNU Affero General Public License, version 3](LICENSE)
+(AGPL-3.0-only). Copyright © 2026 Kyle Brooks.
+
+In short: you may use, study, change and share the code, and run your own copy of it. If you
+change it and let other people use your version, over a network too, you have to offer them
+your source under the same license.
+
+The license covers the code, not the identity. The name "Quire", its logo and the texts of
+quire.blog (the About page, the Terms, the Privacy policy and the other legal pages) are not
+licensed: a copy you run for others needs its own name, its own mark and its own legal texts.
+
+Third-party material keeps its own license: the fonts in `public/fonts` are under the SIL Open
+Font License (`public/fonts/licenses`), and the packages named in `package.json` are under
+their own licenses.
+
+Questions: hello@quire.blog. Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Stack
 
@@ -122,7 +133,7 @@ Browser tests need Chromium once: `pnpm exec playwright install chromium`. GitHu
 | [decisions.md](docs/decisions.md)                 | Choices that shape Quire, and why              |
 | [pro.md](docs/pro.md)                             | A draft of a paid plan for writers (not built) |
 | [languages.md](docs/languages.md)                 | The six interface languages, and adding text   |
-| [launch.md](docs/launch.md)                       | What to do once there is a server              |
+| [deploying.md](docs/deploying.md)                 | What to do once there is a server              |
 | [email.md](docs/email.md)                         | New-post emails, weekly digests, SMTP and cron |
 | [push.md](docs/push.md)                           | Browser notifications and the installable app  |
 | [moderation.md](docs/moderation.md)               | Reports, moderators, suspensions, rate limits  |
@@ -147,5 +158,5 @@ from the interface's.
 
 ## Deploying
 
-[docs/launch.md](docs/launch.md) is the checklist: hosting, SMTP, crons, edge rate limits, error
+[docs/deploying.md](docs/deploying.md) is the checklist: hosting, SMTP, crons, edge rate limits, error
 monitoring, backups, legal pages.

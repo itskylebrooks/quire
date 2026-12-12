@@ -12,12 +12,14 @@ video, no ranking by what a reader did.
 
 ## Your contribution and its rights
 
-Quire is not open source: all rights are reserved ([LICENSE.md](LICENSE.md)). So that
-contributions can still become part of it, opening a pull request means you agree to this:
+Quire is open source under the AGPL-3.0 ([LICENSE](LICENSE)). Opening a pull request means you
+agree to this:
 
-- You grant Kyle Brooks, the copyright holder of Quire, a perpetual, irrevocable, worldwide,
-  royalty-free right to use, copy, modify, publish and distribute your contribution, to
-  sublicense it, and to license it under any terms, including different ones later.
+- Your contribution is licensed under the AGPL-3.0, like the rest of Quire.
+- You also grant Kyle Brooks, the copyright holder of Quire, a perpetual, irrevocable,
+  worldwide, royalty-free right to use, copy, modify, publish and distribute your
+  contribution, to sublicense it, and to license it under other terms as well. What was
+  published under the AGPL stays available under it.
 - You keep the copyright in what you wrote.
 - The contribution is your own work, or you have the right to submit it under these terms, and
   it brings in no code under a license that conflicts with them.

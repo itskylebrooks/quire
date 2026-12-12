@@ -8,7 +8,7 @@ import { TermsUpdateBar } from './terms-update-bar';
 /**
  * Shown on every page to an account that accepted an earlier version of the Terms (or none):
  * what changed is a tap away, and accepting is an act, not silence. Nothing is blocked
- * meanwhile; whether it should be is the lawyer's call (docs/launch.md §8).
+ * meanwhile; whether it should be is the lawyer's call (docs/deploying.md §8).
  */
 export async function TermsUpdateNotice() {
   const viewerId = await getViewerId();

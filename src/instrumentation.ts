@@ -3,7 +3,7 @@ import type { Instrumentation } from 'next';
 
 import { sentryOptions } from '@shared/lib/sentry-options';
 
-/** Sentry on the server and in middleware, when SENTRY_DSN is set (docs/launch.md). */
+/** Sentry on the server and in middleware, when SENTRY_DSN is set (docs/deploying.md). */
 export function register() {
   const dsn = process.env.SENTRY_DSN;
   if (!dsn) return;

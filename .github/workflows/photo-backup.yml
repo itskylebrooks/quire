@@ -4,7 +4,7 @@ name: Photo backup
 # `post-images` for Friends posts) are copied from Supabase Storage to a separate store over S3.
 # Photos deleted or replaced since the last run move to `deleted/<date>/`, where they're kept 30
 # days so an accident can be undone, then removed for good (a deleted account's photos must
-# really go; the Privacy page says how long). Setup: docs/launch.md §6.
+# really go; the Privacy page says how long). Setup: docs/deploying.md §6.
 #
 # Off until the repository variable PHOTO_BACKUP_BUCKET is set.
 

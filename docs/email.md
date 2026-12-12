@@ -87,7 +87,7 @@ person and scope (one blog, all new-post emails, or the digest) and work without
    - `EMAIL_DAILY_LIMIT` (optional): the daily budget above. Unset is 1,500, for Resend Pro;
      `0` for none.
 2. Call `GET /api/email/dispatch` every five minutes with `Authorization: Bearer $CRON_SECRET`
-   (the same secret as the push cron; docs/launch.md §3 has the setup for both).
+   (the same secret as the push cron; docs/deploying.md §3 has the setup for both).
 3. Use the same SMTP service for Supabase Auth's sign-in codes (Supabase dashboard →
    Authentication → SMTP), so all mail comes from one verified domain.
 

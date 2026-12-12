@@ -98,7 +98,7 @@ A person's place on Quire is their page: what the code and the database still ca
   the moment it picks a handle, and may unfollow. Its posts reach the feed and the bell, never
   email or browser notifications. It can't be befriended and is never suggested; handles that
   could pass for it (anything starting with "quire", or a word in it starting so) are reserved.
-  Made from the dashboard (`make_official`, docs/launch.md §9).
+  Made from the dashboard (`make_official`, docs/deploying.md §9).
 - **Built** Dates and times in the reader's own time zone: the browser reports it (a cookie;
   the first page of a first visit uses the host's guess from where the request came from).
   "Today" and "Yesterday", times under posts, a scheduled post's time, same-day notification

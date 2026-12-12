@@ -36,7 +36,7 @@ export type ServerSupabase = Awaited<ReturnType<typeof createSupabaseServerClien
  * Who the session belongs to, or null: the token's claims, verified. With an asymmetric signing
  * key on the Supabase project that's a signature check here against the project's public key
  * (fetched once and kept), no round trip to Auth; with the older shared secret it asks Auth, as
- * getUser would. docs/launch.md §1 says which to set up.
+ * getUser would. docs/deploying.md §1 says which to set up.
  */
 export async function viewerIdOf(supabase: ServerSupabase): Promise<string | null> {
   const { data } = await supabase.auth.getClaims();

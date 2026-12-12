@@ -32,7 +32,7 @@ post going live later) and retries need a cron:
    `CRON_SECRET` (any long random string). Keep the same key pair for good: changing it
    invalidates every device's subscription.
 2. Call `GET /api/push/dispatch` every minute with `Authorization: Bearer $CRON_SECRET`.
-   docs/launch.md §3 has the setup (Supabase's `pg_cron`, free, with the secret in Vault; or
+   docs/deploying.md §3 has the setup (Supabase's `pg_cron`, free, with the secret in Vault; or
    Vercel crons on a paid plan), together with the email job.
 3. Everything else (the manifest, icons, service worker) ships with the app. Regenerate the
    icons with `pnpm icons`.

@@ -77,7 +77,7 @@ const nextConfig = {
 };
 
 /**
- * Sentry (docs/launch.md): browser reports go through /monitoring on Quire's own domain. With
+ * Sentry (docs/deploying.md): browser reports go through /monitoring on Quire's own domain. With
  * SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT set, production builds upload source maps
  * (so errors point at real lines); without them that step is skipped.
  */

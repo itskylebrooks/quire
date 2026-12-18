@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { IncomingHttpHeaders, Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import ece from 'http_ece';
+import * as ece from 'http_ece';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { dispatchPush } from '@features/push/dispatch';

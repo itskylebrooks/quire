@@ -170,7 +170,10 @@ Session replay is off.
   - Any new issue → email (and Slack, if used).
   - More than 10 events in 5 minutes → email (something broke for everyone).
   - Crons: `email-dispatch` and `push-dispatch` appear under Crons after their first run; turn
-    on alerts for missed and failed check-ins.
+    on alerts for missed and failed check-ins. A job that hangs fails after four and a half
+    minutes with an error naming the part that hung ("push-send was still running after 270
+    s"), before the host stops the function at five and leaves only "Task timed out" in logs
+    that a free plan keeps for an hour (`src/shared/lib/cron-monitor.ts`).
 - Feedback: Send feedback in the account menu appears once the DSN is set. What people send
   lands in Sentry → User Feedback, tagged with their account ID and language (look the account
   up in Supabase to reply). Turn on an alert for new feedback. Sentry keeps it 30 days on the
